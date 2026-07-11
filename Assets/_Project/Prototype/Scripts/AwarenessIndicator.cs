@@ -1,0 +1,189 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MineNow.Prototype
+{
+    public sealed class AwarenessIndicator : MonoBehaviour
+    {
+        private const float NarrowAngle = 45f;
+        private const float AlertAngle = 360f;
+        private const float TransitionDuration = 0.3f;
+
+        private readonly List<Vector3> _vertices = new();
+        private readonly List<int> _triangles = new();
+        private readonly List<Vector3> _outlinePoints = new();
+
+        private Mesh _mesh;
+        private MeshRenderer _meshRenderer;
+        private LineRenderer _outline;
+        private Material _fillMaterial;
+        private Material _outlineMaterial;
+        private float _currentAngle = NarrowAngle;
+        private float _targetAngle = NarrowAngle;
+        private Vector2 _direction = Vector2.right;
+        private float _radius = 1.05f;
+        private bool _isVisible;
+
+        public void Initialize(float radius)
+        {
+            _radius = radius;
+
+            var filter = gameObject.AddComponent<MeshFilter>();
+            _meshRenderer = gameObject.AddComponent<MeshRenderer>();
+            _mesh = new Mesh { name = "Prototype Awareness Mesh" };
+            _mesh.MarkDynamic();
+            filter.sharedMesh = _mesh;
+
+            var shader = FindUnlitShader();
+            _fillMaterial = new Material(shader)
+            {
+                name = "Prototype Awareness Fill",
+                color = new Color(1f, 0.84f, 0.2f, 0.14f)
+            };
+            _meshRenderer.sharedMaterial = _fillMaterial;
+            _meshRenderer.sortingOrder = 10;
+
+            _outline = gameObject.AddComponent<LineRenderer>();
+            _outline.useWorldSpace = false;
+            _outline.loop = false;
+            _outline.widthMultiplier = 0.045f;
+            _outline.numCornerVertices = 2;
+            _outline.numCapVertices = 2;
+            _outlineMaterial = new Material(shader)
+            {
+                name = "Prototype Awareness Outline",
+                color = new Color(1f, 0.9f, 0.25f, 0.9f)
+            };
+            _outline.sharedMaterial = _outlineMaterial;
+            _outline.startColor = _outlineMaterial.color;
+            _outline.endColor = _outlineMaterial.color;
+            _outline.sortingOrder = 11;
+
+            SetVisible(false);
+            RebuildGeometry();
+        }
+
+        public void SetVisible(bool isVisible)
+        {
+            _isVisible = isVisible;
+            if (_meshRenderer != null)
+            {
+                _meshRenderer.enabled = isVisible;
+            }
+
+            if (_outline != null)
+            {
+                _outline.enabled = isVisible;
+            }
+        }
+
+        public void SetState(bool attentionNarrowed, Vector2 direction, bool immediate)
+        {
+            _targetAngle = attentionNarrowed ? NarrowAngle : AlertAngle;
+            if (direction.sqrMagnitude > 0.001f)
+            {
+                _direction = direction.normalized;
+            }
+
+            if (immediate)
+            {
+                _currentAngle = _targetAngle;
+            }
+
+            RebuildGeometry();
+        }
+
+        private void Update()
+        {
+            if (!_isVisible || Mathf.Approximately(_currentAngle, _targetAngle))
+            {
+                return;
+            }
+
+            var degreesPerSecond = (AlertAngle - NarrowAngle) / TransitionDuration;
+            _currentAngle = Mathf.MoveTowards(_currentAngle, _targetAngle, degreesPerSecond * Time.deltaTime);
+            RebuildGeometry();
+        }
+
+        private void RebuildGeometry()
+        {
+            if (_mesh == null || _outline == null)
+            {
+                return;
+            }
+
+            var fullCircle = _currentAngle >= 359.5f;
+            var segments = fullCircle ? 64 : Mathf.Max(8, Mathf.CeilToInt(_currentAngle / 5f));
+            var directionAngle = Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg;
+            var startAngle = fullCircle ? 0f : directionAngle - (_currentAngle * 0.5f);
+
+            _vertices.Clear();
+            _triangles.Clear();
+            _outlinePoints.Clear();
+
+            _vertices.Add(Vector3.zero);
+            for (var i = 0; i <= segments; i++)
+            {
+                var t = i / (float)segments;
+                var angle = (startAngle + (_currentAngle * t)) * Mathf.Deg2Rad;
+                var point = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * _radius;
+                _vertices.Add(point);
+            }
+
+            for (var i = 0; i < segments; i++)
+            {
+                _triangles.Add(0);
+                _triangles.Add(i + 1);
+                _triangles.Add(i + 2);
+            }
+
+            _mesh.Clear();
+            _mesh.SetVertices(_vertices);
+            _mesh.SetTriangles(_triangles, 0);
+            _mesh.RecalculateBounds();
+
+            if (!fullCircle)
+            {
+                _outlinePoints.Add(Vector3.zero);
+            }
+
+            for (var i = 1; i < _vertices.Count; i++)
+            {
+                _outlinePoints.Add(_vertices[i]);
+            }
+
+            if (!fullCircle)
+            {
+                _outlinePoints.Add(Vector3.zero);
+            }
+
+            _outline.positionCount = _outlinePoints.Count;
+            _outline.SetPositions(_outlinePoints.ToArray());
+        }
+
+        private static Shader FindUnlitShader()
+        {
+            return Shader.Find("Sprites/Default")
+                   ?? Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default")
+                   ?? Shader.Find("UI/Default");
+        }
+
+        private void OnDestroy()
+        {
+            if (_mesh != null)
+            {
+                Destroy(_mesh);
+            }
+
+            if (_fillMaterial != null)
+            {
+                Destroy(_fillMaterial);
+            }
+
+            if (_outlineMaterial != null)
+            {
+                Destroy(_outlineMaterial);
+            }
+        }
+    }
+}
