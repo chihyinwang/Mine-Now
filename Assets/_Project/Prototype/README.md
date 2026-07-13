@@ -15,11 +15,13 @@ Can a player read `Phone Exposed + Attention Narrowed`, then understand the race
 5. After the tutorial, click any NPC to Focus. Click another NPC to switch directly; click empty ground or Cancel to unselect.
 6. Press `F1` to restart the Tutorial or switch to Stable, Attention Returns, and Phone Hidden free-play scenarios.
 
+`CoreLoopPrototype` is also the enabled Build Settings scene, so a standalone build starts in the playable prototype rather than the empty sample scene.
+
 Normal play UI deliberately shows no criteria labels, crowd status, or success chance. The progress bar reports the duration of the physical stealing action, not the probability of success. The F1 panel is a prototype-only state inspector.
 
 The thief walks in cardinal directions only. Arrival is followed by a short beat, a reach sprite, and a two-second stealing action. There is no hidden grace timer: the expanding yellow shape is the reaction clock. If it reaches a full 360° at any point after Send, the thief is caught immediately; if stealing completes first, the attempt succeeds.
 
-The living-vignette slice uses lightweight sprite performance rather than a full Animator system: four ambient pedestrians follow staggered cardinal routes and pause when Focused, one horizontal walker uses cleaned 160×160 Start/Loop/Stop clips with automatic left/right flipping, the friend talks/gestures/turns/walks away, Target C visibly turns from the friend toward the street during awareness recovery, and the thief alternates two walking poses. These performances are prototype-only evidence for deciding which animations deserve production art.
+The living-vignette slice uses lightweight sprite performance rather than a full Animator system: four ambient pedestrians follow staggered cardinal routes and pause when Focused, one horizontal walker uses cleaned 160×160 Start/Loop/Stop clips with automatic left/right flipping, and a non-selectable passerby uses its own 31-frame west-facing Start/Loop/Stop walk to enter from the right before stopping at its mark and looping a 16-frame west-facing dance at 12 fps. The friend talks/gestures/turns/walks away, Target C visibly turns from the friend toward the street during awareness recovery, and the thief alternates two walking poses. These performances are prototype-only evidence for deciding which animations deserve production art.
 
 ## Exit criteria
 

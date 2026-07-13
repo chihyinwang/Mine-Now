@@ -10,6 +10,8 @@ namespace MineNow.Prototype
         private static readonly Vector3 TargetPosition = new(2.15f, -0.55f, 0f);
         private static readonly Vector3 FriendPosition = new(3.45f, -0.48f, 0f);
         private static readonly Vector3 ThiefPosition = new(-1.25f, -2.85f, 0f);
+        private static readonly Vector3 DancingPasserbyStartPosition = new(-3.9f, 0.3f, 0f);
+        private static readonly Vector3 DancingPasserbyPosition = new(-5.5f, 0.3f, 0f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BuildPrototype()
@@ -34,6 +36,7 @@ namespace MineNow.Prototype
 
             var root = new GameObject("[PROTOTYPE] Core Loop");
             CreateBackground(root.transform);
+            CreateDancingPasserby(root.transform);
 
             var targetObject = new GameObject("Target — Tote Phone");
             targetObject.transform.SetParent(root.transform, false);
@@ -280,9 +283,21 @@ namespace MineNow.Prototype
             float speed,
             float phase)
         {
-            var startFrames = LoadAnimationFrames("Start", "start", 10);
-            var loopFrames = LoadAnimationFrames("Loop", "loop", 10);
-            var stopFrames = LoadAnimationFrames("Stop", "stop", 11);
+            var startFrames = LoadAnimationFrames(
+                "Prototype/Art/WalkingBoyClean",
+                "Start",
+                "start",
+                10);
+            var loopFrames = LoadAnimationFrames(
+                "Prototype/Art/WalkingBoyClean",
+                "Loop",
+                "loop",
+                10);
+            var stopFrames = LoadAnimationFrames(
+                "Prototype/Art/WalkingBoyClean",
+                "Stop",
+                "stop",
+                11);
 
             var walker = target.gameObject.AddComponent<PrototypeAmbientWalker>();
             walker.InitializePhasedSequence(
@@ -300,6 +315,7 @@ namespace MineNow.Prototype
         }
 
         private static Sprite[] LoadAnimationFrames(
+            string resourceRoot,
             string folderName,
             string fileStem,
             int frameCount)
@@ -308,7 +324,7 @@ namespace MineNow.Prototype
             for (var i = 0; i < frameCount; i++)
             {
                 frames[i] = LoadSprite(
-                    $"Prototype/Art/WalkingBoyClean/{folderName}/walk_{fileStem}_{i:00}",
+                    $"{resourceRoot}/{folderName}/walk_{fileStem}_{i:00}",
                     80f,
                     new Vector2(0.5f, 0f));
             }
@@ -358,6 +374,53 @@ namespace MineNow.Prototype
             var renderer = backgroundObject.AddComponent<SpriteRenderer>();
             renderer.sprite = LoadSprite("Prototype/Art/background", 100f, new Vector2(0.5f, 0.5f));
             renderer.sortingOrder = -100;
+        }
+
+        private static void CreateDancingPasserby(Transform parent)
+        {
+            var passerbyObject = new GameObject("Passerby — Walk West Then Dance");
+            passerbyObject.transform.SetParent(parent, false);
+
+            var character = new GameObject("Character");
+            character.transform.SetParent(passerbyObject.transform, false);
+            var renderer = character.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = 28;
+
+            var startFrames = LoadAnimationFrames(
+                "Prototype/Art/PasserbyNPC01WalkWest",
+                "Start",
+                "start",
+                10);
+            var walkFrames = LoadAnimationFrames(
+                "Prototype/Art/PasserbyNPC01WalkWest",
+                "Loop",
+                "loop",
+                10);
+            var stopFrames = LoadAnimationFrames(
+                "Prototype/Art/PasserbyNPC01WalkWest",
+                "Stop",
+                "stop",
+                11);
+            var danceFrames = new Sprite[16];
+            for (var i = 0; i < danceFrames.Length; i++)
+            {
+                danceFrames[i] = LoadSprite(
+                    $"Prototype/Art/PasserbyNPC01DanceWest/Loop/dance_loop_{i:00}",
+                    80f,
+                    new Vector2(0.5f, 0f));
+            }
+
+            var performer = passerbyObject.AddComponent<PrototypeWalkThenDancePerformer>();
+            performer.Initialize(
+                renderer,
+                startFrames,
+                walkFrames,
+                stopFrames,
+                danceFrames,
+                DancingPasserbyStartPosition,
+                DancingPasserbyPosition,
+                0.55f,
+                12f);
         }
 
         private static Sprite LoadSprite(string resourcePath, float pixelsPerUnit, Vector2 pivot)
