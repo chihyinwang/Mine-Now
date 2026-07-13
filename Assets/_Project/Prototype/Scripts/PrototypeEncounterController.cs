@@ -7,36 +7,57 @@ namespace MineNow.Prototype
 {
     public sealed class PrototypeEncounterController : MonoBehaviour
     {
-        private const float ApproachDuration = 4f;
-        private const float ScenarioChangeTime = 2.2f;
+        private const float ApproachDuration = 6f;
+        private const float DefaultScenarioChangeTime = 5.4f;
+        private const float AttentionRestoreDelay = 0.5f;
+        private const float ArrivalPause = 0.3f;
+        private const float StealDuration = 2f;
 
         private ThiefController _thief;
         private Transform _friend;
-        private SpriteRenderer _friendRenderer;
+        private PrototypeFriendPerformer _friendPerformer;
         private PrototypeHUD _hud;
         private PrototypeDebugPanel _debugPanel;
+        private TargetRiskController[] _targets;
+        private RiskSnapshot[] _targetBaselines;
         private Vector3 _friendStartPosition;
         private Vector3 _thiefStartPosition;
+        private TargetRiskController _selectedTarget;
+        private TargetRiskController _attemptTarget;
+        private TargetRiskController _selectionRestriction;
         private float _attemptElapsed;
+        private float _stealElapsed;
+        private float _scenarioChangeTime = DefaultScenarioChangeTime;
+        private CardinalDirection _contactFacing = CardinalDirection.East;
         private bool _scenarioEventTriggered;
+        private bool _hasStartedStealing;
 
         public AttemptPhase CurrentPhase { get; private set; }
         public PrototypeScenario CurrentScenario { get; private set; }
+        public AttemptResolution LastResolution { get; private set; }
         public TargetRiskController Target { get; private set; }
+        public TargetRiskController SelectedTarget => _selectedTarget;
+        public TargetRiskController ActiveTarget => _attemptTarget != null ? _attemptTarget : _selectedTarget;
+        public float StealProgress => Mathf.Clamp01(_stealElapsed / StealDuration);
+        public float AwarenessProgress => ActiveTarget != null ? ActiveTarget.AlertProgress : 0f;
 
         public void Initialize(
             TargetRiskController target,
+            TargetRiskController[] targets,
+            RiskSnapshot[] targetBaselines,
             ThiefController thief,
             Transform friend,
-            SpriteRenderer friendRenderer,
+            PrototypeFriendPerformer friendPerformer,
             PrototypeHUD hud,
             PrototypeDebugPanel debugPanel,
             Vector3 thiefStartPosition)
         {
             Target = target;
+            _targets = targets;
+            _targetBaselines = targetBaselines;
             _thief = thief;
             _friend = friend;
-            _friendRenderer = friendRenderer;
+            _friendPerformer = friendPerformer;
             _hud = hud;
             _debugPanel = debugPanel;
             _friendStartPosition = friend.position;
@@ -47,60 +68,135 @@ namespace MineNow.Prototype
 
         public void FocusTarget()
         {
-            if (CurrentPhase != AttemptPhase.Observe)
+            SelectTarget(Target);
+        }
+
+        public void SelectTarget(TargetRiskController target)
+        {
+            if (target == null ||
+                (_selectionRestriction != null && target != _selectionRestriction) ||
+                (CurrentPhase != AttemptPhase.Observe && CurrentPhase != AttemptPhase.Focus))
             {
                 return;
             }
 
+            if (_selectedTarget != null && _selectedTarget != target)
+            {
+                _selectedTarget.SetHintsVisible(false);
+            }
+
+            // Clicking another selectable NPC directly switches selection. This
+            // keeps comparison quick; empty ground and Cancel explicitly unselect.
+            _selectedTarget = target;
             CurrentPhase = AttemptPhase.Focus;
-            Target.SetHintsVisible(true);
+            _selectedTarget.SetHintsVisible(true);
             _hud.SetPhase(CurrentPhase, string.Empty);
             _debugPanel.Refresh();
         }
 
-        public void Send()
+        public void UnselectTarget()
         {
             if (CurrentPhase != AttemptPhase.Focus)
             {
                 return;
             }
 
+            _selectedTarget?.SetHintsVisible(false);
+            _selectedTarget = null;
+            CurrentPhase = AttemptPhase.Observe;
+            _hud.SetPhase(CurrentPhase, string.Empty);
+            _debugPanel.Refresh();
+        }
+
+        public void Send()
+        {
+            if (CurrentPhase != AttemptPhase.Focus || _selectedTarget == null)
+            {
+                return;
+            }
+
+            _attemptTarget = _selectedTarget;
             CurrentPhase = AttemptPhase.Approaching;
             _attemptElapsed = 0f;
+            _stealElapsed = 0f;
+            LastResolution = AttemptResolution.None;
+            _hasStartedStealing = false;
             _scenarioEventTriggered = false;
+            _hud.SetStealProgress(0f);
             _hud.SetPhase(CurrentPhase, string.Empty);
 
-            var targetPosition = Target.transform.position;
+            var targetPosition = _attemptTarget.transform.position;
+            var attentionDirection = _attemptTarget.Snapshot.AttentionDirection;
+            Vector3 contactOffset;
+            if (Mathf.Abs(attentionDirection.x) >= Mathf.Abs(attentionDirection.y))
+            {
+                contactOffset = new Vector3(-Mathf.Sign(attentionDirection.x) * 0.52f, 0f, 0f);
+            }
+            else
+            {
+                contactOffset = new Vector3(0f, -Mathf.Sign(attentionDirection.y) * 0.52f, 0f);
+            }
+
+            var contact = targetPosition + contactOffset;
+            _contactFacing = FacingFromContact(contactOffset);
             var route = new[]
             {
-                new Vector3(0f, -2.05f, 0f),
-                new Vector3(targetPosition.x - 1.35f, targetPosition.y - 0.65f, 0f),
-                new Vector3(targetPosition.x - 0.52f, targetPosition.y, 0f)
+                new Vector3(contact.x, _thief.transform.position.y, 0f),
+                contact
             };
-            _thief.BeginApproach(route, ApproachDuration, ResolveAtContact);
+            _thief.BeginApproach(route, ApproachDuration, OnArrivedAtTarget);
             _debugPanel.Refresh();
         }
 
         public void Abort()
         {
-            if (CurrentPhase != AttemptPhase.Approaching)
+            if (CurrentPhase != AttemptPhase.Approaching && CurrentPhase != AttemptPhase.Stealing)
             {
                 return;
             }
 
             StopAllCoroutines();
+            _thief.StopMovement();
             CurrentPhase = AttemptPhase.Resolved;
-            Target.SetHintsVisible(false);
+            ActiveTarget?.SetHintsVisible(false);
 
             var current = _thief.transform.position;
             var exitRoute = new[]
             {
-                current + new Vector3(-0.85f, -0.35f, 0f),
+                new Vector3(_thiefStartPosition.x, current.y, 0f),
                 _thiefStartPosition
             };
-            _thief.AbortTo(exitRoute, 1.25f);
-            _hud.SetPhase(CurrentPhase, "撤得好。");
+            _thief.AbortTo(exitRoute, 1.6f);
+            LastResolution = AttemptResolution.Aborted;
+            _hud.SetPhase(CurrentPhase, "Good abort.");
+            StopFriendDeparturePerformance();
             _debugPanel.Refresh();
+        }
+
+        public void SetSelectionRestriction(TargetRiskController target)
+        {
+            if (_selectedTarget != null && target != null && _selectedTarget != target)
+            {
+                _selectedTarget.SetHintsVisible(false);
+                _selectedTarget = null;
+                if (CurrentPhase == AttemptPhase.Focus)
+                {
+                    CurrentPhase = AttemptPhase.Observe;
+                    _hud.SetPhase(CurrentPhase, string.Empty);
+                }
+            }
+
+            _selectionRestriction = target;
+        }
+
+        public void SetScenarioEventTime(float secondsAfterSend)
+        {
+            _scenarioChangeTime = Mathf.Max(0f, secondsAfterSend);
+        }
+
+        public void SetFriendConversationFacing(bool faceRight)
+        {
+            _friendPerformer.PlayConversation(faceRight);
         }
 
         public void RestartCurrentScenario()
@@ -112,18 +208,35 @@ namespace MineNow.Prototype
         {
             StopAllCoroutines();
             CurrentScenario = scenario;
+            LastResolution = AttemptResolution.None;
             CurrentPhase = AttemptPhase.Observe;
             _attemptElapsed = 0f;
+            _stealElapsed = 0f;
+            _scenarioChangeTime = DefaultScenarioChangeTime;
+            _hasStartedStealing = false;
             _scenarioEventTriggered = false;
 
+            _selectedTarget?.SetHintsVisible(false);
+            _attemptTarget?.SetHintsVisible(false);
+            _selectedTarget = null;
+            _attemptTarget = null;
+
             _friend.position = _friendStartPosition;
-            _friendRenderer.flipX = false;
             _friend.gameObject.SetActive(true);
+            _friendPerformer.PlayConversation(false);
             _thief.ResetToStart();
 
-            var attentionDirection = (Vector2)(_friend.position - Target.transform.position);
-            Target.SetRiskState(true, true, attentionDirection, true);
-            Target.SetHintsVisible(false);
+            for (var i = 0; i < _targets.Length; i++)
+            {
+                var baseline = _targetBaselines[i];
+                _targets[i].SetRiskState(
+                    baseline.PhoneExposed,
+                    baseline.AttentionNarrowed,
+                    baseline.AttentionDirection,
+                    true);
+                _targets[i].SetHintsVisible(false);
+            }
+            _hud.SetStealProgress(0f);
             _hud.SetPhase(CurrentPhase, string.Empty);
             _debugPanel.Refresh();
         }
@@ -142,21 +255,71 @@ namespace MineNow.Prototype
 
             if (CurrentPhase == AttemptPhase.Approaching)
             {
-                _attemptElapsed += Time.deltaTime;
-                if (!_scenarioEventTriggered && _attemptElapsed >= ScenarioChangeTime)
-                {
-                    _scenarioEventTriggered = true;
-                    TriggerScenarioEvent();
-                }
-
+                UpdateApproach();
                 return;
             }
 
-            if (CurrentPhase != AttemptPhase.Observe || Mouse.current == null)
+            if (CurrentPhase == AttemptPhase.Stealing)
+            {
+                UpdateSteal();
+                return;
+            }
+
+            if ((CurrentPhase == AttemptPhase.Observe || CurrentPhase == AttemptPhase.Focus) &&
+                Mouse.current != null)
+            {
+                UpdateSelectionInput();
+            }
+        }
+
+        private void UpdateApproach()
+        {
+            _attemptElapsed += Time.deltaTime;
+            if (!_scenarioEventTriggered && _attemptElapsed >= _scenarioChangeTime)
+            {
+                _scenarioEventTriggered = true;
+                TriggerScenarioEvent();
+            }
+
+            EvaluateCommittedAttempt(false);
+        }
+
+        private void UpdateSteal()
+        {
+            _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
+            _hud.SetStealProgress(StealProgress);
+            EvaluateCommittedAttempt(StealProgress >= 1f);
+        }
+
+        private void EvaluateCommittedAttempt(bool progressComplete)
+        {
+            if (ActiveTarget == null)
             {
                 return;
             }
 
+            var result = TheftWindowEvaluator.Evaluate(
+                ActiveTarget.Snapshot,
+                _hasStartedStealing,
+                progressComplete,
+                ActiveTarget.IsFullyAlert);
+
+            switch (result)
+            {
+                case TheftWindowResult.Caught:
+                    Resolve(AttemptResolution.Caught, "They're watching.");
+                    break;
+                case TheftWindowResult.Success:
+                    Resolve(AttemptResolution.Success, "Phone exposed. Attention elsewhere. Clean.");
+                    break;
+                case TheftWindowResult.NoPhone:
+                    Resolve(AttemptResolution.NoPhone, "Nothing exposed.");
+                    break;
+            }
+        }
+
+        private void UpdateSelectionInput()
+        {
             if (!Mouse.current.leftButton.wasPressedThisFrame)
             {
                 return;
@@ -171,38 +334,70 @@ namespace MineNow.Prototype
             var screenPoint = new Vector3(pointer.x, pointer.y, 0f);
             var worldPoint = Camera.main.ScreenToWorldPoint(screenPoint);
             var hit = Physics2D.OverlapPoint(worldPoint);
-            if (hit != null && hit.GetComponentInParent<TargetRiskController>() == Target)
+            var clickedTarget = hit != null
+                ? hit.GetComponentInParent<TargetRiskController>()
+                : null;
+
+            if (clickedTarget != null)
             {
-                FocusTarget();
+                SelectTarget(clickedTarget);
+            }
+            else if (CurrentPhase == AttemptPhase.Focus)
+            {
+                UnselectTarget();
             }
         }
 
         private void TriggerScenarioEvent()
         {
-            var direction = Target.Snapshot.AttentionDirection;
+            var direction = ActiveTarget.Snapshot.AttentionDirection;
             switch (CurrentScenario)
             {
                 case PrototypeScenario.Stable:
                     break;
                 case PrototypeScenario.AttentionReturns:
-                    Target.SetRiskState(true, false, direction);
-                    StartCoroutine(MoveFriendAway());
+                    StartCoroutine(ReturnAttentionAfterFriendLeaves(direction));
                     break;
                 case PrototypeScenario.PhoneHidden:
-                    Target.SetRiskState(false, true, direction);
+                    ActiveTarget.SetRiskState(false, true, direction);
                     break;
             }
 
             _debugPanel.Refresh();
         }
 
+        private IEnumerator ReturnAttentionAfterFriendLeaves(Vector2 previousDirection)
+        {
+            StartCoroutine(MoveFriendAway());
+            yield return new WaitForSeconds(AttentionRestoreDelay);
+
+            if (CurrentPhase == AttemptPhase.Approaching || CurrentPhase == AttemptPhase.Stealing)
+            {
+                ActiveTarget.SetRiskState(true, false, previousDirection);
+                _debugPanel.Refresh();
+            }
+        }
+
         private IEnumerator MoveFriendAway()
         {
+            _friendPerformer.ShowGoodbyeGesture();
+            yield return new WaitForSeconds(0.45f);
+
             var start = _friend.position;
-            var destination = start + new Vector3(2.0f, 0.8f, 0f);
-            _friendRenderer.flipX = true;
+            var corner = start + new Vector3(2f, 0f, 0f);
+            var destination = corner + new Vector3(0f, 0.8f, 0f);
+            _friendPerformer.PlayWalkingRight();
+
+            yield return MoveFriendSegment(corner, 1.25f);
+            _friendPerformer.PlayWalkingBack();
+            yield return MoveFriendSegment(destination, 0.55f);
+            _friendPerformer.StandBack();
+        }
+
+        private IEnumerator MoveFriendSegment(Vector3 destination, float duration)
+        {
+            var start = _friend.position;
             var elapsed = 0f;
-            const float duration = 1.2f;
             while (elapsed < duration)
             {
                 elapsed += Time.deltaTime;
@@ -213,27 +408,69 @@ namespace MineNow.Prototype
             _friend.position = destination;
         }
 
-        private void ResolveAtContact()
+        private void OnArrivedAtTarget()
         {
+            if (CurrentPhase == AttemptPhase.Approaching)
+            {
+                StartCoroutine(BeginStealAfterArrival());
+            }
+        }
+
+        private IEnumerator BeginStealAfterArrival()
+        {
+            // A short readable beat separates arrival (safe) from reaching in.
+            yield return new WaitForSeconds(ArrivalPause);
             if (CurrentPhase != AttemptPhase.Approaching)
+            {
+                yield break;
+            }
+
+            _hasStartedStealing = true;
+            _stealElapsed = 0f;
+            CurrentPhase = AttemptPhase.Stealing;
+            _thief.ShowReach(_contactFacing);
+            _hud.SetStealProgress(0f);
+            _hud.SetPhase(CurrentPhase, string.Empty);
+            _debugPanel.Refresh();
+        }
+
+        private void Resolve(AttemptResolution resolution, string feedback)
+        {
+            if (CurrentPhase == AttemptPhase.Resolved)
             {
                 return;
             }
 
+            StopAllCoroutines();
+            _thief.StopMovement();
             CurrentPhase = AttemptPhase.Resolved;
-            _thief.ShowReach();
-            Target.SetHintsVisible(false);
-
-            var outcome = RiskEvaluator.Evaluate(Target.Snapshot);
-            var feedback = outcome switch
-            {
-                RiskOutcome.Success => "手機外露。注意力移開。乾淨。",
-                RiskOutcome.Alert => "他在看。",
-                RiskOutcome.NoPhone => "沒東西露出來。",
-                _ => string.Empty
-            };
+            LastResolution = resolution;
+            ActiveTarget?.SetHintsVisible(false);
+            StopFriendDeparturePerformance();
             _hud.SetPhase(CurrentPhase, feedback);
             _debugPanel.Refresh();
+        }
+
+        private void StopFriendDeparturePerformance()
+        {
+            if (_scenarioEventTriggered && CurrentScenario == PrototypeScenario.AttentionReturns)
+            {
+                _friendPerformer.StandRight();
+            }
+        }
+
+        private static CardinalDirection FacingFromContact(Vector3 contactOffset)
+        {
+            if (Mathf.Abs(contactOffset.x) >= Mathf.Abs(contactOffset.y))
+            {
+                return contactOffset.x < 0f
+                    ? CardinalDirection.East
+                    : CardinalDirection.West;
+            }
+
+            return contactOffset.y < 0f
+                ? CardinalDirection.North
+                : CardinalDirection.South;
         }
     }
 }

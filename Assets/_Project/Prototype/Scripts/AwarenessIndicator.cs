@@ -7,7 +7,7 @@ namespace MineNow.Prototype
     {
         private const float NarrowAngle = 45f;
         private const float AlertAngle = 360f;
-        private const float TransitionDuration = 0.3f;
+        private const float TransitionDuration = 2.4f;
 
         private readonly List<Vector3> _vertices = new();
         private readonly List<int> _triangles = new();
@@ -24,6 +24,9 @@ namespace MineNow.Prototype
         private float _radius = 1.05f;
         private bool _isVisible;
 
+        public bool IsFullyAlert => _currentAngle >= 359.5f;
+        public float AlertProgress => Mathf.InverseLerp(NarrowAngle, AlertAngle, _currentAngle);
+
         public void Initialize(float radius)
         {
             _radius = radius;
@@ -38,7 +41,7 @@ namespace MineNow.Prototype
             _fillMaterial = new Material(shader)
             {
                 name = "Prototype Awareness Fill",
-                color = new Color(1f, 0.84f, 0.2f, 0.14f)
+                color = new Color(1f, 0.8f, 0.08f, 0.32f)
             };
             _meshRenderer.sharedMaterial = _fillMaterial;
             _meshRenderer.sortingOrder = 10;

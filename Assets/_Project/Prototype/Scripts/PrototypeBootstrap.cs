@@ -46,39 +46,254 @@ namespace MineNow.Prototype
             var friendObject = new GameObject("Attention Source — Friend");
             friendObject.transform.SetParent(root.transform, false);
             friendObject.transform.position = FriendPosition;
-            var friendRenderer = friendObject.AddComponent<SpriteRenderer>();
-            friendRenderer.sprite = LoadSprite("Prototype/Art/friend", 80f, new Vector2(0.5f, 0f));
+            var friendCharacter = new GameObject("Character");
+            friendCharacter.transform.SetParent(friendObject.transform, false);
+            var friendRenderer = friendCharacter.AddComponent<SpriteRenderer>();
             friendRenderer.sortingOrder = 29;
+            var friendPerformer = friendObject.AddComponent<PrototypeFriendPerformer>();
+            friendPerformer.Initialize(
+                friendRenderer,
+                LoadSprite("Prototype/Art/friend_idle_left", 80f, new Vector2(0.5f, 0f)),
+                LoadSprite("Prototype/Art/friend_idle_front", 80f, new Vector2(0.5f, 0f)),
+                LoadSprite("Prototype/Art/friend_idle_right", 80f, new Vector2(0.5f, 0f)),
+                LoadSprite("Prototype/Art/friend_walk_right", 80f, new Vector2(0.5f, 0f)),
+                LoadSprite("Prototype/Art/friend_idle_back", 80f, new Vector2(0.5f, 0f)),
+                LoadSprite("Prototype/Art/friend_walk_back", 80f, new Vector2(0.5f, 0f)));
+
+            var phoneTarget = CreateTarget(
+                root.transform,
+                "Target — Phone In Hand (Alert)",
+                new Vector3(-3.2f, 1.25f, 0f),
+                "Prototype/Art/npc_phone_exposed",
+                "Prototype/Art/npc_phone_hidden",
+                new Rect(47f, 86f, 11f, 22f));
+            var backpackTarget = CreateTarget(
+                root.transform,
+                "Target C — Backpack Phone (Distracted)",
+                new Vector3(4.75f, -0.48f, 0f),
+                "Prototype/Art/backpack_visible_left",
+                "Prototype/Art/backpack_empty_left",
+                new Rect(91f, 88f, 13f, 21f));
+            backpackTarget.ConfigureAttentionReturnPoses(
+                LoadSprite("Prototype/Art/backpack_visible_front", 80f, new Vector2(0.5f, 0f)),
+                new Rect(75f, 82f, 15f, 20f),
+                LoadSprite("Prototype/Art/backpack_visible_right", 80f, new Vector2(0.5f, 0f)),
+                new Rect(58f, 87f, 11f, 20f));
+            var purpleTarget = CreateTarget(
+                root.transform,
+                "Target — Purple Coat (Alert)",
+                new Vector3(-4.4f, -1.35f, 0f),
+                "Prototype/Art/npc_purple_coat",
+                "Prototype/Art/npc_purple_coat",
+                Rect.zero);
+            var blueTarget = CreateTarget(
+                root.transform,
+                "Target — Blue Puffer (Distracted)",
+                new Vector3(-0.15f, -1.65f, 0f),
+                "Prototype/Art/npc_blue_puffer",
+                "Prototype/Art/npc_blue_puffer",
+                Rect.zero);
+            var businessTarget = CreateTarget(
+                root.transform,
+                "Target — Businessman (Alert)",
+                new Vector3(4.45f, 1.45f, 0f),
+                "Prototype/Art/npc_business",
+                "Prototype/Art/npc_business",
+                Rect.zero);
+            var hijabTarget = CreateTarget(
+                root.transform,
+                "Target — Hijab Coat (Distracted)",
+                new Vector3(5.65f, -2.05f, 0f),
+                "Prototype/Art/npc_hijab",
+                "Prototype/Art/npc_hijab",
+                Rect.zero);
+
+            var targets = new[]
+            {
+                target,
+                phoneTarget,
+                backpackTarget,
+                purpleTarget,
+                blueTarget,
+                businessTarget,
+                hijabTarget
+            };
+            var targetBaselines = new[]
+            {
+                new RiskSnapshot(true, true, (Vector2)(friendObject.transform.position - target.transform.position)),
+                new RiskSnapshot(true, false, Vector2.left),
+                new RiskSnapshot(true, true, Vector2.left),
+                new RiskSnapshot(false, false, Vector2.right),
+                new RiskSnapshot(false, true, Vector2.left),
+                new RiskSnapshot(false, false, Vector2.down),
+                new RiskSnapshot(false, true, Vector2.left)
+            };
+            for (var i = 0; i < targets.Length; i++)
+            {
+                var baseline = targetBaselines[i];
+                targets[i].SetRiskState(
+                    baseline.PhoneExposed,
+                    baseline.AttentionNarrowed,
+                    baseline.AttentionDirection,
+                    true);
+            }
+
+            ConfigureAmbientWalkers(
+                purpleTarget,
+                blueTarget,
+                businessTarget,
+                hijabTarget);
 
             var thiefObject = new GameObject("Thief");
             thiefObject.transform.SetParent(root.transform, false);
             var thief = thiefObject.AddComponent<ThiefController>();
             thief.Initialize(
-                LoadSprite("Prototype/Art/thief_idle", 200f, new Vector2(0.5f, 0f)),
-                LoadSprite("Prototype/Art/thief_reach", 200f, new Vector2(0.5f, 0f)),
+                new DirectionalSpriteSet(
+                    LoadSprite("Prototype/Art/thief_idle_back", 200f, new Vector2(0.5f, 0f)),
+                    LoadSprite("Prototype/Art/thief_idle_front", 200f, new Vector2(0.5f, 0f)),
+                    LoadSprite("Prototype/Art/thief_idle", 200f, new Vector2(0.5f, 0f)),
+                    LoadSprite("Prototype/Art/thief_idle_left", 200f, new Vector2(0.5f, 0f))),
+                new DirectionalSpriteSet(
+                    LoadSprite("Prototype/Art/thief_walk_back", 200f, new Vector2(0.5f, 0f)),
+                    LoadSprite("Prototype/Art/thief_walk_front", 200f, new Vector2(0.5f, 0f)),
+                    LoadSprite("Prototype/Art/thief_walk_right", 200f, new Vector2(0.5f, 0f)),
+                    LoadSprite("Prototype/Art/thief_walk_left", 200f, new Vector2(0.5f, 0f))),
+                new DirectionalSpriteSet(
+                    LoadSprite("Prototype/Art/thief_reach_back", 200f, new Vector2(0.5f, 0f)),
+                    LoadSprite("Prototype/Art/thief_reach_front", 200f, new Vector2(0.5f, 0f)),
+                    LoadSprite("Prototype/Art/thief_reach", 200f, new Vector2(0.5f, 0f)),
+                    LoadSprite("Prototype/Art/thief_reach_left", 200f, new Vector2(0.5f, 0f))),
                 ThiefPosition);
 
             var encounter = root.AddComponent<PrototypeEncounterController>();
+            var tutorial = root.AddComponent<PrototypeTutorialController>();
             var canvas = PrototypeUIFactory.CreateCanvas();
             canvas.transform.SetParent(root.transform, false);
 
             var hud = canvas.gameObject.AddComponent<PrototypeHUD>();
-            hud.Initialize(canvas, encounter.Send, encounter.Abort, encounter.RestartCurrentScenario);
+            hud.Initialize(
+                canvas,
+                encounter.Send,
+                encounter.UnselectTarget,
+                encounter.Abort,
+                encounter.RestartCurrentScenario);
 
             var debugPanel = canvas.gameObject.AddComponent<PrototypeDebugPanel>();
-            debugPanel.Initialize(canvas, encounter);
+            debugPanel.Initialize(canvas, encounter, tutorial);
 
             encounter.Initialize(
                 target,
+                targets,
+                targetBaselines,
                 thief,
                 friendObject.transform,
-                friendRenderer,
+                friendPerformer,
                 hud,
                 debugPanel,
                 ThiefPosition);
 
+            tutorial.Initialize(
+                encounter,
+                hud,
+                phoneTarget,
+                target,
+                backpackTarget,
+                friendObject.transform);
+            tutorial.StartTutorial();
+
             Debug.Log(
-                "[Mine Now Prototype] Ready. Click the target to Focus. Press F1 for scenario controls.");
+                "[Mine Now Prototype] Tutorial ready. Press F1 for tutorial/free-play controls.");
+        }
+
+        private static void ConfigureAmbientWalkers(
+            TargetRiskController purpleTarget,
+            TargetRiskController blueTarget,
+            TargetRiskController businessTarget,
+            TargetRiskController hijabTarget)
+        {
+            AddAmbientWalker(
+                purpleTarget,
+                "Prototype/Art/ambient_pedestrian_01_purple_coat_idle_right",
+                "Prototype/Art/ambient_pedestrian_01_purple_coat_walk_right",
+                "Prototype/Art/ambient_pedestrian_01_purple_coat_idle_left",
+                "Prototype/Art/ambient_pedestrian_01_purple_coat_walk_left",
+                new Vector3(-4.4f, -1.35f, 0f),
+                new Vector3(-2.8f, -1.35f, 0f),
+                0.48f,
+                0.08f);
+            AddAmbientWalker(
+                blueTarget,
+                "Prototype/Art/ambient_pedestrian_02_blue_puffer_idle_back",
+                "Prototype/Art/ambient_pedestrian_02_blue_puffer_walk_back",
+                "Prototype/Art/ambient_pedestrian_02_blue_puffer_idle_front",
+                "Prototype/Art/ambient_pedestrian_02_blue_puffer_walk_front",
+                new Vector3(-0.15f, -1.65f, 0f),
+                new Vector3(-0.15f, 0.15f, 0f),
+                0.4f,
+                0.31f);
+            AddAmbientWalker(
+                businessTarget,
+                "Prototype/Art/ambient_pedestrian_03_business_idle_right",
+                "Prototype/Art/ambient_pedestrian_03_business_walk_right",
+                "Prototype/Art/ambient_pedestrian_03_business_idle_left",
+                "Prototype/Art/ambient_pedestrian_03_business_walk_left",
+                new Vector3(3.75f, 1.45f, 0f),
+                new Vector3(5.2f, 1.45f, 0f),
+                0.44f,
+                0.57f);
+            AddAmbientWalker(
+                hijabTarget,
+                "Prototype/Art/ambient_pedestrian_05_hijab_coat_idle_back",
+                "Prototype/Art/ambient_pedestrian_05_hijab_coat_walk_back",
+                "Prototype/Art/ambient_pedestrian_05_hijab_coat_idle_front",
+                "Prototype/Art/ambient_pedestrian_05_hijab_coat_walk_front",
+                new Vector3(5.65f, -2.35f, 0f),
+                new Vector3(5.65f, -1.05f, 0f),
+                0.36f,
+                0.79f);
+        }
+
+        private static void AddAmbientWalker(
+            TargetRiskController target,
+            string idleForward,
+            string stepForward,
+            string idleBackward,
+            string stepBackward,
+            Vector3 pointA,
+            Vector3 pointB,
+            float speed,
+            float phase)
+        {
+            var walker = target.gameObject.AddComponent<PrototypeAmbientWalker>();
+            walker.Initialize(
+                target,
+                LoadSprite(idleForward, 80f, new Vector2(0.5f, 0f)),
+                LoadSprite(stepForward, 80f, new Vector2(0.5f, 0f)),
+                LoadSprite(idleBackward, 80f, new Vector2(0.5f, 0f)),
+                LoadSprite(stepBackward, 80f, new Vector2(0.5f, 0f)),
+                pointA,
+                pointB,
+                speed,
+                phase);
+        }
+
+        private static TargetRiskController CreateTarget(
+            Transform parent,
+            string name,
+            Vector3 position,
+            string visibleSpritePath,
+            string emptySpritePath,
+            Rect phoneRect)
+        {
+            var targetObject = new GameObject(name);
+            targetObject.transform.SetParent(parent, false);
+            targetObject.transform.position = position;
+            var target = targetObject.AddComponent<TargetRiskController>();
+            target.Initialize(
+                LoadSprite(visibleSpritePath, 80f, new Vector2(0.5f, 0f)),
+                LoadSprite(emptySpritePath, 80f, new Vector2(0.5f, 0f)),
+                phoneRect);
+            return target;
         }
 
         private static void ConfigureCamera()

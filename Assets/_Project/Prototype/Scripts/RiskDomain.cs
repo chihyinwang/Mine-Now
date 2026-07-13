@@ -8,14 +8,8 @@ namespace MineNow.Prototype
         Observe,
         Focus,
         Approaching,
+        Stealing,
         Resolved
-    }
-
-    public enum RiskOutcome
-    {
-        Success,
-        Alert,
-        NoPhone
     }
 
     public enum PrototypeScenario
@@ -23,6 +17,24 @@ namespace MineNow.Prototype
         Stable,
         AttentionReturns,
         PhoneHidden
+    }
+
+    public enum TheftWindowResult
+    {
+        Safe,
+        Stealing,
+        Success,
+        NoPhone,
+        Caught
+    }
+
+    public enum AttemptResolution
+    {
+        None,
+        Success,
+        Caught,
+        NoPhone,
+        Aborted
     }
 
     [Serializable]
@@ -42,18 +54,34 @@ namespace MineNow.Prototype
         }
     }
 
-    public static class RiskEvaluator
+    public static class TheftWindowEvaluator
     {
-        public static RiskOutcome Evaluate(RiskSnapshot snapshot)
+        public static TheftWindowResult Evaluate(
+            RiskSnapshot snapshot,
+            bool hasStartedStealing,
+            bool progressComplete,
+            bool fullyAlert)
         {
-            // Alert takes precedence when both conditions have failed: being seen is
-            // the most immediate reason the committed attempt cannot continue.
-            if (!snapshot.AttentionNarrowed)
+            // The expanding awareness shape is the entire reaction window. The
+            // first frame it reaches 360 degrees, the committed attempt is caught.
+            if (fullyAlert)
             {
-                return RiskOutcome.Alert;
+                return TheftWindowResult.Caught;
             }
 
-            return snapshot.PhoneExposed ? RiskOutcome.Success : RiskOutcome.NoPhone;
+            if (!hasStartedStealing)
+            {
+                return TheftWindowResult.Safe;
+            }
+
+            if (!progressComplete)
+            {
+                return TheftWindowResult.Stealing;
+            }
+
+            return snapshot.PhoneExposed
+                ? TheftWindowResult.Success
+                : TheftWindowResult.NoPhone;
         }
     }
 }

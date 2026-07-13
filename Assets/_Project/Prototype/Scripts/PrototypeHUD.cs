@@ -9,10 +9,20 @@ namespace MineNow.Prototype
         private Text _instruction;
         private Text _feedback;
         private Button _sendButton;
+        private Button _cancelButton;
         private Button _abortButton;
         private Button _restartButton;
+        private GameObject _stealPanel;
+        private RectTransform _stealFill;
+        private GameObject _tutorialPanel;
+        private Text _tutorialText;
 
-        public void Initialize(Canvas canvas, Action send, Action abort, Action restart)
+        public void Initialize(
+            Canvas canvas,
+            Action send,
+            Action cancel,
+            Action abort,
+            Action restart)
         {
             var statusPanel = PrototypeUIFactory.CreatePanel(
                 canvas.transform,
@@ -40,10 +50,18 @@ namespace MineNow.Prototype
                 statusPanel.transform,
                 "Send Button",
                 "SEND",
-                new Vector2(0f, 14f),
-                new Vector2(220f, 58f),
+                new Vector2(-120f, 14f),
+                new Vector2(210f, 58f),
                 new Color(0.12f, 0.48f, 0.58f, 1f),
                 send);
+            _cancelButton = PrototypeUIFactory.CreateButton(
+                statusPanel.transform,
+                "Cancel Selection Button",
+                "CANCEL",
+                new Vector2(120f, 14f),
+                new Vector2(210f, 58f),
+                new Color(0.28f, 0.3f, 0.34f, 1f),
+                cancel);
             _abortButton = PrototypeUIFactory.CreateButton(
                 statusPanel.transform,
                 "Abort Button",
@@ -60,6 +78,9 @@ namespace MineNow.Prototype
                 new Vector2(220f, 58f),
                 new Color(0.22f, 0.36f, 0.25f, 1f),
                 restart);
+
+            CreateStealProgress(canvas);
+            CreateTutorialPanel(canvas);
 
             _feedback = PrototypeUIFactory.CreateText(
                 canvas.transform,
@@ -80,18 +101,119 @@ namespace MineNow.Prototype
         public void SetPhase(AttemptPhase phase, string feedback)
         {
             _sendButton.gameObject.SetActive(phase == AttemptPhase.Focus);
-            _abortButton.gameObject.SetActive(phase == AttemptPhase.Approaching);
+            _cancelButton.gameObject.SetActive(phase == AttemptPhase.Focus);
+            _abortButton.gameObject.SetActive(
+                phase == AttemptPhase.Approaching || phase == AttemptPhase.Stealing);
             _restartButton.gameObject.SetActive(phase == AttemptPhase.Resolved);
+            _stealPanel.SetActive(phase == AttemptPhase.Stealing);
 
             _instruction.text = phase switch
             {
-                AttemptPhase.Observe => "點選目標，進入 Focus Mode",
-                AttemptPhase.Focus => "觀察手機與注意力，再決定是否 Send",
-                AttemptPhase.Approaching => "持續監控。情況改變就 Abort。",
+                AttemptPhase.Observe => "Select a target to enter Focus Mode",
+                AttemptPhase.Focus => "Watch the phone and awareness, then decide whether to Send",
+                AttemptPhase.Approaching => "Keep watching. Abort if the situation changes.",
+                AttemptPhase.Stealing => "Stealing… Keep watching and Abort if needed.",
                 AttemptPhase.Resolved => string.Empty,
                 _ => string.Empty
             };
             _feedback.text = feedback;
+        }
+
+        public void SetStealProgress(float normalizedProgress)
+        {
+            if (_stealFill == null)
+            {
+                return;
+            }
+
+            var anchors = _stealFill.anchorMax;
+            anchors.x = Mathf.Clamp01(normalizedProgress);
+            _stealFill.anchorMax = anchors;
+        }
+
+        public void SetTutorialMessage(string message)
+        {
+            _tutorialPanel.SetActive(true);
+            _tutorialText.text = message;
+        }
+
+        public void HideTutorialMessage()
+        {
+            _tutorialPanel.SetActive(false);
+        }
+
+        private void CreateStealProgress(Canvas canvas)
+        {
+            _stealPanel = PrototypeUIFactory.CreatePanel(
+                canvas.transform,
+                "Steal Progress Panel",
+                new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f),
+                new Vector2(0f, 178f),
+                new Vector2(620f, 72f),
+                new Color(0.025f, 0.06f, 0.065f, 0.94f));
+
+            PrototypeUIFactory.CreateText(
+                _stealPanel.transform,
+                "Steal Label",
+                "STEALING…",
+                22,
+                TextAnchor.MiddleLeft,
+                new Vector2(0f, 1f),
+                new Vector2(0f, 1f),
+                new Vector2(0f, 1f),
+                new Vector2(22f, -10f),
+                new Vector2(160f, 30f),
+                new Color(0.9f, 0.96f, 0.94f, 1f));
+
+            var track = PrototypeUIFactory.CreatePanel(
+                _stealPanel.transform,
+                "Progress Track",
+                new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f),
+                new Vector2(0f, 13f),
+                new Vector2(576f, 22f),
+                new Color(0.02f, 0.025f, 0.03f, 1f));
+
+            var fillObject = new GameObject("Progress Fill", typeof(RectTransform), typeof(Image));
+            _stealFill = fillObject.GetComponent<RectTransform>();
+            _stealFill.SetParent(track.transform, false);
+            _stealFill.anchorMin = Vector2.zero;
+            _stealFill.anchorMax = new Vector2(0f, 1f);
+            _stealFill.pivot = new Vector2(0f, 0.5f);
+            _stealFill.offsetMin = Vector2.zero;
+            _stealFill.offsetMax = Vector2.zero;
+            fillObject.GetComponent<Image>().color = new Color(0.18f, 0.78f, 0.86f, 1f);
+            SetStealProgress(0f);
+        }
+
+        private void CreateTutorialPanel(Canvas canvas)
+        {
+            _tutorialPanel = PrototypeUIFactory.CreatePanel(
+                canvas.transform,
+                "Tutorial Dialogue",
+                new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f),
+                new Vector2(0f, -24f),
+                new Vector2(980f, 118f),
+                new Color(0.025f, 0.06f, 0.065f, 0.94f));
+            _tutorialPanel.GetComponent<Image>().raycastTarget = false;
+
+            _tutorialText = PrototypeUIFactory.CreateText(
+                _tutorialPanel.transform,
+                "Guide Text",
+                string.Empty,
+                27,
+                TextAnchor.MiddleCenter,
+                Vector2.zero,
+                Vector2.one,
+                new Vector2(0.5f, 0.5f),
+                Vector2.zero,
+                Vector2.zero,
+                new Color(1f, 0.96f, 0.77f, 1f));
+            _tutorialText.rectTransform.offsetMin = new Vector2(28f, 12f);
+            _tutorialText.rectTransform.offsetMax = new Vector2(-28f, -12f);
+            _tutorialPanel.SetActive(false);
         }
     }
 }
