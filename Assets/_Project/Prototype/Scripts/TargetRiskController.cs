@@ -117,7 +117,7 @@ namespace MineNow.Prototype
             UpdateHintVisibility();
         }
 
-        public void SetPresentationSprite(Sprite sprite, Rect phoneRect)
+        public void SetPresentationSprite(Sprite sprite, Rect phoneRect, bool flipX = false)
         {
             if (_characterRenderer == null || sprite == null)
             {
@@ -125,6 +125,7 @@ namespace MineNow.Prototype
             }
 
             _characterRenderer.sprite = sprite;
+            _characterRenderer.flipX = flipX;
             if (_phoneFlashRenderer != null && phoneRect.width > 0f && phoneRect.height > 0f)
             {
                 ConfigurePhoneFlash(sprite, phoneRect);
@@ -140,6 +141,7 @@ namespace MineNow.Prototype
 
             var sprite = Snapshot.PhoneExposed ? _visibleSprite : _emptySprite;
             _characterRenderer.sprite = sprite;
+            _characterRenderer.flipX = false;
             if (_phoneFlashRenderer != null && Snapshot.PhoneExposed)
             {
                 ConfigurePhoneFlash(_visibleSprite, _basePhoneRect);

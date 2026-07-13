@@ -19,7 +19,7 @@ Normal play UI deliberately shows no criteria labels, crowd status, or success c
 
 The thief walks in cardinal directions only. Arrival is followed by a short beat, a reach sprite, and a two-second stealing action. There is no hidden grace timer: the expanding yellow shape is the reaction clock. If it reaches a full 360° at any point after Send, the thief is caught immediately; if stealing completes first, the attempt succeeds.
 
-The living-vignette slice uses lightweight sprite performance rather than a full Animator system: four ambient pedestrians follow staggered cardinal routes and pause when Focused, the friend talks/gestures/turns/walks away, Target C visibly turns from the friend toward the street during awareness recovery, and the thief alternates two walking poses. These performances are prototype-only evidence for deciding which animations deserve production art.
+The living-vignette slice uses lightweight sprite performance rather than a full Animator system: four ambient pedestrians follow staggered cardinal routes and pause when Focused, one horizontal walker uses cleaned 160×160 Start/Loop/Stop clips with automatic left/right flipping, the friend talks/gestures/turns/walks away, Target C visibly turns from the friend toward the street during awareness recovery, and the thief alternates two walking poses. These performances are prototype-only evidence for deciding which animations deserve production art.
 
 ## Exit criteria
 

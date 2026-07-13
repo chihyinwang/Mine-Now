@@ -95,10 +95,10 @@ namespace MineNow.Prototype
                 Rect.zero);
             var businessTarget = CreateTarget(
                 root.transform,
-                "Target — Businessman (Alert)",
+                "Target — Walking Boy (Alert)",
                 new Vector3(4.45f, 1.45f, 0f),
-                "Prototype/Art/npc_business",
-                "Prototype/Art/npc_business",
+                "Prototype/Art/WalkingBoyClean/Stop/walk_stop_10",
+                "Prototype/Art/WalkingBoyClean/Stop/walk_stop_10",
                 Rect.zero);
             var hijabTarget = CreateTarget(
                 root.transform,
@@ -231,12 +231,8 @@ namespace MineNow.Prototype
                 new Vector3(-0.15f, 0.15f, 0f),
                 0.4f,
                 0.31f);
-            AddAmbientWalker(
+            AddDetailedSideWalker(
                 businessTarget,
-                "Prototype/Art/ambient_pedestrian_03_business_idle_right",
-                "Prototype/Art/ambient_pedestrian_03_business_walk_right",
-                "Prototype/Art/ambient_pedestrian_03_business_idle_left",
-                "Prototype/Art/ambient_pedestrian_03_business_walk_left",
                 new Vector3(3.75f, 1.45f, 0f),
                 new Vector3(5.2f, 1.45f, 0f),
                 0.44f,
@@ -275,6 +271,49 @@ namespace MineNow.Prototype
                 pointB,
                 speed,
                 phase);
+        }
+
+        private static void AddDetailedSideWalker(
+            TargetRiskController target,
+            Vector3 pointA,
+            Vector3 pointB,
+            float speed,
+            float phase)
+        {
+            var startFrames = LoadAnimationFrames("Start", "start", 10);
+            var loopFrames = LoadAnimationFrames("Loop", "loop", 10);
+            var stopFrames = LoadAnimationFrames("Stop", "stop", 11);
+
+            var walker = target.gameObject.AddComponent<PrototypeAmbientWalker>();
+            walker.InitializePhasedSequence(
+                target,
+                startFrames,
+                loopFrames,
+                stopFrames,
+                true,
+                false,
+                pointA,
+                pointB,
+                speed,
+                phase,
+                12f);
+        }
+
+        private static Sprite[] LoadAnimationFrames(
+            string folderName,
+            string fileStem,
+            int frameCount)
+        {
+            var frames = new Sprite[frameCount];
+            for (var i = 0; i < frameCount; i++)
+            {
+                frames[i] = LoadSprite(
+                    $"Prototype/Art/WalkingBoyClean/{folderName}/walk_{fileStem}_{i:00}",
+                    80f,
+                    new Vector2(0.5f, 0f));
+            }
+
+            return frames;
         }
 
         private static TargetRiskController CreateTarget(
