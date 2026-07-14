@@ -150,28 +150,30 @@ namespace MineNow.Prototype
             var thiefObject = new GameObject("Thief");
             thiefObject.transform.SetParent(root.transform, false);
             var thief = thiefObject.AddComponent<ThiefController>();
+            var northWalk = LoadThiefWalkClip("North", 9, 9, 9);
+            var southWalk = LoadThiefWalkClip("South", 5, 13, 11);
+            var westWalk = LoadThiefWalkClip("West", 3, 13, 11);
+            var northSteal = LoadThiefStealFrames("North", ThiefController.StealFrameCount);
+            var southSteal = LoadThiefStealFrames("South", ThiefController.StealFrameCount);
+            var westSteal = LoadThiefStealFrames("West", ThiefController.StealFrameCount);
             thief.Initialize(
-                new DirectionalSpriteSet(
-                    LoadSprite("Prototype/Art/thief_idle_back", 200f, new Vector2(0.5f, 0f)),
-                    LoadSprite("Prototype/Art/thief_idle_front", 200f, new Vector2(0.5f, 0f)),
-                    LoadSprite("Prototype/Art/thief_idle", 200f, new Vector2(0.5f, 0f)),
-                    LoadSprite("Prototype/Art/thief_idle_left", 200f, new Vector2(0.5f, 0f))),
-                new DirectionalSpriteSet(
-                    LoadSprite("Prototype/Art/thief_walk_back", 200f, new Vector2(0.5f, 0f)),
-                    LoadSprite("Prototype/Art/thief_walk_front", 200f, new Vector2(0.5f, 0f)),
-                    LoadSprite("Prototype/Art/thief_walk_right", 200f, new Vector2(0.5f, 0f)),
-                    LoadSprite("Prototype/Art/thief_walk_left", 200f, new Vector2(0.5f, 0f))),
-                new DirectionalSpriteSet(
-                    LoadSprite("Prototype/Art/thief_reach_back", 200f, new Vector2(0.5f, 0f)),
-                    LoadSprite("Prototype/Art/thief_reach_front", 200f, new Vector2(0.5f, 0f)),
-                    LoadSprite("Prototype/Art/thief_reach", 200f, new Vector2(0.5f, 0f)),
-                    LoadSprite("Prototype/Art/thief_reach_left", 200f, new Vector2(0.5f, 0f))),
+                new DirectionalWalkAnimationSet(
+                    northWalk,
+                    southWalk,
+                    westWalk,
+                    westWalk),
+                new DirectionalSpriteAnimationSet(
+                    northSteal,
+                    southSteal,
+                    westSteal,
+                    westSteal),
                 ThiefPosition);
 
             var encounter = root.AddComponent<PrototypeEncounterController>();
             var tutorial = root.AddComponent<PrototypeTutorialController>();
             var canvas = PrototypeUIFactory.CreateCanvas();
             canvas.transform.SetParent(root.transform, false);
+            CreateThiefMovementPreviewHint(canvas);
 
             var hud = canvas.gameObject.AddComponent<PrototypeHUD>();
             hud.Initialize(
@@ -205,7 +207,8 @@ namespace MineNow.Prototype
             tutorial.StartTutorial();
 
             Debug.Log(
-                "[Mine Now Prototype] Tutorial ready. Press F1 for tutorial/free-play controls.");
+                "[Mine Now Prototype] Tutorial ready. Press F1 for tutorial/free-play controls; " +
+                "press F2 for the thief four-direction walk preview.");
         }
 
         private static void ConfigureAmbientWalkers(
@@ -330,6 +333,50 @@ namespace MineNow.Prototype
             }
 
             return frames;
+        }
+
+        private static ThiefWalkClip LoadThiefWalkClip(
+            string direction,
+            int startFrameCount,
+            int loopFrameCount,
+            int stopFrameCount)
+        {
+            var resourceRoot = $"Prototype/Art/Thief01Walking/{direction}";
+            return new ThiefWalkClip(
+                LoadAnimationFrames(resourceRoot, "Start", "start", startFrameCount),
+                LoadAnimationFrames(resourceRoot, "Loop", "loop", loopFrameCount),
+                LoadAnimationFrames(resourceRoot, "Stop", "stop", stopFrameCount));
+        }
+
+        private static Sprite[] LoadThiefStealFrames(string direction, int frameCount)
+        {
+            var frames = new Sprite[frameCount];
+            var directionName = direction.ToLowerInvariant();
+            for (var i = 0; i < frameCount; i++)
+            {
+                frames[i] = LoadSprite(
+                    $"Prototype/Art/Thief01Stealing/{direction}/Action/steal_{directionName}_{i:00}",
+                    80f,
+                    new Vector2(0.5f, 0f));
+            }
+
+            return frames;
+        }
+
+        private static void CreateThiefMovementPreviewHint(Canvas canvas)
+        {
+            PrototypeUIFactory.CreateText(
+                canvas.transform,
+                "Thief Movement Preview Hint",
+                "F2  小偷四方向預覽",
+                21,
+                TextAnchor.MiddleRight,
+                new Vector2(1f, 1f),
+                new Vector2(1f, 1f),
+                new Vector2(1f, 1f),
+                new Vector2(-18f, -55f),
+                new Vector2(300f, 30f),
+                new Color(1f, 0.82f, 0.38f, 0.96f));
         }
 
         private static TargetRiskController CreateTarget(

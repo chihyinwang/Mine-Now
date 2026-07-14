@@ -11,7 +11,7 @@ namespace MineNow.Prototype
         private const float DefaultScenarioChangeTime = 5.4f;
         private const float AttentionRestoreDelay = 0.5f;
         private const float ArrivalPause = 0.3f;
-        private const float StealDuration = 2f;
+        private const float StealDuration = ThiefController.StealDurationSeconds;
 
         private ThiefController _thief;
         private Transform _friend;
@@ -287,6 +287,7 @@ namespace MineNow.Prototype
         private void UpdateSteal()
         {
             _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
+            _thief.ShowStealProgress(_contactFacing, StealProgress);
             _hud.SetStealProgress(StealProgress);
             EvaluateCommittedAttempt(StealProgress >= 1f);
         }

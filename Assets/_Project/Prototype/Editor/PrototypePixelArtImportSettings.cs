@@ -9,10 +9,14 @@ namespace MineNow.Prototype.Editor
             "Assets/_Project/Prototype/Resources/Prototype/Art/PasserbyNPC01DanceWest";
         private const string WalkWestRoot =
             "Assets/_Project/Prototype/Resources/Prototype/Art/PasserbyNPC01WalkWest";
+        private const string ThiefWalkRoot =
+            "Assets/_Project/Prototype/Resources/Prototype/Art/Thief01Walking";
+        private const string ThiefStealRoot =
+            "Assets/_Project/Prototype/Resources/Prototype/Art/Thief01Stealing";
 
         private void OnPreprocessTexture()
         {
-            if (!IsPasserbyNpc01Asset(assetPath))
+            if (!IsAnimatedPixelArtAsset(assetPath))
             {
                 return;
             }
@@ -20,10 +24,10 @@ namespace MineNow.Prototype.Editor
             Configure((TextureImporter)assetImporter);
         }
 
-        [MenuItem("Mine Now/Prototype/Reimport Passerby NPC 01 Sprites")]
-        public static void ApplyPasserbyNpc01Settings()
+        [MenuItem("Mine Now/Prototype/Reimport Animated Pixel Art")]
+        public static void ApplyAnimatedPixelArtSettings()
         {
-            var roots = new[] { DanceWestRoot, WalkWestRoot };
+            var roots = new[] { DanceWestRoot, WalkWestRoot, ThiefWalkRoot, ThiefStealRoot };
             var frameCount = 0;
             foreach (var root in roots)
             {
@@ -42,12 +46,15 @@ namespace MineNow.Prototype.Editor
                 }
             }
 
-            Debug.Log($"[Mine Now Prototype] Applied pixel-art settings to {frameCount} Passerby NPC 01 frames.");
+            Debug.Log($"[Mine Now Prototype] Applied pixel-art settings to {frameCount} animated frames.");
         }
 
-        private static bool IsPasserbyNpc01Asset(string path)
+        private static bool IsAnimatedPixelArtAsset(string path)
         {
-            return path.StartsWith(DanceWestRoot) || path.StartsWith(WalkWestRoot);
+            return path.StartsWith(DanceWestRoot) ||
+                   path.StartsWith(WalkWestRoot) ||
+                   path.StartsWith(ThiefWalkRoot) ||
+                   path.StartsWith(ThiefStealRoot);
         }
 
         private static void Configure(TextureImporter importer)
