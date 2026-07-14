@@ -21,15 +21,17 @@ namespace MineNow.Prototype
         private float _currentAngle = NarrowAngle;
         private float _targetAngle = NarrowAngle;
         private Vector2 _direction = Vector2.right;
-        private float _radius = 1.05f;
+        private float _radiusX = 1.05f;
+        private float _radiusY = 0.5f;
         private bool _isVisible;
 
         public bool IsFullyAlert => _currentAngle >= 359.5f;
         public float AlertProgress => Mathf.InverseLerp(NarrowAngle, AlertAngle, _currentAngle);
 
-        public void Initialize(float radius)
+        public void Initialize(float radiusX, float radiusY)
         {
-            _radius = radius;
+            _radiusX = Mathf.Max(0.01f, radiusX);
+            _radiusY = Mathf.Max(0.01f, radiusY);
 
             var filter = gameObject.AddComponent<MeshFilter>();
             _meshRenderer = gameObject.AddComponent<MeshRenderer>();
@@ -129,7 +131,10 @@ namespace MineNow.Prototype
             {
                 var t = i / (float)segments;
                 var angle = (startAngle + (_currentAngle * t)) * Mathf.Deg2Rad;
-                var point = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * _radius;
+                var point = new Vector3(
+                    Mathf.Cos(angle) * _radiusX,
+                    Mathf.Sin(angle) * _radiusY,
+                    0f);
                 _vertices.Add(point);
             }
 

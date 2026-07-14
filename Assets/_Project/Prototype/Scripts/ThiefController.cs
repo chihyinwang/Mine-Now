@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace MineNow.Prototype
 {
@@ -114,19 +113,16 @@ namespace MineNow.Prototype
         public const int StealFrameCount = 41;
         public const float StealDurationSeconds = StealFrameCount / FramesPerSecond;
 
-        private const float PreviewSegmentDuration = 2f;
-        private const float PreviewPause = 0.18f;
-
         private DirectionalWalkAnimationSet _walkAnimations;
         private DirectionalSpriteAnimationSet _stealAnimations;
         private SpriteRenderer _renderer;
+        private Mesh _markerMesh;
+        private Material _markerMaterial;
         private Coroutine _moveRoutine;
         private Vector3 _startPosition;
         private CardinalDirection _facing = CardinalDirection.East;
-        private bool _directionPreviewEnabled;
 
         public bool IsMoving => _moveRoutine != null;
-        public bool IsDirectionPreviewEnabled => _directionPreviewEnabled;
 
         public void Initialize(
             DirectionalWalkAnimationSet walkAnimations,
@@ -142,21 +138,26 @@ namespace MineNow.Prototype
             _renderer = character.AddComponent<SpriteRenderer>();
             _renderer.sortingOrder = 31;
 
+            CreateTrackingMarker();
+
             ResetToStart();
         }
 
-        public void BeginApproach(IReadOnlyList<Vector3> route, float duration, Action onComplete)
+        public void BeginApproach(
+            IReadOnlyList<Vector3> route,
+            float worldUnitsPerSecond,
+            Action onComplete)
         {
-            DisableDirectionPreview();
             StopMovement();
-            _moveRoutine = StartCoroutine(MoveAlongCardinalRoute(route, duration, onComplete));
+            _moveRoutine = StartCoroutine(
+                MoveAlongCardinalRoute(route, worldUnitsPerSecond, onComplete));
         }
 
-        public void AbortTo(IReadOnlyList<Vector3> exitRoute, float duration)
+        public void AbortTo(IReadOnlyList<Vector3> exitRoute, float worldUnitsPerSecond)
         {
-            DisableDirectionPreview();
             StopMovement();
-            _moveRoutine = StartCoroutine(MoveAlongCardinalRoute(exitRoute, duration, null));
+            _moveRoutine = StartCoroutine(
+                MoveAlongCardinalRoute(exitRoute, worldUnitsPerSecond, null));
         }
 
         public void ShowReach(CardinalDirection direction)
@@ -189,12 +190,20 @@ namespace MineNow.Prototype
 
         public void ResetToStart()
         {
-            DisableDirectionPreview();
             StopMovement();
             transform.position = _startPosition;
             if (_renderer != null)
             {
                 ShowIdle(CardinalDirection.East);
+            }
+        }
+
+        public void HoldPosition()
+        {
+            StopMovement();
+            if (_renderer != null)
+            {
+                ShowIdle(_facing);
             }
         }
 
@@ -209,73 +218,19 @@ namespace MineNow.Prototype
             _moveRoutine = null;
         }
 
-        private void Update()
-        {
-            var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f2Key.wasPressedThisFrame)
-            {
-                ToggleDirectionPreview();
-            }
-        }
-
-        private void ToggleDirectionPreview()
-        {
-            if (_directionPreviewEnabled)
-            {
-                DisableDirectionPreview();
-                StopMovement();
-                transform.position = _startPosition;
-                ShowIdle(CardinalDirection.East);
-                return;
-            }
-
-            if (IsMoving)
-            {
-                Debug.Log("[Mine Now Prototype] Finish the current thief action before starting the F2 walk preview.");
-                return;
-            }
-
-            transform.position = _startPosition;
-            _directionPreviewEnabled = true;
-            _moveRoutine = StartCoroutine(RunDirectionPreview());
-            Debug.Log("[Mine Now Prototype] Thief four-direction walk preview started: East, North, West, South.");
-        }
-
-        private IEnumerator RunDirectionPreview()
-        {
-            var eastPoint = _startPosition + new Vector3(1.5f, 0f, 0f);
-            var northPoint = eastPoint + new Vector3(0f, 0.9f, 0f);
-            var westPoint = northPoint + new Vector3(-1.5f, 0f, 0f);
-            var southPoint = _startPosition;
-            var route = new[] { eastPoint, northPoint, westPoint, southPoint };
-
-            while (_directionPreviewEnabled)
-            {
-                for (var i = 0; i < route.Length && _directionPreviewEnabled; i++)
-                {
-                    yield return TravelCardinalRoute(
-                        new[] { route[i] },
-                        PreviewSegmentDuration);
-                    yield return new WaitForSeconds(PreviewPause);
-                }
-            }
-
-            _moveRoutine = null;
-        }
-
         private IEnumerator MoveAlongCardinalRoute(
             IReadOnlyList<Vector3> route,
-            float duration,
+            float worldUnitsPerSecond,
             Action onComplete)
         {
-            yield return TravelCardinalRoute(route, duration);
+            yield return TravelCardinalRoute(route, worldUnitsPerSecond);
             _moveRoutine = null;
             onComplete?.Invoke();
         }
 
         private IEnumerator TravelCardinalRoute(
             IReadOnlyList<Vector3> route,
-            float duration)
+            float worldUnitsPerSecond)
         {
             var points = ExpandToCardinalRoute(transform.position, route);
             if (points.Count <= 1)
@@ -283,17 +238,9 @@ namespace MineNow.Prototype
                 yield break;
             }
 
-            var totalDistance = 0f;
-            for (var i = 0; i < points.Count - 1; i++)
-            {
-                totalDistance += Vector3.Distance(points[i], points[i + 1]);
-            }
-
             var finalDirection = DirectionFromDelta(points[^1] - points[^2]);
             var finalClip = _walkAnimations.Get(finalDirection);
-            var stopDuration = FrameDuration(finalClip.Stop);
-            var movementDuration = Mathf.Max(0.1f, duration - stopDuration);
-            var speed = totalDistance / movementDuration;
+            var speed = Mathf.Max(0.01f, worldUnitsPerSecond);
 
             for (var segment = 0; segment < points.Count - 1; segment++)
             {
@@ -373,11 +320,6 @@ namespace MineNow.Prototype
             _renderer.flipX = direction == CardinalDirection.East;
         }
 
-        private void DisableDirectionPreview()
-        {
-            _directionPreviewEnabled = false;
-        }
-
         private static float FrameDuration(Sprite[] frames)
         {
             return HasFrames(frames) ? frames.Length / FramesPerSecond : 0f;
@@ -428,6 +370,51 @@ namespace MineNow.Prototype
             }
 
             return delta.y >= 0f ? CardinalDirection.North : CardinalDirection.South;
+        }
+
+        private void CreateTrackingMarker()
+        {
+            var markerObject = new GameObject("Thief Tracking Marker");
+            markerObject.transform.SetParent(transform, false);
+            var filter = markerObject.AddComponent<MeshFilter>();
+            var markerRenderer = markerObject.AddComponent<MeshRenderer>();
+            _markerMesh = new Mesh { name = "Prototype Thief Tracking Triangle" };
+            _markerMesh.vertices = new[]
+            {
+                new Vector3(-0.15f, 2.15f, 0f),
+                new Vector3(0.15f, 2.15f, 0f),
+                new Vector3(0f, 1.98f, 0f)
+            };
+            _markerMesh.triangles = new[] { 0, 1, 2 };
+            _markerMesh.RecalculateBounds();
+            filter.sharedMesh = _markerMesh;
+            _markerMaterial = new Material(FindUnlitShader())
+            {
+                name = "Prototype Thief Tracking Marker",
+                color = new Color(1f, 0.28f, 0.08f, 1f)
+            };
+            markerRenderer.sharedMaterial = _markerMaterial;
+            markerRenderer.sortingOrder = 46;
+        }
+
+        private static Shader FindUnlitShader()
+        {
+            return Shader.Find("Sprites/Default")
+                   ?? Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default")
+                   ?? Shader.Find("UI/Default");
+        }
+
+        private void OnDestroy()
+        {
+            if (_markerMesh != null)
+            {
+                Destroy(_markerMesh);
+            }
+
+            if (_markerMaterial != null)
+            {
+                Destroy(_markerMaterial);
+            }
         }
     }
 }

@@ -4,84 +4,148 @@ namespace MineNow.Prototype
 {
     public sealed class PrototypeFriendPerformer : MonoBehaviour
     {
-        private enum PerformanceMode
+        private enum PerformancePhase
         {
-            ConversationLeft,
-            ConversationRight,
-            Goodbye,
-            WalkingRight,
-            WalkingBack,
-            StandingRight,
-            StandingBack
+            Waiting,
+            StandingWest,
+            EnterStarting,
+            EnterWalking,
+            EnterStopping,
+            GreetingWest,
+            GreetingEast,
+            TalkingEast,
+            WalkingEast,
+            WalkingWest,
+            StandingEast
         }
 
+        private const float WestAnchorOffset = 16f / 80f;
+
         private SpriteRenderer _renderer;
-        private Sprite _idleLeft;
-        private Sprite _idleFront;
-        private Sprite _idleRight;
-        private Sprite _walkRight;
-        private Sprite _idleBack;
-        private Sprite _walkBack;
+        private Sprite[] _walkStartFrames;
+        private Sprite[] _walkLoopFrames;
+        private Sprite[] _walkStopFrames;
+        private Sprite[] _greetingWestFrames;
+        private Sprite[] _talkingEastFrames;
         private Transform _character;
         private Vector3 _baseLocalPosition;
-        private PerformanceMode _mode;
+        private Vector3 _entryStartPosition;
+        private Vector3 _conversationPosition;
+        private float _moveSpeed;
+        private float _framesPerSecond;
+        private float _phaseElapsed;
+        private PerformancePhase _phase;
+
+        public string PhaseLabel => _phase.ToString();
+        public bool IsGreetingHandRaised =>
+            (_phase == PerformancePhase.GreetingWest ||
+             _phase == PerformancePhase.GreetingEast) &&
+            _phaseElapsed * _framesPerSecond >= 8f;
 
         public void Initialize(
             SpriteRenderer renderer,
-            Sprite idleLeft,
-            Sprite idleFront,
-            Sprite idleRight,
-            Sprite walkRight,
-            Sprite idleBack,
-            Sprite walkBack)
+            Sprite[] walkStartFrames,
+            Sprite[] walkLoopFrames,
+            Sprite[] walkStopFrames,
+            Sprite[] greetingWestFrames,
+            Sprite[] talkingEastFrames,
+            Vector3 entryStartPosition,
+            Vector3 conversationPosition,
+            float moveSpeed,
+            float framesPerSecond)
         {
             _renderer = renderer;
-            _idleLeft = idleLeft;
-            _idleFront = idleFront;
-            _idleRight = idleRight;
-            _walkRight = walkRight;
-            _idleBack = idleBack;
-            _walkBack = walkBack;
+            _walkStartFrames = walkStartFrames;
+            _walkLoopFrames = walkLoopFrames;
+            _walkStopFrames = walkStopFrames;
+            _greetingWestFrames = greetingWestFrames;
+            _talkingEastFrames = talkingEastFrames;
             _character = renderer.transform;
             _baseLocalPosition = _character.localPosition;
-            PlayConversation(false);
+            _entryStartPosition = entryStartPosition;
+            _conversationPosition = conversationPosition;
+            _moveSpeed = Mathf.Max(0.01f, moveSpeed);
+            _framesPerSecond = Mathf.Max(1f, framesPerSecond);
+
+            FinishAtDestination();
+        }
+
+        public void PrepareForTutorial()
+        {
+            transform.position = _entryStartPosition;
+            BeginPhase(PerformancePhase.Waiting);
+        }
+
+        public void PlayTutorialEntrance()
+        {
+            if (_phase != PerformancePhase.Waiting)
+            {
+                PrepareForTutorial();
+            }
+
+            BeginPhase(PerformancePhase.EnterStarting);
+        }
+
+        public void FinishAtDestination()
+        {
+            transform.position = _conversationPosition;
+            BeginPhase(PerformancePhase.StandingEast);
+        }
+
+        public void PlayGreetingWest()
+        {
+            BeginPhase(PerformancePhase.GreetingWest);
+        }
+
+        public void PlayGreetingEast()
+        {
+            BeginPhase(PerformancePhase.GreetingEast);
         }
 
         public void PlayConversation(bool faceRight)
         {
-            _mode = faceRight
-                ? PerformanceMode.ConversationRight
-                : PerformanceMode.ConversationLeft;
+            BeginPhase(faceRight
+                ? PerformancePhase.TalkingEast
+                : PerformancePhase.StandingWest);
         }
 
-        public void ShowGoodbyeGesture()
+        public void ShowGoodbyeGesture(bool faceRight)
         {
-            _mode = PerformanceMode.Goodbye;
-            _renderer.sprite = _idleFront;
+            BeginPhase(faceRight
+                ? PerformancePhase.GreetingEast
+                : PerformancePhase.GreetingWest);
         }
 
         public void PlayWalkingRight()
         {
-            _mode = PerformanceMode.WalkingRight;
+            BeginPhase(PerformancePhase.WalkingEast);
+        }
+
+        public void PlayWalkingLeft()
+        {
+            BeginPhase(PerformancePhase.WalkingWest);
+        }
+
+        public void StandLeft()
+        {
+            BeginPhase(PerformancePhase.StandingWest);
         }
 
         public void StandRight()
         {
-            _mode = PerformanceMode.StandingRight;
-            _renderer.sprite = _idleRight;
-            _character.localPosition = _baseLocalPosition;
+            BeginPhase(PerformancePhase.StandingEast);
         }
 
         public void PlayWalkingBack()
         {
-            _mode = PerformanceMode.WalkingBack;
+            // Target 03 currently has one approved walking direction. Keep the
+            // supplied east clip during the short diagonal departure segment.
+            BeginPhase(PerformancePhase.WalkingEast);
         }
 
         public void StandBack()
         {
-            _mode = PerformanceMode.StandingBack;
-            _renderer.sprite = _idleBack;
-            _character.localPosition = _baseLocalPosition;
+            BeginPhase(PerformancePhase.StandingEast);
         }
 
         private void Update()
@@ -91,54 +155,182 @@ namespace MineNow.Prototype
                 return;
             }
 
-            switch (_mode)
+            switch (_phase)
             {
-                case PerformanceMode.ConversationLeft:
-                case PerformanceMode.ConversationRight:
-                {
-                    var faceSprite = _mode == PerformanceMode.ConversationRight
-                        ? _idleRight
-                        : _idleLeft;
-                    var gesture = Mathf.FloorToInt(Time.time * 1.4f) % 5 == 4;
-                    _renderer.sprite = gesture ? _idleFront : faceSprite;
-                    SetPixelBob(gesture ? 1f : 0f);
+                case PerformancePhase.Waiting:
+                    ShowFrame(_walkStartFrames, 0, false);
                     break;
-                }
-                case PerformanceMode.Goodbye:
-                {
-                    var waveBeat = Mathf.FloorToInt(Time.time * 8f) % 2;
-                    _renderer.sprite = waveBeat == 0 ? _idleFront : _idleRight;
-                    SetPixelBob(waveBeat);
+
+                case PerformancePhase.StandingWest:
+                    ShowFrame(_greetingWestFrames, 0, true);
                     break;
-                }
-                case PerformanceMode.WalkingRight:
-                {
-                    var step = Mathf.FloorToInt(Time.time * 7f) % 2;
-                    _renderer.sprite = step == 0 ? _idleRight : _walkRight;
-                    SetPixelBob(step);
+
+                case PerformancePhase.EnterStarting:
+                    if (MoveTowardsConversationPosition())
+                    {
+                        BeginPhase(PerformancePhase.EnterStopping);
+                    }
+                    else if (AdvanceOneShot(_walkStartFrames, false))
+                    {
+                        BeginPhase(PerformancePhase.EnterWalking);
+                    }
                     break;
-                }
-                case PerformanceMode.WalkingBack:
-                {
-                    var step = Mathf.FloorToInt(Time.time * 7f) % 2;
-                    _renderer.sprite = step == 0 ? _idleBack : _walkBack;
-                    SetPixelBob(step);
+
+                case PerformancePhase.EnterWalking:
+                    if (MoveTowardsConversationPosition())
+                    {
+                        BeginPhase(PerformancePhase.EnterStopping);
+                    }
+                    else
+                    {
+                        AdvanceLoop(_walkLoopFrames, false);
+                    }
                     break;
-                }
-                case PerformanceMode.StandingRight:
-                    _renderer.sprite = _idleRight;
-                    SetPixelBob(0f);
+
+                case PerformancePhase.EnterStopping:
+                    transform.position = _conversationPosition;
+                    if (AdvanceOneShot(_walkStopFrames, false))
+                    {
+                        BeginPhase(PerformancePhase.StandingEast);
+                    }
                     break;
-                case PerformanceMode.StandingBack:
-                    _renderer.sprite = _idleBack;
-                    SetPixelBob(0f);
+
+                case PerformancePhase.GreetingWest:
+                    if (AdvanceOneShot(_greetingWestFrames, true))
+                    {
+                        BeginPhase(PerformancePhase.StandingWest);
+                    }
+                    break;
+
+                case PerformancePhase.GreetingEast:
+                    if (AdvanceOneShot(_greetingWestFrames, false, true))
+                    {
+                        BeginPhase(PerformancePhase.TalkingEast);
+                    }
+                    break;
+
+                case PerformancePhase.TalkingEast:
+                    AdvanceLoop(_talkingEastFrames, false);
+                    break;
+
+                case PerformancePhase.WalkingEast:
+                    AdvanceLoop(_walkLoopFrames, false);
+                    break;
+
+                case PerformancePhase.WalkingWest:
+                    AdvanceLoop(_walkLoopFrames, false, true);
+                    break;
+
+                case PerformancePhase.StandingEast:
+                    ShowFrame(_talkingEastFrames, 0, false);
                     break;
             }
         }
 
-        private void SetPixelBob(float pixels)
+        private bool MoveTowardsConversationPosition()
         {
-            _character.localPosition = _baseLocalPosition + new Vector3(0f, pixels / 80f, 0f);
+            transform.position = Vector3.MoveTowards(
+                transform.position,
+                _conversationPosition,
+                _moveSpeed * Time.deltaTime);
+            return (transform.position - _conversationPosition).sqrMagnitude <= 0.0001f;
+        }
+
+        private bool AdvanceOneShot(
+            Sprite[] frames,
+            bool useWestAnchor,
+            bool flipX = false)
+        {
+            if (!HasFrames(frames))
+            {
+                return true;
+            }
+
+            _phaseElapsed += Time.deltaTime;
+            var frameIndex = Mathf.Min(
+                Mathf.FloorToInt(_phaseElapsed * _framesPerSecond),
+                frames.Length - 1);
+            ShowFrame(frames, frameIndex, useWestAnchor, flipX);
+            return _phaseElapsed >= frames.Length / _framesPerSecond;
+        }
+
+        private void AdvanceLoop(
+            Sprite[] frames,
+            bool useWestAnchor,
+            bool flipX = false)
+        {
+            if (!HasFrames(frames))
+            {
+                return;
+            }
+
+            _phaseElapsed += Time.deltaTime;
+            var frameIndex = Mathf.FloorToInt(_phaseElapsed * _framesPerSecond) % frames.Length;
+            ShowFrame(frames, frameIndex, useWestAnchor, flipX);
+        }
+
+        private void BeginPhase(PerformancePhase phase)
+        {
+            _phase = phase;
+            _phaseElapsed = 0f;
+            ShowFrame(
+                FramesForPhase(phase),
+                0,
+                UsesWestAnchor(phase),
+                phase == PerformancePhase.GreetingEast ||
+                phase == PerformancePhase.WalkingWest);
+        }
+
+        private Sprite[] FramesForPhase(PerformancePhase phase)
+        {
+            return phase switch
+            {
+                PerformancePhase.Waiting => _walkStartFrames,
+                PerformancePhase.StandingWest => _greetingWestFrames,
+                PerformancePhase.EnterStarting => _walkStartFrames,
+                PerformancePhase.EnterWalking => _walkLoopFrames,
+                PerformancePhase.EnterStopping => _walkStopFrames,
+                PerformancePhase.GreetingWest => _greetingWestFrames,
+                PerformancePhase.GreetingEast => _greetingWestFrames,
+                PerformancePhase.TalkingEast => _talkingEastFrames,
+                PerformancePhase.WalkingEast => _walkLoopFrames,
+                PerformancePhase.WalkingWest => _walkLoopFrames,
+                PerformancePhase.StandingEast => _talkingEastFrames,
+                _ => null
+            };
+        }
+
+        private static bool UsesWestAnchor(PerformancePhase phase)
+        {
+            return phase == PerformancePhase.StandingWest ||
+                   phase == PerformancePhase.GreetingWest;
+        }
+
+        private void ShowFrame(
+            Sprite[] frames,
+            int frameIndex,
+            bool useWestAnchor,
+            bool flipX = false)
+        {
+            if (!HasFrames(frames))
+            {
+                return;
+            }
+
+            frameIndex = Mathf.Clamp(frameIndex, 0, frames.Length - 1);
+            _renderer.sprite = frames[frameIndex];
+            _renderer.flipX = flipX;
+            var anchorOffset = useWestAnchor
+                ? Vector3.right * WestAnchorOffset
+                : flipX
+                    ? Vector3.left * WestAnchorOffset
+                    : Vector3.zero;
+            _character.localPosition = _baseLocalPosition + anchorOffset;
+        }
+
+        private static bool HasFrames(Sprite[] frames)
+        {
+            return frames != null && frames.Length > 0;
         }
     }
 }

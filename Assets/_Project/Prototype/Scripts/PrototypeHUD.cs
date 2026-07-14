@@ -4,6 +4,13 @@ using UnityEngine.UI;
 
 namespace MineNow.Prototype
 {
+    public enum TutorialActionHighlight
+    {
+        None,
+        Send,
+        Abort
+    }
+
     public sealed class PrototypeHUD : MonoBehaviour
     {
         private Text _instruction;
@@ -16,13 +23,17 @@ namespace MineNow.Prototype
         private RectTransform _stealFill;
         private GameObject _tutorialPanel;
         private Text _tutorialText;
+        private Button _continueButton;
+        private Button _highlightedButton;
+        private Color _highlightBaseColor;
 
         public void Initialize(
             Canvas canvas,
             Action send,
             Action cancel,
             Action abort,
-            Action restart)
+            Action restart,
+            Action continueTutorial)
         {
             var statusPanel = PrototypeUIFactory.CreatePanel(
                 canvas.transform,
@@ -80,7 +91,7 @@ namespace MineNow.Prototype
                 restart);
 
             CreateStealProgress(canvas);
-            CreateTutorialPanel(canvas);
+            CreateTutorialPanel(canvas, continueTutorial);
 
             _feedback = PrototypeUIFactory.CreateText(
                 canvas.transform,
@@ -140,6 +151,58 @@ namespace MineNow.Prototype
         public void HideTutorialMessage()
         {
             _tutorialPanel.SetActive(false);
+            SetContinueVisible(false);
+            SetActionHighlight(TutorialActionHighlight.None);
+        }
+
+        public void SetContinueVisible(bool visible)
+        {
+            if (_continueButton != null)
+            {
+                _continueButton.gameObject.SetActive(visible);
+            }
+        }
+
+        public void SetSendEnabled(bool enabled)
+        {
+            if (_sendButton != null)
+            {
+                _sendButton.interactable = enabled;
+            }
+        }
+
+        public void SetActionHighlight(TutorialActionHighlight highlight)
+        {
+            if (_highlightedButton != null)
+            {
+                _highlightedButton.image.color = _highlightBaseColor;
+            }
+
+            _highlightedButton = highlight switch
+            {
+                TutorialActionHighlight.Send => _sendButton,
+                TutorialActionHighlight.Abort => _abortButton,
+                _ => null
+            };
+
+            if (_highlightedButton != null)
+            {
+                _highlightBaseColor = _highlightedButton.image.color;
+            }
+        }
+
+        private void Update()
+        {
+            if (_highlightedButton == null)
+            {
+                return;
+            }
+
+            var pulse = (Mathf.Sin(Time.unscaledTime * 8f) + 1f) * 0.5f;
+            _highlightedButton.image.color = Color.Lerp(
+                _highlightBaseColor,
+                new Color(1f, 0.82f, 0.12f, 1f),
+                0.4f + pulse * 0.6f);
         }
 
         private void CreateStealProgress(Canvas canvas)
@@ -187,7 +250,7 @@ namespace MineNow.Prototype
             SetStealProgress(0f);
         }
 
-        private void CreateTutorialPanel(Canvas canvas)
+        private void CreateTutorialPanel(Canvas canvas, Action continueTutorial)
         {
             _tutorialPanel = PrototypeUIFactory.CreatePanel(
                 canvas.transform,
@@ -195,24 +258,57 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 1f),
                 new Vector2(0f, -24f),
-                new Vector2(980f, 118f),
+                new Vector2(1040f, 170f),
                 new Color(0.025f, 0.06f, 0.065f, 0.94f));
             _tutorialPanel.GetComponent<Image>().raycastTarget = false;
+
+            var accent = PrototypeUIFactory.CreatePanel(
+                _tutorialPanel.transform,
+                "Tutorial Accent",
+                new Vector2(0f, 0.5f),
+                new Vector2(0f, 0.5f),
+                new Vector2(0f, 0f),
+                new Vector2(7f, 146f),
+                new Color(0.18f, 0.78f, 0.86f, 1f));
+            accent.GetComponent<Image>().raycastTarget = false;
+
+            PrototypeUIFactory.CreateText(
+                _tutorialPanel.transform,
+                "Tutorial Label",
+                "TUTORIAL",
+                22,
+                TextAnchor.UpperLeft,
+                new Vector2(0f, 1f),
+                new Vector2(0f, 1f),
+                new Vector2(0f, 1f),
+                new Vector2(24f, -14f),
+                new Vector2(180f, 30f),
+                new Color(0.18f, 0.78f, 0.86f, 1f));
 
             _tutorialText = PrototypeUIFactory.CreateText(
                 _tutorialPanel.transform,
                 "Guide Text",
                 string.Empty,
                 27,
-                TextAnchor.MiddleCenter,
+                TextAnchor.MiddleLeft,
                 Vector2.zero,
                 Vector2.one,
                 new Vector2(0.5f, 0.5f),
                 Vector2.zero,
                 Vector2.zero,
                 new Color(1f, 0.96f, 0.77f, 1f));
-            _tutorialText.rectTransform.offsetMin = new Vector2(28f, 12f);
-            _tutorialText.rectTransform.offsetMax = new Vector2(-28f, -12f);
+            _tutorialText.rectTransform.offsetMin = new Vector2(28f, 14f);
+            _tutorialText.rectTransform.offsetMax = new Vector2(-245f, -48f);
+
+            _continueButton = PrototypeUIFactory.CreateButton(
+                _tutorialPanel.transform,
+                "Tutorial Continue Button",
+                "CONTINUE",
+                new Vector2(405f, 20f),
+                new Vector2(190f, 52f),
+                new Color(0.12f, 0.48f, 0.58f, 1f),
+                continueTutorial);
+            _continueButton.gameObject.SetActive(false);
             _tutorialPanel.SetActive(false);
         }
     }

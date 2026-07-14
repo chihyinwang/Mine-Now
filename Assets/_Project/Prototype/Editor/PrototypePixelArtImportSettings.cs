@@ -13,6 +13,14 @@ namespace MineNow.Prototype.Editor
             "Assets/_Project/Prototype/Resources/Prototype/Art/Thief01Walking";
         private const string ThiefStealRoot =
             "Assets/_Project/Prototype/Resources/Prototype/Art/Thief01Stealing";
+        private const string Target02Root =
+            "Assets/_Project/Prototype/Resources/Prototype/Art/Target02";
+        private const string Target03Root =
+            "Assets/_Project/Prototype/Resources/Prototype/Art/Target03";
+        private const string Target01Root =
+            "Assets/_Project/Prototype/Resources/Prototype/Art/Target01";
+        private const string StreetPerformerRoot =
+            "Assets/_Project/Prototype/Resources/Prototype/Art/StreetPerformer01";
 
         private void OnPreprocessTexture()
         {
@@ -27,7 +35,17 @@ namespace MineNow.Prototype.Editor
         [MenuItem("Mine Now/Prototype/Reimport Animated Pixel Art")]
         public static void ApplyAnimatedPixelArtSettings()
         {
-            var roots = new[] { DanceWestRoot, WalkWestRoot, ThiefWalkRoot, ThiefStealRoot };
+            var roots = new[]
+            {
+                DanceWestRoot,
+                WalkWestRoot,
+                ThiefWalkRoot,
+                ThiefStealRoot,
+                Target01Root,
+                Target02Root,
+                Target03Root,
+                StreetPerformerRoot
+            };
             var frameCount = 0;
             foreach (var root in roots)
             {
@@ -54,7 +72,11 @@ namespace MineNow.Prototype.Editor
             return path.StartsWith(DanceWestRoot) ||
                    path.StartsWith(WalkWestRoot) ||
                    path.StartsWith(ThiefWalkRoot) ||
-                   path.StartsWith(ThiefStealRoot);
+                   path.StartsWith(ThiefStealRoot) ||
+                   path.StartsWith(Target01Root) ||
+                   path.StartsWith(Target02Root) ||
+                   path.StartsWith(Target03Root) ||
+                   path.StartsWith(StreetPerformerRoot);
         }
 
         private static void Configure(TextureImporter importer)

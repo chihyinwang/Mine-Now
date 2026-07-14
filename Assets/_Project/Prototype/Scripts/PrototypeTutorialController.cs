@@ -1,23 +1,32 @@
+using System;
 using UnityEngine;
 
 namespace MineNow.Prototype
 {
     public sealed class PrototypeTutorialController : MonoBehaviour
     {
+        private const float HalfAwarenessProgress = (180f - 45f) / (360f - 45f);
+
         private enum TutorialBeat
         {
             Inactive,
             AwaitASelection,
-            ExplainA,
-            RetryA,
+            AwaitContinue,
+            RaiseAPhone,
+            LowerAPhone,
+            PrepareB,
+            PrepareBConversation,
             AwaitBSelection,
             AwaitBSend,
+            ObserveBApproach,
             ResolveB,
-            CelebrateB,
+            PrepareC,
             AwaitCSelection,
             AwaitCSend,
-            ResolveC,
-            RetryC,
+            PrepareCGoodbyePose,
+            WatchCAwareness,
+            AwaitCAbort,
+            WaitCWithdrawal,
             Complete
         }
 
@@ -26,9 +35,18 @@ namespace MineNow.Prototype
         private TargetRiskController _targetA;
         private TargetRiskController _targetB;
         private TargetRiskController _targetC;
-        private Transform _friend;
+        private PrototypeTarget01TutorialPerformer _targetAPerformer;
+        private Transform _friendB;
+        private Transform _friendC;
+        private PrototypeTarget02TutorialPerformer _targetBPerformer;
+        private PrototypeTarget02TutorialPerformer _targetCPerformer;
+        private PrototypeFriendPerformer _friendBPerformer;
+        private PrototypeFriendPerformer _friendCPerformer;
         private TutorialBeat _beat;
+        private Action _continueAction;
         private float _beatElapsed;
+        private bool _friendBGreetingStarted;
+        private bool _friendCGreetingStarted;
 
         public bool IsActive => _beat != TutorialBeat.Inactive;
         public string BeatLabel => _beat.ToString();
@@ -37,29 +55,47 @@ namespace MineNow.Prototype
             PrototypeEncounterController encounter,
             PrototypeHUD hud,
             TargetRiskController targetA,
+            PrototypeTarget01TutorialPerformer targetAPerformer,
             TargetRiskController targetB,
             TargetRiskController targetC,
-            Transform friend)
+            Transform friendB,
+            PrototypeTarget02TutorialPerformer targetBPerformer,
+            PrototypeFriendPerformer friendBPerformer,
+            Transform friendC,
+            PrototypeTarget02TutorialPerformer targetCPerformer,
+            PrototypeFriendPerformer friendCPerformer)
         {
             _encounter = encounter;
             _hud = hud;
             _targetA = targetA;
+            _targetAPerformer = targetAPerformer;
             _targetB = targetB;
             _targetC = targetC;
-            _friend = friend;
+            _friendB = friendB;
+            _friendC = friendC;
+            _targetBPerformer = targetBPerformer;
+            _targetCPerformer = targetCPerformer;
+            _friendBPerformer = friendBPerformer;
+            _friendCPerformer = friendCPerformer;
         }
 
         public void StartTutorial()
         {
-            ClearMarkers();
-            _beat = TutorialBeat.AwaitASelection;
-            _beatElapsed = 0f;
-            _encounter.Restart(PrototypeScenario.Stable);
-            _encounter.SetSelectionRestriction(_targetA);
-            _targetA.SetRiskState(true, false, Vector2.left, true);
-            _targetA.SetTutorialMarked(true);
-            _hud.SetTutorialMessage(
-                "Start with the person in the red coat. Click them to enter Focus Mode.");
+            StartTutorial(true);
+        }
+
+        public void ContinueTutorial()
+        {
+            if (_beat != TutorialBeat.AwaitContinue)
+            {
+                return;
+            }
+
+            _hud.SetContinueVisible(false);
+            Time.timeScale = 1f;
+            var continuation = _continueAction;
+            _continueAction = null;
+            continuation?.Invoke();
         }
 
         public void PlayScenario(PrototypeScenario scenario)
@@ -82,11 +118,55 @@ namespace MineNow.Prototype
 
         public void StopTutorial()
         {
+            Time.timeScale = 1f;
             _beat = TutorialBeat.Inactive;
             _beatElapsed = 0f;
+            _continueAction = null;
             ClearMarkers();
             _encounter.SetSelectionRestriction(null);
             _hud.HideTutorialMessage();
+            _hud.SetActionHighlight(TutorialActionHighlight.None);
+            _hud.SetSendEnabled(true);
+            _targetB.gameObject.SetActive(true);
+            _targetBPerformer?.FinishAtDestination();
+            _friendB.gameObject.SetActive(true);
+            _friendBPerformer?.FinishAtDestination();
+            _targetC.gameObject.SetActive(true);
+            _targetCPerformer?.FinishAtDestination();
+            _friendC.gameObject.SetActive(true);
+            _friendCPerformer?.FinishAtDestination();
+        }
+
+        private void StartTutorial(bool resetThief)
+        {
+            Time.timeScale = 1f;
+            _continueAction = null;
+            _hud.SetContinueVisible(false);
+            _hud.SetActionHighlight(TutorialActionHighlight.None);
+            _hud.SetSendEnabled(false);
+            ClearMarkers();
+
+            _encounter.SetAttentionSource(_friendB, _friendBPerformer);
+            _encounter.SetFriendConversationFacing(true);
+            _encounter.Restart(PrototypeScenario.Stable, resetThief);
+            _encounter.SetSelectionRestriction(_targetA);
+            _targetAPerformer.ShowPhoneDownAlert();
+
+            _targetBPerformer?.PrepareForTutorial();
+            _friendBPerformer?.PrepareForTutorial();
+            _targetB.gameObject.SetActive(false);
+            _friendB.gameObject.SetActive(false);
+
+            _targetCPerformer?.PrepareForTutorial();
+            _friendCPerformer?.PrepareForTutorial();
+            _targetC.gameObject.SetActive(false);
+            _friendC.gameObject.SetActive(false);
+
+            _friendBGreetingStarted = false;
+            _friendCGreetingStarted = false;
+            ChangeBeat(
+                TutorialBeat.AwaitASelection,
+                "Start with the person in the red jacket. Click them.");
         }
 
         private void Update()
@@ -102,70 +182,109 @@ namespace MineNow.Prototype
                 case TutorialBeat.AwaitASelection:
                     if (IsFocused(_targetA))
                     {
-                        ChangeBeat(
-                            TutorialBeat.ExplainA,
-                            "The phone is exposed, but the full yellow circle means they are alert. " +
-                            "Exposure alone is not enough.");
+                        PauseForContinue(
+                            "The full yellow area means they are watching everything around them. " +
+                            "They are alert, so they are a poor target.",
+                            BeginARaise);
                     }
                     break;
 
-                case TutorialBeat.ExplainA:
-                    if (_encounter.LastResolution == AttemptResolution.Caught)
+                case TutorialBeat.RaiseAPhone:
+                    if (_targetAPerformer.IsWatchingPhone && _targetA.AlertProgress <= 0.01f)
                     {
-                        ChangeBeat(
-                            TutorialBeat.RetryA,
-                            "Full awareness catches the thief immediately. " +
-                            "This target is not safe to Send. Look again.");
+                        PauseForContinue(
+                            "The yellow area has narrowed because the phone is holding their " +
+                            "attention. They are distracted, so this is a chance to steal.",
+                            BeginALower);
                     }
-                    else if (_encounter.CurrentPhase == AttemptPhase.Focus && _beatElapsed >= 4f)
+                    break;
+
+                case TutorialBeat.LowerAPhone:
+                    if (_targetAPerformer.IsPhoneDown && _targetA.IsFullyAlert)
+                    {
+                        PauseForContinue(
+                            "They put the phone away and started watching their surroundings again. " +
+                            "Do not steal from them now.",
+                            BeginBEntrance);
+                    }
+                    break;
+
+                case TutorialBeat.PrepareB:
+                    if (!_friendBGreetingStarted &&
+                        (_targetBPerformer == null || _targetBPerformer.IsGreeting))
+                    {
+                        _friendBPerformer?.PlayGreetingEast();
+                        _friendBGreetingStarted = true;
+                        PauseForContinue(
+                            "Watch closely. These two have just greeted each other. Once they start " +
+                            "talking, their attention will be elsewhere.",
+                            () => ChangeBeat(
+                                TutorialBeat.PrepareBConversation,
+                                "Watch them settle into the conversation."));
+                    }
+                    break;
+
+                case TutorialBeat.PrepareBConversation:
+                    if (_targetBPerformer == null || _targetBPerformer.IsTalking)
                     {
                         SetupB();
-                    }
-                    break;
-
-                case TutorialBeat.RetryA:
-                    if (_beatElapsed >= 2.2f)
-                    {
-                        StartTutorial();
                     }
                     break;
 
                 case TutorialBeat.AwaitBSelection:
                     if (IsFocused(_targetB))
                     {
+                        _hud.SetActionHighlight(TutorialActionHighlight.Send);
                         ChangeBeat(
                             TutorialBeat.AwaitBSend,
-                            "The 45° cone means their attention is narrowed. " +
-                            "The phone is exposed too. Now press Send.");
+                            "This is the moment. Their yellow area is narrow, so press Send.");
                     }
                     break;
 
                 case TutorialBeat.AwaitBSend:
-                    if (_encounter.CurrentPhase == AttemptPhase.Approaching ||
-                        _encounter.CurrentPhase == AttemptPhase.Stealing)
+                    if (IsAttemptInProgress())
                     {
-                        _beat = TutorialBeat.ResolveB;
-                        _beatElapsed = 0f;
-                        _hud.SetTutorialMessage(
-                            "Keep watching the yellow awareness area after you Send.");
+                        _hud.SetActionHighlight(TutorialActionHighlight.None);
+                        ChangeBeat(
+                            TutorialBeat.ObserveBApproach,
+                            "Keep watching the target while the thief approaches.");
+                    }
+                    break;
+
+                case TutorialBeat.ObserveBApproach:
+                    if (_beatElapsed >= 0.45f)
+                    {
+                        PauseForContinue(
+                            "Keep checking that the target stays distracted. If they become alert " +
+                            "again, press Abort immediately.",
+                            () => ChangeBeat(
+                                TutorialBeat.ResolveB,
+                                "The target is still distracted. Let the attempt finish."));
                     }
                     break;
 
                 case TutorialBeat.ResolveB:
                     if (_encounter.LastResolution == AttemptResolution.Success)
                     {
-                        ChangeBeat(
-                            TutorialBeat.CelebrateB,
-                            "Good call. The steal finished before their awareness returned.");
+                        PauseForContinue(
+                            "Success. The phone is gone, and the thief is ready to move on.",
+                            BeginCEntrance);
                     }
-                    else if (_encounter.CurrentPhase == AttemptPhase.Resolved && _beatElapsed >= 1.5f)
+                    else if (_encounter.CurrentPhase == AttemptPhase.Resolved)
                     {
                         SetupB();
                     }
                     break;
 
-                case TutorialBeat.CelebrateB:
-                    if (_beatElapsed >= 1.5f)
+                case TutorialBeat.PrepareC:
+                    if (!_friendCGreetingStarted &&
+                        (_targetCPerformer == null || _targetCPerformer.IsGreeting))
+                    {
+                        _friendCPerformer?.PlayGreetingEast();
+                        _friendCGreetingStarted = true;
+                    }
+
+                    if (_targetCPerformer == null || _targetCPerformer.IsTalking)
                     {
                         SetupC();
                     }
@@ -174,117 +293,207 @@ namespace MineNow.Prototype
                 case TutorialBeat.AwaitCSelection:
                     if (IsFocused(_targetC))
                     {
+                        _hud.SetActionHighlight(TutorialActionHighlight.Send);
                         ChangeBeat(
                             TutorialBeat.AwaitCSend,
-                            "The phone is sticking out of the backpack, and their attention is on " +
-                            "their friend. Send, then keep watching.");
+                            "They still look distracted. Press Send, then keep watching them.");
                     }
                     break;
 
                 case TutorialBeat.AwaitCSend:
-                    if (_encounter.CurrentPhase == AttemptPhase.Approaching ||
-                        _encounter.CurrentPhase == AttemptPhase.Stealing)
+                    if (IsAttemptInProgress())
                     {
-                        _beat = TutorialBeat.ResolveC;
-                        _beatElapsed = 0f;
-                        _hud.SetTutorialMessage(
-                            "Keep watching the friend and the yellow awareness area after you Send. " +
-                            "The situation can still change.");
+                        _hud.SetActionHighlight(TutorialActionHighlight.None);
+                        _targetCPerformer?.PlayGreeting();
+                        _friendCPerformer?.PlayGreetingEast();
+                        ChangeBeat(
+                            TutorialBeat.PrepareCGoodbyePose,
+                            "Watch their goodbye carefully.");
                     }
                     break;
 
-                case TutorialBeat.ResolveC:
-                    if (_encounter.ActiveTarget != null &&
-                        !_encounter.ActiveTarget.Snapshot.AttentionNarrowed &&
-                        _encounter.CurrentPhase != AttemptPhase.Resolved)
+                case TutorialBeat.PrepareCGoodbyePose:
+                    if ((_targetCPerformer == null ||
+                         _targetCPerformer.IsGreetingHandRaised) &&
+                        (_friendCPerformer == null ||
+                         _friendCPerformer.IsGreetingHandRaised))
                     {
-                        _hud.SetTutorialMessage(
-                            "The friend is leaving. The yellow cone is expanding; at 360°, " +
-                            "the thief is caught immediately.");
-                    }
-                    HandleCResolution();
-                    break;
-
-                case TutorialBeat.RetryC:
-                    if (_beatElapsed >= 2.2f)
-                    {
-                        SetupC();
+                        PauseForContinue(
+                            "They are saying goodbye. They are about to watch their surroundings " +
+                            "again, so keep an eye on the yellow area.",
+                            BeginCAttentionReturn);
                     }
                     break;
 
+                case TutorialBeat.WatchCAwareness:
+                    if (_encounter.LastResolution == AttemptResolution.Aborted)
+                    {
+                        BeginWithdrawalMessage();
+                    }
+                    else if (_targetC.AlertProgress >= HalfAwarenessProgress)
+                    {
+                        PauseForAbort();
+                    }
+                    break;
+
+                case TutorialBeat.AwaitCAbort:
+                    if (_encounter.LastResolution == AttemptResolution.Aborted)
+                    {
+                        BeginWithdrawalMessage();
+                    }
+                    break;
+
+                case TutorialBeat.WaitCWithdrawal:
+                    if (!_encounter.IsThiefMoving)
+                    {
+                        ChangeBeat(
+                            TutorialBeat.Complete,
+                            "Now you know how to spot a good target and when to back out. " +
+                            "You are ready to begin.");
+                    }
+                    break;
+
+                case TutorialBeat.AwaitContinue:
                 case TutorialBeat.Complete:
-                    if (_beatElapsed >= 4f)
-                    {
-                        StopTutorial();
-                        _encounter.Restart(PrototypeScenario.Stable);
-                    }
+                case TutorialBeat.Inactive:
                     break;
             }
+        }
+
+        private void BeginARaise()
+        {
+            _targetAPerformer.RaisePhone();
+            ChangeBeat(
+                TutorialBeat.RaiseAPhone,
+                "Watch what changes when they pick up the phone.");
+        }
+
+        private void BeginALower()
+        {
+            _targetAPerformer.LowerPhone();
+            ChangeBeat(
+                TutorialBeat.LowerAPhone,
+                "Now watch what happens when they put the phone away.");
+        }
+
+        private void BeginBEntrance()
+        {
+            _targetAPerformer.StartAutomaticRoutine();
+            _hud.SetSendEnabled(true);
+            _encounter.UnselectTarget();
+            _encounter.SetSelectionRestriction(null);
+            _targetB.gameObject.SetActive(true);
+            _friendB.gameObject.SetActive(true);
+            _targetBPerformer?.PrepareForTutorial();
+            _friendBPerformer?.PrepareForTutorial();
+            _targetBPerformer?.PlayTutorialEntrance();
+            _friendBPerformer?.PlayTutorialEntrance();
+            _friendBGreetingStarted = false;
+            ChangeBeat(
+                TutorialBeat.PrepareB,
+                "Two people are approaching each other nearby.");
         }
 
         private void SetupB()
         {
-            ClearMarkers();
+            _friendBPerformer?.FinishAtDestination();
+            _encounter.SetAttentionSource(_friendB, _friendBPerformer);
+            _encounter.SetFriendConversationFacing(true);
+            _encounter.Restart(PrototypeScenario.Stable, false);
             _encounter.SetSelectionRestriction(_targetB);
-            _encounter.Restart(PrototypeScenario.Stable);
-            _encounter.SetFriendConversationFacing(false);
-            var direction = (Vector2)(_friend.position - _targetB.transform.position);
+            var direction = (Vector2)(_friendB.position - _targetB.transform.position);
             _targetB.SetRiskState(true, true, direction, true);
-            _targetB.SetTutorialMarked(true);
+            PauseForContinue(
+                "They have started talking. Click the person carrying the phone to check whether " +
+                "they are really distracted.",
+                () => ChangeBeat(
+                    TutorialBeat.AwaitBSelection,
+                    "Click the person carrying the phone."));
+        }
+
+        private void BeginCEntrance()
+        {
+            _targetC.gameObject.SetActive(true);
+            _friendC.gameObject.SetActive(true);
+            _targetCPerformer?.PrepareForTutorial();
+            _friendCPerformer?.PrepareForTutorial();
+            _targetCPerformer?.PlayTutorialEntrance();
+            _friendCPerformer?.PlayTutorialEntrance();
+            _friendCGreetingStarted = false;
             ChangeBeat(
-                TutorialBeat.AwaitBSelection,
-                "The music has started. Who has an exposed phone and narrowed attention?");
+                TutorialBeat.PrepareC,
+                "Another pair is meeting below. Watch how this conversation develops.");
         }
 
         private void SetupC()
         {
-            ClearMarkers();
-            _encounter.SetSelectionRestriction(_targetC);
-            _encounter.Restart(PrototypeScenario.AttentionReturns);
+            _friendCPerformer?.FinishAtDestination();
+            _encounter.SetAttentionSource(_friendC, _friendCPerformer);
             _encounter.SetFriendConversationFacing(true);
-            _encounter.SetScenarioEventTime(4f);
-            var direction = (Vector2)(_friend.position - _targetC.transform.position);
+            _encounter.Restart(PrototypeScenario.AttentionReturns, false);
+            _targetB.SetPhoneExposed(false);
+            _encounter.SetScenarioEventTime(float.PositiveInfinity);
+            _encounter.SetSelectionRestriction(_targetC);
+            var direction = (Vector2)(_friendC.position - _targetC.transform.position);
             _targetC.SetRiskState(true, true, direction, true);
-            _targetC.SetTutorialMarked(true);
-            ChangeBeat(
-                TutorialBeat.AwaitCSelection,
-                "Find one yourself. Look at the person with a backpack on the other side " +
-                "of the friend.");
+            PauseForContinue(
+                "Look at the next target. They are chatting too, but watch for any sign that their " +
+                "attention is returning.",
+                () => ChangeBeat(
+                    TutorialBeat.AwaitCSelection,
+                    "Click the person carrying the phone."));
         }
 
-        private void HandleCResolution()
+        private void PauseForContinue(string message, Action continuation)
         {
-            if (_encounter.LastResolution == AttemptResolution.Aborted)
-            {
-                ClearMarkers();
-                _encounter.SetSelectionRestriction(null);
-                ChangeBeat(
-                    TutorialBeat.Complete,
-                    "Good abort. The full 45°–360° expansion is your reaction window. " +
-                    "Tutorial complete.");
-            }
-            else if (_encounter.LastResolution == AttemptResolution.Caught)
-            {
-                ChangeBeat(
-                    TutorialBeat.RetryC,
-                    "The yellow area reached 360°, so the thief was caught immediately. " +
-                    "Abort earlier next time.");
-            }
-            else if (_encounter.LastResolution == AttemptResolution.Success)
-            {
-                ClearMarkers();
-                _encounter.SetSelectionRestriction(null);
-                ChangeBeat(
-                    TutorialBeat.Complete,
-                    "You won the gamble: the steal finished first. If awareness reaches 360° " +
-                    "first, the outcome reverses. Tutorial complete.");
-            }
+            _beat = TutorialBeat.AwaitContinue;
+            _beatElapsed = 0f;
+            _continueAction = continuation;
+            _hud.SetTutorialMessage(message);
+            _hud.SetContinueVisible(true);
+            Time.timeScale = 0f;
+        }
+
+        private void BeginCAttentionReturn()
+        {
+            _encounter.BeginAttentionReturnAfterGoodbye();
+            ChangeBeat(
+                TutorialBeat.WatchCAwareness,
+                "Watch the yellow area as their attention returns.");
+        }
+
+        private void PauseForAbort()
+        {
+            _beat = TutorialBeat.AwaitCAbort;
+            _beatElapsed = 0f;
+            _continueAction = null;
+            _hud.SetContinueVisible(false);
+            _hud.SetTutorialMessage(
+                "Abort now. Their yellow area is already halfway open, and they are about to be " +
+                "fully alert.");
+            _hud.SetActionHighlight(TutorialActionHighlight.Abort);
+            Time.timeScale = 0f;
+        }
+
+        private void BeginWithdrawalMessage()
+        {
+            Time.timeScale = 1f;
+            _hud.SetActionHighlight(TutorialActionHighlight.None);
+            ChangeBeat(
+                TutorialBeat.WaitCWithdrawal,
+                "Good abort. The thief is pulling back to safety.");
         }
 
         private bool IsFocused(TargetRiskController target)
         {
             return _encounter.CurrentPhase == AttemptPhase.Focus &&
                    _encounter.SelectedTarget == target;
+        }
+
+        private bool IsAttemptInProgress()
+        {
+            return _encounter.CurrentPhase == AttemptPhase.Approaching ||
+                   _encounter.CurrentPhase == AttemptPhase.Stealing;
         }
 
         private void ChangeBeat(TutorialBeat beat, string message)
@@ -299,6 +508,14 @@ namespace MineNow.Prototype
             _targetA?.SetTutorialMarked(false);
             _targetB?.SetTutorialMarked(false);
             _targetC?.SetTutorialMarked(false);
+        }
+
+        private void OnDisable()
+        {
+            if (Time.timeScale == 0f)
+            {
+                Time.timeScale = 1f;
+            }
         }
     }
 }

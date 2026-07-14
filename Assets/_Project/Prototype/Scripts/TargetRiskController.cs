@@ -9,8 +9,10 @@ namespace MineNow.Prototype
         private Sprite _emptySprite;
         private SpriteRenderer _characterRenderer;
         private SpriteRenderer _phoneFlashRenderer;
+        private SpriteRenderer _phonePropRenderer;
         private AwarenessIndicator _awarenessIndicator;
-        private LineRenderer _selectionRing;
+        private MeshRenderer _selectionMarker;
+        private Mesh _selectionMesh;
         private Material _selectionMaterial;
         private Sprite _phoneSprite;
         private Rect _basePhoneRect;
@@ -54,7 +56,7 @@ namespace MineNow.Prototype
             collider.size = new Vector2(0.78f, 1.45f);
             collider.offset = new Vector2(0f, 0.72f);
 
-            CreateSelectionRing();
+            CreateSelectionMarker();
             if (phoneRect.width > 0f && phoneRect.height > 0f)
             {
                 CreatePhoneFlash(phoneRect);
@@ -62,9 +64,11 @@ namespace MineNow.Prototype
 
             var awareness = new GameObject("Awareness Indicator");
             awareness.transform.SetParent(transform, false);
-            awareness.transform.localPosition = Vector3.zero;
+            // The approved 160 px frames have about 20 px of transparent space
+            // below the shoes. Lift the area so its origin intersects the sole.
+            awareness.transform.localPosition = new Vector3(0f, 0.25f, 0f);
             _awarenessIndicator = awareness.AddComponent<AwarenessIndicator>();
-            _awarenessIndicator.Initialize(1.08f);
+            _awarenessIndicator.Initialize(0.92f, 0.48f);
 
             SetRiskState(true, true, Vector2.right, true);
             SetHintsVisible(false);
@@ -80,6 +84,25 @@ namespace MineNow.Prototype
             _attentionMiddlePhoneRect = middlePhoneRect;
             _attentionAlertSprite = alertSprite;
             _attentionAlertPhoneRect = alertPhoneRect;
+        }
+
+        public void ConfigurePhoneOverlay(Sprite phoneSprite, Vector3 localPosition)
+        {
+            if (_characterRenderer == null || phoneSprite == null)
+            {
+                return;
+            }
+
+            var phone = new GameObject("Phone In Tote");
+            phone.transform.SetParent(_characterRenderer.transform, false);
+            phone.transform.localPosition = localPosition;
+            _phonePropRenderer = phone.AddComponent<SpriteRenderer>();
+            _phonePropRenderer.sprite = phoneSprite;
+
+            // The supplied overlay is already cropped to the visible upper half
+            // of the phone, so draw it directly over the tote opening.
+            _phonePropRenderer.sortingOrder = _characterRenderer.sortingOrder + 1;
+            UpdateHintVisibility();
         }
 
         public void SetRiskState(
@@ -102,6 +125,15 @@ namespace MineNow.Prototype
                 _attentionPoseRoutine = StartCoroutine(PlayAttentionReturnPoses());
             }
 
+            UpdateHintVisibility();
+        }
+
+        public void SetPhoneExposed(bool phoneExposed)
+        {
+            Snapshot = new RiskSnapshot(
+                phoneExposed,
+                Snapshot.AttentionNarrowed,
+                Snapshot.AttentionDirection);
             UpdateHintVisibility();
         }
 
@@ -158,23 +190,34 @@ namespace MineNow.Prototype
                     _characterBaseLocalPosition + new Vector3(0f, pixelBob, 0f);
             }
 
-            if (_phoneFlashRenderer == null || !_phoneFlashRenderer.enabled)
+            if ((_phoneFlashRenderer == null || !_phoneFlashRenderer.enabled) &&
+                (_phonePropRenderer == null || !_phonePropRenderer.enabled))
             {
                 return;
             }
 
             var pulse = (Mathf.Sin(Time.unscaledTime * 8f) + 1f) * 0.5f;
-            _phoneFlashRenderer.color = Color.Lerp(
-                new Color(1f, 0.28f, 0.62f, 0.3f),
-                new Color(1f, 0.08f, 0.5f, 1f),
-                pulse);
+            if (_phoneFlashRenderer != null && _phoneFlashRenderer.enabled)
+            {
+                _phoneFlashRenderer.color = Color.Lerp(
+                    new Color(1f, 0.28f, 0.62f, 0.3f),
+                    new Color(1f, 0.08f, 0.5f, 1f),
+                    pulse);
+            }
+
+            if (_phonePropRenderer != null && _phonePropRenderer.enabled)
+            {
+                _phonePropRenderer.color = _hintsVisible
+                    ? Color.Lerp(Color.white, new Color(1f, 0.35f, 0.72f, 1f), pulse * 0.65f)
+                    : Color.white;
+            }
         }
 
         private void UpdateHintVisibility()
         {
-            if (_selectionRing != null)
+            if (_selectionMarker != null)
             {
-                _selectionRing.enabled = _hintsVisible || _tutorialMarked;
+                _selectionMarker.enabled = _hintsVisible || _tutorialMarked;
             }
 
             if (_awarenessIndicator != null)
@@ -186,38 +229,43 @@ namespace MineNow.Prototype
             {
                 _phoneFlashRenderer.enabled = _hintsVisible && Snapshot.PhoneExposed;
             }
+
+            if (_phonePropRenderer != null)
+            {
+                _phonePropRenderer.enabled = Snapshot.PhoneExposed;
+                if (!_hintsVisible)
+                {
+                    _phonePropRenderer.color = Color.white;
+                }
+            }
         }
 
-        private void CreateSelectionRing()
+        private void CreateSelectionMarker()
         {
-            var ringObject = new GameObject("Selection Ring");
-            ringObject.transform.SetParent(transform, false);
-            ringObject.transform.localPosition = Vector3.zero;
+            var markerObject = new GameObject("Selection Marker");
+            markerObject.transform.SetParent(transform, false);
+            markerObject.transform.localPosition = Vector3.zero;
 
-            _selectionRing = ringObject.AddComponent<LineRenderer>();
-            _selectionRing.useWorldSpace = false;
-            _selectionRing.loop = true;
-            _selectionRing.positionCount = 48;
-            _selectionRing.widthMultiplier = 0.04f;
-            _selectionRing.numCornerVertices = 2;
+            var filter = markerObject.AddComponent<MeshFilter>();
+            _selectionMarker = markerObject.AddComponent<MeshRenderer>();
+            _selectionMesh = new Mesh { name = "Prototype Target Selection Triangle" };
+            _selectionMesh.vertices = new[]
+            {
+                new Vector3(-0.15f, 2.15f, 0f),
+                new Vector3(0.15f, 2.15f, 0f),
+                new Vector3(0f, 1.98f, 0f)
+            };
+            _selectionMesh.triangles = new[] { 0, 1, 2 };
+            _selectionMesh.RecalculateBounds();
+            filter.sharedMesh = _selectionMesh;
             _selectionMaterial = new Material(FindUnlitShader())
             {
-                name = "Prototype Selection Ring",
+                name = "Prototype Target Selection Marker",
                 color = new Color(0.25f, 0.9f, 1f, 0.95f)
             };
-            _selectionRing.sharedMaterial = _selectionMaterial;
-            _selectionRing.startColor = _selectionMaterial.color;
-            _selectionRing.endColor = _selectionMaterial.color;
-            _selectionRing.sortingOrder = 12;
-
-            var points = new Vector3[48];
-            for (var i = 0; i < points.Length; i++)
-            {
-                var angle = i / (float)points.Length * Mathf.PI * 2f;
-                points[i] = new Vector3(Mathf.Cos(angle) * 0.4f, Mathf.Sin(angle) * 0.13f, 0f);
-            }
-
-            _selectionRing.SetPositions(points);
+            _selectionMarker.sharedMaterial = _selectionMaterial;
+            _selectionMarker.sortingOrder = 45;
+            _selectionMarker.enabled = false;
         }
 
         private void CreatePhoneFlash(Rect phoneRect)
@@ -262,7 +310,7 @@ namespace MineNow.Prototype
         private IEnumerator PlayAttentionReturnPoses()
         {
             // The body turns before the UI reaches 360°, so the player can read
-            // attention returning from the character rather than only the circle.
+            // attention returning from the character rather than only the area.
             yield return new WaitForSeconds(0.35f);
             SetPresentationSprite(_attentionMiddleSprite, _attentionMiddlePhoneRect);
             yield return new WaitForSeconds(0.85f);
@@ -294,6 +342,11 @@ namespace MineNow.Prototype
             if (_selectionMaterial != null)
             {
                 Destroy(_selectionMaterial);
+            }
+
+            if (_selectionMesh != null)
+            {
+                Destroy(_selectionMesh);
             }
 
             if (_phoneSprite != null)

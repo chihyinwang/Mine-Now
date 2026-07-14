@@ -7,11 +7,16 @@ namespace MineNow.Prototype
     {
         private const string PrototypeSceneName = "CoreLoopPrototype";
 
-        private static readonly Vector3 TargetPosition = new(2.15f, -0.55f, 0f);
-        private static readonly Vector3 FriendPosition = new(3.45f, -0.48f, 0f);
+        private static readonly Vector3 TargetAPosition = new(-3.2f, 1.25f, 0f);
+        private static readonly Vector3 FriendBPosition = new(2.15f, 0.12f, 0f);
+        private static readonly Vector3 TargetBPosition = new(3.45f, 0.05f, 0f);
+        private static readonly Vector3 FriendCPosition = new(2.15f, -2.35f, 0f);
+        private static readonly Vector3 TargetCPosition = new(3.45f, -2.42f, 0f);
         private static readonly Vector3 ThiefPosition = new(-1.25f, -2.85f, 0f);
         private static readonly Vector3 DancingPasserbyStartPosition = new(-3.9f, 0.3f, 0f);
         private static readonly Vector3 DancingPasserbyPosition = new(-5.5f, 0.3f, 0f);
+        private static readonly Vector3 StreetPerformerEntryPosition = new(-0.75f, 1.85f, 0f);
+        private static readonly Vector3 StreetPerformerPosition = new(-0.75f, -0.55f, 0f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void BuildPrototype()
@@ -36,100 +41,96 @@ namespace MineNow.Prototype
 
             var root = new GameObject("[PROTOTYPE] Core Loop");
             CreateBackground(root.transform);
-            CreateDancingPasserby(root.transform);
+            var thief = CreateThief(root.transform);
 
-            var targetObject = new GameObject("Target — Tote Phone");
-            targetObject.transform.SetParent(root.transform, false);
-            targetObject.transform.position = TargetPosition;
-            var target = targetObject.AddComponent<TargetRiskController>();
-            target.Initialize(
-                LoadSprite("Prototype/Art/target_tote_visible", 80f, new Vector2(0.5f, 0f)),
-                LoadSprite("Prototype/Art/target_tote_empty", 80f, new Vector2(0.5f, 0f)));
+            var targetAIdle = LoadSprite(
+                "Prototype/Art/Target01/PhoneUseSouth/Loop/phone_loop_00",
+                80f,
+                new Vector2(0.5f, 0f));
+            var targetAObject = new GameObject("Target A — Target01 Phone User (Alert)");
+            targetAObject.transform.SetParent(root.transform, false);
+            targetAObject.transform.position = TargetAPosition;
+            var targetA = targetAObject.AddComponent<TargetRiskController>();
+            var targetAPhoneDown = LoadSprite(
+                "Prototype/Art/Target01/PhoneUseSouth/Stop/phone_stop_20",
+                80f,
+                new Vector2(0.5f, 0f));
+            targetA.Initialize(targetAIdle, targetAPhoneDown, Rect.zero);
+            var targetAPerformer = targetAObject.AddComponent<PrototypeTarget01TutorialPerformer>();
+            targetAPerformer.Initialize(
+                targetA,
+                LoadIndexedFrames("Prototype/Art/Target01/PhoneUseSouth", "Start", "phone_start", 19),
+                LoadIndexedFrames("Prototype/Art/Target01/PhoneUseSouth", "Loop", "phone_loop", 6),
+                LoadIndexedFrames("Prototype/Art/Target01/PhoneUseSouth", "Stop", "phone_stop", 21),
+                12f);
 
-            var friendObject = new GameObject("Attention Source — Friend");
-            friendObject.transform.SetParent(root.transform, false);
-            friendObject.transform.position = FriendPosition;
-            var friendCharacter = new GameObject("Character");
-            friendCharacter.transform.SetParent(friendObject.transform, false);
-            var friendRenderer = friendCharacter.AddComponent<SpriteRenderer>();
-            friendRenderer.sortingOrder = 29;
-            var friendPerformer = friendObject.AddComponent<PrototypeFriendPerformer>();
-            friendPerformer.Initialize(
-                friendRenderer,
-                LoadSprite("Prototype/Art/friend_idle_left", 80f, new Vector2(0.5f, 0f)),
-                LoadSprite("Prototype/Art/friend_idle_front", 80f, new Vector2(0.5f, 0f)),
-                LoadSprite("Prototype/Art/friend_idle_right", 80f, new Vector2(0.5f, 0f)),
-                LoadSprite("Prototype/Art/friend_walk_right", 80f, new Vector2(0.5f, 0f)),
-                LoadSprite("Prototype/Art/friend_idle_back", 80f, new Vector2(0.5f, 0f)),
-                LoadSprite("Prototype/Art/friend_walk_back", 80f, new Vector2(0.5f, 0f)));
+            var targetBObject = new GameObject("Target B — Target02 Success Pair");
+            targetBObject.transform.SetParent(root.transform, false);
+            var targetB = targetBObject.AddComponent<TargetRiskController>();
+            var targetBIdle = LoadSprite(
+                "Prototype/Art/Target02/WalkingWest/Stop/walk_stop_16",
+                80f,
+                new Vector2(0.5f, 0f));
+            targetB.Initialize(targetBIdle, targetBIdle, Rect.zero);
+            ConfigureTarget02Phone(targetB);
+            var targetBPerformer = targetBObject.AddComponent<PrototypeTarget02TutorialPerformer>();
+            targetBPerformer.Initialize(
+                targetB,
+                LoadIndexedFrames("Prototype/Art/Target02/WalkingWest", "Start", "walk_start", 11),
+                LoadIndexedFrames("Prototype/Art/Target02/WalkingWest", "Loop", "walk_loop", 13),
+                LoadIndexedFrames("Prototype/Art/Target02/WalkingWest", "Stop", "walk_stop", 17),
+                LoadIndexedFrames("Prototype/Art/Target02/GreetingWest", "Greeting", "greeting", 25),
+                LoadIndexedFrames("Prototype/Art/Target02/TalkingWest", "Loop", "talk_loop", 13),
+                TargetBPosition + Vector3.right * 1.2f,
+                TargetBPosition,
+                0.55f,
+                12f);
 
-            var phoneTarget = CreateTarget(
+            var friendBObject = CreateTarget03Friend(
                 root.transform,
-                "Target — Phone In Hand (Alert)",
-                new Vector3(-3.2f, 1.25f, 0f),
-                "Prototype/Art/npc_phone_exposed",
-                "Prototype/Art/npc_phone_hidden",
-                new Rect(47f, 86f, 11f, 22f));
-            var backpackTarget = CreateTarget(
+                "Attention Source B — Target03 Success Pair",
+                FriendBPosition,
+                out var friendBPerformer);
+
+            var targetCObject = new GameObject("Target C — Target02 Failure Pair");
+            targetCObject.transform.SetParent(root.transform, false);
+            var targetC = targetCObject.AddComponent<TargetRiskController>();
+            var targetCIdle = LoadSprite(
+                "Prototype/Art/Target02/WalkingWest/Stop/walk_stop_16",
+                80f,
+                new Vector2(0.5f, 0f));
+            targetC.Initialize(targetCIdle, targetCIdle, Rect.zero);
+            ConfigureTarget02Phone(targetC);
+            var targetCPerformer = targetCObject.AddComponent<PrototypeTarget02TutorialPerformer>();
+            targetCPerformer.Initialize(
+                targetC,
+                LoadIndexedFrames("Prototype/Art/Target02/WalkingWest", "Start", "walk_start", 11),
+                LoadIndexedFrames("Prototype/Art/Target02/WalkingWest", "Loop", "walk_loop", 13),
+                LoadIndexedFrames("Prototype/Art/Target02/WalkingWest", "Stop", "walk_stop", 17),
+                LoadIndexedFrames("Prototype/Art/Target02/GreetingWest", "Greeting", "greeting", 25),
+                LoadIndexedFrames("Prototype/Art/Target02/TalkingWest", "Loop", "talk_loop", 13),
+                TargetCPosition + Vector3.right * 1.2f,
+                TargetCPosition,
+                0.55f,
+                12f);
+
+            var friendCObject = CreateTarget03Friend(
                 root.transform,
-                "Target C — Backpack Phone (Distracted)",
-                new Vector3(4.75f, -0.48f, 0f),
-                "Prototype/Art/backpack_visible_left",
-                "Prototype/Art/backpack_empty_left",
-                new Rect(91f, 88f, 13f, 21f));
-            backpackTarget.ConfigureAttentionReturnPoses(
-                LoadSprite("Prototype/Art/backpack_visible_front", 80f, new Vector2(0.5f, 0f)),
-                new Rect(75f, 82f, 15f, 20f),
-                LoadSprite("Prototype/Art/backpack_visible_right", 80f, new Vector2(0.5f, 0f)),
-                new Rect(58f, 87f, 11f, 20f));
-            var purpleTarget = CreateTarget(
-                root.transform,
-                "Target — Purple Coat (Alert)",
-                new Vector3(-4.4f, -1.35f, 0f),
-                "Prototype/Art/npc_purple_coat",
-                "Prototype/Art/npc_purple_coat",
-                Rect.zero);
-            var blueTarget = CreateTarget(
-                root.transform,
-                "Target — Blue Puffer (Distracted)",
-                new Vector3(-0.15f, -1.65f, 0f),
-                "Prototype/Art/npc_blue_puffer",
-                "Prototype/Art/npc_blue_puffer",
-                Rect.zero);
-            var businessTarget = CreateTarget(
-                root.transform,
-                "Target — Walking Boy (Alert)",
-                new Vector3(4.45f, 1.45f, 0f),
-                "Prototype/Art/WalkingBoyClean/Stop/walk_stop_10",
-                "Prototype/Art/WalkingBoyClean/Stop/walk_stop_10",
-                Rect.zero);
-            var hijabTarget = CreateTarget(
-                root.transform,
-                "Target — Hijab Coat (Distracted)",
-                new Vector3(5.65f, -2.05f, 0f),
-                "Prototype/Art/npc_hijab",
-                "Prototype/Art/npc_hijab",
-                Rect.zero);
+                "Attention Source C — Target03 Failure Pair",
+                FriendCPosition,
+                out var friendCPerformer);
 
             var targets = new[]
             {
-                target,
-                phoneTarget,
-                backpackTarget,
-                purpleTarget,
-                blueTarget,
-                businessTarget,
-                hijabTarget
+                targetA,
+                targetB,
+                targetC
             };
             var targetBaselines = new[]
             {
-                new RiskSnapshot(true, true, (Vector2)(friendObject.transform.position - target.transform.position)),
-                new RiskSnapshot(true, false, Vector2.left),
-                new RiskSnapshot(true, true, Vector2.left),
-                new RiskSnapshot(false, false, Vector2.right),
-                new RiskSnapshot(false, true, Vector2.left),
                 new RiskSnapshot(false, false, Vector2.down),
-                new RiskSnapshot(false, true, Vector2.left)
+                new RiskSnapshot(true, true, (Vector2)(friendBObject.transform.position - targetB.transform.position)),
+                new RiskSnapshot(true, true, (Vector2)(friendCObject.transform.position - targetC.transform.position))
             };
             for (var i = 0; i < targets.Length; i++)
             {
@@ -141,39 +142,10 @@ namespace MineNow.Prototype
                     true);
             }
 
-            ConfigureAmbientWalkers(
-                purpleTarget,
-                blueTarget,
-                businessTarget,
-                hijabTarget);
-
-            var thiefObject = new GameObject("Thief");
-            thiefObject.transform.SetParent(root.transform, false);
-            var thief = thiefObject.AddComponent<ThiefController>();
-            var northWalk = LoadThiefWalkClip("North", 9, 9, 9);
-            var southWalk = LoadThiefWalkClip("South", 5, 13, 11);
-            var westWalk = LoadThiefWalkClip("West", 3, 13, 11);
-            var northSteal = LoadThiefStealFrames("North", ThiefController.StealFrameCount);
-            var southSteal = LoadThiefStealFrames("South", ThiefController.StealFrameCount);
-            var westSteal = LoadThiefStealFrames("West", ThiefController.StealFrameCount);
-            thief.Initialize(
-                new DirectionalWalkAnimationSet(
-                    northWalk,
-                    southWalk,
-                    westWalk,
-                    westWalk),
-                new DirectionalSpriteAnimationSet(
-                    northSteal,
-                    southSteal,
-                    westSteal,
-                    westSteal),
-                ThiefPosition);
-
             var encounter = root.AddComponent<PrototypeEncounterController>();
             var tutorial = root.AddComponent<PrototypeTutorialController>();
             var canvas = PrototypeUIFactory.CreateCanvas();
             canvas.transform.SetParent(root.transform, false);
-            CreateThiefMovementPreviewHint(canvas);
 
             var hud = canvas.gameObject.AddComponent<PrototypeHUD>();
             hud.Initialize(
@@ -181,18 +153,19 @@ namespace MineNow.Prototype
                 encounter.Send,
                 encounter.UnselectTarget,
                 encounter.Abort,
-                encounter.RestartCurrentScenario);
+                tutorial.RestartCurrent,
+                tutorial.ContinueTutorial);
 
             var debugPanel = canvas.gameObject.AddComponent<PrototypeDebugPanel>();
             debugPanel.Initialize(canvas, encounter, tutorial);
 
             encounter.Initialize(
-                target,
+                targetB,
                 targets,
                 targetBaselines,
                 thief,
-                friendObject.transform,
-                friendPerformer,
+                friendBObject.transform,
+                friendBPerformer,
                 hud,
                 debugPanel,
                 ThiefPosition);
@@ -200,15 +173,19 @@ namespace MineNow.Prototype
             tutorial.Initialize(
                 encounter,
                 hud,
-                phoneTarget,
-                target,
-                backpackTarget,
-                friendObject.transform);
+                targetA,
+                targetAPerformer,
+                targetB,
+                targetC,
+                friendBObject.transform,
+                targetBPerformer,
+                friendBPerformer,
+                friendCObject.transform,
+                targetCPerformer,
+                friendCPerformer);
             tutorial.StartTutorial();
 
-            Debug.Log(
-                "[Mine Now Prototype] Tutorial ready. Press F1 for tutorial/free-play controls; " +
-                "press F2 for the thief four-direction walk preview.");
+            Debug.Log("[Mine Now Prototype] Two-stage tutorial ready. Press F1 for debug controls.");
         }
 
         private static void ConfigureAmbientWalkers(
@@ -335,6 +312,24 @@ namespace MineNow.Prototype
             return frames;
         }
 
+        private static Sprite[] LoadIndexedFrames(
+            string resourceRoot,
+            string folderName,
+            string filePrefix,
+            int frameCount)
+        {
+            var frames = new Sprite[frameCount];
+            for (var i = 0; i < frameCount; i++)
+            {
+                frames[i] = LoadSprite(
+                    $"{resourceRoot}/{folderName}/{filePrefix}_{i:00}",
+                    80f,
+                    new Vector2(0.5f, 0f));
+            }
+
+            return frames;
+        }
+
         private static ThiefWalkClip LoadThiefWalkClip(
             string direction,
             int startFrameCount,
@@ -363,22 +358,6 @@ namespace MineNow.Prototype
             return frames;
         }
 
-        private static void CreateThiefMovementPreviewHint(Canvas canvas)
-        {
-            PrototypeUIFactory.CreateText(
-                canvas.transform,
-                "Thief Movement Preview Hint",
-                "F2  小偷四方向預覽",
-                21,
-                TextAnchor.MiddleRight,
-                new Vector2(1f, 1f),
-                new Vector2(1f, 1f),
-                new Vector2(1f, 1f),
-                new Vector2(-18f, -55f),
-                new Vector2(300f, 30f),
-                new Color(1f, 0.82f, 0.38f, 0.96f));
-        }
-
         private static TargetRiskController CreateTarget(
             Transform parent,
             string name,
@@ -396,6 +375,47 @@ namespace MineNow.Prototype
                 LoadSprite(emptySpritePath, 80f, new Vector2(0.5f, 0f)),
                 phoneRect);
             return target;
+        }
+
+        private static void ConfigureTarget02Phone(TargetRiskController target)
+        {
+            target.ConfigurePhoneOverlay(
+                LoadSpriteRegion(
+                    "Prototype/Art/backpack_visible_left",
+                    new Rect(91f, 98f, 13f, 11f),
+                    80f,
+                    new Vector2(0.5f, 0.5f)),
+                new Vector3(0.2f, 1.1f, 0f));
+        }
+
+        private static GameObject CreateTarget03Friend(
+            Transform parent,
+            string name,
+            Vector3 conversationPosition,
+            out PrototypeFriendPerformer performer)
+        {
+            var friendObject = new GameObject(name);
+            friendObject.transform.SetParent(parent, false);
+            friendObject.transform.position = conversationPosition;
+
+            var character = new GameObject("Character");
+            character.transform.SetParent(friendObject.transform, false);
+            var renderer = character.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = 29;
+
+            performer = friendObject.AddComponent<PrototypeFriendPerformer>();
+            performer.Initialize(
+                renderer,
+                LoadIndexedFrames("Prototype/Art/Target03/WalkingEast", "Start", "walk_start", 5),
+                LoadIndexedFrames("Prototype/Art/Target03/WalkingEast", "Loop", "walk_loop", 16),
+                LoadIndexedFrames("Prototype/Art/Target03/WalkingEast", "Stop", "walk_stop", 15),
+                LoadIndexedFrames("Prototype/Art/Target03/GreetingWest", "Greeting", "greeting", 25),
+                LoadIndexedFrames("Prototype/Art/Target03/TalkingEast", "Loop", "talk_loop", 16),
+                conversationPosition + Vector3.left * 0.8f,
+                conversationPosition,
+                0.55f,
+                12f);
+            return friendObject;
         }
 
         private static void ConfigureCamera()
@@ -421,6 +441,71 @@ namespace MineNow.Prototype
             var renderer = backgroundObject.AddComponent<SpriteRenderer>();
             renderer.sprite = LoadSprite("Prototype/Art/background", 100f, new Vector2(0.5f, 0.5f));
             renderer.sortingOrder = -100;
+        }
+
+        private static void CreateStreetPerformer(Transform parent)
+        {
+            var performerObject = new GameObject("Street Performer — Guitar");
+            performerObject.transform.SetParent(parent, false);
+
+            var character = new GameObject("Character");
+            character.transform.SetParent(performerObject.transform, false);
+            var renderer = character.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = 29;
+
+            var performer = performerObject.AddComponent<PrototypeGuitarPerformer>();
+            performer.Initialize(
+                renderer,
+                LoadIndexedFrames(
+                    "Prototype/Art/StreetPerformer01/WalkingSouth",
+                    "Loop",
+                    "walking_loop",
+                    12),
+                LoadIndexedFrames(
+                    "Prototype/Art/StreetPerformer01/PlayingGuitarSouth",
+                    "Start",
+                    "playing_guitar_start",
+                    31),
+                LoadIndexedFrames(
+                    "Prototype/Art/StreetPerformer01/PlayingGuitarSouth",
+                    "Loop",
+                    "playing_guitar_loop",
+                    7),
+                LoadIndexedFrames(
+                    "Prototype/Art/StreetPerformer01/PlayingGuitarSouth",
+                    "Stop",
+                    "playing_guitar_stop",
+                    23),
+                StreetPerformerEntryPosition,
+                StreetPerformerPosition,
+                0.6f,
+                12f);
+        }
+
+        private static ThiefController CreateThief(Transform parent)
+        {
+            var thiefObject = new GameObject("Thief");
+            thiefObject.transform.SetParent(parent, false);
+            var thief = thiefObject.AddComponent<ThiefController>();
+            var northWalk = LoadThiefWalkClip("North", 9, 9, 9);
+            var southWalk = LoadThiefWalkClip("South", 5, 13, 11);
+            var westWalk = LoadThiefWalkClip("West", 3, 13, 11);
+            var northSteal = LoadThiefStealFrames("North", ThiefController.StealFrameCount);
+            var southSteal = LoadThiefStealFrames("South", ThiefController.StealFrameCount);
+            var westSteal = LoadThiefStealFrames("West", ThiefController.StealFrameCount);
+            thief.Initialize(
+                new DirectionalWalkAnimationSet(
+                    northWalk,
+                    southWalk,
+                    westWalk,
+                    westWalk),
+                new DirectionalSpriteAnimationSet(
+                    northSteal,
+                    southSteal,
+                    westSteal,
+                    westSteal),
+                ThiefPosition);
+            return thief;
         }
 
         private static void CreateDancingPasserby(Transform parent)
@@ -487,6 +572,26 @@ namespace MineNow.Prototype
                 pivot,
                 pixelsPerUnit);
             sprite.name = resourcePath[(resourcePath.LastIndexOf('/') + 1)..];
+            return sprite;
+        }
+
+        private static Sprite LoadSpriteRegion(
+            string resourcePath,
+            Rect textureRect,
+            float pixelsPerUnit,
+            Vector2 pivot)
+        {
+            var texture = Resources.Load<Texture2D>(resourcePath);
+            if (texture == null)
+            {
+                Debug.LogError($"[Mine Now Prototype] Missing texture at Resources/{resourcePath}");
+                return null;
+            }
+
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            var sprite = Sprite.Create(texture, textureRect, pivot, pixelsPerUnit);
+            sprite.name = $"{resourcePath[(resourcePath.LastIndexOf('/') + 1)..]}_region";
             return sprite;
         }
     }

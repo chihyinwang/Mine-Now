@@ -7,10 +7,10 @@ namespace MineNow.Prototype
 {
     public sealed class PrototypeEncounterController : MonoBehaviour
     {
-        private const float ApproachDuration = 6f;
         private const float DefaultScenarioChangeTime = 5.4f;
         private const float AttentionRestoreDelay = 0.5f;
         private const float ArrivalPause = 0.3f;
+        private const float ApproachWorldUnitsPerSecond = 1.05f;
         private const float StealDuration = ThiefController.StealDurationSeconds;
 
         private ThiefController _thief;
@@ -31,6 +31,7 @@ namespace MineNow.Prototype
         private CardinalDirection _contactFacing = CardinalDirection.East;
         private bool _scenarioEventTriggered;
         private bool _hasStartedStealing;
+        private bool _friendFacesRight;
 
         public AttemptPhase CurrentPhase { get; private set; }
         public PrototypeScenario CurrentScenario { get; private set; }
@@ -40,6 +41,7 @@ namespace MineNow.Prototype
         public TargetRiskController ActiveTarget => _attemptTarget != null ? _attemptTarget : _selectedTarget;
         public float StealProgress => Mathf.Clamp01(_stealElapsed / StealDuration);
         public float AwarenessProgress => ActiveTarget != null ? ActiveTarget.AlertProgress : 0f;
+        public bool IsThiefMoving => _thief != null && _thief.IsMoving;
 
         public void Initialize(
             TargetRiskController target,
@@ -144,7 +146,7 @@ namespace MineNow.Prototype
                 new Vector3(contact.x, _thief.transform.position.y, 0f),
                 contact
             };
-            _thief.BeginApproach(route, ApproachDuration, OnArrivedAtTarget);
+            _thief.BeginApproach(route, ApproachWorldUnitsPerSecond, OnArrivedAtTarget);
             _debugPanel.Refresh();
         }
 
@@ -166,7 +168,7 @@ namespace MineNow.Prototype
                 new Vector3(_thiefStartPosition.x, current.y, 0f),
                 _thiefStartPosition
             };
-            _thief.AbortTo(exitRoute, 1.6f);
+            _thief.AbortTo(exitRoute, ApproachWorldUnitsPerSecond);
             LastResolution = AttemptResolution.Aborted;
             _hud.SetPhase(CurrentPhase, "Good abort.");
             StopFriendDeparturePerformance();
@@ -194,9 +196,38 @@ namespace MineNow.Prototype
             _scenarioChangeTime = Mathf.Max(0f, secondsAfterSend);
         }
 
+        public void BeginAttentionReturnAfterGoodbye()
+        {
+            if (_scenarioEventTriggered || ActiveTarget == null)
+            {
+                return;
+            }
+
+            _scenarioEventTriggered = true;
+            StartCoroutine(ReturnAttentionAfterFriendLeaves(
+                ActiveTarget.Snapshot.AttentionDirection,
+                false));
+        }
+
         public void SetFriendConversationFacing(bool faceRight)
         {
+            _friendFacesRight = faceRight;
             _friendPerformer.PlayConversation(faceRight);
+        }
+
+        public void SetAttentionSource(
+            Transform friend,
+            PrototypeFriendPerformer friendPerformer)
+        {
+            if (friend == null || friendPerformer == null)
+            {
+                return;
+            }
+
+            _friend = friend;
+            _friendPerformer = friendPerformer;
+            _friendStartPosition = friend.position;
+            _friend.gameObject.SetActive(true);
         }
 
         public void RestartCurrentScenario()
@@ -204,7 +235,7 @@ namespace MineNow.Prototype
             Restart(CurrentScenario);
         }
 
-        public void Restart(PrototypeScenario scenario)
+        public void Restart(PrototypeScenario scenario, bool resetThief = true)
         {
             StopAllCoroutines();
             CurrentScenario = scenario;
@@ -223,8 +254,15 @@ namespace MineNow.Prototype
 
             _friend.position = _friendStartPosition;
             _friend.gameObject.SetActive(true);
-            _friendPerformer.PlayConversation(false);
-            _thief.ResetToStart();
+            _friendPerformer.PlayConversation(_friendFacesRight);
+            if (resetThief)
+            {
+                _thief.ResetToStart();
+            }
+            else
+            {
+                _thief.HoldPosition();
+            }
 
             for (var i = 0; i < _targets.Length; i++)
             {
@@ -357,7 +395,7 @@ namespace MineNow.Prototype
                 case PrototypeScenario.Stable:
                     break;
                 case PrototypeScenario.AttentionReturns:
-                    StartCoroutine(ReturnAttentionAfterFriendLeaves(direction));
+                    StartCoroutine(ReturnAttentionAfterFriendLeaves(direction, true));
                     break;
                 case PrototypeScenario.PhoneHidden:
                     ActiveTarget.SetRiskState(false, true, direction);
@@ -367,9 +405,11 @@ namespace MineNow.Prototype
             _debugPanel.Refresh();
         }
 
-        private IEnumerator ReturnAttentionAfterFriendLeaves(Vector2 previousDirection)
+        private IEnumerator ReturnAttentionAfterFriendLeaves(
+            Vector2 previousDirection,
+            bool playGoodbyeGesture)
         {
-            StartCoroutine(MoveFriendAway());
+            StartCoroutine(MoveFriendAway(playGoodbyeGesture));
             yield return new WaitForSeconds(AttentionRestoreDelay);
 
             if (CurrentPhase == AttemptPhase.Approaching || CurrentPhase == AttemptPhase.Stealing)
@@ -379,20 +419,28 @@ namespace MineNow.Prototype
             }
         }
 
-        private IEnumerator MoveFriendAway()
+        private IEnumerator MoveFriendAway(bool playGoodbyeGesture)
         {
-            _friendPerformer.ShowGoodbyeGesture();
-            yield return new WaitForSeconds(0.45f);
+            if (playGoodbyeGesture)
+            {
+                _friendPerformer.ShowGoodbyeGesture(_friendFacesRight);
+                yield return new WaitForSeconds(0.45f);
+            }
+            else
+            {
+                // The tutorial has already paused on the raised-hand pose.
+                yield return new WaitForSeconds(0.18f);
+            }
 
             var start = _friend.position;
-            var corner = start + new Vector3(2f, 0f, 0f);
-            var destination = corner + new Vector3(0f, 0.8f, 0f);
-            _friendPerformer.PlayWalkingRight();
+            var corner = start + new Vector3(-2f, 0f, 0f);
+            var destination = corner + new Vector3(-0.8f, 0f, 0f);
+            _friendPerformer.PlayWalkingLeft();
 
-            yield return MoveFriendSegment(corner, 1.25f);
-            _friendPerformer.PlayWalkingBack();
-            yield return MoveFriendSegment(destination, 0.55f);
-            _friendPerformer.StandBack();
+            yield return MoveFriendSegment(corner, 1.6f);
+            _friendPerformer.PlayWalkingLeft();
+            yield return MoveFriendSegment(destination, 0.64f);
+            _friendPerformer.StandLeft();
         }
 
         private IEnumerator MoveFriendSegment(Vector3 destination, float duration)
@@ -443,9 +491,13 @@ namespace MineNow.Prototype
             }
 
             StopAllCoroutines();
-            _thief.StopMovement();
+            _thief.HoldPosition();
             CurrentPhase = AttemptPhase.Resolved;
             LastResolution = resolution;
+            if (resolution == AttemptResolution.Success && ActiveTarget != null)
+            {
+                ActiveTarget.SetPhoneExposed(false);
+            }
             ActiveTarget?.SetHintsVisible(false);
             StopFriendDeparturePerformance();
             _hud.SetPhase(CurrentPhase, feedback);
@@ -456,7 +508,7 @@ namespace MineNow.Prototype
         {
             if (_scenarioEventTriggered && CurrentScenario == PrototypeScenario.AttentionReturns)
             {
-                _friendPerformer.StandRight();
+                _friendPerformer.StandLeft();
             }
         }
 
@@ -473,5 +525,6 @@ namespace MineNow.Prototype
                 ? CardinalDirection.North
                 : CardinalDirection.South;
         }
+
     }
 }
