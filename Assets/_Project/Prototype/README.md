@@ -56,6 +56,24 @@ Run it with `Tools > Mine Now > Play Scene 1 Supermarket`, or open `Assets/_Proj
 
 Review question: does the opening queue read immediately, do entering and leaving customers make the shop feel active, and is Target 1's missing-phone consequence clear without making the scene too busy?
 
+## Scene 2 — high street moving crowd
+
+> THROWAWAY PROTOTYPE: test whether exposed-phone, narrowed-attention, and behind-approach conditions remain readable while targets and surrounding pedestrians keep moving.
+
+Run it with `Tools > Mine Now > Play Scene 2 High Street`, or open `Assets/_Project/Prototype/Scenes/Scene2HighStreet.unity` and enter Play Mode. The scene lasts 120 seconds. Each secured phone awards one star; one star clears the scene and all three stars represent full mastery.
+
+- The supplied 1672×941 high-street map is presented at 100 pixels per world unit without stretching.
+- The upper pedestrian flow travels right-to-left and the lower flow travels left-to-right. Four looping lane walkers, a continuous street performer, two changing audience members, and two cycling food-queue customers provide nine unrelated NPCs without filling the centre at once.
+- Target 1 enters the lower flow at 8 seconds with an exposed phone, narrows attention while looking at a shop window from 12–15 seconds, and provides the simplest moving opportunity from 15–35 seconds.
+- Target 2 enters the upper flow at 30 seconds with its phone hidden. From 40–47 seconds the phone is held for filming and selection explicitly warns that this is phone snatch, not pickpocketing. The phone moves to an outer pocket at 47 seconds, attention narrows from 49–52 seconds, and the curved-route opportunity remains open from 52–66 seconds.
+- Target 3 enters at 60 seconds, joins the active food queue from 68–82 seconds, exposes the phone after buying, leaves the queue while reading a receipt from 84–87 seconds, and provides the busiest lower-flow opportunity from 87–103 seconds.
+- A selected target reveals the same yellow awareness geometry as Scene 1. SEND is accepted only during an official 45° window. Once recovery begins, no new SEND is accepted; a committed attempt may finish or Abort until attention reaches a full 360°, when it is caught.
+- The thief continuously chases a moving contact point behind the target, then uses the existing 41-frame / 12 fps steal duration before returning to the last safe position.
+- Mouse remains the primary input. Prototype keyboard shortcuts are `1`/`2`/`3` to focus a target, `S` to Send, `A` or `Esc` to Abort, `F1` for the state inspector, and `R` to restart.
+- `P` toggles a bottom-right debug time scrubber. Its 0:00–2:00 slider seeks to any whole second, while 0:30, 1:00, and 1:30 buttons provide exact checkpoints; `Shift+1` / `F5`, `Shift+2` / `F6`, and `Shift+3` / `F7` mirror those checkpoints from the keyboard. Seeking deterministically rebuilds every target, lane walker, audience member, and food customer at that second; it cancels the current attempt, clears stars, and returns the player to the fixed safe position.
+
+Review question: can players distinguish an exposed pocket phone from a phone held for filming, keep tracking a moving target through a crowd, and notice the instant recovery starts before the awareness shape reaches 360°?
+
 ## Exit criteria
 
 After trying all three scenarios, record whether the phone flash, awareness indicator, approach timing, and Abort decision were readable in `NOTES.md`. Delete or absorb this prototype after the interaction has answered the question.

@@ -29,6 +29,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/LowFiFlowPrototype/Scenes/LowFiFlow_03_Advanced.unity
     guid: a4d304f314bc4bc8841c733dc53df441
+  - enabled: 1
+    path: Assets/_Project/Prototype/Scenes/Scene2HighStreet.unity
+    guid: faf851d21b4ae4efeace3b3ac8105512
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

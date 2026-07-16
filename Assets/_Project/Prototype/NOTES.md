@@ -41,3 +41,28 @@ Record observations about:
 - Whether Target 1's red angry reaction at 92 seconds clearly communicates the delayed consequence of a stolen phone
 - Whether returning to a nearby safe anchor removes dead travel without feeling like teleportation
 - Whether one phone = one star and one star clears the scene are immediately understood
+
+## Scene 2 high-street verdict
+
+Question: Can players identify an exposed phone, fully narrowed attention, and a safe approach from behind while targets and unrelated pedestrians remain in motion?
+
+Verdict: _Not evaluated with players yet._
+
+Implementation smoke test:
+
+- The full 120-second timeline ran in Play Mode with all three targets entering, changing phone/attention state, and leaving at their authored times.
+- Target 1 completed a live Send → moving approach → steal → retreat flow and awarded one star.
+- Selecting Target 2 while filming displayed the explicit `This is phone snatch, not a pickpocket opportunity.` warning and did not permit a valid Send.
+- Recovery and alert phases reject new Send attempts; committed attempts continue to use the expanding 45°→360° attention shape as their reaction clock.
+- The `P` debug scrubber can seek to arbitrary whole seconds or the 0:30 / 1:00 / 1:30 checkpoints. Background flow walkers were converted to absolute-time positioning so forward and backward seeks reconstruct the same crowd layout.
+
+Record observations about:
+
+- Whether shop-window distraction is readable as the simplest moving opportunity
+- Whether the held-phone warning distinguishes phone snatch from pickpocketing without extra explanation
+- Whether Target 2's curved path remains trackable near the performer and audience
+- Whether the two food customers visibly block Target 3 while it is queued
+- Whether Target 3's receipt-reading transition is noticeable among lower-flow pedestrians
+- Whether nine unrelated NPCs make the street feel active without putting more than about six people in the centre at once
+- Whether the exact start of 45°→360° recovery is enough to stop new Send decisions
+- Whether following a moving contact point from behind feels deliberate rather than homing unnaturally
