@@ -27,6 +27,35 @@ The thief walks in cardinal directions only. Its approved north, south, and west
 
 The active living-vignette slice uses lightweight sprite performance rather than a full Animator system. Target 01 repeatedly raises the phone, looks at it, lowers it, and waits; awareness switches between 45° and 360° with that action. In both encounter pairs, Target 02 walks west and greets left while Target 03 walks east and mirrors its greeting to the right. The guitarist is temporarily disabled. The thief plays full directional walk and stealing sequences. These performances are prototype-only evidence for deciding which animations deserve production art.
 
+## Bus-stop tutorial scene
+
+> THROWAWAY PROTOTYPE: test whether one stable success followed by one changing situation is enough to teach the full Send / Steal / Abort loop.
+
+Run it with `Tools > Mine Now > Play Bus Stop Tutorial`, or open `Assets/_Project/Prototype/Scenes/TutorialScene.unity` and enter Play Mode.
+
+The scene deliberately uses geometric people over `bus-map-02.png`. Part 1 shows a sign reader scanning up and down with 45° attention, then returning to 360° and leaving. A nearby person takes the same place and supports a complete successful theft. Part 2 brings two people together to greet and chat; after Send, the conversation ends, attention expands, and the tutorial pauses at the halfway point to require Abort.
+
+Review question: are the head direction, 45° / 360° change, successful timing window, and forced Abort moment readable without character art? Record the verdict before this scene is deleted or absorbed into the production tutorial.
+
+## Scene 1 — supermarket
+
+> THROWAWAY PROTOTYPE: test whether three targets that alternate between movement and stationary distraction create readable progression without overcrowding the map.
+
+Run it with `Tools > Mine Now > Play Scene 1 Supermarket`, or open `Assets/_Project/Prototype/Scenes/Scene1Supermarket.unity` and enter Play Mode. The scene lasts 120 seconds. Each secured phone awards one star; one star clears the scene and all three stars represent full mastery.
+
+- Target 1 moves between two fridge positions. At each stop, attention animates from 360° to 45° for 2.4 seconds, followed by a 14-second stationary opportunity; it then becomes alert and moves again.
+- Target 2 moves to its first aisle position for 8 seconds. It settles for 2.4 seconds, compares products for a 12-second stationary opportunity, then becomes alert and moves to the next position.
+- The checkout opens with one customer paying and two customers visibly queued. Customers advance at 6, 18, and 34 seconds, then leave through the store exit; a new customer enters at 20 seconds and joins the line.
+- Target 3 enters at 42 seconds, moves to the register at 55 seconds, settles from 57.6–60 seconds, and has one 18-second checkout opportunity from 60–78 seconds.
+- At 70 seconds, Target 1 stops repeating and walks to the checkout queue. At the register, a previously stolen Target 1 discovers the missing phone at 92 seconds and shows a red angry reaction before leaving the store.
+- Yellow attention geometry is hidden by default. It appears only while the player has selected or committed to that target, and both 360°→45° and 45°→360° changes animate.
+- Every geometric person uses the same body scale. Six unrelated shoppers remain distributed around the supermarket; two patrol short routes while the checkout customers provide additional movement and visual confusion.
+- The geometric player approaches at 1.4 world units per second, pauses for 0.3 seconds, and uses the existing 41-frame / 12 fps steal duration (about 3.42 seconds).
+- Success and Abort both return the player to a nearby safe anchor. The two repeating targets remain retryable; the checkout target is one chance only.
+- `F1` toggles the prototype state inspector. `R` restarts the scene.
+
+Review question: does the opening queue read immediately, do entering and leaving customers make the shop feel active, and is Target 1's missing-phone consequence clear without making the scene too busy?
+
 ## Exit criteria
 
 After trying all three scenarios, record whether the phone flash, awareness indicator, approach timing, and Abort decision were readable in `NOTES.md`. Delete or absorb this prototype after the interaction has answered the question.

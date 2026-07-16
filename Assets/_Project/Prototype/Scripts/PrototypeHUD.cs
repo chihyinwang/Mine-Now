@@ -130,6 +130,14 @@ namespace MineNow.Prototype
             _feedback.text = feedback;
         }
 
+        public void SetInstruction(string instruction)
+        {
+            if (_instruction != null)
+            {
+                _instruction.text = instruction;
+            }
+        }
+
         public void SetStealProgress(float normalizedProgress)
         {
             if (_stealFill == null)
@@ -160,6 +168,11 @@ namespace MineNow.Prototype
             if (_continueButton != null)
             {
                 _continueButton.gameObject.SetActive(visible);
+            }
+
+            if (visible && _restartButton != null)
+            {
+                _restartButton.gameObject.SetActive(false);
             }
         }
 

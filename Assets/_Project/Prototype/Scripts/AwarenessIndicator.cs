@@ -100,7 +100,10 @@ namespace MineNow.Prototype
 
         private void Update()
         {
-            if (!_isVisible || Mathf.Approximately(_currentAngle, _targetAngle))
+            // Attention keeps changing even while the hint is hidden. Scene 1
+            // reveals the hint only after inspection, so it must reveal the
+            // current state rather than restarting the transition on click.
+            if (Mathf.Approximately(_currentAngle, _targetAngle))
             {
                 return;
             }

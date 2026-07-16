@@ -20,3 +20,24 @@ Record observations about:
 - Whether two-frame cardinal walking is enough for the prototype or needs authored 3–4 frame cycles
 - Whether condition changes are noticed without reading the F1 panel
 - Whether Abort feels like an informed update rather than a failure
+
+## Scene 1 supermarket verdict
+
+Question: Do three targets that move, settle, become distracted, recover alertness, and move again produce a readable first level alongside a delayed one-time queue opportunity?
+
+Verdict: _Not evaluated yet._
+
+Record observations about:
+
+- Whether one shared body scale keeps the phone, head direction, and awareness shape readable across targets, player, queue customers, and ambient shoppers
+- Whether the opening three-person checkout line reads as a queue without relying on its text labels
+- Whether customers entering, advancing through checkout, and leaving make the supermarket feel active without hiding the targets
+- Whether awareness appearing only after selection makes inspection feel intentional
+- Whether the moving → settling → distracted → alert → moving loop reads without explanation
+- Whether the animated 360°→45° transition clearly communicates that the opportunity is not ready yet
+- Whether Target 1's 14-second and Target 2's 12-second stationary windows allow enough approach time
+- Whether Target 3 appearing at 42 seconds and opening from 60–78 seconds is noticeable
+- Whether Target 1 leaving for checkout at 70 seconds removes the target at a fair, understandable moment
+- Whether Target 1's red angry reaction at 92 seconds clearly communicates the delayed consequence of a stolen phone
+- Whether returning to a nearby safe anchor removes dead travel without feeling like teleportation
+- Whether one phone = one star and one star clears the scene are immediately understood

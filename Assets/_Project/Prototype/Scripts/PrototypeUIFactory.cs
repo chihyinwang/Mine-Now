@@ -154,14 +154,7 @@ namespace MineNow.Prototype
                 return _font;
             }
 
-            _font = Font.CreateDynamicFontFromOSFont(
-                new[] { "PingFang TC", "Arial Unicode MS", "Arial" },
-                32);
-            if (_font == null)
-            {
-                _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-
+            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             return _font;
         }
 
