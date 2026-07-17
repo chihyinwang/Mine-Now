@@ -66,3 +66,41 @@ Record observations about:
 - Whether nine unrelated NPCs make the street feel active without putting more than about six people in the centre at once
 - Whether the exact start of 45°→360° recovery is enough to stop new Send decisions
 - Whether following a moving contact point from behind feels deliberate rather than homing unnaturally
+
+## Scene 3 bus-stop teamwork verdict
+
+Question: Can the player use an accomplice-created distraction as a prompt to inspect several people while still applying only exposed phone + 45° attention?
+
+Verdict: _Not evaluated with players yet._
+
+Record observations about:
+
+- Whether the paused introduction makes the accomplice's role clear without over-explaining the solution
+- Whether the warm-up decoy teaches that narrowed attention alone is insufficient
+- Whether the two-person directions event makes the exposed-phone comparison readable
+- Whether the three-person conversation clearly shows all participants becoming distracted while one first secures the exposed phone
+- Whether the opening decoy's recovery and walk off-screen remove the previous disappearing-NPC impression
+- Whether the bus arrival and ticket delay create tension without hiding the final opportunity
+- Whether the queue teaches the same two conditions without implying rear access is a third rule
+- Whether one persistent marked accomplice feels sufficient across all three events
+- Whether the 15–32, 42–59, and 75–91 second windows leave enough travel and steal time
+- Whether the reusable `P` scrubber is useful without covering important candidates
+
+## Scene 4 phone-snatch verdict
+
+Question: Does one phone-in-hand + 45° rule remain coherent across a broad street when kerbside targets use a rider and an inland target uses a runner?
+
+Verdict: _Not evaluated with players yet._
+
+Record observations about:
+
+- Whether the rider reads as patrolling the road rather than circling a target
+- Whether the runner is visually distinct from the rider without adding another decision rule
+- Whether the stationary 12–30 second window is understandable without an interactive tutorial
+- Whether targets, distracted-without-phone decoys, alert pedestrians, and ambient walkers are distributed widely enough across both pavements
+- Whether the lower-edge rooftops now read as a true overhead view
+- Whether the moving 39–57 second window remains fair
+- Whether immediate contact → snatch feels distinct from the 3.42-second pickpocket action
+- Whether Abort remains meaningful while the phone is being put away
+- Whether crying, blocked pursuit, and tripped pursuit communicate three understandable consequences
+- Whether the always-visible trip accomplice reads as waiting in position rather than spawning only after the chase

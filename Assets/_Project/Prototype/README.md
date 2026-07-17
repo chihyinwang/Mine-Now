@@ -74,6 +74,41 @@ Run it with `Tools > Mine Now > Play Scene 2 High Street`, or open `Assets/_Proj
 
 Review question: can players distinguish an exposed pocket phone from a phone held for filming, keep tracking a moving target through a crowd, and notice the instant recovery starts before the awareness shape reaches 360°?
 
+## Scene 3 — bus stop teamwork
+
+> THROWAWAY PROTOTYPE: test whether the player still recognises the complete risk cue when an accomplice creates the distraction but does not reveal the answer.
+
+Run it with `Tools > Mine Now > Play Scene 3 Bus Stop`, or open `Assets/_Project/Prototype/Scenes/Scene3BusStop.unity` and enter Play Mode. The scene lasts 120 seconds. Only the accomplice is labelled; every affected civilian remains an unlabelled candidate that the player may inspect.
+
+- The opening pauses play and identifies the single persistent accomplice. The rule remains exactly two conditions: an exposed pocket phone together with 45° attention.
+- From 3–8 seconds, the accomplice chats with a warm-up decoy whose attention narrows but whose phone remains hidden. The decoy then recovers, walks away, and exits at 14 seconds instead of disappearing.
+- Event 1 begins at 8 seconds. The accomplice asks two people for directions; both become distracted, but only one has an exposed phone. The valid window is 15–32 seconds.
+- Event 2 begins at 30 seconds. The accomplice starts an over-friendly conversation with three people and all three become distracted. The target keeps an exposed phone, one person visibly secures an exposed phone before answering, and one has no exposed phone. No civilian holds a phone in hand in Scene 3. The valid window is 42–59 seconds.
+- Event 3 forms a boarding queue from 55 seconds. A geometric bus arrives from 68–72 seconds and the accomplice delays boarding while looking for a ticket. The queue again mixes exposed-but-alert and distracted-without-phone candidates around the one valid two-cue target. The valid window is 75–91 seconds.
+- Rear access is staging only and is not a third success condition. The same Send, approach, steal, Abort, retreat, and one-phone-per-star loop is retained. `F5`, `F6`, and `F7` seek to 15, 42, and 75 seconds; `R` restarts.
+- Six looping ambient pedestrians keep the bus-stop space populated without adding new success conditions.
+
+Review question: does the accomplice guide attention toward an event without becoming an answer marker, and can the player consistently compare only phone exposure and distraction?
+
+## Scene 4 — phone snatching
+
+> THROWAWAY PROTOTYPE: test whether one two-cue snatch rule remains readable across a broad two-sided street when either a rider or runner performs the approach.
+
+Run it with `Tools > Mine Now > Play Scene 4 Phone Snatch`, or open `Assets/_Project/Prototype/Scenes/Scene4PhoneSnatch.unity` and enter Play Mode. The scene lasts 120 seconds. Each snatched phone awards one star.
+
+- A generated 16:9 map places a broad road across the centre, open pavements on both sides, upper shopfronts at the far edge, and true top-down rooftops along the lower edge. The rider patrols the central road while a runner paces the upper pavement.
+- A short opening card establishes one rule: phone in hand plus 45° distraction. `SEND SNATCHER` automatically dispatches the nearby rider for kerbside targets or the runner for an inland target, so route choice is not a third player condition.
+- Target 1 reaches the upper kerb and opens from 12–30 seconds. Target 2 walks along the lower kerb and opens from 39–57 seconds. Target 3 stands farther inside the upper pavement and opens from 83–100 seconds.
+- Selectable decoys and six ambient pedestrians are distributed across both pavements. Phone use always begins the 360°→45° transition; no NPC actively uses a phone while remaining at 360°. Distracted-without-phone decoys and alert pedestrians provide the visual mixture. The inland Target 3 demonstrates that both cues away from the kerb remain a valid runner opportunity.
+- Contact transfers the phone immediately; there is no 3.42-second pickpocket animation. Target 1 remains and cries. Target 2 chases the rider until a lower-pavement accomplice blocks pursuit. Target 3 chases the runner until a second accomplice, visible from the beginning beside the runner route, trips and stops the pursuit.
+- `F5`, `F6`, and `F7` seek to 12, 39, and 83 seconds. `S` sends the appropriate snatcher, `A` aborts, and `R` restarts.
+
+Review question: does the larger observation field make cue recognition less obvious without making rider/runner travel or post-snatch outcomes confusing?
+
+## Reusable timeline debug module
+
+`PrototypeTimelineDebugModule` owns the prototype time scrubber. Add it to a prototype Canvas, call `Initialize(canvas, duration, seekCallback)`, and update it with `SetTime`. The module listens for `P` itself, starts hidden, provides a whole-second slider, and derives its three jump buttons from the scene duration. Scenes 3 and 4 now use this shared component.
+
 ## Exit criteria
 
-After trying all three scenarios, record whether the phone flash, awareness indicator, approach timing, and Abort decision were readable in `NOTES.md`. Delete or absorb this prototype after the interaction has answered the question.
+After trying the prototype scenes, record whether the phone cue, awareness indicator, approach timing, and Abort decision were readable in `NOTES.md`. Delete or absorb this prototype after the interaction has answered the question.

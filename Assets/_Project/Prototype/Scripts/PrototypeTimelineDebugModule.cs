@@ -1,0 +1,173 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace MineNow.Prototype
+{
+    /// <summary>
+    /// PROTOTYPE-ONLY timeline scrubber. Add this component to any prototype Canvas,
+    /// call Initialize, and keep SetTime updated from the owning scene controller.
+    /// P toggles the panel without requiring scene-specific keyboard code.
+    /// </summary>
+    public sealed class PrototypeTimelineDebugModule : MonoBehaviour
+    {
+        private GameObject _panel;
+        private Slider _slider;
+        private Text _value;
+        private float _duration;
+        private Action<float> _seek;
+
+        public bool IsVisible => _panel != null && _panel.activeSelf;
+
+        public void Initialize(Canvas canvas, float durationSeconds, Action<float> seek)
+        {
+            _duration = Mathf.Max(1f, durationSeconds);
+            _seek = seek;
+            BuildPanel(canvas);
+            SetTime(0f);
+            SetVisible(false);
+        }
+
+        public void SetTime(float seconds)
+        {
+            if (_slider == null || _value == null)
+            {
+                return;
+            }
+
+            var clamped = Mathf.Clamp(seconds, 0f, _duration);
+            _slider.SetValueWithoutNotify(Mathf.Floor(clamped));
+            _value.text = $"{Clock(clamped)}  /  {Clock(_duration)}";
+        }
+
+        public void Toggle()
+        {
+            SetVisible(!IsVisible);
+        }
+
+        public void SetVisible(bool visible)
+        {
+            if (_panel != null)
+            {
+                _panel.SetActive(visible);
+            }
+        }
+
+        private void Update()
+        {
+            if (Keyboard.current != null &&
+                Keyboard.current.pKey.wasPressedThisFrame)
+            {
+                Toggle();
+            }
+        }
+
+        private void BuildPanel(Canvas canvas)
+        {
+            _panel = PrototypeUIFactory.CreatePanel(
+                canvas.transform,
+                "[DEBUG] Reusable Timeline Module",
+                Vector2.zero,
+                Vector2.zero,
+                new Vector2(20f, 26f),
+                new Vector2(430f, 178f),
+                new Color(0.025f, 0.06f, 0.065f, 0.97f));
+            _panel.transform.SetAsLastSibling();
+
+            PrototypeUIFactory.CreateText(
+                _panel.transform,
+                "Debug Timeline Title",
+                "DEBUG TIME  •  P: HIDE",
+                18,
+                TextAnchor.MiddleLeft,
+                new Vector2(0f, 1f),
+                new Vector2(0f, 1f),
+                new Vector2(0f, 1f),
+                new Vector2(18f, -11f),
+                new Vector2(225f, 30f),
+                new Color(0.45f, 0.9f, 0.84f, 1f));
+
+            _value = PrototypeUIFactory.CreateText(
+                _panel.transform,
+                "Debug Timeline Value",
+                "00:00  /  02:00",
+                20,
+                TextAnchor.MiddleRight,
+                Vector2.one,
+                Vector2.one,
+                Vector2.one,
+                new Vector2(-18f, -11f),
+                new Vector2(170f, 30f),
+                Color.white);
+
+            var track = PrototypeUIFactory.CreatePanel(
+                _panel.transform,
+                "Debug Timeline Track",
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 20f),
+                new Vector2(388f, 14f),
+                new Color(0.02f, 0.025f, 0.03f, 1f));
+
+            _slider = track.AddComponent<Slider>();
+            _slider.minValue = 0f;
+            _slider.maxValue = _duration;
+            _slider.wholeNumbers = true;
+            _slider.direction = Slider.Direction.LeftToRight;
+
+            var fillObject = new GameObject(
+                "Debug Timeline Fill",
+                typeof(RectTransform),
+                typeof(Image));
+            var fillRect = fillObject.GetComponent<RectTransform>();
+            fillRect.SetParent(track.transform, false);
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+            fillObject.GetComponent<Image>().color =
+                new Color(0.18f, 0.78f, 0.86f, 1f);
+
+            var handleObject = new GameObject(
+                "Debug Timeline Handle",
+                typeof(RectTransform),
+                typeof(Image));
+            var handleRect = handleObject.GetComponent<RectTransform>();
+            handleRect.SetParent(track.transform, false);
+            handleRect.anchorMin = new Vector2(0f, 0.5f);
+            handleRect.anchorMax = new Vector2(0f, 0.5f);
+            handleRect.sizeDelta = new Vector2(22f, 30f);
+            handleObject.GetComponent<Image>().color =
+                new Color(1f, 0.84f, 0.22f, 1f);
+
+            _slider.fillRect = fillRect;
+            _slider.handleRect = handleRect;
+            _slider.targetGraphic = handleObject.GetComponent<Image>();
+            _slider.onValueChanged.AddListener(value => _seek?.Invoke(value));
+
+            CreateJumpButton(-120f, 0.25f);
+            CreateJumpButton(0f, 0.5f);
+            CreateJumpButton(120f, 0.75f);
+        }
+
+        private void CreateJumpButton(float x, float normalizedTime)
+        {
+            var seconds = Mathf.Round(_duration * normalizedTime);
+            PrototypeUIFactory.CreateButton(
+                _panel.transform,
+                $"Debug Jump {seconds:0} Seconds",
+                Clock(seconds),
+                new Vector2(x, 21f),
+                new Vector2(104f, 44f),
+                new Color(0.12f, 0.38f, 0.46f, 1f),
+                () => _seek?.Invoke(seconds));
+        }
+
+        private static string Clock(float seconds)
+        {
+            var total = Mathf.Max(0, Mathf.FloorToInt(seconds));
+            return $"{total / 60:00}:{total % 60:00}";
+        }
+    }
+}
