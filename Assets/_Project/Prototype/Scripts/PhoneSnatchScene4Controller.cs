@@ -18,13 +18,15 @@ namespace MineNow.Prototype
         private const float RiderPatrolSpeed = 1.8f;
         private const float RunnerPatrolSpeed = 0.7f;
         private const float RiderInterceptSpeed = 3.2f;
-        private const float RunnerInterceptSpeed = 2.25f;
+        private const float RunnerInterceptSpeed = 1.35f;
         private const float RiderEscapeSpeed = 4.3f;
         private const float RunnerEscapeSpeed = 3.45f;
         private const float ReturnSpeed = 3.1f;
-        private const float VictimChaseSpeed = 2.15f;
+        private const float VictimChaseSpeed = 1.2f;
         private const float BlockerSpeed = 2.7f;
         private const float RespawnDelay = 2.2f;
+        private const float ReadableChaseDuration = 3.4f;
+        private const float ForcedBlockTime = 5f;
 
         private static readonly Color OpenColor = new(0.38f, 1f, 0.64f, 1f);
         private static readonly Color WaitingColor = new(0.78f, 0.84f, 0.86f, 1f);
@@ -32,12 +34,13 @@ namespace MineNow.Prototype
         private static readonly Color MissedColor = new(1f, 0.42f, 0.34f, 1f);
         private static readonly Color WarningColor = new(1f, 0.54f, 0.2f, 1f);
 
-        private static readonly Vector3 RiderLeft = new(-8.75f, RiderRoadY, 0f);
-        private static readonly Vector3 RiderRight = new(8.75f, RiderRoadY, 0f);
-        private static readonly Vector3 RunnerHome = new(-6.65f, 2.55f, 0f);
-        private static readonly Vector3 RunnerPatrolEnd = new(-4.95f, 2.55f, 0f);
-        private static readonly Vector3 RoadBlockerStandby = new(0.8f, -2.75f, 0f);
-        private static readonly Vector3 TripBlockerStandby = new(0.55f, 2.92f, 0f);
+        private static readonly Vector3 RiderLeft = new(-10.6f, RiderRoadY, 0f);
+        private static readonly Vector3 RiderRight = new(10.6f, RiderRoadY, 0f);
+        private static readonly Vector3 RunnerHome = new(-0.2f, 2.55f, 0f);
+        private static readonly Vector3 RunnerRespawn = new(-10.6f, 2.55f, 0f);
+        private static readonly Vector3 RunnerPatrolEnd = new(1f, 2.55f, 0f);
+        private static readonly Vector3 RoadBlockerStandby = new(-0.5f, -2.75f, 0f);
+        private static readonly Vector3 TripBlockerStandby = new(-2.6f, 2.92f, 0f);
 
         private enum CandidateStage
         {
@@ -102,11 +105,12 @@ namespace MineNow.Prototype
 
         private sealed class AmbientWalker
         {
-            public TutorialGeometryPerson Person;
+            public CandidateSlot Candidate;
             public Vector3 Start;
             public Vector3 End;
             public float Speed;
             public float Offset;
+            public int CueIndex;
         }
 
         private readonly List<CandidateSlot> _candidates = new();
@@ -392,23 +396,23 @@ namespace MineNow.Prototype
                 root,
                 "Upper Ambient A",
                 new Vector3(-8.2f, 2.15f, 0f),
-                new Vector3(8.2f, 2.15f, 0f),
+                new Vector3(-2f, 2.15f, 0f),
                 0.34f,
                 1.2f,
                 new Color(0.42f, 0.58f, 0.82f, 1f));
             AddAmbientWalker(
                 root,
                 "Upper Ambient B",
-                new Vector3(8.1f, 3.28f, 0f),
-                new Vector3(-8.1f, 3.28f, 0f),
+                new Vector3(8.1f, 2.48f, 0f),
+                new Vector3(2f, 2.48f, 0f),
                 0.28f,
                 8.4f,
                 new Color(0.78f, 0.46f, 0.64f, 1f));
             AddAmbientWalker(
                 root,
                 "Upper Ambient C",
-                new Vector3(-8f, 3.05f, 0f),
-                new Vector3(8f, 3.05f, 0f),
+                new Vector3(-7.5f, 2.78f, 0f),
+                new Vector3(-3f, 2.78f, 0f),
                 0.25f,
                 13.5f,
                 new Color(0.36f, 0.7f, 0.54f, 1f));
@@ -423,16 +427,16 @@ namespace MineNow.Prototype
             AddAmbientWalker(
                 root,
                 "Lower Ambient B",
-                new Vector3(-8.1f, -3.25f, 0f),
-                new Vector3(8.1f, -3.25f, 0f),
+                new Vector3(8f, -2.5f, 0f),
+                new Vector3(5f, -2.5f, 0f),
                 0.27f,
                 10.8f,
                 new Color(0.56f, 0.5f, 0.82f, 1f));
             AddAmbientWalker(
                 root,
                 "Lower Ambient C",
-                new Vector3(8f, -3.02f, 0f),
-                new Vector3(-8f, -3.02f, 0f),
+                new Vector3(-8f, -2.88f, 0f),
+                new Vector3(-3f, -2.88f, 0f),
                 0.24f,
                 15.2f,
                 new Color(0.36f, 0.68f, 0.78f, 1f));
@@ -463,15 +467,24 @@ namespace MineNow.Prototype
             float offset,
             Color color)
         {
-            var person = CreateAgentPerson(root, name, string.Empty, start, color);
-            person.ClearActionLabel();
+            var candidate = CreateCandidate(
+                root,
+                name,
+                start,
+                color,
+                false,
+                -2,
+                AgentKind.Runner,
+                ReactionKind.Cry);
+            candidate.Person.ClearActionLabel();
             _ambientWalkers.Add(new AmbientWalker
             {
-                Person = person,
+                Candidate = candidate,
                 Start = start,
                 End = end,
                 Speed = speed,
-                Offset = offset
+                Offset = offset,
+                CueIndex = _ambientWalkers.Count
             });
         }
 
@@ -535,7 +548,7 @@ namespace MineNow.Prototype
 
             foreach (var walker in _ambientWalkers)
             {
-                walker.Person.gameObject.SetActive(true);
+                walker.Candidate.Person.gameObject.SetActive(true);
             }
 
             SetFlow(FlowState.Observe);
@@ -546,6 +559,7 @@ namespace MineNow.Prototype
             _hud.HideSummary();
             _timelineDebug.SetTime(0f);
             UpdateTimeline();
+            UpdateAmbientLife();
 
             _introActive = showIntro;
             _hud.SetIntroVisible(showIntro);
@@ -709,9 +723,9 @@ namespace MineNow.Prototype
                 9f,
                 33f,
                 40f,
-                new Vector3(-8.1f, 1.92f, 0f),
+                new Vector3(-10.6f, 1.92f, 0f),
                 new Vector3(-4.15f, 1.92f, 0f),
-                new Vector3(7.8f, 2.2f, 0f));
+                new Vector3(10.6f, 2.2f, 0f));
             SetCandidate(
                 _target1,
                 position,
@@ -736,8 +750,8 @@ namespace MineNow.Prototype
 
             var stage = StageFor(_sceneElapsed, 36f, 39f, 57f, 60f);
             var position = Vector3.Lerp(
-                new Vector3(7.9f, -1.94f, 0f),
-                new Vector3(-6.7f, -1.94f, 0f),
+                new Vector3(10.6f, -1.94f, 0f),
+                new Vector3(-10.6f, -1.94f, 0f),
                 Mathf.InverseLerp(30f, 67f, _sceneElapsed));
             SetCandidate(
                 _target2,
@@ -768,9 +782,9 @@ namespace MineNow.Prototype
                 73f,
                 103f,
                 110f,
-                new Vector3(8f, 2.62f, 0f),
+                new Vector3(10.6f, 2.62f, 0f),
                 new Vector3(2.35f, 2.62f, 0f),
-                new Vector3(-8f, 2.78f, 0f));
+                new Vector3(-10.6f, 2.78f, 0f));
             SetCandidate(
                 _target3,
                 position,
@@ -781,18 +795,23 @@ namespace MineNow.Prototype
 
         private void UpdateDecoys()
         {
+            var topPhoneOnly = PhoneOnlyCue(0f);
+            var lowerPhoneOnly = PhoneOnlyCue(6f);
+            var innerPhoneOnly = PhoneOnlyCue(12f);
             UpdateDecoy(
                 _topAlertWalker,
                 4f,
                 46f,
                 Vector3.Lerp(
-                    new Vector3(7.6f, 2.72f, 0f),
-                    new Vector3(-6.8f, 2.72f, 0f),
+                    new Vector3(10.6f, 2.55f, 0f),
+                    new Vector3(-10.6f, 2.55f, 0f),
                     Mathf.InverseLerp(4f, 46f, _sceneElapsed)),
                 CandidateStage.Alert,
-                false,
-                "ALERT PEDESTRIAN");
-            UpdateDecoy(
+                topPhoneOnly,
+                topPhoneOnly
+                    ? "PHONE AT SIDE / ALERT / NOT USING"
+                    : "ALERT PEDESTRIAN");
+            UpdateStationaryDecoy(
                 _topDistractedNoPhone,
                 7f,
                 43f,
@@ -805,13 +824,15 @@ namespace MineNow.Prototype
                 27f,
                 74f,
                 Vector3.Lerp(
-                    new Vector3(-7.6f, -2.85f, 0f),
-                    new Vector3(7.3f, -2.85f, 0f),
+                    new Vector3(-10.6f, -2.55f, 0f),
+                    new Vector3(10.6f, -2.55f, 0f),
                     Mathf.InverseLerp(27f, 74f, _sceneElapsed)),
                 CandidateStage.Alert,
-                false,
-                "ALERT PEDESTRIAN");
-            UpdateDecoy(
+                lowerPhoneOnly,
+                lowerPhoneOnly
+                    ? "PHONE AT SIDE / ALERT / NOT USING"
+                    : "ALERT PEDESTRIAN");
+            UpdateStationaryDecoy(
                 _lowerDistractedNoPhone,
                 30f,
                 72f,
@@ -824,13 +845,15 @@ namespace MineNow.Prototype
                 63f,
                 113f,
                 Vector3.Lerp(
-                    new Vector3(7.4f, -3.05f, 0f),
-                    new Vector3(-6.9f, -3.05f, 0f),
+                    new Vector3(10.6f, -2.82f, 0f),
+                    new Vector3(-10.6f, -2.82f, 0f),
                     Mathf.InverseLerp(63f, 113f, _sceneElapsed)),
                 CandidateStage.Alert,
-                false,
-                "ALERT PEDESTRIAN");
-            UpdateDecoy(
+                innerPhoneOnly,
+                innerPhoneOnly
+                    ? "PHONE AT SIDE / ALERT / NOT USING"
+                    : "ALERT PEDESTRIAN");
+            UpdateStationaryDecoy(
                 _innerDistractedNoPhone,
                 67f,
                 112f,
@@ -838,6 +861,48 @@ namespace MineNow.Prototype
                 CandidateStage.Open,
                 false,
                 "DISTRACTED / NO PHONE");
+        }
+
+        private void UpdateStationaryDecoy(
+            CandidateSlot candidate,
+            float start,
+            float end,
+            Vector3 anchor,
+            CandidateStage stage,
+            bool phoneInHand,
+            string action)
+        {
+            const float transitionDuration = 5f;
+            var entry = new Vector3(10.6f, anchor.y, 0f);
+            var exit = new Vector3(-10.6f, anchor.y, 0f);
+            var position = EventPosition(
+                _sceneElapsed,
+                start,
+                start + transitionDuration,
+                end - transitionDuration,
+                end,
+                entry,
+                anchor,
+                exit);
+            var effectiveStage = _sceneElapsed < start + transitionDuration
+                ? CandidateStage.Alert
+                : _sceneElapsed >= end - transitionDuration
+                    ? CandidateStage.Recovering
+                    : stage;
+            UpdateDecoy(
+                candidate,
+                start,
+                end,
+                position,
+                effectiveStage,
+                effectiveStage == stage && phoneInHand,
+                effectiveStage == stage ? action : "PASSING THROUGH");
+        }
+
+        private bool PhoneOnlyCue(float offset)
+        {
+            var phase = Mathf.Repeat(_sceneElapsed + offset, 18f);
+            return phase >= 3f && phase < 9f;
         }
 
         private void UpdateDecoy(
@@ -935,16 +1000,28 @@ namespace MineNow.Prototype
             switch (candidate.Stage)
             {
                 case CandidateStage.Narrowing:
-                    candidate.Person.SetAttention(true, Vector2.down, false);
+                    candidate.Person.SetAttention(
+                        true,
+                        candidate == _target2 ? Vector2.left : Vector2.down,
+                        false);
                     break;
                 case CandidateStage.Open:
-                    candidate.Person.SetAttention(true, Vector2.down, true);
+                    candidate.Person.SetAttention(
+                        true,
+                        candidate == _target2 ? Vector2.left : Vector2.down,
+                        true);
                     break;
                 case CandidateStage.Recovering:
-                    candidate.Person.SetAttention(false, Vector2.down, false);
+                    candidate.Person.SetAttention(
+                        false,
+                        candidate == _target2 ? Vector2.left : Vector2.down,
+                        false);
                     break;
                 default:
-                    candidate.Person.SetAttention(false, Vector2.down, true);
+                    candidate.Person.SetAttention(
+                        false,
+                        candidate == _target2 ? Vector2.left : Vector2.down,
+                        true);
                     break;
             }
 
@@ -1029,13 +1106,30 @@ namespace MineNow.Prototype
             foreach (var walker in _ambientWalkers)
             {
                 var distance = Vector3.Distance(walker.Start, walker.End);
-                var travelled = Mathf.Repeat(
-                    walker.Offset + _sceneElapsed * walker.Speed,
-                    distance);
+                var rawDistance = walker.Offset + _sceneElapsed * walker.Speed;
+                var travelled = Mathf.PingPong(rawDistance, distance);
                 var t = distance > 0.001f ? travelled / distance : 0f;
-                walker.Person.transform.position =
-                    Vector3.Lerp(walker.Start, walker.End, t);
-                walker.Person.SetFacing(walker.End - walker.Start, true);
+                var movingForward = distance <= 0.001f ||
+                                    Mathf.Repeat(rawDistance, distance * 2f) < distance;
+                var cuePhase = Mathf.Repeat(
+                    _sceneElapsed + walker.CueIndex * 3.7f,
+                    18f);
+                var phoneOnly = cuePhase >= 3f && cuePhase < 8f;
+                var distractedOnly = cuePhase >= 10f && cuePhase < 15f;
+                SetCandidate(
+                    walker.Candidate,
+                    Vector3.Lerp(walker.Start, walker.End, t),
+                    distractedOnly ? CandidateStage.Open : CandidateStage.Alert,
+                    phoneOnly,
+                    phoneOnly
+                        ? "PHONE AT SIDE / ALERT / NOT USING"
+                        : distractedOnly
+                            ? "DISTRACTED / NO PHONE"
+                            : "PASSING THROUGH");
+                walker.Candidate.Person.SetFacing(
+                    (walker.End - walker.Start) * (movingForward ? 1f : -1f),
+                    true);
+                ApplyCandidateVisuals(walker.Candidate);
             }
         }
 
@@ -1148,7 +1242,7 @@ namespace MineNow.Prototype
             else
             {
                 _runner.gameObject.SetActive(true);
-                _runner.transform.position = RunnerHome;
+                _runner.transform.position = RunnerRespawn;
                 _runnerMovingRight = true;
                 _runner.SetFacing(Vector2.right, true);
                 _runner.SetActionLabel("PACING PAVEMENT");
@@ -1177,12 +1271,6 @@ namespace MineNow.Prototype
                     target.Person.transform.position = target.ReactionPosition;
                     target.Person.SetActionLabel("PHONE GONE / CRYING");
                     target.Tears.SetActive(true);
-                    if (elapsed >= 12f)
-                    {
-                        target.Tears.SetActive(false);
-                        target.Person.gameObject.SetActive(false);
-                        target.Active = false;
-                    }
                     continue;
                 }
 
@@ -1217,8 +1305,10 @@ namespace MineNow.Prototype
                         _blockPoint,
                         BlockerSpeed * Time.deltaTime);
 
-                    if (Vector3.Distance(target.Person.transform.position, _blockPoint) <= 0.32f ||
-                        elapsed >= 1.85f)
+                    var reachedBlockPoint =
+                        Vector3.Distance(target.Person.transform.position, _blockPoint) <= 0.32f;
+                    if (elapsed >= ReadableChaseDuration && reachedBlockPoint ||
+                        elapsed >= ForcedBlockTime)
                     {
                         target.Person.transform.position = _blockPoint;
                         var blockerSide =
@@ -1250,19 +1340,8 @@ namespace MineNow.Prototype
                     }
                 }
 
-                if ((target.Reaction == ReactionState.Blocked ||
-                     target.Reaction == ReactionState.Tripped) &&
-                    elapsed >= 7.5f)
-                {
-                    target.Person.gameObject.SetActive(false);
-                    target.Active = false;
-                    if (_activeBlocker != null)
-                    {
-                        _activeBlocker.SetActionLabel("WAITING");
-                    }
-                    _activeBlocker = null;
-                    _reactionTarget = null;
-                }
+                // Keep the outcome on screen. It remains readable and avoids an
+                // in-camera disappearance after the chase has resolved.
             }
         }
 
@@ -1292,7 +1371,7 @@ namespace MineNow.Prototype
             {
                 escapeDirection = Vector3.right;
             }
-            _blockPoint = target.ReactionPosition + escapeDirection * 1.25f;
+            _blockPoint = target.ReactionPosition + escapeDirection * 4.25f;
             _activeBlocker.transform.rotation = Quaternion.identity;
             _activeBlocker.SetActionLabel(
                 target.ReactionKind == ReactionKind.ChaseTripped
@@ -1418,7 +1497,10 @@ namespace MineNow.Prototype
             _hud.SetInterceptProgress(0f);
             _hud.SetApproachAgent(
                 _activeAgent == AgentKind.Rider ? "RIDER" : "RUNNER");
-            SetActiveAgentAction("INTERCEPTING");
+            SetActiveAgentAction(
+                _activeAgent == AgentKind.Runner
+                    ? "WALKING TO TARGET"
+                    : "INTERCEPTING");
             SetFlow(FlowState.Intercepting);
             ShowFeedback(
                 _activeAgent == AgentKind.Rider

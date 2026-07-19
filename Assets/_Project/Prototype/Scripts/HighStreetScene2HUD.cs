@@ -93,9 +93,9 @@ namespace MineNow.Prototype
             _instruction.text = phase switch
             {
                 AttemptPhase.Observe =>
-                    "Click a moving target to inspect their phone and attention.",
+                    "Click any pedestrian; many show only one cue, not both.",
                 AttemptPhase.Focus =>
-                    "Wait for an exposed phone and a fully narrowed 45° attention cone.",
+                    "Compare phone exposure with a fully narrowed 45° attention cone.",
                 AttemptPhase.Approaching =>
                     "Approaching from behind — ABORT if their attention starts returning.",
                 AttemptPhase.Stealing =>

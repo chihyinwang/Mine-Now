@@ -12,7 +12,7 @@ namespace MineNow.Prototype
         private const float RetreatSpeed = 2.15f;
         private const float ArrivalPause = 0.3f;
         private const float StealDuration = ThiefController.StealDurationSeconds;
-        private const float MainAisleY = -1.15f;
+        private const float MainAisleY = -1.55f;
         private const float PersonScale = 0.58f;
         private const float SettleDuration = 2.4f;
         private const float Target1OpportunityDuration = 14f;
@@ -24,6 +24,19 @@ namespace MineNow.Prototype
         private const float Target2MoveDuration = 7f;
         private const float Target2CycleDuration =
             SettleDuration + Target2OpportunityDuration + Target2MoveDuration;
+        private const float Target1CheckoutStart = 48f;
+        private const float Target1CheckoutAdvance = 57f;
+        private const float Target1CheckoutReaction = 63f;
+        private const float Target1CheckoutExit = 69f;
+        private const float Target3MoveToFruit = 12f;
+        private const float Target3FruitArrival = 26f;
+        private const float Target3JoinQueue = 49f;
+        private const float Target3QueueAdvance = 66f;
+        private const float Target3CheckoutStart = 75f;
+        private const float Target3PaymentStart = 77.6f;
+        private const float Target3OpportunityStart = 80f;
+        private const float Target3OpportunityEnd = 98f;
+        private const float Target3Exit = 102f;
 
         private static readonly Color OpenColor = new(0.38f, 1f, 0.64f, 1f);
         private static readonly Color WaitingColor = new(0.78f, 0.84f, 0.86f, 1f);
@@ -31,6 +44,10 @@ namespace MineNow.Prototype
         private static readonly Color MissedColor = new(1f, 0.42f, 0.34f, 1f);
         private static readonly Vector3 ThiefStart = new(5.55f, -2.65f, 0f);
         private static readonly Vector3 EntranceSpawn = new(6.25f, -2.65f, 0f);
+        private static readonly Vector3 QueueShopperStart = new(2.75f, 0.55f, 0f);
+        private static readonly Vector3 Target3DrinkStop = new(5.55f, 0.65f, 0f);
+        private static readonly Vector3 Target3FruitStop = new(-5.35f, -0.35f, 0f);
+        private static readonly Vector3 Target3QueueEntry = new(0.85f, -2.25f, 0f);
         private static readonly Vector3 Target1StopA = new(5.55f, -0.55f, 0f);
         private static readonly Vector3 Target1StopB = new(5.55f, 0.65f, 0f);
         private static readonly Vector3 Target2Start = new(2.8f, -0.8f, 0f);
@@ -39,8 +56,9 @@ namespace MineNow.Prototype
         private static readonly Vector3 CheckoutRegister = new(-3.4f, -2.55f, 0f);
         private static readonly Vector3 QueueFront = new(-1.25f, -2.25f, 0f);
         private static readonly Vector3 QueueBack = new(-0.25f, -2.25f, 0f);
-        private static readonly Vector3 StoreExit = new(6.45f, -4.25f, 0f);
-        private static readonly Vector3 Target3Waiting = QueueFront;
+        private static readonly Vector3 StoreExit = new(6.45f, -7f, 0f);
+        private static readonly Vector3 Target3Waiting = QueueBack;
+        private static readonly Vector3 Target3QueueFront = QueueFront;
         private static readonly Vector3 Target3Position = CheckoutRegister;
 
         private enum TargetState
@@ -109,7 +127,9 @@ namespace MineNow.Prototype
         private TutorialGeometryPerson _queueShopper;
         private TargetSlot[] _targets;
         private SupermarketScene1HUD _hud;
+        private PrototypeTimelineDebugModule _timelineDebug;
         private readonly List<TutorialGeometryPerson> _ambientShoppers = new();
+        private readonly List<TutorialGeometryPerson> _civilianDecoys = new();
         private readonly List<AmbientPatrol> _ambientPatrols = new();
         private readonly GeometryMover _thiefMover = new();
         private readonly GeometryMover _checkoutPayingMover = new();
@@ -120,6 +140,7 @@ namespace MineNow.Prototype
         private readonly GeometryMover _target2Mover = new();
         private readonly GeometryMover _target3Mover = new();
         private TargetSlot _selectedTarget;
+        private TutorialGeometryPerson _selectedCivilian;
         private TargetSlot _activeTarget;
         private FlowState _flow;
         private float _sceneElapsed;
@@ -133,8 +154,10 @@ namespace MineNow.Prototype
         private bool _queueBackLeaving;
         private bool _newQueueSpawned;
         private bool _newQueueLeaving;
+        private bool _target3FruitTripStarted;
         private bool _target3Spawned;
         private bool _target3Advanced;
+        private bool _target3CheckoutStarted;
         private bool _target3ExitStarted;
         private bool _target1CheckoutStarted;
         private bool _target1CheckoutAdvanced;
@@ -157,6 +180,9 @@ namespace MineNow.Prototype
             canvas.transform.SetParent(root, false);
             _hud = canvas.gameObject.AddComponent<SupermarketScene1HUD>();
             _hud.Initialize(canvas, Send, CancelSelection, Abort, Restart);
+            _timelineDebug =
+                canvas.gameObject.AddComponent<PrototypeTimelineDebugModule>();
+            _timelineDebug.Initialize(canvas, SceneDuration, SeekToTime);
 
             Restart();
         }
@@ -240,8 +266,9 @@ namespace MineNow.Prototype
                 CheckoutRegister,
                 new Color(0.88f, 0.62f, 0.28f, 1f),
                 false,
-                false,
+                true,
                 PersonScale);
+            _civilianDecoys.Add(_checkoutPayingShopper);
             _checkoutPayingMover.Person = _checkoutPayingShopper;
 
             _queueFrontShopper = CreatePerson(
@@ -251,8 +278,9 @@ namespace MineNow.Prototype
                 QueueFront,
                 new Color(0.24f, 0.68f, 0.5f, 1f),
                 false,
-                false,
+                true,
                 PersonScale);
+            _civilianDecoys.Add(_queueFrontShopper);
             _queueFrontMover.Person = _queueFrontShopper;
 
             _queueBackShopper = CreatePerson(
@@ -262,38 +290,40 @@ namespace MineNow.Prototype
                 QueueBack,
                 new Color(0.62f, 0.48f, 0.86f, 1f),
                 false,
-                false,
+                true,
                 PersonScale);
+            _civilianDecoys.Add(_queueBackShopper);
             _queueBackMover.Person = _queueBackShopper;
 
             _queueShopper = CreatePerson(
                 root,
-                "New Customer — Enters Store",
+                "Shopping Customer — Joins Checkout",
                 string.Empty,
-                EntranceSpawn,
+                QueueShopperStart,
                 new Color(0.32f, 0.72f, 0.68f, 1f),
                 false,
-                false,
+                true,
                 PersonScale);
+            _civilianDecoys.Add(_queueShopper);
             _queueMover.Person = _queueShopper;
 
             AddAmbient(
                 root, "Ambient Produce Shopper", new Vector3(-5.35f, 0.7f, 0f),
                 new Color(0.38f, 0.55f, 0.88f, 1f), Vector2.left);
             AddAmbient(
-                root, "Ambient Bakery Shopper", new Vector3(3.65f, 0.4f, 0f),
+                root, "Ambient Bakery Shopper", new Vector3(2.85f, 1.6f, 0f),
                 new Color(0.82f, 0.48f, 0.55f, 1f), Vector2.right);
             AddAmbient(
-                root, "Ambient Wall Fridge Shopper", new Vector3(-1.65f, 2.25f, 0f),
+                root, "Ambient Wall Fridge Shopper", new Vector3(-1.2f, 2.2f, 0f),
                 new Color(0.32f, 0.72f, 0.68f, 1f), Vector2.up);
             AddAmbient(
-                root, "Ambient Upper Aisle Shopper", new Vector3(-4.55f, 1.75f, 0f),
+                root, "Ambient Upper Aisle Shopper", new Vector3(-2.9f, 2.1f, 0f),
                 new Color(0.88f, 0.62f, 0.28f, 1f), Vector2.up);
             AddPatrol(
                 root,
                 "Ambient Lower Aisle Walker",
-                new Vector3(2.65f, -1.72f, 0f),
-                new Vector3(4.85f, -1.72f, 0f),
+                new Vector3(2.65f, -2.0f, 0f),
+                new Vector3(4.85f, -2.0f, 0f),
                 new Color(0.48f, 0.42f, 0.86f, 1f),
                 0.5f,
                 0.4f);
@@ -321,11 +351,12 @@ namespace MineNow.Prototype
                 position,
                 color,
                 false,
-                false,
+                true,
                 PersonScale);
             person.SetFacing(facing, true);
             person.ClearActionLabel();
             _ambientShoppers.Add(person);
+            _civilianDecoys.Add(person);
         }
 
         private void AddPatrol(
@@ -344,10 +375,11 @@ namespace MineNow.Prototype
                 start,
                 color,
                 false,
-                false,
+                true,
                 PersonScale);
             person.ClearActionLabel();
             _ambientShoppers.Add(person);
+            _civilianDecoys.Add(person);
             _ambientPatrols.Add(new AmbientPatrol
             {
                 Person = person,
@@ -391,8 +423,10 @@ namespace MineNow.Prototype
             _queueBackLeaving = false;
             _newQueueSpawned = false;
             _newQueueLeaving = false;
+            _target3FruitTripStarted = false;
             _target3Spawned = false;
             _target3Advanced = false;
+            _target3CheckoutStarted = false;
             _target3ExitStarted = false;
             _target1CheckoutStarted = false;
             _target1CheckoutAdvanced = false;
@@ -415,6 +449,7 @@ namespace MineNow.Prototype
             _target3Mover.Stop();
 
             _selectedTarget = null;
+            _selectedCivilian = null;
             _activeTarget = null;
             _thief.transform.position = ThiefStart;
             _thief.SetFacing(Vector2.left, true);
@@ -426,7 +461,11 @@ namespace MineNow.Prototype
             foreach (var shopper in _ambientShoppers)
             {
                 shopper.gameObject.SetActive(true);
+                shopper.SetSelected(false);
                 shopper.SetAngry(false);
+                shopper.SetPhoneExposed(false);
+                shopper.SetCarryingPhone(false);
+                shopper.SetAwarenessVisible(false);
                 shopper.ClearActionLabel();
             }
             foreach (var patrol in _ambientPatrols)
@@ -450,10 +489,14 @@ namespace MineNow.Prototype
                 QueueBack,
                 "QUEUE 2");
 
-            _queueShopper.gameObject.SetActive(false);
-            _queueShopper.transform.position = EntranceSpawn;
+            _queueShopper.gameObject.SetActive(true);
+            _queueShopper.transform.position = QueueShopperStart;
+            _queueShopper.SetSelected(false);
+            _queueShopper.SetPhoneExposed(false);
+            _queueShopper.SetCarryingPhone(false);
+            _queueShopper.SetAwarenessVisible(false);
             _queueShopper.SetAngry(false);
-            _queueShopper.ClearActionLabel();
+            _queueShopper.SetActionLabel("SHOPPING");
 
             foreach (var target in _targets)
             {
@@ -484,8 +527,18 @@ namespace MineNow.Prototype
                 },
                 0.42f);
 
-            _targets[2].Person.gameObject.SetActive(false);
+            _targets[2].Person.gameObject.SetActive(true);
             _targets[2].Person.transform.position = EntranceSpawn;
+            _targets[2].State = TargetState.Alert;
+            _targets[2].Initialized = true;
+            _targets[2].Person.SetPhoneExposed(false);
+            _targets[2].Person.SetAttention(false, Vector2.down, true);
+            _targets[2].Person.SetAwarenessVisible(false);
+            _targets[2].Person.SetActionLabel("ENTERING STORE / TO DRINKS");
+            StartMover(
+                _target3Mover,
+                BuildStoreEntryRoute(Target3DrinkStop),
+                0.85f);
 
             SetFlow(FlowState.Observe);
             _hud.SetClock(SceneDuration);
@@ -493,7 +546,45 @@ namespace MineNow.Prototype
             _hud.SetStealProgress(0f);
             _hud.SetFeedback(string.Empty, Color.white);
             _hud.HideSummary();
+            _timelineDebug?.SetTime(0f);
+            UpdateDecoyCues();
+            UpdateCheckoutPhoneStates();
             UpdateTargetTracker();
+        }
+
+        private void SeekToTime(float seconds)
+        {
+            Restart();
+            var destination = Mathf.Clamp(seconds, 0f, SceneDuration);
+            const float simulationStep = 0.05f;
+            while (_sceneElapsed + 0.001f < destination)
+            {
+                var delta = Mathf.Min(simulationStep, destination - _sceneElapsed);
+                _sceneElapsed += delta;
+                UpdateTimeline();
+                UpdateCheckoutMovers(delta);
+                if (TickMover(_target1Mover, delta) && _target1ExitStarted)
+                {
+                    _targets[0].Person.gameObject.SetActive(false);
+                }
+                TickMover(_target2Mover, delta);
+                if (TickMover(_target3Mover, delta) && _target3ExitStarted)
+                {
+                    _targets[2].Person.gameObject.SetActive(false);
+                }
+                UpdateAmbientPatrols(delta);
+            }
+
+            UpdateDecoyCues();
+            UpdateCheckoutPhoneStates();
+            UpdateTargetTracker();
+            _hud.SetClock(SceneDuration - _sceneElapsed);
+            _timelineDebug.SetTime(_sceneElapsed);
+            ShowFeedback(
+                $"DEBUG SEEK  {Mathf.FloorToInt(_sceneElapsed) / 60:00}:" +
+                $"{Mathf.FloorToInt(_sceneElapsed) % 60:00}",
+                new Color(0.45f, 0.9f, 0.84f, 1f),
+                2f);
         }
 
         private void Update()
@@ -517,9 +608,18 @@ namespace MineNow.Prototype
                 _targets[2].Person.gameObject.SetActive(false);
             }
             UpdateAmbientPatrols();
+            UpdateDecoyCues();
+            UpdateCheckoutPhoneStates();
             UpdateAttempt();
             UpdateTargetTracker();
             _hud.SetClock(SceneDuration - _sceneElapsed);
+            _timelineDebug.SetTime(_sceneElapsed);
+
+            if (_selectedCivilian != null && !_selectedCivilian.gameObject.activeInHierarchy &&
+                (_flow == FlowState.Observe || _flow == FlowState.Focus))
+            {
+                CancelSelection();
+            }
 
             if (_feedbackUntil > 0f && _sceneElapsed >= _feedbackUntil)
             {
@@ -642,8 +742,9 @@ namespace MineNow.Prototype
             }
         }
 
-        private void UpdateAmbientPatrols()
+        private void UpdateAmbientPatrols(float deltaTime = -1f)
         {
+            var step = deltaTime >= 0f ? deltaTime : Time.deltaTime;
             foreach (var patrol in _ambientPatrols)
             {
                 if (_sceneElapsed < patrol.WaitUntil)
@@ -661,7 +762,7 @@ namespace MineNow.Prototype
                 patrol.Person.transform.position = Vector3.MoveTowards(
                     patrol.Person.transform.position,
                     destination,
-                    patrol.Speed * Time.deltaTime);
+                    patrol.Speed * step);
                 if (Vector3.Distance(patrol.Person.transform.position, destination) > 0.02f)
                 {
                     continue;
@@ -670,6 +771,36 @@ namespace MineNow.Prototype
                 patrol.Person.transform.position = destination;
                 patrol.MovingToEnd = !patrol.MovingToEnd;
                 patrol.WaitUntil = _sceneElapsed + 1.2f;
+            }
+        }
+
+        private void UpdateDecoyCues()
+        {
+            for (var index = 0; index < _civilianDecoys.Count; index++)
+            {
+                var person = _civilianDecoys[index];
+                if (person == null || !person.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                // Offset cycles distribute three readable non-target states:
+                // neither cue, exposed-phone-only, and distracted-only.
+                var phase = Mathf.Repeat(_sceneElapsed + index * 3.7f, 18f);
+                var phoneOnly = phase >= 3f && phase < 8f;
+                var distractedOnly = phase >= 10f && phase < 15f;
+                var attention = (index % 4) switch
+                {
+                    0 => Vector2.up,
+                    1 => Vector2.left,
+                    2 => Vector2.right,
+                    _ => Vector2.down
+                };
+
+                person.SetPhoneExposed(phoneOnly);
+                person.SetCarryingPhone(false);
+                person.SetAttention(distractedOnly, attention, true);
+                person.SetAwarenessVisible(person == _selectedCivilian);
             }
         }
 
@@ -707,13 +838,11 @@ namespace MineNow.Prototype
             if (!_newQueueSpawned && _sceneElapsed >= 20f)
             {
                 _newQueueSpawned = true;
-                _queueShopper.gameObject.SetActive(true);
-                _queueShopper.transform.position = EntranceSpawn;
-                _queueShopper.SetFacing(Vector2.left, true);
-                _queueShopper.SetActionLabel("NEW CUSTOMER");
+                _queueShopper.SetFacing(Vector2.down, true);
+                _queueShopper.SetActionLabel("FINISHED SHOPPING / TO CHECKOUT");
                 StartMover(
                     _queueMover,
-                    BuildStoreEntryRoute(QueueFront),
+                    BuildAisleRoute(QueueShopperStart, QueueFront),
                     1.15f);
             }
 
@@ -744,43 +873,82 @@ namespace MineNow.Prototype
         private void UpdateTarget3Story()
         {
             var target = _targets[2];
-            if (!_target3Spawned && _sceneElapsed >= 42f)
+            if (!_target3FruitTripStarted && _sceneElapsed >= Target3MoveToFruit)
             {
-                _target3Spawned = true;
-                target.Person.gameObject.SetActive(true);
-                target.Person.transform.position = EntranceSpawn;
-                SetTargetWindow(target, false);
-                target.Person.SetActionLabel("JOINING CHECKOUT QUEUE");
+                _target3FruitTripStarted = true;
+                target.Person.SetActionLabel("WALKING TO FRUIT SECTION");
                 StartMover(
                     _target3Mover,
-                    new[]
-                    {
-                        new Vector3(6.25f, MainAisleY, 0f),
-                        new Vector3(Target3Waiting.x, MainAisleY, 0f),
-                        Target3Waiting
-                    },
-                    1.3f);
+                    BuildAisleRoute(target.Person.transform.position, Target3FruitStop),
+                    1.05f);
             }
 
-            if (!_target3Advanced && _sceneElapsed >= 55f)
+            if (!_target3Spawned && _sceneElapsed >= Target3JoinQueue)
+            {
+                _target3Spawned = true;
+                SetTargetWindow(target, false);
+                target.Person.SetActionLabel("FINISHED SHOPPING / QUEUE BEHIND TARGET 1");
+                StartMover(
+                    _target3Mover,
+                    BuildTarget3QueueRoute(target.Person.transform.position),
+                    1.1f);
+            }
+
+            if (!_target3Advanced && _sceneElapsed >= Target3QueueAdvance)
             {
                 _target3Advanced = true;
                 target.Person.SetActionLabel("QUEUE MOVES FORWARD");
+                StartMover(_target3Mover, new[] { Target3QueueFront }, 1.15f);
+            }
+
+            if (!_target3CheckoutStarted && _sceneElapsed >= Target3CheckoutStart)
+            {
+                _target3CheckoutStarted = true;
+                target.Person.SetActionLabel("MOVING TO CHECKOUT");
                 StartMover(_target3Mover, new[] { Target3Position }, 1.15f);
             }
 
             if (!_target3Spawned)
             {
+                target.State = TargetState.Alert;
+                target.Initialized = true;
+                target.Person.SetPhoneExposed(false);
+                target.Person.SetAttention(false, Vector2.down, true);
+                UpdateAwarenessVisibility(target);
+                if (_sceneElapsed < Target3MoveToFruit)
+                {
+                    target.Person.SetActionLabel(
+                        _target3Mover.IsMoving
+                            ? "ENTERING STORE / TO DRINKS"
+                            : "BROWSING DRINKS / PHONE PUT AWAY");
+                }
+                else
+                {
+                    target.Person.SetActionLabel(
+                        _sceneElapsed < Target3FruitArrival || _target3Mover.IsMoving
+                            ? "WALKING TO FRUIT SECTION"
+                            : "BROWSING FRUIT / PHONE PUT AWAY");
+                }
                 return;
             }
 
             if (target.State != TargetState.Stolen && target.State != TargetState.Missed)
             {
-                if (_sceneElapsed >= 57.6f && _sceneElapsed < 60f)
+                target.Person.SetCarryingPhone(false);
+                if (_sceneElapsed >= Target3PaymentStart &&
+                    _sceneElapsed < Target3OpportunityStart)
                 {
-                    SetTargetSettling(target);
+                    target.Initialized = true;
+                    target.State = TargetState.Settling;
+                    target.Person.SetPhoneExposed(false);
+                    target.Person.SetCarryingPhone(true);
+                    target.Person.SetFacing(Vector2.up, false);
+                    target.Person.SetAttention(true, Vector2.up, false);
+                    target.Person.SetActionLabel("PAYING BY PHONE");
+                    UpdateAwarenessVisibility(target);
                 }
-                else if (_sceneElapsed >= 60f && _sceneElapsed < 78f)
+                else if (_sceneElapsed >= Target3OpportunityStart &&
+                         _sceneElapsed < Target3OpportunityEnd)
                 {
                     SetTargetWindow(target, true);
                 }
@@ -790,7 +958,7 @@ namespace MineNow.Prototype
                 }
             }
 
-            if (_sceneElapsed >= 82f && !IsCommittedTo(target))
+            if (_sceneElapsed >= Target3Exit && !IsCommittedTo(target))
             {
                 if (target.State != TargetState.Stolen)
                 {
@@ -815,7 +983,7 @@ namespace MineNow.Prototype
         private void UpdateTarget1CheckoutStory()
         {
             var target = _targets[0];
-            if (!_target1CheckoutStarted && _sceneElapsed >= 70f)
+            if (!_target1CheckoutStarted && _sceneElapsed >= Target1CheckoutStart)
             {
                 if (IsCommittedTo(target))
                 {
@@ -849,28 +1017,50 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (!_target1CheckoutAdvanced && _sceneElapsed >= 86f)
+            if (!_target1CheckoutAdvanced && _sceneElapsed >= Target1CheckoutAdvance)
             {
                 _target1CheckoutAdvanced = true;
                 target.Person.SetActionLabel("MOVING TO CHECKOUT");
                 StartMover(_target1Mover, new[] { CheckoutRegister }, 1.05f);
             }
 
-            if (!_target1ReactionShown && _sceneElapsed >= 92f)
+            if (_sceneElapsed >= Target1CheckoutAdvance + 2f &&
+                _sceneElapsed < Target1CheckoutReaction &&
+                !_target1ReactionShown)
+            {
+                target.Person.SetFacing(Vector2.up, false);
+                target.Person.SetAttention(true, Vector2.up, false);
+                target.Person.SetAwarenessVisible(_selectedTarget == target);
+                if (target.State == TargetState.Stolen)
+                {
+                    target.Person.SetReaching(true);
+                    target.Person.SetActionLabel("TRYING TO PAY / REACHING FOR PHONE");
+                }
+                else
+                {
+                    target.Person.SetCarryingPhone(true);
+                    target.Person.SetActionLabel("PAYING BY PHONE");
+                }
+            }
+
+            if (!_target1ReactionShown && _sceneElapsed >= Target1CheckoutReaction)
             {
                 _target1ReactionShown = true;
                 target.Person.SetFacing(Vector2.up, false);
+                target.Person.SetReaching(false);
+                target.Person.SetCarryingPhone(false);
+                target.Person.SetPhoneExposed(false);
                 if (target.State == TargetState.Stolen)
                 {
                     target.Person.SetAngry(true);
                 }
                 else
                 {
-                    target.Person.SetActionLabel("PAYING / PHONE SAFE");
+                    target.Person.SetActionLabel("PAYMENT COMPLETE / PHONE PUT AWAY");
                 }
             }
 
-            if (!_target1ExitStarted && _sceneElapsed >= 100f)
+            if (!_target1ExitStarted && _sceneElapsed >= Target1CheckoutExit)
             {
                 _target1ExitStarted = true;
                 target.Person.SetActionLabel(
@@ -884,14 +1074,14 @@ namespace MineNow.Prototype
             }
         }
 
-        private void UpdateCheckoutMovers()
+        private void UpdateCheckoutMovers(float deltaTime = -1f)
         {
-            if (TickMover(_checkoutPayingMover) && _initialCheckoutLeaving)
+            if (TickMover(_checkoutPayingMover, deltaTime) && _initialCheckoutLeaving)
             {
                 _checkoutPayingShopper.gameObject.SetActive(false);
             }
 
-            if (TickMover(_queueFrontMover))
+            if (TickMover(_queueFrontMover, deltaTime))
             {
                 if (_queueFrontLeaving)
                 {
@@ -903,7 +1093,7 @@ namespace MineNow.Prototype
                 }
             }
 
-            if (TickMover(_queueBackMover))
+            if (TickMover(_queueBackMover, deltaTime))
             {
                 if (_queueBackLeaving)
                 {
@@ -918,7 +1108,7 @@ namespace MineNow.Prototype
                 }
             }
 
-            if (TickMover(_queueMover))
+            if (TickMover(_queueMover, deltaTime))
             {
                 if (_newQueueLeaving)
                 {
@@ -934,6 +1124,73 @@ namespace MineNow.Prototype
             }
         }
 
+        private void UpdateCheckoutPhoneStates()
+        {
+            ApplyCheckoutPhoneState(
+                _checkoutPayingShopper,
+                !_initialCheckoutLeaving,
+                _initialCheckoutLeaving,
+                true);
+            ApplyCheckoutPhoneState(
+                _queueFrontShopper,
+                !_queueFrontLeaving && IsAtCheckout(_queueFrontShopper),
+                _queueFrontLeaving,
+                false);
+            ApplyCheckoutPhoneState(
+                _queueBackShopper,
+                !_queueBackLeaving && IsAtCheckout(_queueBackShopper),
+                _queueBackLeaving,
+                true);
+            ApplyCheckoutPhoneState(
+                _queueShopper,
+                !_newQueueLeaving && IsAtCheckout(_queueShopper),
+                _newQueueLeaving,
+                false);
+        }
+
+        private void ApplyCheckoutPhoneState(
+            TutorialGeometryPerson person,
+            bool paying,
+            bool checkoutComplete,
+            bool leavePhoneExposed)
+        {
+            if (person == null || !person.gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
+            if (paying)
+            {
+                person.SetPhoneExposed(false);
+                person.SetCarryingPhone(true);
+                person.SetFacing(Vector2.up, false);
+                person.SetAttention(true, Vector2.up, true);
+                person.SetAwarenessVisible(person == _selectedCivilian);
+                person.SetActionLabel("PAYING BY PHONE");
+                return;
+            }
+
+            if (!checkoutComplete)
+            {
+                return;
+            }
+
+            person.SetCarryingPhone(false);
+            person.SetPhoneExposed(leavePhoneExposed);
+            person.SetAttention(false, Vector2.down, true);
+            person.SetAwarenessVisible(person == _selectedCivilian);
+            person.SetActionLabel(
+                leavePhoneExposed
+                    ? "LEAVING / PHONE STILL EXPOSED"
+                    : "LEAVING / PHONE PUT AWAY");
+        }
+
+        private static bool IsAtCheckout(TutorialGeometryPerson person)
+        {
+            return person != null &&
+                   Vector3.Distance(person.transform.position, CheckoutRegister) < 0.18f;
+        }
+
         private static void ResetCheckoutShopper(
             TutorialGeometryPerson person,
             Vector3 position,
@@ -942,6 +1199,10 @@ namespace MineNow.Prototype
             person.gameObject.SetActive(true);
             person.transform.position = position;
             person.SetFacing(Vector2.up, true);
+            person.SetSelected(false);
+            person.SetPhoneExposed(false);
+            person.SetCarryingPhone(false);
+            person.SetAwarenessVisible(false);
             person.SetAngry(false);
             person.SetActionLabel(action);
         }
@@ -1026,10 +1287,58 @@ namespace MineNow.Prototype
                 _selectedTarget.Person.SetSelected(false);
                 _selectedTarget.Person.SetAwarenessVisible(false);
             }
+            if (_selectedCivilian != null)
+            {
+                _selectedCivilian.SetSelected(false);
+                _selectedCivilian.SetAwarenessVisible(false);
+                _selectedCivilian = null;
+            }
             _selectedTarget = target;
             _selectedTarget.Person.SetSelected(true);
             _selectedTarget.Person.SetAwarenessVisible(true);
             SetFlow(FlowState.Focus);
+        }
+
+        private void SelectCivilian(TutorialGeometryPerson person)
+        {
+            if (person == null || !_civilianDecoys.Contains(person) ||
+                (_flow != FlowState.Observe && _flow != FlowState.Focus))
+            {
+                return;
+            }
+
+            _selectedTarget?.Person.SetSelected(false);
+            _selectedTarget?.Person.SetAwarenessVisible(false);
+            _selectedTarget = null;
+            if (_selectedCivilian != null && _selectedCivilian != person)
+            {
+                _selectedCivilian.SetSelected(false);
+                _selectedCivilian.SetAwarenessVisible(false);
+            }
+
+            _selectedCivilian = person;
+            person.SetSelected(true);
+            person.SetAwarenessVisible(true);
+            SetFlow(FlowState.Focus);
+
+            if (person.HasExposedPhone)
+            {
+                ShowFeedback(
+                    "Phone exposed, but this shopper is alert — one cue only.",
+                    WaitingColor,
+                    2.5f);
+            }
+            else if (person.IsAttentionNarrowed)
+            {
+                ShowFeedback(
+                    "Distracted, but the phone is not exposed — one cue only.",
+                    WaitingColor,
+                    2.5f);
+            }
+            else
+            {
+                ShowFeedback("No complete cue set on this shopper.", WaitingColor, 2.2f);
+            }
         }
 
         private void CancelSelection()
@@ -1041,14 +1350,35 @@ namespace MineNow.Prototype
 
             _selectedTarget?.Person.SetSelected(false);
             _selectedTarget?.Person.SetAwarenessVisible(false);
+            _selectedCivilian?.SetSelected(false);
+            _selectedCivilian?.SetAwarenessVisible(false);
             _selectedTarget = null;
+            _selectedCivilian = null;
             SetFlow(FlowState.Observe);
         }
 
         private void Send()
         {
-            if (_flow != FlowState.Focus || _selectedTarget == null)
+            if (_flow != FlowState.Focus)
             {
+                return;
+            }
+
+            if (_selectedTarget == null)
+            {
+                ShowFeedback(
+                    "SEND blocked — this shopper never has phone exposure and distraction together.",
+                    MissedColor,
+                    2.8f);
+                return;
+            }
+
+            if (!_selectedTarget.Person.HasExposedPhone)
+            {
+                ShowFeedback(
+                    "SEND blocked — this shopper's phone is put away.",
+                    WaitingColor,
+                    2.8f);
                 return;
             }
 
@@ -1263,7 +1593,10 @@ namespace MineNow.Prototype
             _activeTarget?.Person.SetSelected(false);
             _selectedTarget?.Person.SetAwarenessVisible(false);
             _activeTarget?.Person.SetAwarenessVisible(false);
+            _selectedCivilian?.SetSelected(false);
+            _selectedCivilian?.SetAwarenessVisible(false);
             _selectedTarget = null;
+            _selectedCivilian = null;
             _activeTarget = null;
             _feedbackUntil = 0f;
             _hud.SetFeedback(string.Empty, Color.white);
@@ -1318,6 +1651,10 @@ namespace MineNow.Prototype
             {
                 SelectTarget(target);
             }
+            else if (_civilianDecoys.Contains(person))
+            {
+                SelectCivilian(person);
+            }
             else if (_flow == FlowState.Focus)
             {
                 CancelSelection();
@@ -1361,9 +1698,11 @@ namespace MineNow.Prototype
                 {
                     _hud.SetTargetStatus(
                         0,
-                        _sceneElapsed < 86f
+                        _sceneElapsed < Target1CheckoutAdvance
                             ? "T1 • CHECKOUT  •  WALKING / NO LONGER AVAILABLE"
-                            : "T1 • CHECKOUT  •  PAYING / PHONE SAFE",
+                            : _sceneElapsed < Target1CheckoutReaction
+                                ? "T1 • CHECKOUT  •  TRYING TO PAY"
+                                : "T1 • CHECKOUT  •  PAYMENT COMPLETE / PHONE SAFE",
                         WaitingColor);
                 }
             }
@@ -1405,26 +1744,36 @@ namespace MineNow.Prototype
             {
                 _hud.SetTargetStatus(2, "T3 • CHECKOUT  •  MISSED", MissedColor);
             }
-            else if (_sceneElapsed < 42f)
+            else if (_sceneElapsed < Target3JoinQueue)
             {
                 _hud.SetTargetStatus(
                     2,
-                    $"T3 • CHECKOUT  •  ARRIVES IN {Seconds(42f - _sceneElapsed)}s",
+                    _sceneElapsed < Target3MoveToFruit
+                        ? "T3 • SHOPPING  •  ENTERING / BROWSING DRINKS"
+                        : _sceneElapsed < Target3FruitArrival
+                            ? "T3 • SHOPPING  •  WALKING TO FRUIT"
+                            : $"T3 • SHOPPING  •  AT FRUIT / QUEUES IN " +
+                              $"{Seconds(Target3JoinQueue - _sceneElapsed)}s",
                     WaitingColor);
             }
-            else if (_sceneElapsed < 57.6f)
+            else if (_sceneElapsed < Target3CheckoutStart)
             {
-                _hud.SetTargetStatus(2, "T3 • CHECKOUT  •  JOINING QUEUE", WaitingColor);
+                _hud.SetTargetStatus(2, "T3 • CHECKOUT  •  WAITING IN QUEUE", WaitingColor);
             }
-            else if (_sceneElapsed < 60f)
+            else if (_sceneElapsed < Target3PaymentStart)
             {
-                _hud.SetTargetStatus(2, "T3 • CHECKOUT  •  SETTLING / NARROWING", WaitingColor);
+                _hud.SetTargetStatus(2, "T3 • CHECKOUT  •  MOVING TO REGISTER", WaitingColor);
             }
-            else if (_sceneElapsed < 78f)
+            else if (_sceneElapsed < Target3OpportunityStart)
+            {
+                _hud.SetTargetStatus(2, "T3 • CHECKOUT  •  PAYING BY PHONE", WaitingColor);
+            }
+            else if (_sceneElapsed < Target3OpportunityEnd)
             {
                 _hud.SetTargetStatus(
                     2,
-                    $"T3 • CHECKOUT  •  OPEN {Seconds(78f - _sceneElapsed)}s  •  ONE CHANCE",
+                    $"T3 • CHECKOUT  •  OPEN " +
+                    $"{Seconds(Target3OpportunityEnd - _sceneElapsed)}s  •  ONE CHANCE",
                     OpenColor);
             }
             else
@@ -1540,6 +1889,18 @@ namespace MineNow.Prototype
             };
         }
 
+        private static List<Vector3> BuildTarget3QueueRoute(Vector3 start)
+        {
+            // The checkout queue is entered from the right. This route keeps
+            // Target 3 behind Target 1 instead of cutting across the queue.
+            var route = BuildAisleRoute(
+                start,
+                new Vector3(Target3QueueEntry.x, MainAisleY, 0f));
+            route.Add(Target3QueueEntry);
+            route.Add(Target3Waiting);
+            return route;
+        }
+
         private static List<Vector3> BuildStoreExitRoute(Vector3 start)
         {
             var route = BuildAisleRoute(start, new Vector3(5.85f, MainAisleY, 0f));
@@ -1577,7 +1938,7 @@ namespace MineNow.Prototype
             }
         }
 
-        private static bool TickMover(GeometryMover mover)
+        private static bool TickMover(GeometryMover mover, float deltaTime = -1f)
         {
             if (!mover.IsMoving)
             {
@@ -1591,10 +1952,11 @@ namespace MineNow.Prototype
                 mover.Person.SetFacing(delta, true);
             }
 
+            var step = deltaTime >= 0f ? deltaTime : Time.deltaTime;
             mover.Person.transform.position = Vector3.MoveTowards(
                 mover.Person.transform.position,
                 destination,
-                mover.Speed * Time.deltaTime);
+                mover.Speed * step);
 
             if (Vector3.Distance(mover.Person.transform.position, destination) > 0.015f)
             {

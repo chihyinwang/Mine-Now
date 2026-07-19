@@ -170,11 +170,18 @@ namespace MineNow.Prototype
 
     public sealed class TutorialGeometryPerson : MonoBehaviour
     {
+        private static readonly Color NeutralPhoneColor =
+            new(0.43f, 0.47f, 0.5f, 1f);
+        private static readonly Color FocusedPhoneColor =
+            new(1f, 0.08f, 0.52f, 1f);
+
         private Transform _facePointer;
         private Transform _waveArm;
         private Transform _reachArm;
         private GameObject _phone;
         private GameObject _carriedPhone;
+        private MeshRenderer _phoneRenderer;
+        private MeshRenderer _carriedPhoneRenderer;
         private GameObject _angerMark;
         private LineRenderer _selectionRing;
         private AwarenessIndicator _awareness;
@@ -187,10 +194,16 @@ namespace MineNow.Prototype
         private bool _greeting;
         private bool _reaching;
         private bool _angry;
+        private bool _attentionNarrowed;
+        private bool _phoneExposed;
+        private bool _phoneInHand;
 
         public bool IsFullyAlert => _awareness != null && _awareness.IsFullyAlert;
         public float AlertProgress => _awareness != null ? _awareness.AlertProgress : 0f;
         public bool IsAngry => _angry;
+        public bool IsAttentionNarrowed => _attentionNarrowed;
+        public bool HasExposedPhone => _phoneExposed;
+        public bool HasPhoneInHand => _phoneInHand;
 
         public void Initialize(
             string roleLabel,
@@ -244,8 +257,9 @@ namespace MineNow.Prototype
                 transform,
                 new Vector3(0.39f, 0.46f),
                 new Vector2(0.16f, 0.32f),
-                new Color(1f, 0.08f, 0.52f, 1f),
+                NeutralPhoneColor,
                 36);
+            _phoneRenderer = _phone.GetComponent<MeshRenderer>();
             _phone.SetActive(false);
 
             _carriedPhone = TutorialGeometryFactory.Quad(
@@ -253,8 +267,9 @@ namespace MineNow.Prototype
                 transform,
                 new Vector3(-0.38f, 0.55f),
                 new Vector2(0.16f, 0.32f),
-                new Color(1f, 0.08f, 0.52f, 1f),
+                NeutralPhoneColor,
                 36);
+            _carriedPhoneRenderer = _carriedPhone.GetComponent<MeshRenderer>();
             _carriedPhone.SetActive(false);
 
             TutorialGeometryFactory.Label(
@@ -323,6 +338,7 @@ namespace MineNow.Prototype
 
         public void SetAttention(bool narrowed, Vector2 direction, bool immediate)
         {
+            _attentionNarrowed = narrowed;
             _awareness.SetVisible(true);
             _awareness.SetState(narrowed, direction, immediate);
         }
@@ -403,11 +419,13 @@ namespace MineNow.Prototype
 
         public void SetPhoneExposed(bool exposed)
         {
+            _phoneExposed = exposed;
             _phone.SetActive(exposed);
         }
 
         public void SetCarryingPhone(bool carrying)
         {
+            _phoneInHand = carrying;
             _carriedPhone.SetActive(carrying);
         }
 
@@ -428,6 +446,15 @@ namespace MineNow.Prototype
         public void SetSelected(bool selected)
         {
             _selectionRing.enabled = selected;
+            var phoneColor = selected ? FocusedPhoneColor : NeutralPhoneColor;
+            if (_phoneRenderer != null)
+            {
+                _phoneRenderer.sharedMaterial.color = phoneColor;
+            }
+            if (_carriedPhoneRenderer != null)
+            {
+                _carriedPhoneRenderer.sharedMaterial.color = phoneColor;
+            }
         }
 
         public void ClearActionLabel()

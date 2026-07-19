@@ -87,9 +87,9 @@ namespace MineNow.Prototype
             _instruction.text = phase switch
             {
                 AttemptPhase.Observe =>
-                    "Click a target to reveal their current attention range.",
+                    "Click any shopper. Only someone with both cues is a valid target.",
                 AttemptPhase.Focus =>
-                    "Attention revealed — wait for 45°, then SEND or CANCEL.",
+                    "Compare phone exposure with attention, then SEND or CANCEL.",
                 AttemptPhase.Approaching => "Approaching — keep watching. ABORT if attention returns.",
                 AttemptPhase.Stealing => "Stealing — the scene clock and attention still move.",
                 AttemptPhase.Resolved => "Returning to a nearby safe position…",

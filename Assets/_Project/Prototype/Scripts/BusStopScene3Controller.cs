@@ -21,15 +21,16 @@ namespace MineNow.Prototype
 
         private static readonly Vector3 ThiefStart = new(-4.8f, -1.85f, 0f);
         private static readonly Vector3 AccompliceStandby = new(3.8f, -0.55f, 0f);
-        private static readonly Vector3 WarmPartner = new(4.75f, 0.1f, 0f);
+        private static readonly Vector3 WarmPartner = new(3.65f, 0.35f, 0f);
+        private static readonly Vector3 WarmDecoyAnchor = new(4.95f, 0.35f, 0f);
         private static readonly Vector3 Event1Partner = new(1.85f, -0.42f, 0f);
-        private static readonly Vector3 Event2Partner = new(-0.42f, 0.92f, 0f);
+        private static readonly Vector3 Event2Partner = new(0.3f, -0.15f, 0f);
         private static readonly Vector3 BoardingPartner = new(5.05f, 1.92f, 0f);
         private static readonly Vector3 Event1TargetAnchor = new(1.05f, 0.22f, 0f);
         private static readonly Vector3 Event1DecoyAnchor = new(2.48f, 0.48f, 0f);
-        private static readonly Vector3 Event2TargetAnchor = new(-1.75f, 0.12f, 0f);
-        private static readonly Vector3 Event2HandAnchor = new(-0.22f, -0.08f, 0f);
-        private static readonly Vector3 Event2HiddenAnchor = new(1.18f, 0.18f, 0f);
+        private static readonly Vector3 Event2TargetAnchor = new(-2f, -0.65f, 0f);
+        private static readonly Vector3 Event2HandAnchor = new(-0.55f, -0.7f, 0f);
+        private static readonly Vector3 Event2HiddenAnchor = new(1.15f, -0.6f, 0f);
         private static readonly Vector3 QueueTargetAnchor = new(4.45f, -0.98f, 0f);
         private static readonly Vector3 QueueRearAnchor = new(4.45f, -0.18f, 0f);
         private static readonly Vector3 QueueMiddleAnchor = new(4.45f, 0.62f, 0f);
@@ -79,11 +80,12 @@ namespace MineNow.Prototype
 
         private sealed class AmbientWalker
         {
-            public TutorialGeometryPerson Person;
+            public CandidateSlot Candidate;
             public Vector3 Start;
             public Vector3 End;
             public float Speed;
             public float Offset;
+            public int CueIndex;
         }
 
         private readonly List<CandidateSlot> _candidates = new();
@@ -137,7 +139,7 @@ namespace MineNow.Prototype
             _warmDecoy = CreateCandidate(
                 root,
                 "Warm-up Decoy — No Phone",
-                new Vector3(4.8f, 0.52f, 0f),
+                WarmDecoyAnchor,
                 new Color(0.35f, 0.62f, 0.82f, 1f),
                 false,
                 -1,
@@ -258,32 +260,32 @@ namespace MineNow.Prototype
             AddAmbientWalker(
                 root,
                 "Ambient Walker C",
-                new Vector3(-7.4f, 1.55f, 0f),
-                new Vector3(7.4f, 1.55f, 0f),
+                new Vector3(-4.5f, -0.45f, 0f),
+                new Vector3(4.5f, -0.45f, 0f),
                 0.29f,
                 4.5f,
                 new Color(0.36f, 0.72f, 0.58f, 1f));
             AddAmbientWalker(
                 root,
                 "Ambient Walker D",
-                new Vector3(7.3f, -0.48f, 0f),
-                new Vector3(-7.3f, -0.48f, 0f),
+                new Vector3(6.5f, -1.45f, 0f),
+                new Vector3(0.5f, -1.45f, 0f),
                 0.35f,
                 11f,
                 new Color(0.84f, 0.62f, 0.3f, 1f));
             AddAmbientWalker(
                 root,
                 "Ambient Walker E",
-                new Vector3(-7.2f, 1.02f, 0f),
-                new Vector3(7.2f, 1.02f, 0f),
+                new Vector3(-6.5f, -0.45f, 0f),
+                new Vector3(-1f, -0.45f, 0f),
                 0.25f,
                 9.2f,
                 new Color(0.58f, 0.48f, 0.82f, 1f));
             AddAmbientWalker(
                 root,
                 "Ambient Walker F",
-                new Vector3(7.5f, -2.05f, 0f),
-                new Vector3(-7.5f, -2.05f, 0f),
+                new Vector3(6.8f, -1.78f, 0f),
+                new Vector3(-6.8f, -1.78f, 0f),
                 0.3f,
                 2.8f,
                 new Color(0.42f, 0.68f, 0.8f, 1f));
@@ -336,15 +338,23 @@ namespace MineNow.Prototype
             float offset,
             Color color)
         {
-            var person = CreatePerson(root, name, string.Empty, start, color, false, false);
-            person.ClearActionLabel();
+            var candidate = CreateCandidate(
+                root,
+                name,
+                start,
+                color,
+                false,
+                -2,
+                ThiefStart);
+            candidate.Person.ClearActionLabel();
             _ambientWalkers.Add(new AmbientWalker
             {
-                Person = person,
+                Candidate = candidate,
                 Start = start,
                 End = end,
                 Speed = speed,
-                Offset = offset
+                Offset = offset,
+                CueIndex = _ambientWalkers.Count
             });
         }
 
@@ -440,7 +450,7 @@ namespace MineNow.Prototype
             _bus.SetActive(false);
             foreach (var walker in _ambientWalkers)
             {
-                walker.Person.gameObject.SetActive(true);
+                walker.Candidate.Person.gameObject.SetActive(true);
             }
 
             SetFlow(FlowState.Observe);
@@ -596,7 +606,7 @@ namespace MineNow.Prototype
 
         private void UpdateWarmDecoy()
         {
-            if (_sceneElapsed < 3f || _sceneElapsed >= 14f)
+            if (_sceneElapsed >= 14f)
             {
                 SetInactive(_warmDecoy, false);
                 return;
@@ -605,30 +615,36 @@ namespace MineNow.Prototype
             CandidateStage stage;
             Vector3 position;
             string action;
-            if (_sceneElapsed < 5f)
+            if (_sceneElapsed < 4.5f)
+            {
+                stage = CandidateStage.Alert;
+                position = WarmDecoyAnchor;
+                action = "WAITING / ALERT / NO PHONE";
+            }
+            else if (_sceneElapsed < 5.5f)
             {
                 stage = CandidateStage.Narrowing;
-                position = new Vector3(4.8f, 0.52f, 0f);
-                action = "GETTING DISTRACTED / NO PHONE";
+                position = WarmDecoyAnchor;
+                action = "CONVERSATION STARTS / GETTING DISTRACTED";
             }
             else if (_sceneElapsed < 8f)
             {
                 stage = CandidateStage.Open;
-                position = new Vector3(4.8f, 0.52f, 0f);
+                position = WarmDecoyAnchor;
                 action = "DISTRACTED / NO PHONE";
             }
             else if (_sceneElapsed < 9.5f)
             {
                 stage = CandidateStage.Recovering;
-                position = new Vector3(4.8f, 0.52f, 0f);
+                position = WarmDecoyAnchor;
                 action = "CONVERSATION ENDED";
             }
             else
             {
                 stage = CandidateStage.Departing;
                 position = Vector3.Lerp(
-                    new Vector3(4.8f, 0.52f, 0f),
-                    new Vector3(7.65f, 0.48f, 0f),
+                    WarmDecoyAnchor,
+                    new Vector3(10.6f, 0.48f, 0f),
                     Mathf.InverseLerp(9.5f, 14f, _sceneElapsed));
                 action = "LEAVING";
             }
@@ -662,18 +678,18 @@ namespace MineNow.Prototype
                 12f,
                 35f,
                 42f,
-                new Vector3(7.2f, 0.05f, 0f),
+                new Vector3(10.6f, 0.05f, 0f),
                 Event1TargetAnchor,
-                new Vector3(-7.2f, 0.1f, 0f));
+                new Vector3(-10.6f, 0.1f, 0f));
             var decoyPosition = EventPosition(
                 _sceneElapsed,
                 8f,
                 12f,
                 35f,
                 42f,
-                new Vector3(7.5f, 0.65f, 0f),
+                new Vector3(10.6f, 0.65f, 0f),
                 Event1DecoyAnchor,
-                new Vector3(-7.2f, 0.62f, 0f));
+                new Vector3(-10.6f, 0.62f, 0f));
 
             SetCandidate(
                 _event1Target,
@@ -708,16 +724,16 @@ namespace MineNow.Prototype
             var stage = StageFor(_sceneElapsed, 39f, 42f, 59f, 62f);
             var targetPosition = EventPosition(
                 _sceneElapsed, 30f, 39f, 62f, 68f,
-                new Vector3(-7.4f, 0f, 0f), Event2TargetAnchor,
-                new Vector3(7.2f, -0.02f, 0f));
+                new Vector3(-10.6f, 0f, 0f), Event2TargetAnchor,
+                new Vector3(10.6f, -0.02f, 0f));
             var securedPhonePosition = EventPosition(
                 _sceneElapsed, 30f, 39f, 62f, 68f,
-                new Vector3(-7.7f, -0.5f, 0f), Event2HandAnchor,
-                new Vector3(7.2f, -0.42f, 0f));
+                new Vector3(-10.6f, -0.5f, 0f), Event2HandAnchor,
+                new Vector3(10.6f, -0.42f, 0f));
             var hiddenPosition = EventPosition(
                 _sceneElapsed, 30f, 39f, 62f, 68f,
-                new Vector3(-7.2f, 0.62f, 0f), Event2HiddenAnchor,
-                new Vector3(7.2f, 0.55f, 0f));
+                new Vector3(-10.6f, 0.62f, 0f), Event2HiddenAnchor,
+                new Vector3(10.6f, 0.55f, 0f));
 
             SetCandidate(
                 _event2Target,
@@ -806,7 +822,7 @@ namespace MineNow.Prototype
             if (_sceneElapsed < appearTime + 7f)
             {
                 position = Vector3.Lerp(
-                    new Vector3(7.3f, anchor.y - 0.18f, 0f),
+                    new Vector3(10.6f, anchor.y - 0.18f, 0f),
                     anchor,
                     Mathf.InverseLerp(appearTime, appearTime + 7f, _sceneElapsed));
             }
@@ -818,7 +834,7 @@ namespace MineNow.Prototype
             {
                 position = Vector3.Lerp(
                     anchor,
-                    new Vector3(anchor.x, 2.75f, 0f),
+                    new Vector3(anchor.x, 8f, 0f),
                     Mathf.InverseLerp(boardStart, boardEnd, _sceneElapsed));
             }
 
@@ -892,7 +908,7 @@ namespace MineNow.Prototype
                     candidate.Person.SetAttention(true, candidate.AttentionDirection, false);
                     break;
                 case CandidateStage.Open:
-                    candidate.Person.SetAttention(true, candidate.AttentionDirection, true);
+                    candidate.Person.SetAttention(true, candidate.AttentionDirection, false);
                     break;
                 case CandidateStage.Recovering:
                     candidate.Person.SetAttention(false, candidate.AttentionDirection, false);
@@ -903,7 +919,9 @@ namespace MineNow.Prototype
             }
 
             var inspected = candidate == _selectedCandidate ||
-                            candidate == _activeTarget && IsAttemptInProgress();
+                            candidate == _activeTarget && IsAttemptInProgress() ||
+                            candidate == _warmDecoy &&
+                            _sceneElapsed >= 4.5f && _sceneElapsed < 8f;
             candidate.Person.SetAwarenessVisible(inspected);
 
             if (candidate.Secured)
@@ -933,7 +951,7 @@ namespace MineNow.Prototype
                     AccompliceStandby,
                     WarmPartner,
                     Mathf.InverseLerp(3f, 4.5f, _sceneElapsed));
-                focus = new Vector3(4.8f, 0.52f, 0f);
+                focus = WarmDecoyAnchor;
                 action = "MOVING";
             }
             else if (_sceneElapsed < 8f)
@@ -1022,11 +1040,29 @@ namespace MineNow.Prototype
             foreach (var walker in _ambientWalkers)
             {
                 var distance = Vector3.Distance(walker.Start, walker.End);
-                var travelled = Mathf.Repeat(walker.Offset + _sceneElapsed * walker.Speed, distance);
+                var rawDistance = walker.Offset + _sceneElapsed * walker.Speed;
+                var travelled = Mathf.PingPong(rawDistance, distance);
                 var t = distance > 0.001f ? travelled / distance : 0f;
                 var position = Vector3.Lerp(walker.Start, walker.End, t);
-                walker.Person.transform.position = position;
-                walker.Person.SetFacing(walker.End - walker.Start, true);
+                var movingForward = distance <= 0.001f ||
+                                    Mathf.Repeat(rawDistance, distance * 2f) < distance;
+                var cuePhase = Mathf.Repeat(
+                    _sceneElapsed + walker.CueIndex * 3.7f,
+                    18f);
+                var phoneOnly = cuePhase >= 3f && cuePhase < 8f;
+                var distractedOnly = cuePhase >= 10f && cuePhase < 15f;
+                SetCandidate(
+                    walker.Candidate,
+                    position,
+                    distractedOnly ? CandidateStage.Open : CandidateStage.Alert,
+                    phoneOnly ? PhoneStage.Exposed : PhoneStage.Hidden,
+                    (walker.End - walker.Start) * (movingForward ? 1f : -1f),
+                    phoneOnly
+                        ? "PHONE EXPOSED / ALERT"
+                        : distractedOnly
+                            ? "DISTRACTED / PHONE HIDDEN"
+                            : "PASSING THROUGH");
+                ApplyCandidateVisuals(walker.Candidate);
             }
 
             if (_sceneElapsed < 68f || _sceneElapsed >= 105f)
