@@ -26,6 +26,7 @@ namespace MineNow.Prototype
         private bool _isVisible;
 
         public bool IsFullyAlert => _currentAngle >= 359.5f;
+        public bool IsFullyNarrowed => _currentAngle <= 45.5f;
         public float AlertProgress => Mathf.InverseLerp(NarrowAngle, AlertAngle, _currentAngle);
 
         public void Initialize(float radiusX, float radiusY)

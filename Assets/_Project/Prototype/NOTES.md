@@ -21,6 +21,32 @@ Record observations about:
 - Whether condition changes are noticed without reading the F1 panel
 - Whether Abort feels like an informed update rather than a failure
 
+## Bus-stop tutorial revision
+
+Question: Can one NPC click reveal the phone cue first and the yellow attention area second, with no clickable phone or sign?
+
+Verdict: _Not evaluated with players yet._
+
+Record observations about:
+
+- Whether the 3.5-second welcome has enough time to land before the target-selection prompt appears
+- Whether the static selected-phone highlight is clear without pulsing or asking the player to click the phone
+- Whether npc-04 matches the scene scale and her separately rendered phone reads as half-exposed at the tote-bag opening
+- Whether npc-04's 32-frame bus-information loop makes the 360°→45° distraction transition easier to understand
+- Whether beginning from npc-04's back makes the tote phone easier to read before she turns left
+- Whether the full-phone pink flash is visible enough without using a scale pulse
+- Whether the prototype-only four-frame east walk feels acceptable for the short exit, or needs the production Grok walk pipeline
+- Whether hiding the yellow area until NPC selection makes the inspection rule obvious
+- Whether Continue appearing at 45° gives the distraction moment enough time to land
+- Whether the separate 45°→360° recovery moment clearly warns the player not to steal
+- Whether the recovery wedge expanding from the left preserves visual continuity
+- Whether the second person reads as waiting in line, then naturally taking the first person's place
+- Whether the 2.25-second greeting is long enough to read without dragging
+- Whether the `P` moment panel makes iteration faster without covering important UI
+- Whether the warmer guide copy feels conversational without slowing the tutorial down
+- Whether the live, unpaused Abort window is readable and fair
+- Whether Retry returns to the Abort practice quickly enough after a missed input
+
 ## Scene 1 supermarket verdict
 
 Question: Do three targets that move, settle, become distracted, recover alertness, and move again produce a readable first level alongside a delayed one-time queue opportunity?

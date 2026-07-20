@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,6 +15,11 @@ namespace MineNow.Prototype
         private const float StealDuration = ThiefController.StealDurationSeconds;
         private const float MainAisleY = -1.55f;
         private const float PersonScale = 0.58f;
+        private const float BackgroundNpcCanvasHeight = 2.05f;
+        private const float BackgroundNpcFramesPerSecond = 10f;
+        private const float BackgroundNpcAnchorYFromTop = 138f;
+        private const string BackgroundNpcResourceRoot =
+            "Prototype/Art/Scene1Ambient";
         private const float SettleDuration = 2.4f;
         private const float Target1OpportunityDuration = 14f;
         private const float Target1MoveDuration = 6f;
@@ -44,7 +50,7 @@ namespace MineNow.Prototype
         private static readonly Color MissedColor = new(1f, 0.42f, 0.34f, 1f);
         private static readonly Vector3 ThiefStart = new(5.55f, -2.65f, 0f);
         private static readonly Vector3 EntranceSpawn = new(6.25f, -2.65f, 0f);
-        private static readonly Vector3 QueueShopperStart = new(2.75f, 0.55f, 0f);
+        private static readonly Vector3 QueueShopperStart = new(2.25f, 0.55f, 0f);
         private static readonly Vector3 Target3DrinkStop = new(5.55f, 0.65f, 0f);
         private static readonly Vector3 Target3FruitStop = new(-5.35f, -0.35f, 0f);
         private static readonly Vector3 Target3QueueEntry = new(0.85f, -2.25f, 0f);
@@ -116,8 +122,37 @@ namespace MineNow.Prototype
             public Vector3 Start;
             public Vector3 End;
             public float Speed;
+            public float InitialDelay;
             public float WaitUntil;
             public bool MovingToEnd = true;
+        }
+
+        private sealed class DirectionalNpcSpriteSet
+        {
+            public Sprite[] NorthLoop;
+            public Sprite[] NorthIdle;
+            public Sprite[] SouthLoop;
+            public Sprite[] SouthIdle;
+            public Sprite[] WestLoop;
+            public Sprite[] WestIdle;
+            public Sprite[] EastLoop;
+            public Sprite[] EastIdle;
+        }
+
+        private sealed class BackgroundNpcVisual
+        {
+            public TutorialGeometryPerson Person;
+            public DirectionalNpcSpriteSet Sprites;
+            public CardinalDirection Direction;
+            public bool Walking;
+        }
+
+        private enum CardinalDirection
+        {
+            North,
+            South,
+            West,
+            East
         }
 
         private TutorialGeometryPerson _thief;
@@ -131,6 +166,10 @@ namespace MineNow.Prototype
         private readonly List<TutorialGeometryPerson> _ambientShoppers = new();
         private readonly List<TutorialGeometryPerson> _civilianDecoys = new();
         private readonly List<AmbientPatrol> _ambientPatrols = new();
+        private readonly Dictionary<TutorialGeometryPerson, BackgroundNpcVisual>
+            _backgroundNpcVisuals = new();
+        private static readonly Dictionary<string, DirectionalNpcSpriteSet>
+            BackgroundNpcSpriteCache = new();
         private readonly GeometryMover _thiefMover = new();
         private readonly GeometryMover _checkoutPayingMover = new();
         private readonly GeometryMover _queueFrontMover = new();
@@ -268,6 +307,10 @@ namespace MineNow.Prototype
                 false,
                 true,
                 PersonScale);
+            ConfigureBackgroundNpc(
+                _checkoutPayingShopper,
+                "npc-07",
+                Vector2.up);
             _civilianDecoys.Add(_checkoutPayingShopper);
             _checkoutPayingMover.Person = _checkoutPayingShopper;
 
@@ -280,6 +323,10 @@ namespace MineNow.Prototype
                 false,
                 true,
                 PersonScale);
+            ConfigureBackgroundNpc(
+                _queueFrontShopper,
+                "npc-09",
+                Vector2.up);
             _civilianDecoys.Add(_queueFrontShopper);
             _queueFrontMover.Person = _queueFrontShopper;
 
@@ -292,6 +339,10 @@ namespace MineNow.Prototype
                 false,
                 true,
                 PersonScale);
+            ConfigureBackgroundNpc(
+                _queueBackShopper,
+                "npc-10",
+                Vector2.up);
             _civilianDecoys.Add(_queueBackShopper);
             _queueBackMover.Person = _queueBackShopper;
 
@@ -304,64 +355,73 @@ namespace MineNow.Prototype
                 false,
                 true,
                 PersonScale);
+            ConfigureBackgroundNpc(
+                _queueShopper,
+                "npc-11",
+                Vector2.down);
             _civilianDecoys.Add(_queueShopper);
             _queueMover.Person = _queueShopper;
 
-            AddAmbient(
-                root, "Ambient Produce Shopper", new Vector3(-5.35f, 0.7f, 0f),
-                new Color(0.38f, 0.55f, 0.88f, 1f), Vector2.left);
-            AddAmbient(
-                root, "Ambient Bakery Shopper", new Vector3(2.85f, 1.6f, 0f),
-                new Color(0.82f, 0.48f, 0.55f, 1f), Vector2.right);
-            AddAmbient(
-                root, "Ambient Wall Fridge Shopper", new Vector3(-1.2f, 2.2f, 0f),
-                new Color(0.32f, 0.72f, 0.68f, 1f), Vector2.up);
-            AddAmbient(
-                root, "Ambient Upper Aisle Shopper", new Vector3(-2.9f, 2.1f, 0f),
-                new Color(0.88f, 0.62f, 0.28f, 1f), Vector2.up);
+            AddPatrol(
+                root,
+                "Ambient Produce Shopper",
+                "npc-12",
+                new Vector3(-5.35f, 0.15f, 0f),
+                new Vector3(-5.35f, 2.25f, 0f),
+                new Color(0.38f, 0.55f, 0.88f, 1f),
+                0.42f,
+                0.2f);
+            AddPatrol(
+                root,
+                "Ambient Bakery Shopper",
+                "npc-13",
+                new Vector3(4.95f, 0.05f, 0f),
+                new Vector3(4.95f, 2.25f, 0f),
+                new Color(0.82f, 0.48f, 0.55f, 1f),
+                0.38f,
+                1f);
+            AddPatrol(
+                root,
+                "Ambient Wall Fridge Shopper",
+                "npc-14",
+                new Vector3(1.55f, -0.45f, 0f),
+                new Vector3(1.55f, 2.25f, 0f),
+                new Color(0.32f, 0.72f, 0.68f, 1f),
+                0.35f,
+                0.6f);
+            AddPatrol(
+                root,
+                "Ambient Centre-Left Aisle Shopper",
+                "npc-15",
+                new Vector3(-1.55f, -0.45f, 0f),
+                new Vector3(-1.55f, 2.25f, 0f),
+                new Color(0.88f, 0.62f, 0.28f, 1f),
+                0.4f,
+                1.8f);
             AddPatrol(
                 root,
                 "Ambient Lower Aisle Walker",
-                new Vector3(2.65f, -2.0f, 0f),
-                new Vector3(4.85f, -2.0f, 0f),
+                "npc-07",
+                new Vector3(0.75f, -2.0f, 0f),
+                new Vector3(3.45f, -2.0f, 0f),
                 new Color(0.48f, 0.42f, 0.86f, 1f),
                 0.5f,
                 0.4f);
             AddPatrol(
                 root,
                 "Ambient Left Aisle Walker",
+                "npc-09",
                 new Vector3(-2.65f, -0.45f, 0f),
-                new Vector3(-2.65f, 1.75f, 0f),
+                new Vector3(-2.65f, 2.25f, 0f),
                 new Color(0.86f, 0.38f, 0.48f, 1f),
                 0.44f,
                 1.4f);
         }
 
-        private void AddAmbient(
-            Transform root,
-            string name,
-            Vector3 position,
-            Color color,
-            Vector2 facing)
-        {
-            var person = CreatePerson(
-                root,
-                name,
-                string.Empty,
-                position,
-                color,
-                false,
-                true,
-                PersonScale);
-            person.SetFacing(facing, true);
-            person.ClearActionLabel();
-            _ambientShoppers.Add(person);
-            _civilianDecoys.Add(person);
-        }
-
         private void AddPatrol(
             Transform root,
             string name,
+            string npcId,
             Vector3 start,
             Vector3 end,
             Color color,
@@ -377,6 +437,10 @@ namespace MineNow.Prototype
                 false,
                 true,
                 PersonScale);
+            ConfigureBackgroundNpc(
+                person,
+                npcId,
+                end - start);
             person.ClearActionLabel();
             _ambientShoppers.Add(person);
             _civilianDecoys.Add(person);
@@ -386,8 +450,211 @@ namespace MineNow.Prototype
                 Start = start,
                 End = end,
                 Speed = speed,
+                InitialDelay = initialDelay,
                 WaitUntil = initialDelay
             });
+        }
+
+        private void ConfigureBackgroundNpc(
+            TutorialGeometryPerson person,
+            string npcId,
+            Vector2 initialDirection)
+        {
+            var direction = ResolveCardinalDirection(initialDirection);
+            var spriteSet = LoadBackgroundNpcSpriteSet(npcId);
+            var visual = new BackgroundNpcVisual
+            {
+                Person = person,
+                Sprites = spriteSet,
+                Direction = direction
+            };
+            _backgroundNpcVisuals[person] = visual;
+
+            var idleFrames = BackgroundNpcFramesFor(
+                spriteSet,
+                direction,
+                false);
+            if (idleFrames.Length == 0)
+            {
+                return;
+            }
+
+            person.ConfigureSpriteVisual(
+                idleFrames,
+                BackgroundNpcFramesPerSecond,
+                BackgroundNpcCanvasHeight,
+                Vector3.zero);
+            SetBackgroundNpcMotion(
+                person,
+                initialDirection,
+                false,
+                true);
+        }
+
+        private void SetBackgroundNpcMotion(
+            TutorialGeometryPerson person,
+            Vector2 direction,
+            bool walking,
+            bool force = false)
+        {
+            if (person == null ||
+                !_backgroundNpcVisuals.TryGetValue(person, out var visual))
+            {
+                return;
+            }
+
+            var resolvedDirection = direction.sqrMagnitude > 0.0001f
+                ? ResolveCardinalDirection(direction)
+                : visual.Direction;
+            if (!force &&
+                resolvedDirection == visual.Direction &&
+                walking == visual.Walking)
+            {
+                return;
+            }
+
+            var frames = BackgroundNpcFramesFor(
+                visual.Sprites,
+                resolvedDirection,
+                walking);
+            if (frames.Length == 0)
+            {
+                return;
+            }
+
+            visual.Direction = resolvedDirection;
+            visual.Walking = walking;
+            person.SetSpriteClip(
+                frames,
+                BackgroundNpcFramesPerSecond,
+                walking);
+        }
+
+        private static CardinalDirection ResolveCardinalDirection(
+            Vector2 direction)
+        {
+            if (Mathf.Abs(direction.x) >= Mathf.Abs(direction.y))
+            {
+                return direction.x < 0f
+                    ? CardinalDirection.West
+                    : CardinalDirection.East;
+            }
+
+            return direction.y < 0f
+                ? CardinalDirection.South
+                : CardinalDirection.North;
+        }
+
+        private static Sprite[] BackgroundNpcFramesFor(
+            DirectionalNpcSpriteSet spriteSet,
+            CardinalDirection direction,
+            bool walking)
+        {
+            if (spriteSet == null)
+            {
+                return Array.Empty<Sprite>();
+            }
+
+            return (direction, walking) switch
+            {
+                (CardinalDirection.North, true) => spriteSet.NorthLoop,
+                (CardinalDirection.North, false) => spriteSet.NorthIdle,
+                (CardinalDirection.South, true) => spriteSet.SouthLoop,
+                (CardinalDirection.South, false) => spriteSet.SouthIdle,
+                (CardinalDirection.West, true) => spriteSet.WestLoop,
+                (CardinalDirection.West, false) => spriteSet.WestIdle,
+                (CardinalDirection.East, true) => spriteSet.EastLoop,
+                _ => spriteSet.EastIdle
+            };
+        }
+
+        private static DirectionalNpcSpriteSet LoadBackgroundNpcSpriteSet(
+            string npcId)
+        {
+            if (BackgroundNpcSpriteCache.TryGetValue(
+                    npcId,
+                    out var cached))
+            {
+                return cached;
+            }
+
+            var npcRoot = $"{BackgroundNpcResourceRoot}/{npcId}";
+            var loaded = new DirectionalNpcSpriteSet
+            {
+                NorthLoop = LoadBackgroundNpcFrames(
+                    $"{npcRoot}/north/Loop",
+                    npcId,
+                    "north-loop"),
+                NorthIdle = LoadBackgroundNpcFrames(
+                    $"{npcRoot}/north/Idle",
+                    npcId,
+                    "north-idle"),
+                SouthLoop = LoadBackgroundNpcFrames(
+                    $"{npcRoot}/south/Loop",
+                    npcId,
+                    "south-loop"),
+                SouthIdle = LoadBackgroundNpcFrames(
+                    $"{npcRoot}/south/Idle",
+                    npcId,
+                    "south-idle"),
+                WestLoop = LoadBackgroundNpcFrames(
+                    $"{npcRoot}/west/Loop",
+                    npcId,
+                    "west-loop"),
+                WestIdle = LoadBackgroundNpcFrames(
+                    $"{npcRoot}/west/Idle",
+                    npcId,
+                    "west-idle"),
+                EastLoop = LoadBackgroundNpcFrames(
+                    $"{npcRoot}/east/Loop",
+                    npcId,
+                    "east-loop"),
+                EastIdle = LoadBackgroundNpcFrames(
+                    $"{npcRoot}/east/Idle",
+                    npcId,
+                    "east-idle")
+            };
+            BackgroundNpcSpriteCache[npcId] = loaded;
+            return loaded;
+        }
+
+        private static Sprite[] LoadBackgroundNpcFrames(
+            string resourcePath,
+            string npcId,
+            string clipName)
+        {
+            var textures = Resources.LoadAll<Texture2D>(resourcePath);
+            Array.Sort(
+                textures,
+                (left, right) =>
+                    string.CompareOrdinal(left.name, right.name));
+            if (textures.Length == 0)
+            {
+                Debug.LogError(
+                    $"[Scene1] Missing {npcId} frames at Resources/{resourcePath}");
+                return Array.Empty<Sprite>();
+            }
+
+            var sprites = new Sprite[textures.Length];
+            for (var index = 0; index < textures.Length; index++)
+            {
+                var texture = textures[index];
+                texture.filterMode = FilterMode.Point;
+                texture.wrapMode = TextureWrapMode.Clamp;
+                var sprite = Sprite.Create(
+                    texture,
+                    new Rect(0f, 0f, texture.width, texture.height),
+                    new Vector2(
+                        0.5f,
+                        Mathf.Clamp01(
+                            (texture.height - BackgroundNpcAnchorYFromTop) /
+                            texture.height)),
+                    100f);
+                sprite.name = $"{npcId}-{clipName}-{texture.name}";
+                sprites[index] = sprite;
+            }
+
+            return sprites;
         }
 
         private static TutorialGeometryPerson CreatePerson(
@@ -472,22 +739,42 @@ namespace MineNow.Prototype
             {
                 patrol.Person.transform.position = patrol.Start;
                 patrol.Person.SetFacing(patrol.End - patrol.Start, true);
+                SetBackgroundNpcMotion(
+                    patrol.Person,
+                    patrol.End - patrol.Start,
+                    false,
+                    true);
                 patrol.MovingToEnd = true;
-                patrol.WaitUntil = patrol == _ambientPatrols[0] ? 0.4f : 1.4f;
+                patrol.WaitUntil = patrol.InitialDelay;
             }
 
             ResetCheckoutShopper(
                 _checkoutPayingShopper,
                 CheckoutRegister,
                 "PAYING");
+            SetBackgroundNpcMotion(
+                _checkoutPayingShopper,
+                Vector2.up,
+                false,
+                true);
             ResetCheckoutShopper(
                 _queueFrontShopper,
                 QueueFront,
                 "QUEUE 1");
+            SetBackgroundNpcMotion(
+                _queueFrontShopper,
+                Vector2.up,
+                false,
+                true);
             ResetCheckoutShopper(
                 _queueBackShopper,
                 QueueBack,
                 "QUEUE 2");
+            SetBackgroundNpcMotion(
+                _queueBackShopper,
+                Vector2.up,
+                false,
+                true);
 
             _queueShopper.gameObject.SetActive(true);
             _queueShopper.transform.position = QueueShopperStart;
@@ -497,6 +784,11 @@ namespace MineNow.Prototype
             _queueShopper.SetAwarenessVisible(false);
             _queueShopper.SetAngry(false);
             _queueShopper.SetActionLabel("SHOPPING");
+            SetBackgroundNpcMotion(
+                _queueShopper,
+                Vector2.down,
+                false,
+                true);
 
             foreach (var target in _targets)
             {
@@ -749,6 +1041,13 @@ namespace MineNow.Prototype
             {
                 if (_sceneElapsed < patrol.WaitUntil)
                 {
+                    var waitingDirection = patrol.MovingToEnd
+                        ? patrol.End - patrol.Start
+                        : patrol.Start - patrol.End;
+                    SetBackgroundNpcMotion(
+                        patrol.Person,
+                        waitingDirection,
+                        false);
                     continue;
                 }
 
@@ -757,6 +1056,10 @@ namespace MineNow.Prototype
                 if (delta.sqrMagnitude > 0.0001f)
                 {
                     patrol.Person.SetFacing(delta, true);
+                    SetBackgroundNpcMotion(
+                        patrol.Person,
+                        delta,
+                        true);
                 }
 
                 patrol.Person.transform.position = Vector3.MoveTowards(
@@ -769,6 +1072,10 @@ namespace MineNow.Prototype
                 }
 
                 patrol.Person.transform.position = destination;
+                SetBackgroundNpcMotion(
+                    patrol.Person,
+                    delta,
+                    false);
                 patrol.MovingToEnd = !patrol.MovingToEnd;
                 patrol.WaitUntil = _sceneElapsed + 1.2f;
             }
@@ -1938,7 +2245,7 @@ namespace MineNow.Prototype
             }
         }
 
-        private static bool TickMover(GeometryMover mover, float deltaTime = -1f)
+        private bool TickMover(GeometryMover mover, float deltaTime = -1f)
         {
             if (!mover.IsMoving)
             {
@@ -1950,6 +2257,10 @@ namespace MineNow.Prototype
             if (delta.sqrMagnitude > 0.0001f)
             {
                 mover.Person.SetFacing(delta, true);
+                SetBackgroundNpcMotion(
+                    mover.Person,
+                    delta,
+                    true);
             }
 
             var step = deltaTime >= 0f ? deltaTime : Time.deltaTime;
@@ -1971,6 +2282,10 @@ namespace MineNow.Prototype
             }
 
             mover.Stop();
+            SetBackgroundNpcMotion(
+                mover.Person,
+                delta,
+                false);
             return true;
         }
 

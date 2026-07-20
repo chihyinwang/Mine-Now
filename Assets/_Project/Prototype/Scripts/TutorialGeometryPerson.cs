@@ -176,12 +176,19 @@ namespace MineNow.Prototype
             new(1f, 0.08f, 0.52f, 1f);
 
         private Transform _facePointer;
+        private GameObject _bodyVisual;
+        private GameObject _headVisual;
         private Transform _waveArm;
         private Transform _reachArm;
         private GameObject _phone;
         private GameObject _carriedPhone;
         private MeshRenderer _phoneRenderer;
         private MeshRenderer _carriedPhoneRenderer;
+        private GameObject _phoneSpriteVisual;
+        private SpriteRenderer _phoneSpriteRenderer;
+        private SpriteRenderer _phoneHighlightRenderer;
+        private Vector3[] _phoneSpriteFrameSockets;
+        private bool _phoneHighlightFlashing;
         private GameObject _angerMark;
         private LineRenderer _selectionRing;
         private AwarenessIndicator _awareness;
@@ -197,8 +204,17 @@ namespace MineNow.Prototype
         private bool _attentionNarrowed;
         private bool _phoneExposed;
         private bool _phoneInHand;
+        private GameObject _spriteVisual;
+        private SpriteRenderer _spriteRenderer;
+        private Sprite[] _spriteFrames;
+        private bool _spriteAnimationPlaying;
+        private float _spriteFramesPerSecond;
+        private float _spriteFrameElapsed;
+        private int _spriteFrameIndex;
+        private float _spriteTargetHeight;
 
         public bool IsFullyAlert => _awareness != null && _awareness.IsFullyAlert;
+        public bool IsFullyNarrowed => _awareness != null && _awareness.IsFullyNarrowed;
         public float AlertProgress => _awareness != null ? _awareness.AlertProgress : 0f;
         public bool IsAngry => _angry;
         public bool IsAttentionNarrowed => _attentionNarrowed;
@@ -211,14 +227,14 @@ namespace MineNow.Prototype
             bool showAwareness,
             bool selectable)
         {
-            TutorialGeometryFactory.Quad(
+            _bodyVisual = TutorialGeometryFactory.Quad(
                 "Body",
                 transform,
                 new Vector3(0f, 0.46f),
                 new Vector2(0.58f, 0.86f),
                 bodyColor,
                 30);
-            TutorialGeometryFactory.Disc(
+            _headVisual = TutorialGeometryFactory.Disc(
                 "Head",
                 transform,
                 new Vector3(0f, 1.12f),
@@ -348,6 +364,249 @@ namespace MineNow.Prototype
             _awareness.SetVisible(visible);
         }
 
+        public void ConfigureSpriteVisual(
+            Sprite[] frames,
+            float framesPerSecond,
+            float targetHeight,
+            Vector3 localPosition)
+        {
+            if (frames == null || frames.Length == 0 || frames[0] == null)
+            {
+                return;
+            }
+
+            _bodyVisual?.SetActive(false);
+            _headVisual?.SetActive(false);
+            _facePointer?.gameObject.SetActive(false);
+            _waveArm?.gameObject.SetActive(false);
+            _reachArm?.gameObject.SetActive(false);
+
+            if (_spriteVisual == null)
+            {
+                _spriteVisual = new GameObject("Character Sprite");
+                _spriteVisual.transform.SetParent(transform, false);
+                _spriteRenderer = _spriteVisual.AddComponent<SpriteRenderer>();
+                _spriteRenderer.sortingOrder = 35;
+            }
+
+            _spriteFrames = frames;
+            _spriteTargetHeight = Mathf.Max(0.01f, targetHeight);
+            _spriteFramesPerSecond = Mathf.Max(1f, framesPerSecond);
+            _spriteFrameElapsed = 0f;
+            _spriteFrameIndex = 0;
+            _spriteRenderer.sprite = frames[0];
+            _spriteVisual.transform.localPosition = localPosition;
+
+            var spriteHeight = Mathf.Max(0.01f, frames[0].bounds.size.y);
+            var scale = _spriteTargetHeight / spriteHeight;
+            _spriteVisual.transform.localScale = Vector3.one * scale;
+            _spriteAnimationPlaying = false;
+        }
+
+        public void SetSpriteClip(
+            Sprite[] frames,
+            float framesPerSecond,
+            bool playing,
+            int stoppedFrameIndex = 0)
+        {
+            SetSpriteClipAtHeight(
+                frames,
+                framesPerSecond,
+                _spriteTargetHeight,
+                playing,
+                stoppedFrameIndex);
+        }
+
+        public void SetSpriteClipAtHeight(
+            Sprite[] frames,
+            float framesPerSecond,
+            float targetHeight,
+            bool playing,
+            int stoppedFrameIndex = 0)
+        {
+            if (_spriteRenderer == null ||
+                frames == null ||
+                frames.Length == 0 ||
+                frames[0] == null)
+            {
+                return;
+            }
+
+            _spriteFrames = frames;
+            _spriteTargetHeight = Mathf.Max(0.01f, targetHeight);
+            _spriteFramesPerSecond = Mathf.Max(1f, framesPerSecond);
+            _spriteFrameElapsed = 0f;
+            _spriteFrameIndex = Mathf.Clamp(
+                stoppedFrameIndex,
+                0,
+                frames.Length - 1);
+            _spriteRenderer.sprite = frames[_spriteFrameIndex];
+            ApplyPhoneSpriteFrameSocket();
+
+            var spriteHeight = Mathf.Max(0.01f, frames[0].bounds.size.y);
+            var scale = Mathf.Max(0.01f, _spriteTargetHeight) / spriteHeight;
+            _spriteVisual.transform.localScale = Vector3.one * scale;
+            _spriteAnimationPlaying = playing;
+        }
+
+        public void SetSpriteAnimationPlaying(
+            bool playing,
+            int stoppedFrameIndex = 0)
+        {
+            if (_spriteRenderer == null || _spriteFrames == null || _spriteFrames.Length == 0)
+            {
+                return;
+            }
+
+            _spriteAnimationPlaying = playing;
+            _spriteFrameElapsed = 0f;
+            if (!playing)
+            {
+                _spriteFrameIndex = Mathf.Clamp(
+                    stoppedFrameIndex,
+                    0,
+                    _spriteFrames.Length - 1);
+                _spriteRenderer.sprite = _spriteFrames[_spriteFrameIndex];
+                ApplyPhoneSpriteFrameSocket();
+            }
+        }
+
+        public void SetPhonePresentation(
+            Vector3 localPosition,
+            Vector2 size,
+            int sortingOrder = 36)
+        {
+            if (_phone == null)
+            {
+                return;
+            }
+
+            _phone.transform.localPosition = localPosition;
+            _phone.transform.localScale = new Vector3(size.x, size.y, 1f);
+            if (_phoneRenderer != null)
+            {
+                _phoneRenderer.sortingOrder = sortingOrder;
+            }
+        }
+
+        public void ConfigurePhoneSprite(
+            Sprite sprite,
+            Sprite highlightSprite,
+            float targetHeight,
+            Vector3 localPosition,
+            int sortingOrder)
+        {
+            if (sprite == null)
+            {
+                return;
+            }
+
+            _phone.SetActive(false);
+            _phoneSpriteVisual = new GameObject("Accessible Phone Sprite");
+            _phoneSpriteVisual.transform.SetParent(transform, false);
+            _phoneSpriteVisual.transform.localPosition = localPosition;
+
+            _phoneSpriteRenderer = _phoneSpriteVisual.AddComponent<SpriteRenderer>();
+            _phoneSpriteRenderer.sprite = sprite;
+            _phoneSpriteRenderer.color = Color.white;
+            _phoneSpriteRenderer.sortingOrder = sortingOrder;
+
+            var highlightObject = new GameObject("Flashing Pink Phone Highlight");
+            highlightObject.transform.SetParent(_phoneSpriteVisual.transform, false);
+            _phoneHighlightRenderer = highlightObject.AddComponent<SpriteRenderer>();
+            _phoneHighlightRenderer.sprite = highlightSprite != null
+                ? highlightSprite
+                : sprite;
+            _phoneHighlightRenderer.color = FocusedPhoneColor;
+            _phoneHighlightRenderer.sortingOrder = sortingOrder + 1;
+            _phoneHighlightRenderer.enabled = false;
+
+            SetPhoneSpritePresentation(targetHeight, localPosition, sortingOrder);
+            _phoneSpriteVisual.SetActive(_phoneExposed);
+        }
+
+        public void SetPhoneSpriteAssets(
+            Sprite sprite,
+            Sprite highlightSprite)
+        {
+            if (_phoneSpriteRenderer == null || sprite == null)
+            {
+                return;
+            }
+
+            _phoneSpriteRenderer.sprite = sprite;
+            if (_phoneHighlightRenderer != null)
+            {
+                _phoneHighlightRenderer.sprite = highlightSprite != null
+                    ? highlightSprite
+                    : sprite;
+            }
+        }
+
+        public void SetPhoneSpritePresentation(
+            float targetHeight,
+            Vector3 localPosition,
+            int sortingOrder)
+        {
+            if (_phoneSpriteVisual == null ||
+                _phoneSpriteRenderer == null ||
+                _phoneSpriteRenderer.sprite == null)
+            {
+                return;
+            }
+
+            _phoneSpriteVisual.transform.localPosition = localPosition;
+            _phoneSpriteFrameSockets = null;
+            var spriteHeight =
+                Mathf.Max(0.01f, _phoneSpriteRenderer.sprite.bounds.size.y);
+            var scale = Mathf.Max(0.01f, targetHeight) / spriteHeight;
+            _phoneSpriteVisual.transform.localScale = Vector3.one * scale;
+            _phoneSpriteRenderer.sortingOrder = sortingOrder;
+            if (_phoneHighlightRenderer != null)
+            {
+                _phoneHighlightRenderer.sortingOrder = sortingOrder + 1;
+            }
+        }
+
+        public void SetPhoneSpriteFrameSockets(Vector3[] localPositions)
+        {
+            if (localPositions == null || localPositions.Length == 0)
+            {
+                _phoneSpriteFrameSockets = null;
+                return;
+            }
+
+            _phoneSpriteFrameSockets = (Vector3[])localPositions.Clone();
+            ApplyPhoneSpriteFrameSocket();
+        }
+
+        private void ApplyPhoneSpriteFrameSocket()
+        {
+            if (_phoneSpriteVisual == null ||
+                _phoneSpriteFrameSockets == null ||
+                _phoneSpriteFrameSockets.Length == 0)
+            {
+                return;
+            }
+
+            var socketIndex = Mathf.Clamp(
+                _spriteFrameIndex,
+                0,
+                _phoneSpriteFrameSockets.Length - 1);
+            _phoneSpriteVisual.transform.localPosition =
+                _phoneSpriteFrameSockets[socketIndex];
+        }
+
+        public void SetPhoneHighlight(bool highlighted)
+        {
+            _phoneHighlightFlashing = highlighted;
+            if (_phoneHighlightRenderer != null)
+            {
+                _phoneHighlightRenderer.enabled = highlighted;
+                _phoneHighlightRenderer.color = FocusedPhoneColor;
+            }
+        }
+
         public void SetFacing(Vector2 direction, bool immediate = false)
         {
             if (direction.sqrMagnitude <= 0.001f)
@@ -363,7 +622,9 @@ namespace MineNow.Prototype
             }
         }
 
-        public void StartLookingAtSign(Vector2 baseDirection)
+        public void StartLookingAtSign(
+            Vector2 baseDirection,
+            bool immediateAttention = true)
         {
             _lookBaseDirection = baseDirection.sqrMagnitude > 0.001f
                 ? baseDirection.normalized
@@ -371,7 +632,7 @@ namespace MineNow.Prototype
             _lookOscillating = true;
             _talking = false;
             _actionLabel.text = "READING SIGN / LOOKING UP + DOWN";
-            SetAttention(true, _lookBaseDirection, true);
+            SetAttention(true, _lookBaseDirection, immediateAttention);
         }
 
         public void StopLookingAtSign(Vector2 newFacing)
@@ -399,7 +660,8 @@ namespace MineNow.Prototype
         public void SetGreeting(bool greeting)
         {
             _greeting = greeting;
-            _waveArm.gameObject.SetActive(greeting || _angry);
+            _waveArm.gameObject.SetActive(
+                (greeting || _angry) && _spriteVisual == null);
             _actionLabel.text = greeting ? "HELLO!" : (_talking ? "CHATTING" : string.Empty);
         }
 
@@ -420,7 +682,11 @@ namespace MineNow.Prototype
         public void SetPhoneExposed(bool exposed)
         {
             _phoneExposed = exposed;
-            _phone.SetActive(exposed);
+            _phone.SetActive(exposed && _phoneSpriteVisual == null);
+            if (_phoneSpriteVisual != null)
+            {
+                _phoneSpriteVisual.SetActive(exposed);
+            }
         }
 
         public void SetCarryingPhone(bool carrying)
@@ -433,7 +699,8 @@ namespace MineNow.Prototype
         {
             _angry = angry;
             _angerMark.SetActive(angry);
-            _waveArm.gameObject.SetActive(angry || _greeting);
+            _waveArm.gameObject.SetActive(
+                (angry || _greeting) && _spriteVisual == null);
             _actionLabel.color = angry
                 ? new Color(1f, 0.14f, 0.08f, 1f)
                 : new Color(1f, 0.84f, 0.22f, 1f);
@@ -447,9 +714,21 @@ namespace MineNow.Prototype
         {
             _selectionRing.enabled = selected;
             var phoneColor = selected ? FocusedPhoneColor : NeutralPhoneColor;
-            if (_phoneRenderer != null)
+            if (_phoneRenderer != null && _phoneSpriteVisual == null)
             {
                 _phoneRenderer.sharedMaterial.color = phoneColor;
+            }
+            if (_phoneSpriteRenderer != null)
+            {
+                _phoneSpriteRenderer.color = Color.white;
+            }
+            if (_phoneHighlightRenderer != null && !selected)
+            {
+                SetPhoneHighlight(false);
+            }
+            else if (_phoneHighlightRenderer != null && selected)
+            {
+                SetPhoneHighlight(true);
             }
             if (_carriedPhoneRenderer != null)
             {
@@ -472,6 +751,31 @@ namespace MineNow.Prototype
 
         private void Update()
         {
+            if (_phoneHighlightFlashing && _phoneHighlightRenderer != null)
+            {
+                var pulse = (Mathf.Sin(Time.unscaledTime * 9f) + 1f) * 0.5f;
+                _phoneHighlightRenderer.color = Color.Lerp(
+                    FocusedPhoneColor,
+                    new Color(1f, 0.62f, 0.82f, 1f),
+                    pulse);
+            }
+
+            if (_spriteAnimationPlaying &&
+                _spriteRenderer != null &&
+                _spriteFrames != null &&
+                _spriteFrames.Length > 0)
+            {
+                _spriteFrameElapsed += Time.unscaledDeltaTime;
+                var secondsPerFrame = 1f / _spriteFramesPerSecond;
+                while (_spriteFrameElapsed >= secondsPerFrame)
+                {
+                    _spriteFrameElapsed -= secondsPerFrame;
+                    _spriteFrameIndex = (_spriteFrameIndex + 1) % _spriteFrames.Length;
+                    _spriteRenderer.sprite = _spriteFrames[_spriteFrameIndex];
+                    ApplyPhoneSpriteFrameSocket();
+                }
+            }
+
             if (_lookOscillating)
             {
                 var vertical = Mathf.Sin(Time.unscaledTime * 4.2f) * 0.72f;

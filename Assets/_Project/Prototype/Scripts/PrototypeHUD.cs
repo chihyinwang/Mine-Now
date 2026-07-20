@@ -184,6 +184,26 @@ namespace MineNow.Prototype
             }
         }
 
+        public void SetAbortVisible(bool visible)
+        {
+            if (_abortButton != null)
+            {
+                _abortButton.gameObject.SetActive(visible);
+            }
+        }
+
+        public void SetRestartLabel(string label)
+        {
+            if (_restartButton != null)
+            {
+                var text = _restartButton.GetComponentInChildren<Text>();
+                if (text != null)
+                {
+                    text.text = label;
+                }
+            }
+        }
+
         public void SetActionHighlight(TutorialActionHighlight highlight)
         {
             if (_highlightedButton != null)

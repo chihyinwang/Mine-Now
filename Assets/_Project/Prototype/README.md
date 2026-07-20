@@ -33,9 +33,11 @@ The active living-vignette slice uses lightweight sprite performance rather than
 
 Run it with `Tools > Mine Now > Play Bus Stop Tutorial`, or open `Assets/_Project/Prototype/Scenes/TutorialScene.unity` and enter Play Mode.
 
-The scene deliberately uses geometric people over `bus-map-02.png`. Part 1 shows a sign reader scanning up and down with 45° attention, then returning to 360° and leaving. A nearby person takes the same place and supports a complete successful theft. Part 2 brings two people together to greet and chat; after Send, the conversation ends, attention expands, and the tutorial pauses at the halfway point to require Abort.
+Part 1 begins with two people in a bus-stop queue over `bus-map-02.png`. The first person begins as npc-04's approved north/back anchor with a separate half-exposed tote-bag phone. Clicking her makes the whole visible phone flash pink; Continue then turns her into the 32-frame `reading-bus-info-south` loop for the distraction lesson. She later leaves using a prototype-only four-frame east walk. The player advances through separate 360°→45° distraction and 45°→360° alert-recovery moments. The queued geometric person steps into the same place, reads the sign, and supports the successful Send. The yellow attention area stays hidden until the relevant NPC is selected. Part 2 uses target-backpocket-01 as Target 2 and npc-08 as Friend. Both play authored walking, greeting, and separate low-hand talking loops; Target 2's exposed phone remains a separate rear-pocket attachment driven by per-frame sockets. After Send, the conversation ends and attention expands in real time. The player must Abort before it reaches 360° or retry the practice.
 
-Review question: are the head direction, 45° / 360° change, successful timing window, and forced Abort moment readable without character art? Record the verdict before this scene is deleted or absorbed into the production tutorial.
+Press `P` to open the prototype-only tutorial moment panel. It shows the current moment and provides `NEXT MOMENT` and `RESTART` controls for review.
+
+Review question: do the queued handoff, static phone highlight, and separately paced distraction/recovery moments teach the two conditions without extra object-clicking? Does the unpaused Abort window feel fair? Record the verdict before this scene is deleted or absorbed into the production tutorial.
 
 ## Scene 1 — supermarket
 
