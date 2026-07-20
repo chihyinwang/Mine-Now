@@ -62,12 +62,16 @@ namespace MineNow.Prototype
             "Prototype/Art/TargetBackpocket01/GreetingEast/Loop";
         private const string ChatTargetTalkingResourceRoot =
             "Prototype/Art/TargetBackpocket01/TalkingEast/Loop";
+        private const string ChatTargetAngryResourceRoot =
+            "Prototype/Art/TargetBackpocket01/AngryWest/Action";
         private const string ChatTargetWalkingSocketsResourcePath =
             "Prototype/Art/TargetBackpocket01/WalkingEast/phone-sockets";
         private const string ChatTargetGreetingSocketsResourcePath =
             "Prototype/Art/TargetBackpocket01/GreetingEast/phone-sockets";
         private const string ChatTargetTalkingSocketsResourcePath =
             "Prototype/Art/TargetBackpocket01/TalkingEast/phone-sockets";
+        private const string ChatTargetAngrySocketsResourcePath =
+            "Prototype/Art/TargetBackpocket01/AngryWest/phone-sockets";
         private const string ChatFriendWalkingWestResourceRoot =
             "Prototype/Art/Npc08/WalkingWest/Loop";
         private const string ChatFriendWalkingEastResourceRoot =
@@ -125,6 +129,8 @@ namespace MineNow.Prototype
             TutorialCharacterVisibleHeight * 160f / 132f;
         private const float ChatTargetTalkingCanvasHeight =
             TutorialCharacterVisibleHeight * 160f / 131f;
+        private const float ChatTargetAngryCanvasHeight =
+            TutorialCharacterVisibleHeight * 160f / 128f;
         private const float ChatFriendWalkingCanvasHeight =
             TutorialCharacterVisibleHeight * 160f / 110.5f;
         private const float ChatFriendGreetingCanvasHeight =
@@ -132,6 +138,7 @@ namespace MineNow.Prototype
         private const float ChatFriendTalkingCanvasHeight =
             TutorialCharacterVisibleHeight * 160f / 132f;
         private const float ChatCharacterFramesPerSecond = 10f;
+        private const float ChatTargetAngryFramesPerSecond = 12f;
         private const float ChatTargetPhoneHeight = 0.12f;
         private const int ChatTargetPhoneSortingOrder = 36;
         private const float ThiefIdleSouthCanvasHeight =
@@ -177,6 +184,8 @@ namespace MineNow.Prototype
             BuildIndexedFrameNames("greet_loop", 16);
         private static readonly string[] ChatTargetTalkingFrameNames =
             BuildIndexedFrameNames("talk_loop", 10);
+        private static readonly string[] ChatTargetAngryFrameNames =
+            BuildIndexedFrameNames("angry_action", 21);
         private static readonly string[] ChatFriendWalkingFrameNames =
             BuildIndexedFrameNames("walk_loop", 10);
         private static readonly string[] ChatFriendGreetingFrameNames =
@@ -309,6 +318,7 @@ namespace MineNow.Prototype
         private Sprite[] _chatTargetWalkingFrames;
         private Sprite[] _chatTargetGreetingFrames;
         private Sprite[] _chatTargetTalkingFrames;
+        private Sprite[] _chatTargetAngryFrames;
         private Sprite[] _chatFriendWalkingWestFrames;
         private Sprite[] _chatFriendWalkingEastFrames;
         private Sprite[] _chatFriendGreetingFrames;
@@ -326,6 +336,7 @@ namespace MineNow.Prototype
         private Vector3[] _chatTargetWalkingPhoneSockets;
         private Vector3[] _chatTargetGreetingPhoneSockets;
         private Vector3[] _chatTargetTalkingPhoneSockets;
+        private Vector3[] _chatTargetAngryPhoneSockets;
         private Sprite _tutorialTargetExposedPhone;
         private Sprite _tutorialTargetExposedPhoneHighlight;
         private Sprite _backpocketPhone;
@@ -397,6 +408,10 @@ namespace MineNow.Prototype
                 ChatTargetTalkingResourceRoot,
                 ChatTargetTalkingFrameNames,
                 "target-backpocket-01-talking-east");
+            _chatTargetAngryFrames = LoadTutorialTargetFrames(
+                ChatTargetAngryResourceRoot,
+                ChatTargetAngryFrameNames,
+                "target-backpocket-01-angry-west");
             _chatFriendWalkingWestFrames = LoadTutorialTargetFrames(
                 ChatFriendWalkingWestResourceRoot,
                 ChatFriendWalkingFrameNames,
@@ -468,6 +483,11 @@ namespace MineNow.Prototype
                 "Loop",
                 ChatTargetTalkingFrameNames.Length,
                 ChatTargetTalkingCanvasHeight);
+            _chatTargetAngryPhoneSockets = LoadRuntimePhoneSockets(
+                ChatTargetAngrySocketsResourcePath,
+                "Action",
+                ChatTargetAngryFrameNames.Length,
+                ChatTargetAngryCanvasHeight);
             _tutorialTargetExposedPhone = LoadTutorialTargetSingleSprite(
                 TutorialTargetExposedPhoneResourcePath,
                 "phone-tote-b-half-exposed");
@@ -1052,6 +1072,7 @@ namespace MineNow.Prototype
             _chatTarget.SetCarryingPhone(false);
             _chatTarget.SetSelected(false);
             _chatTarget.SetAngry(false);
+            _chatTarget.SetAwarenessDanger(false);
             _chatTarget.SetGreeting(false);
             _chatTarget.SetTalking(false, Vector2.right);
             _chatTarget.SetFacing(Vector2.right, true);
@@ -1258,9 +1279,12 @@ namespace MineNow.Prototype
             SetThiefMotion(CurrentThiefDirection(), false, true);
             _chatTarget.SetGreeting(false);
             _chatTarget.SetSelected(false);
-            _chatTarget.SetAngry(true);
+            _chatTarget.SetAngry(false);
+            PlayChatTargetAngryClip();
+            _chatTarget.ClearActionLabel();
+            _chatTarget.SetAwarenessDanger(true);
             _hud.SetActionHighlight(TutorialActionHighlight.None);
-            SetPhase(AttemptPhase.Resolved, "CAUGHT");
+            SetPhase(AttemptPhase.Resolved, "CAUGHT!");
             _hud.SetRestartLabel("RETRY");
             _hud.SetInstruction("Press Retry and try the Abort once more.");
             _hud.SetTutorialMessage(
@@ -1772,6 +1796,18 @@ namespace MineNow.Prototype
                 ChatCharacterFramesPerSecond,
                 canvasHeight,
                 true);
+        }
+
+        private void PlayChatTargetAngryClip()
+        {
+            _chatTarget.SetPhoneSpriteFrameSockets(_chatTargetAngryPhoneSockets);
+            _chatTarget.SetSpriteClipAtHeight(
+                _chatTargetAngryFrames,
+                ChatTargetAngryFramesPerSecond,
+                ChatTargetAngryCanvasHeight,
+                true,
+                0,
+                false);
         }
 
         private void PlayChatFriendClip(

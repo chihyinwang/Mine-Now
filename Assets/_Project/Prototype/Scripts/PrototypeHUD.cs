@@ -15,6 +15,7 @@ namespace MineNow.Prototype
     {
         private Text _instruction;
         private Text _feedback;
+        private GameObject _feedbackBackground;
         private Button _sendButton;
         private Button _cancelButton;
         private Button _abortButton;
@@ -93,6 +94,16 @@ namespace MineNow.Prototype
             CreateStealProgress(canvas);
             CreateTutorialPanel(canvas, continueTutorial);
 
+            _feedbackBackground = PrototypeUIFactory.CreatePanel(
+                canvas.transform,
+                "Caught Feedback Background",
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 220f),
+                new Vector2(310f, 70f),
+                new Color(0.72f, 0.06f, 0.08f, 0.96f));
+            _feedbackBackground.GetComponent<Image>().raycastTarget = false;
+
             _feedback = PrototypeUIFactory.CreateText(
                 canvas.transform,
                 "Feedback",
@@ -106,6 +117,7 @@ namespace MineNow.Prototype
                 new Vector2(920f, 80f),
                 new Color(1f, 0.96f, 0.77f, 1f));
 
+            _feedbackBackground.SetActive(false);
             SetPhase(AttemptPhase.Observe, string.Empty);
         }
 
@@ -127,6 +139,14 @@ namespace MineNow.Prototype
                 AttemptPhase.Resolved => string.Empty,
                 _ => string.Empty
             };
+            var caught = string.Equals(
+                feedback?.Trim(),
+                "CAUGHT!",
+                StringComparison.OrdinalIgnoreCase);
+            _feedbackBackground.SetActive(caught);
+            _feedback.color = caught
+                ? Color.white
+                : new Color(1f, 0.96f, 0.77f, 1f);
             _feedback.text = feedback;
         }
 

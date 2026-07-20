@@ -208,6 +208,7 @@ namespace MineNow.Prototype
         private SpriteRenderer _spriteRenderer;
         private Sprite[] _spriteFrames;
         private bool _spriteAnimationPlaying;
+        private bool _spriteAnimationLoop = true;
         private float _spriteFramesPerSecond;
         private float _spriteFrameElapsed;
         private int _spriteFrameIndex;
@@ -364,6 +365,11 @@ namespace MineNow.Prototype
             _awareness.SetVisible(visible);
         }
 
+        public void SetAwarenessDanger(bool danger)
+        {
+            _awareness.SetDanger(danger);
+        }
+
         public void ConfigureSpriteVisual(
             Sprite[] frames,
             float framesPerSecond,
@@ -422,7 +428,8 @@ namespace MineNow.Prototype
             float framesPerSecond,
             float targetHeight,
             bool playing,
-            int stoppedFrameIndex = 0)
+            int stoppedFrameIndex = 0,
+            bool loop = true)
         {
             if (_spriteRenderer == null ||
                 frames == null ||
@@ -447,6 +454,7 @@ namespace MineNow.Prototype
             var scale = Mathf.Max(0.01f, _spriteTargetHeight) / spriteHeight;
             _spriteVisual.transform.localScale = Vector3.one * scale;
             _spriteAnimationPlaying = playing;
+            _spriteAnimationLoop = loop;
         }
 
         public void SetSpriteAnimationPlaying(
@@ -770,7 +778,17 @@ namespace MineNow.Prototype
                 while (_spriteFrameElapsed >= secondsPerFrame)
                 {
                     _spriteFrameElapsed -= secondsPerFrame;
-                    _spriteFrameIndex = (_spriteFrameIndex + 1) % _spriteFrames.Length;
+                    if (!_spriteAnimationLoop &&
+                        _spriteFrameIndex >= _spriteFrames.Length - 1)
+                    {
+                        _spriteAnimationPlaying = false;
+                        _spriteFrameElapsed = 0f;
+                        break;
+                    }
+
+                    _spriteFrameIndex = _spriteAnimationLoop
+                        ? (_spriteFrameIndex + 1) % _spriteFrames.Length
+                        : _spriteFrameIndex + 1;
                     _spriteRenderer.sprite = _spriteFrames[_spriteFrameIndex];
                     ApplyPhoneSpriteFrameSocket();
                 }

@@ -18,6 +18,7 @@ namespace MineNow.Prototype
         private const float BackgroundNpcCanvasHeight = 2.05f;
         private const float BackgroundNpcFramesPerSecond = 10f;
         private const float BackgroundNpcAnchorYFromTop = 138f;
+        private const float BackgroundNpcNameLabelY = 2.12f;
         private const string BackgroundNpcResourceRoot =
             "Prototype/Art/Scene1Ambient";
         private const float SettleDuration = 2.4f;
@@ -143,6 +144,7 @@ namespace MineNow.Prototype
         {
             public TutorialGeometryPerson Person;
             public DirectionalNpcSpriteSet Sprites;
+            public TextMesh NameLabel;
             public CardinalDirection Direction;
             public bool Walking;
         }
@@ -205,6 +207,7 @@ namespace MineNow.Prototype
         private int _target1MoveCycle = -1;
         private int _target2MoveCycle = -1;
         private bool _debugVisible;
+        private bool _backgroundNpcNamesVisible;
         private bool _endAfterRetreat;
         private Vector3 _currentAnchor = ThiefStart;
         private Vector3 _returnAnchor;
@@ -466,6 +469,7 @@ namespace MineNow.Prototype
             {
                 Person = person,
                 Sprites = spriteSet,
+                NameLabel = CreateBackgroundNpcNameLabel(person, npcId),
                 Direction = direction
             };
             _backgroundNpcVisuals[person] = visual;
@@ -489,6 +493,41 @@ namespace MineNow.Prototype
                 initialDirection,
                 false,
                 true);
+        }
+
+        private TextMesh CreateBackgroundNpcNameLabel(
+            TutorialGeometryPerson person,
+            string npcId)
+        {
+            var label = TutorialGeometryFactory.Label(
+                "NPC Sprite Name",
+                person.transform,
+                new Vector3(0f, BackgroundNpcNameLabelY, 0f),
+                npcId,
+                new Color(0.22f, 0.95f, 1f, 1f),
+                0.115f,
+                90);
+            TutorialGeometryFactory.Quad(
+                "NPC Sprite Name Background",
+                label.transform,
+                Vector3.zero,
+                new Vector2(1.45f, 0.38f),
+                new Color(0.015f, 0.035f, 0.045f, 0.86f),
+                89);
+            label.gameObject.SetActive(_backgroundNpcNamesVisible);
+            return label;
+        }
+
+        private void SetBackgroundNpcNamesVisible(bool visible)
+        {
+            _backgroundNpcNamesVisible = visible;
+            foreach (var visual in _backgroundNpcVisuals.Values)
+            {
+                if (visual?.NameLabel != null)
+                {
+                    visual.NameLabel.gameObject.SetActive(visible);
+                }
+            }
         }
 
         private void SetBackgroundNpcMotion(
@@ -941,6 +980,11 @@ namespace MineNow.Prototype
             if (Keyboard.current.f1Key.wasPressedThisFrame)
             {
                 _debugVisible = !_debugVisible;
+            }
+
+            if (Keyboard.current.oKey.wasPressedThisFrame)
+            {
+                SetBackgroundNpcNamesVisible(!_backgroundNpcNamesVisible);
             }
 
             if (Keyboard.current.rKey.wasPressedThisFrame)

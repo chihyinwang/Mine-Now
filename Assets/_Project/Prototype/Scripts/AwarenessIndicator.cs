@@ -8,6 +8,14 @@ namespace MineNow.Prototype
         private const float NarrowAngle = 45f;
         private const float AlertAngle = 360f;
         private const float TransitionDuration = 2.4f;
+        private static readonly Color AlertFillColor =
+            new(1f, 0.8f, 0.08f, 0.32f);
+        private static readonly Color AlertOutlineColor =
+            new(1f, 0.9f, 0.25f, 0.9f);
+        private static readonly Color DangerFillColor =
+            new(1f, 0.06f, 0.08f, 0.42f);
+        private static readonly Color DangerOutlineColor =
+            new(1f, 0.16f, 0.12f, 1f);
 
         private readonly List<Vector3> _vertices = new();
         private readonly List<int> _triangles = new();
@@ -44,7 +52,7 @@ namespace MineNow.Prototype
             _fillMaterial = new Material(shader)
             {
                 name = "Prototype Awareness Fill",
-                color = new Color(1f, 0.8f, 0.08f, 0.32f)
+                color = AlertFillColor
             };
             _meshRenderer.sharedMaterial = _fillMaterial;
             _meshRenderer.sortingOrder = 10;
@@ -58,7 +66,7 @@ namespace MineNow.Prototype
             _outlineMaterial = new Material(shader)
             {
                 name = "Prototype Awareness Outline",
-                color = new Color(1f, 0.9f, 0.25f, 0.9f)
+                color = AlertOutlineColor
             };
             _outline.sharedMaterial = _outlineMaterial;
             _outline.startColor = _outlineMaterial.color;
@@ -97,6 +105,30 @@ namespace MineNow.Prototype
             }
 
             RebuildGeometry();
+        }
+
+        public void SetDanger(bool danger)
+        {
+            if (_fillMaterial != null)
+            {
+                _fillMaterial.color = danger ? DangerFillColor : AlertFillColor;
+            }
+
+            if (_outlineMaterial != null)
+            {
+                _outlineMaterial.color = danger
+                    ? DangerOutlineColor
+                    : AlertOutlineColor;
+            }
+
+            if (_outline != null)
+            {
+                var outlineColor = danger
+                    ? DangerOutlineColor
+                    : AlertOutlineColor;
+                _outline.startColor = outlineColor;
+                _outline.endColor = outlineColor;
+            }
         }
 
         private void Update()

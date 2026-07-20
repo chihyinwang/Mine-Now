@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "npcId": "target-backpocket-01",
+  "action": "angry",
+  "direction": "west",
+  "phoneEmbedded": false,
+  "supportedPlacements": [
+    "rear_pocket"
+  ],
+  "placements": [
+    {
+      "placement": "rear_pocket",
+      "frames": [
+        {
+          "frame": 0,
+          "clip": "Action",
+          "clipIndex": 0,
+          "x": 86,
+          "y": 78,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 1,
+          "clip": "Action",
+          "clipIndex": 1,
+          "x": 86,
+          "y": 78,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 2,
+          "clip": "Action",
+          "clipIndex": 2,
+          "x": 84,
+          "y": 79,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 3,
+          "clip": "Action",
+          "clipIndex": 3,
+          "x": 83,
+          "y": 80,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 4,
+          "clip": "Action",
+          "clipIndex": 4,
+          "x": 85,
+          "y": 82,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 5,
+          "clip": "Action",
+          "clipIndex": 5,
+          "x": 85,
+          "y": 82,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 6,
+          "clip": "Action",
+          "clipIndex": 6,
+          "x": 85,
+          "y": 82,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 7,
+          "clip": "Action",
+          "clipIndex": 7,
+          "x": 85,
+          "y": 82,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 8,
+          "clip": "Action",
+          "clipIndex": 8,
+          "x": 85,
+          "y": 81,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 9,
+          "clip": "Action",
+          "clipIndex": 9,
+          "x": 86,
+          "y": 82,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 10,
+          "clip": "Action",
+          "clipIndex": 10,
+          "x": 86,
+          "y": 82,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 11,
+          "clip": "Action",
+          "clipIndex": 11,
+          "x": 86,
+          "y": 82,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 12,
+          "clip": "Action",
+          "clipIndex": 12,
+          "x": 88,
+          "y": 80,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 13,
+          "clip": "Action",
+          "clipIndex": 13,
+          "x": 90,
+          "y": 79,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 14,
+          "clip": "Action",
+          "clipIndex": 14,
+          "x": 90,
+          "y": 79,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 15,
+          "clip": "Action",
+          "clipIndex": 15,
+          "x": 90,
+          "y": 79,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 16,
+          "clip": "Action",
+          "clipIndex": 16,
+          "x": 88,
+          "y": 80,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 17,
+          "clip": "Action",
+          "clipIndex": 17,
+          "x": 88,
+          "y": 80,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 18,
+          "clip": "Action",
+          "clipIndex": 18,
+          "x": 88,
+          "y": 80,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 19,
+          "clip": "Action",
+          "clipIndex": 19,
+          "x": 88,
+          "y": 80,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        },
+        {
+          "frame": 20,
+          "clip": "Action",
+          "clipIndex": 20,
+          "x": 88,
+          "y": 80,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "rear_pocket_upper_edge"
+        }
+      ]
+    }
+  ],
+  "attachmentAlphaDrivesFocusMode": true,
+  "review": "pass-qa-half-phone-overlay"
+}
