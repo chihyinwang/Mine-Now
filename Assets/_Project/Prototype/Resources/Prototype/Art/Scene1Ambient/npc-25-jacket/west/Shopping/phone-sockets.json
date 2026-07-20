@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "npcId": "npc-25-jacket",
+  "action": "shopping",
+  "direction": "west",
+  "phoneEmbedded": false,
+  "supportedPlacements": [
+    "left_jacket_lower_side_entry_pocket"
+  ],
+  "placements": [
+    {
+      "placement": "left_jacket_lower_side_entry_pocket",
+      "frames": [
+        {
+          "frame": 0,
+          "clip": "Start",
+          "clipIndex": 0,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 1,
+          "clip": "Start",
+          "clipIndex": 1,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 2,
+          "clip": "Start",
+          "clipIndex": 2,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 3,
+          "clip": "Start",
+          "clipIndex": 3,
+          "x": 83,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 4,
+          "clip": "Start",
+          "clipIndex": 4,
+          "x": 83,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 5,
+          "clip": "Start",
+          "clipIndex": 5,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 6,
+          "clip": "Start",
+          "clipIndex": 6,
+          "x": 83,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 7,
+          "clip": "Start",
+          "clipIndex": 7,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 8,
+          "clip": "Start",
+          "clipIndex": 8,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 9,
+          "clip": "Loop",
+          "clipIndex": 0,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 10,
+          "clip": "Loop",
+          "clipIndex": 1,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 11,
+          "clip": "Loop",
+          "clipIndex": 2,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 12,
+          "clip": "Loop",
+          "clipIndex": 3,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 13,
+          "clip": "Loop",
+          "clipIndex": 4,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 14,
+          "clip": "Loop",
+          "clipIndex": 5,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 15,
+          "clip": "Stop",
+          "clipIndex": 0,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 16,
+          "clip": "Stop",
+          "clipIndex": 1,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 17,
+          "clip": "Stop",
+          "clipIndex": 2,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 18,
+          "clip": "Stop",
+          "clipIndex": 3,
+          "x": 83,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 19,
+          "clip": "Stop",
+          "clipIndex": 4,
+          "x": 83,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 20,
+          "clip": "Stop",
+          "clipIndex": 5,
+          "x": 83,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        },
+        {
+          "frame": 21,
+          "clip": "Stop",
+          "clipIndex": 6,
+          "x": 84,
+          "y": 77,
+          "visual": "phone_pocket_half",
+          "flipX": true,
+          "layer": "front",
+          "visible": true,
+          "foregroundOccluder": "jacket_lower_side_entry_welt"
+        }
+      ]
+    }
+  ],
+  "attachmentAlphaDrivesFocusMode": true,
+  "review": "pass-qa-half-phone-overlay"
+}

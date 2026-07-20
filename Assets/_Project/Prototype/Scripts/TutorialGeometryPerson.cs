@@ -203,7 +203,10 @@ namespace MineNow.Prototype
         private bool _angry;
         private bool _attentionNarrowed;
         private bool _phoneExposed;
+        private bool _phoneAttachmentVisible = true;
         private bool _phoneInHand;
+        private bool _geometryPhoneVisualsVisible = true;
+        private bool _worldLabelsVisible = true;
         private GameObject _spriteVisual;
         private SpriteRenderer _spriteRenderer;
         private Sprite[] _spriteFrames;
@@ -213,6 +216,7 @@ namespace MineNow.Prototype
         private float _spriteFrameElapsed;
         private int _spriteFrameIndex;
         private float _spriteTargetHeight;
+        private TextMesh _roleLabel;
 
         public bool IsFullyAlert => _awareness != null && _awareness.IsFullyAlert;
         public bool IsFullyNarrowed => _awareness != null && _awareness.IsFullyNarrowed;
@@ -289,7 +293,7 @@ namespace MineNow.Prototype
             _carriedPhoneRenderer = _carriedPhone.GetComponent<MeshRenderer>();
             _carriedPhone.SetActive(false);
 
-            TutorialGeometryFactory.Label(
+            _roleLabel = TutorialGeometryFactory.Label(
                 "Role Label",
                 transform,
                 new Vector3(0f, 1.63f),
@@ -305,6 +309,7 @@ namespace MineNow.Prototype
                 new Color(1f, 0.84f, 0.22f, 1f),
                 0.048f,
                 62);
+            SetWorldLabelsVisible(_worldLabelsVisible);
 
             _angerMark = TutorialGeometryFactory.Label(
                 "Anger Mark",
@@ -530,7 +535,8 @@ namespace MineNow.Prototype
             _phoneHighlightRenderer.enabled = false;
 
             SetPhoneSpritePresentation(targetHeight, localPosition, sortingOrder);
-            _phoneSpriteVisual.SetActive(_phoneExposed);
+            _phoneSpriteVisual.SetActive(
+                _phoneExposed && _phoneAttachmentVisible);
         }
 
         public void SetPhoneSpriteAssets(
@@ -676,7 +682,8 @@ namespace MineNow.Prototype
         public void SetReaching(bool reaching)
         {
             _reaching = reaching;
-            _reachArm.gameObject.SetActive(reaching);
+            _reachArm.gameObject.SetActive(
+                reaching && _spriteVisual == null);
             if (reaching)
             {
                 _actionLabel.text = "REACHING";
@@ -690,17 +697,54 @@ namespace MineNow.Prototype
         public void SetPhoneExposed(bool exposed)
         {
             _phoneExposed = exposed;
-            _phone.SetActive(exposed && _phoneSpriteVisual == null);
+            UpdateExposedPhoneVisibility();
+        }
+
+        public void SetPhoneAttachmentVisible(bool visible)
+        {
+            _phoneAttachmentVisible = visible;
+            UpdateExposedPhoneVisibility();
+        }
+
+        private void UpdateExposedPhoneVisibility()
+        {
+            var visible = _phoneExposed && _phoneAttachmentVisible;
+            _phone.SetActive(
+                visible &&
+                _geometryPhoneVisualsVisible &&
+                _phoneSpriteVisual == null);
             if (_phoneSpriteVisual != null)
             {
-                _phoneSpriteVisual.SetActive(exposed);
+                _phoneSpriteVisual.SetActive(visible);
             }
         }
 
         public void SetCarryingPhone(bool carrying)
         {
             _phoneInHand = carrying;
-            _carriedPhone.SetActive(carrying);
+            _carriedPhone.SetActive(
+                carrying && _geometryPhoneVisualsVisible);
+        }
+
+        public void SetGeometryPhoneVisualsVisible(bool visible)
+        {
+            _geometryPhoneVisualsVisible = visible;
+            UpdateExposedPhoneVisibility();
+            _carriedPhone.SetActive(
+                _phoneInHand && _geometryPhoneVisualsVisible);
+        }
+
+        public void SetWorldLabelsVisible(bool visible)
+        {
+            _worldLabelsVisible = visible;
+            if (_roleLabel != null)
+            {
+                _roleLabel.gameObject.SetActive(visible);
+            }
+            if (_actionLabel != null)
+            {
+                _actionLabel.gameObject.SetActive(visible);
+            }
         }
 
         public void SetAngry(bool angry)

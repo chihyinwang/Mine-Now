@@ -601,6 +601,7 @@ namespace MineNow.Prototype
             personObject.transform.position = position;
             var person = personObject.AddComponent<TutorialGeometryPerson>();
             person.Initialize(role, color, showAwareness, selectable);
+            person.SetGeometryPhoneVisualsVisible(false);
             return person;
         }
 

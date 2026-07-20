@@ -17,10 +17,65 @@ namespace MineNow.Prototype
         private const float PersonScale = 0.58f;
         private const float BackgroundNpcCanvasHeight = 2.05f;
         private const float BackgroundNpcFramesPerSecond = 10f;
+        private const float BackpackActionFramesPerSecond = 12f;
         private const float BackgroundNpcAnchorYFromTop = 138f;
+        private const float RuntimeFrameSize = 160f;
+        private const float RuntimeFrameCentreX = 80f;
+        private const float SceneCharacterVisibleHeight = 1.67f;
+        private const float ThiefIdleSouthCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 89f;
+        private const float ThiefIdleNorthCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 89f;
+        private const float ThiefIdleWestCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 87f;
+        private const float ThiefIdleEastCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 87f;
+        private const float ThiefWalkingSouthCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 92f;
+        private const float ThiefWalkingNorthCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 90f;
+        private const float ThiefWalkingWestCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 83f;
+        private const float ThiefWalkingEastCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 83f;
+        private const float ThiefStealingCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 86f;
+        private const float ThiefWalkingFramesPerSecond = 10f;
+        private const float ThiefStealingFramesPerSecond = 12f;
+        private const float PocketPhoneHeight = 0.14f;
+        private const float BackpackPhoneHeight = 0.16f;
+        private const int PocketPhoneSortingOrder = 36;
         private const float BackgroundNpcNameLabelY = 2.12f;
         private const string BackgroundNpcResourceRoot =
             "Prototype/Art/Scene1Ambient";
+        private const string PocketPhoneResourcePath =
+            "Prototype/Art/Phone/phone-backpocket-half-exposed";
+        private const string PocketPhoneHighlightResourcePath =
+            "Prototype/Art/Phone/phone-backpocket-half-exposed-highlight";
+        private const string BackpackPhoneResourcePath =
+            "Prototype/Art/Phone/phone-tote-b-half-exposed";
+        private const string BackpackPhoneHighlightResourcePath =
+            "Prototype/Art/Phone/phone-tote-b-half-exposed-highlight";
+        private const string ThiefIdleSouthResourceRoot =
+            "Prototype/Art/Thief03/IdleSouth";
+        private const string ThiefIdleNorthResourceRoot =
+            "Prototype/Art/Thief03/IdleNorth";
+        private const string ThiefIdleWestResourceRoot =
+            "Prototype/Art/Thief03/IdleWest";
+        private const string ThiefIdleEastResourceRoot =
+            "Prototype/Art/Thief03/IdleEast";
+        private const string ThiefWalkingSouthResourceRoot =
+            "Prototype/Art/Thief03/WalkingSouth/Loop";
+        private const string ThiefWalkingNorthResourceRoot =
+            "Prototype/Art/Thief03/WalkingNorth/Loop";
+        private const string ThiefWalkingWestResourceRoot =
+            "Prototype/Art/Thief03/WalkingWest/Loop";
+        private const string ThiefWalkingEastResourceRoot =
+            "Prototype/Art/Thief03/WalkingEast/Loop";
+        private const string ThiefStealingWestResourceRoot =
+            "Prototype/Art/Thief03/StealingWest/Action";
+        private const string ThiefStealingEastResourceRoot =
+            "Prototype/Art/Thief03/StealingEast/Action";
         private const float SettleDuration = 2.4f;
         private const float Target1OpportunityDuration = 14f;
         private const float Target1MoveDuration = 6f;
@@ -52,15 +107,16 @@ namespace MineNow.Prototype
         private static readonly Vector3 ThiefStart = new(5.55f, -2.65f, 0f);
         private static readonly Vector3 EntranceSpawn = new(6.25f, -2.65f, 0f);
         private static readonly Vector3 QueueShopperStart = new(2.25f, 0.55f, 0f);
-        private static readonly Vector3 Target3DrinkStop = new(5.55f, 0.65f, 0f);
-        private static readonly Vector3 Target3FruitStop = new(-5.35f, -0.35f, 0f);
+        private static readonly Vector3 Target3ShelfStop = new(4.52f, 0.65f, 0f);
+        private static readonly Vector3 Target3FruitApproach = new(-5.02f, -0.35f, 0f);
+        private static readonly Vector3 Target3FruitStop = new(-5.65f, -0.35f, 0f);
         private static readonly Vector3 Target3QueueEntry = new(0.85f, -2.25f, 0f);
-        private static readonly Vector3 Target1StopA = new(5.55f, -0.55f, 0f);
-        private static readonly Vector3 Target1StopB = new(5.55f, 0.65f, 0f);
+        private static readonly Vector3 Target1StopA = new(5.85f, -0.55f, 0f);
+        private static readonly Vector3 Target1StopB = new(5.85f, 0.65f, 0f);
         private static readonly Vector3 Target2Start = new(2.8f, -0.8f, 0f);
-        private static readonly Vector3 Target2StopA = new(1.25f, 0.1f, 0f);
-        private static readonly Vector3 Target2StopB = new(1.25f, 1.35f, 0f);
-        private static readonly Vector3 CheckoutRegister = new(-3.4f, -2.55f, 0f);
+        private static readonly Vector3 Target2StopA = new(0.58f, 0.1f, 0f);
+        private static readonly Vector3 Target2StopB = new(0.58f, 1.35f, 0f);
+        private static readonly Vector3 CheckoutRegister = new(-3.9f, -3.05f, 0f);
         private static readonly Vector3 QueueFront = new(-1.25f, -2.25f, 0f);
         private static readonly Vector3 QueueBack = new(-0.25f, -2.25f, 0f);
         private static readonly Vector3 StoreExit = new(6.45f, -7f, 0f);
@@ -88,6 +144,30 @@ namespace MineNow.Prototype
             Stealing,
             Retreating,
             Ended
+        }
+
+        [Serializable]
+        private sealed class RuntimePhoneSocketDocument
+        {
+            public RuntimePhoneSocketPlacement[] placements =
+                Array.Empty<RuntimePhoneSocketPlacement>();
+        }
+
+        [Serializable]
+        private sealed class RuntimePhoneSocketPlacement
+        {
+            public RuntimePhoneSocketFrame[] frames =
+                Array.Empty<RuntimePhoneSocketFrame>();
+        }
+
+        [Serializable]
+        private sealed class RuntimePhoneSocketFrame
+        {
+            public string clip = string.Empty;
+            public int clipIndex = -1;
+            public int x = -1;
+            public int y = -1;
+            public bool visible = false;
         }
 
         private sealed class TargetSlot
@@ -120,12 +200,13 @@ namespace MineNow.Prototype
         private sealed class AmbientPatrol
         {
             public TutorialGeometryPerson Person;
-            public Vector3 Start;
-            public Vector3 End;
+            public Vector3[] Waypoints;
+            public int WaypointIndex = 1;
+            public int LastReachedWaypointIndex;
+            public int ShoppingWaypointIndex = -1;
             public float Speed;
             public float InitialDelay;
             public float WaitUntil;
-            public bool MovingToEnd = true;
         }
 
         private sealed class DirectionalNpcSpriteSet
@@ -140,13 +221,34 @@ namespace MineNow.Prototype
             public Sprite[] EastIdle;
         }
 
+        private sealed class DirectionalNpcPhoneSet
+        {
+            public Vector3[] NorthLoop;
+            public Vector3[] SouthLoop;
+            public Vector3[] WestLoop;
+            public Vector3[] EastLoop;
+            public bool NorthVisible;
+            public bool SouthVisible;
+            public bool WestVisible;
+            public bool EastVisible;
+            public float Height;
+        }
+
         private sealed class BackgroundNpcVisual
         {
             public TutorialGeometryPerson Person;
             public DirectionalNpcSpriteSet Sprites;
+            public string NpcId;
+            public Sprite[] LookingAction;
+            public Sprite[] ShoppingAction;
+            public Vector3[] LookingPhoneSockets;
+            public Vector3[] ShoppingPhoneSockets;
+            public bool ShoppingPhoneVisible;
+            public DirectionalNpcPhoneSet PhoneSockets;
             public TextMesh NameLabel;
             public CardinalDirection Direction;
             public bool Walking;
+            public bool PersistentPhoneOnlyCue;
         }
 
         private enum CardinalDirection
@@ -158,6 +260,19 @@ namespace MineNow.Prototype
         }
 
         private TutorialGeometryPerson _thief;
+        private Sprite[] _thiefIdleSouthFrames;
+        private Sprite[] _thiefIdleNorthFrames;
+        private Sprite[] _thiefIdleWestFrames;
+        private Sprite[] _thiefIdleEastFrames;
+        private Sprite[] _thiefWalkingSouthFrames;
+        private Sprite[] _thiefWalkingNorthFrames;
+        private Sprite[] _thiefWalkingWestFrames;
+        private Sprite[] _thiefWalkingEastFrames;
+        private Sprite[] _thiefStealingWestFrames;
+        private Sprite[] _thiefStealingEastFrames;
+        private CardinalDirection _thiefDirection = CardinalDirection.West;
+        private bool _thiefDirectionInitialized;
+        private bool _thiefWalking;
         private TutorialGeometryPerson _checkoutPayingShopper;
         private TutorialGeometryPerson _queueFrontShopper;
         private TutorialGeometryPerson _queueBackShopper;
@@ -281,7 +396,7 @@ namespace MineNow.Prototype
                 {
                     Index = 2,
                     Person = target3,
-                    AttentionDirection = Vector2.left,
+                    AttentionDirection = Vector2.right,
                     SafeAnchor = new Vector3(-0.15f, -1.8f, 0f),
                     SafeAnchorName = "CHECKOUT PERIMETER"
                 }
@@ -289,6 +404,18 @@ namespace MineNow.Prototype
             _target1Mover.Person = target1;
             _target2Mover.Person = target2;
             _target3Mover.Person = target3;
+            ConfigureBackgroundNpc(
+                target1,
+                "target-backpocket-03",
+                Vector2.right);
+            ConfigureBackpackTarget(target2);
+            ConfigureBackgroundNpc(
+                target3,
+                "npc-28-coat",
+                Vector2.left);
+            ConfigureTrouserPocketPhone(target1);
+            ConfigureBackpackPocketPhone(target2);
+            ConfigureCoatPocketPhone(target3);
 
             _thief = CreatePerson(
                 root,
@@ -300,6 +427,7 @@ namespace MineNow.Prototype
                 false,
                 PersonScale);
             _thiefMover.Person = _thief;
+            ConfigureThief();
 
             _checkoutPayingShopper = CreatePerson(
                 root,
@@ -369,8 +497,15 @@ namespace MineNow.Prototype
                 root,
                 "Ambient Produce Shopper",
                 "npc-12",
-                new Vector3(-5.35f, 0.15f, 0f),
-                new Vector3(-5.35f, 2.25f, 0f),
+                new[]
+                {
+                    new Vector3(-5.35f, 0.15f, 0f),
+                    new Vector3(-5.35f, MainAisleY, 0f),
+                    new Vector3(4.95f, MainAisleY, 0f),
+                    new Vector3(4.95f, 2.25f, 0f),
+                    new Vector3(4.95f, MainAisleY, 0f),
+                    new Vector3(-5.35f, MainAisleY, 0f)
+                },
                 new Color(0.38f, 0.55f, 0.88f, 1f),
                 0.42f,
                 0.2f);
@@ -378,8 +513,15 @@ namespace MineNow.Prototype
                 root,
                 "Ambient Bakery Shopper",
                 "npc-13",
-                new Vector3(4.95f, 0.05f, 0f),
-                new Vector3(4.95f, 2.25f, 0f),
+                new[]
+                {
+                    new Vector3(4.95f, 1.65f, 0f),
+                    new Vector3(4.95f, MainAisleY, 0f),
+                    new Vector3(-5.35f, MainAisleY, 0f),
+                    new Vector3(-5.35f, 1.75f, 0f),
+                    new Vector3(-5.35f, MainAisleY, 0f),
+                    new Vector3(4.95f, MainAisleY, 0f)
+                },
                 new Color(0.82f, 0.48f, 0.55f, 1f),
                 0.38f,
                 1f);
@@ -387,8 +529,15 @@ namespace MineNow.Prototype
                 root,
                 "Ambient Wall Fridge Shopper",
                 "npc-14",
-                new Vector3(1.55f, -0.45f, 0f),
-                new Vector3(1.55f, 2.25f, 0f),
+                new[]
+                {
+                    new Vector3(1.55f, -0.45f, 0f),
+                    new Vector3(1.55f, MainAisleY, 0f),
+                    new Vector3(-1.55f, MainAisleY, 0f),
+                    new Vector3(-1.55f, 1.85f, 0f),
+                    new Vector3(-1.55f, MainAisleY, 0f),
+                    new Vector3(1.55f, MainAisleY, 0f)
+                },
                 new Color(0.32f, 0.72f, 0.68f, 1f),
                 0.35f,
                 0.6f);
@@ -396,8 +545,15 @@ namespace MineNow.Prototype
                 root,
                 "Ambient Centre-Left Aisle Shopper",
                 "npc-15",
-                new Vector3(-1.55f, -0.45f, 0f),
-                new Vector3(-1.55f, 2.25f, 0f),
+                new[]
+                {
+                    new Vector3(-1.55f, 2.15f, 0f),
+                    new Vector3(-1.55f, MainAisleY, 0f),
+                    new Vector3(1.55f, MainAisleY, 0f),
+                    new Vector3(1.55f, 1.65f, 0f),
+                    new Vector3(1.55f, MainAisleY, 0f),
+                    new Vector3(-1.55f, MainAisleY, 0f)
+                },
                 new Color(0.88f, 0.62f, 0.28f, 1f),
                 0.4f,
                 1.8f);
@@ -405,32 +561,54 @@ namespace MineNow.Prototype
                 root,
                 "Ambient Lower Aisle Walker",
                 "npc-07",
-                new Vector3(0.75f, -2.0f, 0f),
-                new Vector3(3.45f, -2.0f, 0f),
+                new[]
+                {
+                    new Vector3(0.75f, -2f, 0f),
+                    new Vector3(4.95f, -2f, 0f),
+                    new Vector3(4.95f, 1.4f, 0f),
+                    new Vector3(4.95f, -2f, 0f)
+                },
                 new Color(0.48f, 0.42f, 0.86f, 1f),
                 0.5f,
                 0.4f);
             AddPatrol(
                 root,
                 "Ambient Left Aisle Walker",
-                "npc-09",
-                new Vector3(-2.65f, -0.45f, 0f),
-                new Vector3(-2.65f, 2.25f, 0f),
+                "npc-25-jacket",
+                new[]
+                {
+                    new Vector3(-2.65f, -0.45f, 0f),
+                    new Vector3(-2.65f, MainAisleY, 0f),
+                    new Vector3(-5.35f, MainAisleY, 0f),
+                    new Vector3(-5.35f, 2.05f, 0f),
+                    new Vector3(-5.35f, MainAisleY, 0f),
+                    new Vector3(-2.65f, MainAisleY, 0f)
+                },
                 new Color(0.86f, 0.38f, 0.48f, 1f),
                 0.44f,
-                1.4f);
+                1.4f,
+                3);
         }
 
         private void AddPatrol(
             Transform root,
             string name,
             string npcId,
-            Vector3 start,
-            Vector3 end,
+            Vector3[] waypoints,
             Color color,
             float speed,
-            float initialDelay)
+            float initialDelay,
+            int shoppingWaypointIndex = -1)
         {
+            if (waypoints == null || waypoints.Length < 2)
+            {
+                Debug.LogError($"[Scene1] Patrol {name} requires at least two waypoints.");
+                return;
+            }
+
+            ValidateCardinalPatrolRoute(name, waypoints);
+            var start = waypoints[0];
+            var initialDirection = waypoints[1] - start;
             var person = CreatePerson(
                 root,
                 name,
@@ -443,19 +621,49 @@ namespace MineNow.Prototype
             ConfigureBackgroundNpc(
                 person,
                 npcId,
-                end - start);
+                initialDirection);
+            if (shoppingWaypointIndex >= 0 &&
+                _backgroundNpcVisuals.TryGetValue(person, out var visual))
+            {
+                visual.ShoppingAction = LoadBackgroundNpcFrames(
+                    $"{BackgroundNpcResourceRoot}/{npcId}/west/Shopping",
+                    npcId,
+                    "shopping-west");
+            }
+            if (npcId == "npc-25-jacket" &&
+                _backgroundNpcVisuals.TryGetValue(person, out var jacketVisual))
+            {
+                ConfigureJacketPocketPhone(jacketVisual);
+            }
             person.ClearActionLabel();
             _ambientShoppers.Add(person);
             _civilianDecoys.Add(person);
             _ambientPatrols.Add(new AmbientPatrol
             {
                 Person = person,
-                Start = start,
-                End = end,
+                Waypoints = (Vector3[])waypoints.Clone(),
+                ShoppingWaypointIndex = shoppingWaypointIndex,
                 Speed = speed,
                 InitialDelay = initialDelay,
                 WaitUntil = initialDelay
             });
+        }
+
+        private static void ValidateCardinalPatrolRoute(
+            string name,
+            IReadOnlyList<Vector3> waypoints)
+        {
+            for (var index = 0; index < waypoints.Count; index++)
+            {
+                var nextIndex = (index + 1) % waypoints.Count;
+                var delta = waypoints[nextIndex] - waypoints[index];
+                if (Mathf.Abs(delta.x) > 0.03f && Mathf.Abs(delta.y) > 0.03f)
+                {
+                    Debug.LogError(
+                        $"[Scene1] Patrol {name} has a non-cardinal segment: " +
+                        $"{waypoints[index]} -> {waypoints[nextIndex]}");
+                }
+            }
         }
 
         private void ConfigureBackgroundNpc(
@@ -469,6 +677,7 @@ namespace MineNow.Prototype
             {
                 Person = person,
                 Sprites = spriteSet,
+                NpcId = npcId,
                 NameLabel = CreateBackgroundNpcNameLabel(person, npcId),
                 Direction = direction
             };
@@ -486,13 +695,487 @@ namespace MineNow.Prototype
             person.ConfigureSpriteVisual(
                 idleFrames,
                 BackgroundNpcFramesPerSecond,
-                BackgroundNpcCanvasHeight,
+                BackgroundNpcCanvasHeightFor(
+                    npcId,
+                    direction,
+                    false),
                 Vector3.zero);
             SetBackgroundNpcMotion(
                 person,
                 initialDirection,
                 false,
                 true);
+        }
+
+        private void ConfigureThief()
+        {
+            const string thiefId = "thief-03";
+            _thiefIdleSouthFrames = LoadBackgroundNpcFrames(
+                ThiefIdleSouthResourceRoot,
+                thiefId,
+                "idle-south");
+            _thiefIdleNorthFrames = LoadBackgroundNpcFrames(
+                ThiefIdleNorthResourceRoot,
+                thiefId,
+                "idle-north");
+            _thiefIdleWestFrames = LoadBackgroundNpcFrames(
+                ThiefIdleWestResourceRoot,
+                thiefId,
+                "idle-west");
+            _thiefIdleEastFrames = LoadBackgroundNpcFrames(
+                ThiefIdleEastResourceRoot,
+                thiefId,
+                "idle-east");
+            _thiefWalkingSouthFrames = LoadBackgroundNpcFrames(
+                ThiefWalkingSouthResourceRoot,
+                thiefId,
+                "walking-south");
+            _thiefWalkingNorthFrames = LoadBackgroundNpcFrames(
+                ThiefWalkingNorthResourceRoot,
+                thiefId,
+                "walking-north");
+            _thiefWalkingWestFrames = LoadBackgroundNpcFrames(
+                ThiefWalkingWestResourceRoot,
+                thiefId,
+                "walking-west");
+            _thiefWalkingEastFrames = LoadBackgroundNpcFrames(
+                ThiefWalkingEastResourceRoot,
+                thiefId,
+                "walking-east");
+            _thiefStealingWestFrames = LoadBackgroundNpcFrames(
+                ThiefStealingWestResourceRoot,
+                thiefId,
+                "stealing-west");
+            _thiefStealingEastFrames = LoadBackgroundNpcFrames(
+                ThiefStealingEastResourceRoot,
+                thiefId,
+                "stealing-east");
+
+            if (_thiefIdleWestFrames.Length == 0)
+            {
+                return;
+            }
+
+            _thief.ConfigureSpriteVisual(
+                _thiefIdleWestFrames,
+                1f,
+                ThiefIdleWestCanvasHeight,
+                Vector3.zero);
+            SetThiefMotion(Vector2.left, false, true);
+        }
+
+        private void ConfigureBackpackTarget(TutorialGeometryPerson person)
+        {
+            const string npcId = "target-backpack-01";
+            var spriteSet = LoadBackgroundNpcSpriteSet(npcId);
+            var visual = new BackgroundNpcVisual
+            {
+                Person = person,
+                Sprites = spriteSet,
+                NpcId = npcId,
+                LookingAction = LoadBackgroundNpcFrames(
+                    $"{BackgroundNpcResourceRoot}/{npcId}/west/Looking",
+                    npcId,
+                    "looking-west"),
+                ShoppingAction = LoadBackgroundNpcFrames(
+                    $"{BackgroundNpcResourceRoot}/{npcId}/west/Shopping",
+                    npcId,
+                    "shopping-west"),
+                NameLabel = CreateBackgroundNpcNameLabel(person, npcId),
+                Direction = CardinalDirection.West
+            };
+            _backgroundNpcVisuals[person] = visual;
+
+            var idleFrames = BackgroundNpcFramesFor(
+                spriteSet,
+                CardinalDirection.West,
+                false);
+            if (idleFrames.Length == 0)
+            {
+                return;
+            }
+
+            person.ConfigureSpriteVisual(
+                idleFrames,
+                BackgroundNpcFramesPerSecond,
+                BackgroundNpcCanvasHeight,
+                Vector3.zero);
+            SetBackgroundNpcMotion(
+                person,
+                Vector2.left,
+                false,
+                true);
+        }
+
+        private void ApplyBackpackTargetStateAnimation(TargetSlot target)
+        {
+            if (target?.Index != 1 ||
+                target.Person == null ||
+                !_backgroundNpcVisuals.TryGetValue(
+                    target.Person,
+                    out var visual))
+            {
+                return;
+            }
+
+            var frames = target.State switch
+            {
+                TargetState.Settling => visual.LookingAction,
+                TargetState.Opportunity => visual.ShoppingAction,
+                _ => Array.Empty<Sprite>()
+            };
+            if (frames == null || frames.Length == 0)
+            {
+                SetBackgroundNpcMotion(
+                    target.Person,
+                    Vector2.left,
+                    false,
+                    true);
+                return;
+            }
+
+            visual.Direction = CardinalDirection.West;
+            visual.Walking = false;
+            target.Person.SetSpriteClipAtHeight(
+                frames,
+                BackpackActionFramesPerSecond,
+                BackgroundNpcCanvasHeight,
+                true,
+                0,
+                false);
+            var phoneSockets = target.State == TargetState.Settling
+                ? visual.LookingPhoneSockets
+                : visual.ShoppingPhoneSockets;
+            ApplyPhoneSockets(
+                visual,
+                phoneSockets,
+                true);
+        }
+
+        private void ConfigureTrouserPocketPhone(TutorialGeometryPerson person)
+        {
+            if (!_backgroundNpcVisuals.TryGetValue(person, out var visual))
+            {
+                return;
+            }
+
+            visual.PhoneSockets = LoadDirectionalPhoneSockets(
+                "target-backpocket-03",
+                visual.Sprites,
+                PocketPhoneHeight);
+            ConfigurePhoneSprite(
+                visual,
+                PocketPhoneResourcePath,
+                PocketPhoneHighlightResourcePath,
+                CardinalDirection.East);
+        }
+
+        private void ConfigureBackpackPocketPhone(TutorialGeometryPerson person)
+        {
+            if (!_backgroundNpcVisuals.TryGetValue(person, out var visual))
+            {
+                return;
+            }
+
+            var defaultSocket = RuntimeSocketToLocal(
+                102f,
+                82f,
+                BackpackPhoneHeight);
+            var northSocket = RuntimeSocketToLocal(
+                64f,
+                82f,
+                BackpackPhoneHeight);
+            var westSocket = RuntimeSocketToLocal(
+                94f,
+                76f,
+                BackpackPhoneHeight);
+            visual.PhoneSockets = new DirectionalNpcPhoneSet
+            {
+                NorthLoop = new[] { northSocket },
+                SouthLoop = new[] { defaultSocket },
+                WestLoop = new[] { westSocket },
+                EastLoop = new[] { defaultSocket },
+                NorthVisible = true,
+                SouthVisible = false,
+                WestVisible = true,
+                EastVisible = true,
+                Height = BackpackPhoneHeight
+            };
+            visual.LookingPhoneSockets = RepeatSocket(
+                westSocket,
+                visual.LookingAction?.Length ?? 0);
+            visual.ShoppingPhoneSockets = RepeatSocket(
+                westSocket,
+                visual.ShoppingAction?.Length ?? 0);
+            ConfigurePhoneSprite(
+                visual,
+                BackpackPhoneResourcePath,
+                BackpackPhoneHighlightResourcePath,
+                CardinalDirection.West);
+        }
+
+        private void ConfigureCoatPocketPhone(TutorialGeometryPerson person)
+        {
+            if (!_backgroundNpcVisuals.TryGetValue(person, out var visual))
+            {
+                return;
+            }
+
+            var sockets = LoadDirectionalPhoneSockets(
+                "npc-28-coat",
+                visual.Sprites,
+                PocketPhoneHeight);
+            sockets.NorthVisible = false;
+            sockets.SouthVisible = true;
+            sockets.WestVisible = false;
+            sockets.EastVisible = true;
+            sockets.EastLoop = OffsetSockets(
+                sockets.EastLoop,
+                new Vector3(
+                    11f * BackgroundNpcCanvasHeight / RuntimeFrameSize,
+                    0f,
+                    0f));
+            visual.PhoneSockets = sockets;
+            ConfigurePhoneSprite(
+                visual,
+                PocketPhoneResourcePath,
+                PocketPhoneHighlightResourcePath,
+                CardinalDirection.East);
+        }
+
+        private void ConfigureJacketPocketPhone(BackgroundNpcVisual visual)
+        {
+            if (visual == null)
+            {
+                return;
+            }
+
+            visual.PhoneSockets = LoadDirectionalPhoneSockets(
+                "npc-25-jacket",
+                visual.Sprites,
+                PocketPhoneHeight);
+            visual.ShoppingPhoneSockets = LoadRuntimePhoneSockets(
+                $"{BackgroundNpcResourceRoot}/npc-25-jacket/" +
+                "west/Shopping/phone-sockets",
+                "Loop",
+                visual.ShoppingAction?.Length ?? 0,
+                PocketPhoneHeight,
+                out var shoppingPhoneVisible);
+            visual.ShoppingPhoneVisible = shoppingPhoneVisible;
+            visual.PersistentPhoneOnlyCue = true;
+            ConfigurePhoneSprite(
+                visual,
+                PocketPhoneResourcePath,
+                PocketPhoneHighlightResourcePath,
+                CardinalDirection.South);
+        }
+
+        private void ConfigurePhoneSprite(
+            BackgroundNpcVisual visual,
+            string phoneResourcePath,
+            string highlightResourcePath,
+            CardinalDirection initialDirection)
+        {
+            if (visual?.PhoneSockets == null)
+            {
+                return;
+            }
+
+            var phone = LoadScene1Sprite(phoneResourcePath, "phone");
+            var highlight = LoadScene1Sprite(
+                highlightResourcePath,
+                "phone-highlight");
+            if (phone == null)
+            {
+                return;
+            }
+
+            var initialSockets = DirectionalPhoneSocketsFor(
+                visual.PhoneSockets,
+                initialDirection);
+            visual.Person.ConfigurePhoneSprite(
+                phone,
+                highlight,
+                visual.PhoneSockets.Height,
+                FirstSocketOrZero(initialSockets),
+                PocketPhoneSortingOrder);
+            ApplyBackgroundNpcPhoneAttachment(
+                visual,
+                initialDirection,
+                false);
+        }
+
+        private static DirectionalNpcPhoneSet LoadDirectionalPhoneSockets(
+            string npcId,
+            DirectionalNpcSpriteSet sprites,
+            float phoneHeight)
+        {
+            var root = $"{BackgroundNpcResourceRoot}/{npcId}";
+            var north = LoadRuntimePhoneSockets(
+                $"{root}/north/phone-sockets",
+                "Loop",
+                sprites.NorthLoop?.Length ?? 0,
+                phoneHeight,
+                out var northVisible);
+            var south = LoadRuntimePhoneSockets(
+                $"{root}/south/phone-sockets",
+                "Loop",
+                sprites.SouthLoop?.Length ?? 0,
+                phoneHeight,
+                out var southVisible);
+            var west = LoadRuntimePhoneSockets(
+                $"{root}/west/phone-sockets",
+                "Loop",
+                sprites.WestLoop?.Length ?? 0,
+                phoneHeight,
+                out var westVisible);
+            var east = LoadRuntimePhoneSockets(
+                $"{root}/east/phone-sockets",
+                "Loop",
+                sprites.EastLoop?.Length ?? 0,
+                phoneHeight,
+                out var eastVisible);
+            return new DirectionalNpcPhoneSet
+            {
+                NorthLoop = north,
+                SouthLoop = south,
+                WestLoop = west,
+                EastLoop = east,
+                NorthVisible = northVisible,
+                SouthVisible = southVisible,
+                WestVisible = westVisible,
+                EastVisible = eastVisible,
+                Height = phoneHeight
+            };
+        }
+
+        private static Vector3[] LoadRuntimePhoneSockets(
+            string resourcePath,
+            string clipName,
+            int frameCount,
+            float phoneHeight,
+            out bool visible)
+        {
+            visible = false;
+            var socketAsset = Resources.Load<TextAsset>(resourcePath);
+            if (socketAsset == null)
+            {
+                Debug.LogError(
+                    $"[Scene1] Missing phone sockets at Resources/{resourcePath}");
+                return Array.Empty<Vector3>();
+            }
+
+            var document =
+                JsonUtility.FromJson<RuntimePhoneSocketDocument>(socketAsset.text);
+            if (document?.placements == null ||
+                document.placements.Length == 0 ||
+                document.placements[0]?.frames == null)
+            {
+                Debug.LogError(
+                    $"[Scene1] Invalid phone sockets at Resources/{resourcePath}");
+                return Array.Empty<Vector3>();
+            }
+
+            var sockets = new Vector3[Mathf.Max(0, frameCount)];
+            var found = new bool[sockets.Length];
+            foreach (var frame in document.placements[0].frames)
+            {
+                if (frame == null ||
+                    frame.clip != clipName ||
+                    frame.clipIndex < 0 ||
+                    frame.clipIndex >= sockets.Length)
+                {
+                    continue;
+                }
+
+                sockets[frame.clipIndex] = RuntimeSocketToLocal(
+                    frame.x,
+                    frame.y,
+                    phoneHeight);
+                found[frame.clipIndex] = true;
+                visible |= frame.visible;
+            }
+
+            var fallback = Vector3.zero;
+            var hasFallback = false;
+            for (var index = 0; index < sockets.Length; index++)
+            {
+                if (found[index])
+                {
+                    fallback = sockets[index];
+                    hasFallback = true;
+                }
+                else if (hasFallback)
+                {
+                    sockets[index] = fallback;
+                }
+            }
+
+            if (!hasFallback && sockets.Length > 0)
+            {
+                Debug.LogError(
+                    $"[Scene1] No {clipName} phone sockets at Resources/{resourcePath}");
+                return Array.Empty<Vector3>();
+            }
+
+            for (var index = sockets.Length - 2; index >= 0; index--)
+            {
+                if (!found[index] && sockets[index] == Vector3.zero)
+                {
+                    sockets[index] = sockets[index + 1];
+                }
+            }
+
+            return sockets;
+        }
+
+        private static Vector3 RuntimeSocketToLocal(
+            float x,
+            float y,
+            float phoneHeight)
+        {
+            var pixelToWorld = BackgroundNpcCanvasHeight / RuntimeFrameSize;
+            return new Vector3(
+                (x - RuntimeFrameCentreX) * pixelToWorld,
+                (BackgroundNpcAnchorYFromTop - y) * pixelToWorld +
+                phoneHeight * 0.5f,
+                0f);
+        }
+
+        private static Vector3[] RepeatSocket(Vector3 socket, int count)
+        {
+            var sockets = new Vector3[Mathf.Max(0, count)];
+            for (var index = 0; index < sockets.Length; index++)
+            {
+                sockets[index] = socket;
+            }
+
+            return sockets;
+        }
+
+        private static Vector3[] OffsetSockets(
+            Vector3[] sockets,
+            Vector3 offset)
+        {
+            if (sockets == null || sockets.Length == 0)
+            {
+                return Array.Empty<Vector3>();
+            }
+
+            var shifted = new Vector3[sockets.Length];
+            for (var index = 0; index < sockets.Length; index++)
+            {
+                shifted[index] = sockets[index] + offset;
+            }
+
+            return shifted;
+        }
+
+        private static Vector3 FirstSocketOrZero(Vector3[] sockets)
+        {
+            return sockets != null && sockets.Length > 0
+                ? sockets[0]
+                : Vector3.zero;
         }
 
         private TextMesh CreateBackgroundNpcNameLabel(
@@ -530,6 +1213,102 @@ namespace MineNow.Prototype
             }
         }
 
+        private void SetThiefMotion(
+            Vector2 direction,
+            bool walking,
+            bool force = false)
+        {
+            if (_thief == null)
+            {
+                return;
+            }
+
+            var resolvedDirection = direction.sqrMagnitude > 0.0001f
+                ? ResolveCardinalDirection(direction)
+                : _thiefDirection;
+            if (!force &&
+                _thiefDirectionInitialized &&
+                resolvedDirection == _thiefDirection &&
+                walking == _thiefWalking)
+            {
+                return;
+            }
+
+            var frames = (resolvedDirection, walking) switch
+            {
+                (CardinalDirection.North, true) => _thiefWalkingNorthFrames,
+                (CardinalDirection.North, false) => _thiefIdleNorthFrames,
+                (CardinalDirection.South, true) => _thiefWalkingSouthFrames,
+                (CardinalDirection.South, false) => _thiefIdleSouthFrames,
+                (CardinalDirection.West, true) => _thiefWalkingWestFrames,
+                (CardinalDirection.West, false) => _thiefIdleWestFrames,
+                (CardinalDirection.East, true) => _thiefWalkingEastFrames,
+                _ => _thiefIdleEastFrames
+            };
+            if (frames == null || frames.Length == 0)
+            {
+                return;
+            }
+
+            var canvasHeight = (resolvedDirection, walking) switch
+            {
+                (CardinalDirection.North, true) => ThiefWalkingNorthCanvasHeight,
+                (CardinalDirection.North, false) => ThiefIdleNorthCanvasHeight,
+                (CardinalDirection.South, true) => ThiefWalkingSouthCanvasHeight,
+                (CardinalDirection.South, false) => ThiefIdleSouthCanvasHeight,
+                (CardinalDirection.West, true) => ThiefWalkingWestCanvasHeight,
+                (CardinalDirection.West, false) => ThiefIdleWestCanvasHeight,
+                (CardinalDirection.East, true) => ThiefWalkingEastCanvasHeight,
+                _ => ThiefIdleEastCanvasHeight
+            };
+            _thiefDirection = resolvedDirection;
+            _thiefDirectionInitialized = true;
+            _thiefWalking = walking;
+            _thief.SetSpriteClipAtHeight(
+                frames,
+                walking ? ThiefWalkingFramesPerSecond : 1f,
+                canvasHeight,
+                walking);
+        }
+
+        private void SetThiefStealProgress(float normalizedProgress)
+        {
+            if (_thief == null || _activeTarget?.Person == null)
+            {
+                return;
+            }
+
+            var stealingEast =
+                _activeTarget.Person.transform.position.x >=
+                _thief.transform.position.x;
+            var frames = stealingEast
+                ? _thiefStealingEastFrames
+                : _thiefStealingWestFrames;
+            if (frames == null || frames.Length == 0)
+            {
+                return;
+            }
+
+            var frameIndex = Mathf.Min(
+                Mathf.FloorToInt(
+                    Mathf.Clamp01(normalizedProgress) * frames.Length),
+                frames.Length - 1);
+            _thiefDirection = stealingEast
+                ? CardinalDirection.East
+                : CardinalDirection.West;
+            _thiefDirectionInitialized = true;
+            _thiefWalking = false;
+            _thief.SetFacing(
+                stealingEast ? Vector2.right : Vector2.left,
+                true);
+            _thief.SetSpriteClipAtHeight(
+                frames,
+                ThiefStealingFramesPerSecond,
+                ThiefStealingCanvasHeight,
+                false,
+                frameIndex);
+        }
+
         private void SetBackgroundNpcMotion(
             TutorialGeometryPerson person,
             Vector2 direction,
@@ -563,10 +1342,189 @@ namespace MineNow.Prototype
 
             visual.Direction = resolvedDirection;
             visual.Walking = walking;
-            person.SetSpriteClip(
+            person.SetSpriteClipAtHeight(
                 frames,
                 BackgroundNpcFramesPerSecond,
+                BackgroundNpcCanvasHeightFor(
+                    visual.NpcId,
+                    resolvedDirection,
+                    walking),
                 walking);
+            ApplyBackgroundNpcPhoneAttachment(
+                visual,
+                resolvedDirection,
+                walking);
+        }
+
+        private void ApplyBackgroundNpcPhoneAttachment(
+            BackgroundNpcVisual visual,
+            CardinalDirection direction,
+            bool walking)
+        {
+            if (visual?.PhoneSockets == null)
+            {
+                return;
+            }
+
+            var directionalSockets = DirectionalPhoneSocketsFor(
+                visual.PhoneSockets,
+                direction);
+            var sockets = walking
+                ? directionalSockets
+                : RepeatSocket(FirstSocketOrZero(directionalSockets), 1);
+            var visible = DirectionalPhoneVisibleFor(
+                visual.PhoneSockets,
+                direction);
+            if (_targets != null &&
+                _targets.Length > 2 &&
+                visual.Person == _targets[2].Person)
+            {
+                visible = visible &&
+                          (direction == CardinalDirection.South ||
+                           direction == CardinalDirection.East);
+            }
+
+            ApplyPhoneSockets(
+                visual,
+                sockets,
+                visible);
+        }
+
+        private static void ApplyPhoneSockets(
+            BackgroundNpcVisual visual,
+            Vector3[] sockets,
+            bool visible)
+        {
+            if (visual?.PhoneSockets == null ||
+                visual.Person == null ||
+                sockets == null ||
+                sockets.Length == 0)
+            {
+                return;
+            }
+
+            visual.Person.SetPhoneSpritePresentation(
+                visual.PhoneSockets.Height,
+                sockets[0],
+                PocketPhoneSortingOrder);
+            visual.Person.SetPhoneSpriteFrameSockets(sockets);
+            visual.Person.SetPhoneAttachmentVisible(visible);
+        }
+
+        private static Vector3[] DirectionalPhoneSocketsFor(
+            DirectionalNpcPhoneSet sockets,
+            CardinalDirection direction)
+        {
+            if (sockets == null)
+            {
+                return Array.Empty<Vector3>();
+            }
+
+            return direction switch
+            {
+                CardinalDirection.North => sockets.NorthLoop,
+                CardinalDirection.South => sockets.SouthLoop,
+                CardinalDirection.West => sockets.WestLoop,
+                _ => sockets.EastLoop
+            } ?? Array.Empty<Vector3>();
+        }
+
+        private static bool DirectionalPhoneVisibleFor(
+            DirectionalNpcPhoneSet sockets,
+            CardinalDirection direction)
+        {
+            if (sockets == null)
+            {
+                return false;
+            }
+
+            return direction switch
+            {
+                CardinalDirection.North => sockets.NorthVisible,
+                CardinalDirection.South => sockets.SouthVisible,
+                CardinalDirection.West => sockets.WestVisible,
+                _ => sockets.EastVisible
+            };
+        }
+
+        private static float BackgroundNpcCanvasHeightFor(
+            string npcId,
+            CardinalDirection direction,
+            bool walking)
+        {
+            // Median opaque head-to-foot heights measured from each imported
+            // runtime clip. Compensating transparent padding here keeps the
+            // visible characters the same size without resampling pixel art.
+            var visibleHeight = npcId switch
+            {
+                "npc-07" => direction switch
+                {
+                    CardinalDirection.South => walking ? 122.5f : 123f,
+                    CardinalDirection.North => 128f,
+                    CardinalDirection.West => walking ? 121f : 125f,
+                    _ => walking ? 121f : 125f
+                },
+                "npc-09" => direction switch
+                {
+                    CardinalDirection.South => walking ? 128f : 127f,
+                    CardinalDirection.North => walking ? 126.5f : 128f,
+                    CardinalDirection.West => walking ? 131f : 132f,
+                    _ => walking ? 131f : 132f
+                },
+                "npc-10" => direction switch
+                {
+                    CardinalDirection.South => 127f,
+                    CardinalDirection.North => walking ? 129f : 127f,
+                    CardinalDirection.West => walking ? 124f : 125f,
+                    _ => walking ? 124f : 125f
+                },
+                "npc-11" => direction switch
+                {
+                    CardinalDirection.South => walking ? 127f : 128f,
+                    CardinalDirection.North => walking ? 129.5f : 131f,
+                    CardinalDirection.West => walking ? 120f : 121f,
+                    _ => walking ? 120f : 121f
+                },
+                "npc-12" => direction switch
+                {
+                    CardinalDirection.South => walking ? 115f : 117f,
+                    CardinalDirection.North => walking ? 117.5f : 118f,
+                    CardinalDirection.West => walking ? 129f : 132f,
+                    _ => walking ? 129f : 132f
+                },
+                "npc-13" => direction switch
+                {
+                    CardinalDirection.South => walking ? 125.5f : 126f,
+                    CardinalDirection.North => walking ? 130f : 131f,
+                    CardinalDirection.West => walking ? 110.5f : 113f,
+                    _ => walking ? 115f : 117f
+                },
+                "npc-14" => direction switch
+                {
+                    CardinalDirection.South => 131f,
+                    CardinalDirection.North => 111f,
+                    CardinalDirection.West => walking ? 107f : 109f,
+                    _ => walking ? 107f : 109f
+                },
+                "npc-15" => direction switch
+                {
+                    CardinalDirection.South => walking ? 123f : 124f,
+                    CardinalDirection.North => walking ? 130f : 131f,
+                    CardinalDirection.West => walking ? 121f : 122f,
+                    _ => walking ? 121f : 122f
+                },
+                "npc-25-jacket" => direction switch
+                {
+                    CardinalDirection.South => walking ? 130.5f : 132f,
+                    CardinalDirection.North => 130f,
+                    CardinalDirection.West => walking ? 130.5f : 132f,
+                    _ => walking ? 130f : 132f
+                },
+                _ => 0f
+            };
+            return visibleHeight > 0f
+                ? SceneCharacterVisibleHeight * RuntimeFrameSize / visibleHeight
+                : BackgroundNpcCanvasHeight;
         }
 
         private static CardinalDirection ResolveCardinalDirection(
@@ -696,6 +1654,29 @@ namespace MineNow.Prototype
             return sprites;
         }
 
+        private static Sprite LoadScene1Sprite(
+            string resourcePath,
+            string spriteName)
+        {
+            var texture = Resources.Load<Texture2D>(resourcePath);
+            if (texture == null)
+            {
+                Debug.LogError(
+                    $"[Scene1] Missing sprite at Resources/{resourcePath}");
+                return null;
+            }
+
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            var sprite = Sprite.Create(
+                texture,
+                new Rect(0f, 0f, texture.width, texture.height),
+                new Vector2(0.5f, 0.5f),
+                100f);
+            sprite.name = spriteName;
+            return sprite;
+        }
+
         private static TutorialGeometryPerson CreatePerson(
             Transform root,
             string name,
@@ -712,6 +1693,8 @@ namespace MineNow.Prototype
             personObject.transform.localScale = Vector3.one * scale;
             var person = personObject.AddComponent<TutorialGeometryPerson>();
             person.Initialize(role, color, showAwareness, selectable);
+            person.SetWorldLabelsVisible(false);
+            person.SetGeometryPhoneVisualsVisible(false);
             return person;
         }
 
@@ -759,6 +1742,7 @@ namespace MineNow.Prototype
             _activeTarget = null;
             _thief.transform.position = ThiefStart;
             _thief.SetFacing(Vector2.left, true);
+            SetThiefMotion(Vector2.left, false, true);
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
             _thief.SetAngry(false);
@@ -776,42 +1760,49 @@ namespace MineNow.Prototype
             }
             foreach (var patrol in _ambientPatrols)
             {
-                patrol.Person.transform.position = patrol.Start;
-                patrol.Person.SetFacing(patrol.End - patrol.Start, true);
+                patrol.Person.transform.position = patrol.Waypoints[0];
+                patrol.WaypointIndex = 1;
+                patrol.LastReachedWaypointIndex = 0;
+                var initialDirection =
+                    patrol.Waypoints[patrol.WaypointIndex] -
+                    patrol.Waypoints[0];
+                patrol.Person.SetFacing(initialDirection, true);
                 SetBackgroundNpcMotion(
                     patrol.Person,
-                    patrol.End - patrol.Start,
+                    initialDirection,
                     false,
                     true);
-                patrol.MovingToEnd = true;
                 patrol.WaitUntil = patrol.InitialDelay;
             }
 
             ResetCheckoutShopper(
                 _checkoutPayingShopper,
                 CheckoutRegister,
-                "PAYING");
+                "PAYING",
+                Vector2.right);
             SetBackgroundNpcMotion(
                 _checkoutPayingShopper,
-                Vector2.up,
+                Vector2.right,
                 false,
                 true);
             ResetCheckoutShopper(
                 _queueFrontShopper,
                 QueueFront,
-                "QUEUE 1");
+                "QUEUE 1",
+                Vector2.left);
             SetBackgroundNpcMotion(
                 _queueFrontShopper,
-                Vector2.up,
+                Vector2.left,
                 false,
                 true);
             ResetCheckoutShopper(
                 _queueBackShopper,
                 QueueBack,
-                "QUEUE 2");
+                "QUEUE 2",
+                Vector2.left);
             SetBackgroundNpcMotion(
                 _queueBackShopper,
-                Vector2.up,
+                Vector2.left,
                 false,
                 true);
 
@@ -842,6 +1833,11 @@ namespace MineNow.Prototype
 
             _targets[0].Person.gameObject.SetActive(true);
             _targets[0].Person.transform.position = Target1StopA;
+            SetBackgroundNpcMotion(
+                _targets[0].Person,
+                _targets[0].AttentionDirection,
+                false,
+                true);
             SetTargetWindow(_targets[0], false);
             SetTargetSettling(_targets[0]);
 
@@ -862,13 +1858,13 @@ namespace MineNow.Prototype
             _targets[2].Person.transform.position = EntranceSpawn;
             _targets[2].State = TargetState.Alert;
             _targets[2].Initialized = true;
-            _targets[2].Person.SetPhoneExposed(false);
+            _targets[2].Person.SetPhoneExposed(true);
             _targets[2].Person.SetAttention(false, Vector2.down, true);
             _targets[2].Person.SetAwarenessVisible(false);
-            _targets[2].Person.SetActionLabel("ENTERING STORE / TO DRINKS");
+            _targets[2].Person.SetActionLabel("ENTERING STORE / TO FIRST SHELF");
             StartMover(
                 _target3Mover,
-                BuildStoreEntryRoute(Target3DrinkStop),
+                BuildStoreEntryRoute(Target3ShelfStop),
                 0.85f);
 
             SetFlow(FlowState.Observe);
@@ -1083,11 +2079,17 @@ namespace MineNow.Prototype
             var step = deltaTime >= 0f ? deltaTime : Time.deltaTime;
             foreach (var patrol in _ambientPatrols)
             {
+                var destination = patrol.Waypoints[patrol.WaypointIndex];
                 if (_sceneElapsed < patrol.WaitUntil)
                 {
-                    var waitingDirection = patrol.MovingToEnd
-                        ? patrol.End - patrol.Start
-                        : patrol.Start - patrol.End;
+                    if (patrol.LastReachedWaypointIndex ==
+                        patrol.ShoppingWaypointIndex)
+                    {
+                        continue;
+                    }
+
+                    var waitingDirection =
+                        destination - patrol.Person.transform.position;
                     SetBackgroundNpcMotion(
                         patrol.Person,
                         waitingDirection,
@@ -1095,7 +2097,6 @@ namespace MineNow.Prototype
                     continue;
                 }
 
-                var destination = patrol.MovingToEnd ? patrol.End : patrol.Start;
                 var delta = destination - patrol.Person.transform.position;
                 if (delta.sqrMagnitude > 0.0001f)
                 {
@@ -1116,13 +2117,53 @@ namespace MineNow.Prototype
                 }
 
                 patrol.Person.transform.position = destination;
-                SetBackgroundNpcMotion(
-                    patrol.Person,
-                    delta,
-                    false);
-                patrol.MovingToEnd = !patrol.MovingToEnd;
-                patrol.WaitUntil = _sceneElapsed + 1.2f;
+                patrol.LastReachedWaypointIndex = patrol.WaypointIndex;
+                patrol.WaypointIndex =
+                    (patrol.WaypointIndex + 1) % patrol.Waypoints.Length;
+                var nextDirection =
+                    patrol.Waypoints[patrol.WaypointIndex] - destination;
+                if (patrol.LastReachedWaypointIndex ==
+                    patrol.ShoppingWaypointIndex)
+                {
+                    ApplyAmbientShoppingAnimation(patrol);
+                }
+                else
+                {
+                    SetBackgroundNpcMotion(
+                        patrol.Person,
+                        nextDirection,
+                        false,
+                        true);
+                }
+                patrol.WaitUntil =
+                    _sceneElapsed + 0.9f + 0.25f * (patrol.WaypointIndex % 3);
             }
+        }
+
+        private void ApplyAmbientShoppingAnimation(AmbientPatrol patrol)
+        {
+            if (patrol?.Person == null ||
+                !_backgroundNpcVisuals.TryGetValue(
+                    patrol.Person,
+                    out var visual) ||
+                visual.ShoppingAction == null ||
+                visual.ShoppingAction.Length == 0)
+            {
+                return;
+            }
+
+            visual.Direction = CardinalDirection.West;
+            visual.Walking = false;
+            patrol.Person.SetFacing(Vector2.left, true);
+            patrol.Person.SetSpriteClipAtHeight(
+                visual.ShoppingAction,
+                BackgroundNpcFramesPerSecond,
+                SceneCharacterVisibleHeight * RuntimeFrameSize / 132f,
+                true);
+            ApplyPhoneSockets(
+                visual,
+                visual.ShoppingPhoneSockets,
+                visual.ShoppingPhoneVisible);
         }
 
         private void UpdateDecoyCues()
@@ -1140,6 +2181,9 @@ namespace MineNow.Prototype
                 var phase = Mathf.Repeat(_sceneElapsed + index * 3.7f, 18f);
                 var phoneOnly = phase >= 3f && phase < 8f;
                 var distractedOnly = phase >= 10f && phase < 15f;
+                var persistentPhoneOnly =
+                    _backgroundNpcVisuals.TryGetValue(person, out var visual) &&
+                    visual.PersistentPhoneOnlyCue;
                 var attention = (index % 4) switch
                 {
                     0 => Vector2.up,
@@ -1148,9 +2192,12 @@ namespace MineNow.Prototype
                     _ => Vector2.down
                 };
 
-                person.SetPhoneExposed(phoneOnly);
+                person.SetPhoneExposed(persistentPhoneOnly || phoneOnly);
                 person.SetCarryingPhone(false);
-                person.SetAttention(distractedOnly, attention, true);
+                person.SetAttention(
+                    !persistentPhoneOnly && distractedOnly,
+                    attention,
+                    true);
                 person.SetAwarenessVisible(person == _selectedCivilian);
             }
         }
@@ -1167,10 +2214,20 @@ namespace MineNow.Prototype
                     1.35f);
 
                 _queueFrontShopper.SetActionLabel("TO CHECKOUT");
-                StartMover(_queueFrontMover, new[] { CheckoutRegister }, 1.05f);
+                StartMover(
+                    _queueFrontMover,
+                    BuildDirectCardinalRoute(
+                        _queueFrontShopper.transform.position,
+                        CheckoutRegister),
+                    1.05f);
 
                 _queueBackShopper.SetActionLabel("QUEUE FORWARD");
-                StartMover(_queueBackMover, new[] { QueueFront }, 1.05f);
+                StartMover(
+                    _queueBackMover,
+                    BuildDirectCardinalRoute(
+                        _queueBackShopper.transform.position,
+                        QueueFront),
+                    1.05f);
             }
 
             if (!_queueFrontLeaving && _sceneElapsed >= 18f)
@@ -1183,7 +2240,12 @@ namespace MineNow.Prototype
                     1.35f);
 
                 _queueBackShopper.SetActionLabel("TO CHECKOUT");
-                StartMover(_queueBackMover, new[] { CheckoutRegister }, 1.05f);
+                StartMover(
+                    _queueBackMover,
+                    BuildDirectCardinalRoute(
+                        _queueBackShopper.transform.position,
+                        CheckoutRegister),
+                    1.05f);
             }
 
             if (!_newQueueSpawned && _sceneElapsed >= 20f)
@@ -1207,7 +2269,12 @@ namespace MineNow.Prototype
                     1.35f);
 
                 _queueShopper.SetActionLabel("TO CHECKOUT");
-                StartMover(_queueMover, new[] { CheckoutRegister }, 1.05f);
+                StartMover(
+                    _queueMover,
+                    BuildDirectCardinalRoute(
+                        _queueShopper.transform.position,
+                        CheckoutRegister),
+                    1.05f);
             }
 
             if (!_newQueueLeaving && _sceneElapsed >= 54f)
@@ -1230,7 +2297,7 @@ namespace MineNow.Prototype
                 target.Person.SetActionLabel("WALKING TO FRUIT SECTION");
                 StartMover(
                     _target3Mover,
-                    BuildAisleRoute(target.Person.transform.position, Target3FruitStop),
+                    BuildTarget3FruitRoute(target.Person.transform.position),
                     1.05f);
             }
 
@@ -1256,22 +2323,33 @@ namespace MineNow.Prototype
             {
                 _target3CheckoutStarted = true;
                 target.Person.SetActionLabel("MOVING TO CHECKOUT");
-                StartMover(_target3Mover, new[] { Target3Position }, 1.15f);
+                StartMover(
+                    _target3Mover,
+                    BuildDirectCardinalRoute(
+                        target.Person.transform.position,
+                        Target3Position),
+                    1.15f);
             }
 
             if (!_target3Spawned)
             {
                 target.State = TargetState.Alert;
                 target.Initialized = true;
-                target.Person.SetPhoneExposed(false);
+                target.Person.SetPhoneExposed(true);
                 target.Person.SetAttention(false, Vector2.down, true);
                 UpdateAwarenessVisibility(target);
+                if (!_target3Mover.IsMoving)
+                {
+                    target.Person.SetFacing(Vector2.left, true);
+                    SetBackgroundNpcMotion(target.Person, Vector2.left, false, true);
+                }
+
                 if (_sceneElapsed < Target3MoveToFruit)
                 {
                     target.Person.SetActionLabel(
                         _target3Mover.IsMoving
-                            ? "ENTERING STORE / TO DRINKS"
-                            : "BROWSING DRINKS / PHONE PUT AWAY");
+                            ? "ENTERING STORE / TO FIRST SHELF"
+                            : "BROWSING FIRST SHELF / FACING SHELF");
                 }
                 else
                 {
@@ -1293,8 +2371,13 @@ namespace MineNow.Prototype
                     target.State = TargetState.Settling;
                     target.Person.SetPhoneExposed(false);
                     target.Person.SetCarryingPhone(true);
-                    target.Person.SetFacing(Vector2.up, false);
-                    target.Person.SetAttention(true, Vector2.up, false);
+                    target.Person.SetFacing(Vector2.right, false);
+                    target.Person.SetAttention(true, Vector2.right, false);
+                    SetBackgroundNpcMotion(
+                        target.Person,
+                        Vector2.right,
+                        false,
+                        true);
                     target.Person.SetActionLabel("PAYING BY PHONE");
                     UpdateAwarenessVisibility(target);
                 }
@@ -1372,15 +2455,25 @@ namespace MineNow.Prototype
             {
                 _target1CheckoutAdvanced = true;
                 target.Person.SetActionLabel("MOVING TO CHECKOUT");
-                StartMover(_target1Mover, new[] { CheckoutRegister }, 1.05f);
+                StartMover(
+                    _target1Mover,
+                    BuildDirectCardinalRoute(
+                        target.Person.transform.position,
+                        CheckoutRegister),
+                    1.05f);
             }
 
             if (_sceneElapsed >= Target1CheckoutAdvance + 2f &&
                 _sceneElapsed < Target1CheckoutReaction &&
                 !_target1ReactionShown)
             {
-                target.Person.SetFacing(Vector2.up, false);
-                target.Person.SetAttention(true, Vector2.up, false);
+                target.Person.SetFacing(Vector2.right, false);
+                target.Person.SetAttention(true, Vector2.right, false);
+                SetBackgroundNpcMotion(
+                    target.Person,
+                    Vector2.right,
+                    false,
+                    true);
                 target.Person.SetAwarenessVisible(_selectedTarget == target);
                 if (target.State == TargetState.Stolen)
                 {
@@ -1397,7 +2490,12 @@ namespace MineNow.Prototype
             if (!_target1ReactionShown && _sceneElapsed >= Target1CheckoutReaction)
             {
                 _target1ReactionShown = true;
-                target.Person.SetFacing(Vector2.up, false);
+                target.Person.SetFacing(Vector2.right, false);
+                SetBackgroundNpcMotion(
+                    target.Person,
+                    Vector2.right,
+                    false,
+                    true);
                 target.Person.SetReaching(false);
                 target.Person.SetCarryingPhone(false);
                 target.Person.SetPhoneExposed(false);
@@ -1514,8 +2612,8 @@ namespace MineNow.Prototype
             {
                 person.SetPhoneExposed(false);
                 person.SetCarryingPhone(true);
-                person.SetFacing(Vector2.up, false);
-                person.SetAttention(true, Vector2.up, true);
+                SetCheckoutFacing(person, Vector2.right);
+                person.SetAttention(true, Vector2.right, true);
                 person.SetAwarenessVisible(person == _selectedCivilian);
                 person.SetActionLabel("PAYING BY PHONE");
                 return;
@@ -1523,6 +2621,10 @@ namespace MineNow.Prototype
 
             if (!checkoutComplete)
             {
+                if (IsInCheckoutQueue(person))
+                {
+                    SetCheckoutFacing(person, Vector2.left);
+                }
                 return;
             }
 
@@ -1542,14 +2644,35 @@ namespace MineNow.Prototype
                    Vector3.Distance(person.transform.position, CheckoutRegister) < 0.18f;
         }
 
+        private static bool IsInCheckoutQueue(TutorialGeometryPerson person)
+        {
+            if (person == null)
+            {
+                return false;
+            }
+
+            var position = person.transform.position;
+            return Vector3.Distance(position, QueueFront) < 0.18f ||
+                   Vector3.Distance(position, QueueBack) < 0.18f;
+        }
+
+        private void SetCheckoutFacing(
+            TutorialGeometryPerson person,
+            Vector2 facing)
+        {
+            person.SetFacing(facing, true);
+            SetBackgroundNpcMotion(person, facing, false, true);
+        }
+
         private static void ResetCheckoutShopper(
             TutorialGeometryPerson person,
             Vector3 position,
-            string action)
+            string action,
+            Vector2 facing)
         {
             person.gameObject.SetActive(true);
             person.transform.position = position;
-            person.SetFacing(Vector2.up, true);
+            person.SetFacing(facing, true);
             person.SetSelected(false);
             person.SetPhoneExposed(false);
             person.SetCarryingPhone(false);
@@ -1568,6 +2691,10 @@ namespace MineNow.Prototype
             }
 
             var nextState = open ? TargetState.Opportunity : TargetState.Alert;
+            // Phone exposure is part of the target-window presentation, not
+            // merely a side effect of entering a new state. Keep it in sync
+            // even when the logical state is already Alert/Opportunity.
+            target.Person.SetPhoneExposed(true);
             if (target.Initialized && target.State == nextState)
             {
                 return;
@@ -1576,10 +2703,21 @@ namespace MineNow.Prototype
             var immediate = !target.Initialized;
             target.Initialized = true;
             target.State = nextState;
-            target.Person.SetPhoneExposed(true);
             target.Person.SetFacing(target.AttentionDirection, true);
             target.Person.SetAttention(open, target.AttentionDirection, immediate);
             target.Person.SetActionLabel(ActionLabelFor(target.Index, open));
+            if (target.Index == 1)
+            {
+                ApplyBackpackTargetStateAnimation(target);
+            }
+            else
+            {
+                SetBackgroundNpcMotion(
+                    target.Person,
+                    target.AttentionDirection,
+                    false,
+                    true);
+            }
             UpdateAwarenessVisibility(target);
         }
 
@@ -1599,6 +2737,18 @@ namespace MineNow.Prototype
             target.Person.SetFacing(target.AttentionDirection, true);
             target.Person.SetAttention(true, target.AttentionDirection, false);
             target.Person.SetActionLabel("STANDING STILL / ATTENTION NARROWING");
+            if (target.Index == 1)
+            {
+                ApplyBackpackTargetStateAnimation(target);
+            }
+            else
+            {
+                SetBackgroundNpcMotion(
+                    target.Person,
+                    target.AttentionDirection,
+                    false,
+                    true);
+            }
             UpdateAwarenessVisibility(target);
         }
 
@@ -1808,6 +2958,7 @@ namespace MineNow.Prototype
                         _stealElapsed = 0f;
                         _thief.SetReaching(true);
                         _thief.SetActionLabel("STEALING");
+                        SetThiefStealProgress(0f);
                         SetFlow(FlowState.Stealing);
                     }
                     break;
@@ -1820,6 +2971,7 @@ namespace MineNow.Prototype
 
                     _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
                     _hud.SetStealProgress(_stealElapsed / StealDuration);
+                    SetThiefStealProgress(_stealElapsed / StealDuration);
                     if (_stealElapsed >= StealDuration)
                     {
                         ResolveSuccess();
@@ -1857,6 +3009,7 @@ namespace MineNow.Prototype
             _activeTarget.Person.SetPhoneExposed(false);
             _activeTarget.Person.SetAwarenessVisible(false);
             _activeTarget.Person.SetActionLabel("PHONE SECURED");
+            ApplyBackpackTargetStateAnimation(_activeTarget);
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(true);
             _stars++;
@@ -2100,7 +3253,7 @@ namespace MineNow.Prototype
                 _hud.SetTargetStatus(
                     2,
                     _sceneElapsed < Target3MoveToFruit
-                        ? "T3 • SHOPPING  •  ENTERING / BROWSING DRINKS"
+                        ? "T3 • SHOPPING  •  AT FIRST SHELF"
                         : _sceneElapsed < Target3FruitArrival
                             ? "T3 • SHOPPING  •  WALKING TO FRUIT"
                             : $"T3 • SHOPPING  •  AT FRUIT / QUEUES IN " +
@@ -2235,9 +3388,16 @@ namespace MineNow.Prototype
             return new List<Vector3>
             {
                 new(EntranceSpawn.x, MainAisleY, 0f),
-                new(destination.x, MainAisleY, 0f),
+                new(EntranceSpawn.x, destination.y, 0f),
                 destination
             };
+        }
+
+        private static List<Vector3> BuildTarget3FruitRoute(Vector3 start)
+        {
+            var route = BuildAisleRoute(start, Target3FruitApproach);
+            route.Add(Target3FruitStop);
+            return route;
         }
 
         private static List<Vector3> BuildTarget3QueueRoute(Vector3 start)
@@ -2256,7 +3416,28 @@ namespace MineNow.Prototype
         {
             var route = BuildAisleRoute(start, new Vector3(5.85f, MainAisleY, 0f));
             route.Add(new Vector3(5.85f, -3.25f, 0f));
+            route.Add(new Vector3(StoreExit.x, -3.25f, 0f));
             route.Add(StoreExit);
+            return route;
+        }
+
+        private static List<Vector3> BuildDirectCardinalRoute(
+            Vector3 start,
+            Vector3 destination)
+        {
+            var route = new List<Vector3>();
+            var current = start;
+            if (Mathf.Abs(current.x - destination.x) > 0.03f)
+            {
+                current = new Vector3(destination.x, current.y, 0f);
+                route.Add(current);
+            }
+
+            if (Mathf.Abs(current.y - destination.y) > 0.03f)
+            {
+                route.Add(destination);
+            }
+
             return route;
         }
 
@@ -2280,11 +3461,22 @@ namespace MineNow.Prototype
         {
             mover.Stop();
             mover.Speed = Mathf.Max(0.01f, speed);
+            var current = mover.Person.transform.position;
             for (var index = 0; index < points.Count; index++)
             {
-                if (Vector3.Distance(mover.Person.transform.position, points[index]) > 0.02f)
+                var point = points[index];
+                var delta = point - current;
+                if (Mathf.Abs(delta.x) > 0.03f && Mathf.Abs(delta.y) > 0.03f)
                 {
-                    mover.Points.Add(points[index]);
+                    Debug.LogError(
+                        $"[Scene1] Non-cardinal route segment for " +
+                        $"{mover.Person.name}: {current} -> {point}");
+                }
+
+                if (Vector3.Distance(current, point) > 0.02f)
+                {
+                    mover.Points.Add(point);
+                    current = point;
                 }
             }
         }
@@ -2301,10 +3493,17 @@ namespace MineNow.Prototype
             if (delta.sqrMagnitude > 0.0001f)
             {
                 mover.Person.SetFacing(delta, true);
-                SetBackgroundNpcMotion(
-                    mover.Person,
-                    delta,
-                    true);
+                if (mover.Person == _thief)
+                {
+                    SetThiefMotion(delta, true);
+                }
+                else
+                {
+                    SetBackgroundNpcMotion(
+                        mover.Person,
+                        delta,
+                        true);
+                }
             }
 
             var step = deltaTime >= 0f ? deltaTime : Time.deltaTime;
@@ -2326,11 +3525,65 @@ namespace MineNow.Prototype
             }
 
             mover.Stop();
-            SetBackgroundNpcMotion(
-                mover.Person,
-                delta,
-                false);
+            if (mover.Person == _thief)
+            {
+                SetThiefMotion(delta, false);
+            }
+            else
+            {
+                SetBackgroundNpcMotion(
+                    mover.Person,
+                    delta,
+                    false);
+            }
+            ApplyTargetArrivalFacing(mover.Person);
             return true;
+        }
+
+        private void ApplyTargetArrivalFacing(TutorialGeometryPerson person)
+        {
+            if (IsAtCheckout(person))
+            {
+                SetCheckoutFacing(person, Vector2.right);
+                return;
+            }
+
+            if (IsInCheckoutQueue(person))
+            {
+                SetCheckoutFacing(person, Vector2.left);
+                return;
+            }
+
+            var target = TargetFor(person);
+            if (target == null)
+            {
+                return;
+            }
+
+            Vector2 facing;
+            if (target.Index == 0 && !_target1CheckoutStarted)
+            {
+                facing = Vector2.right;
+            }
+            else if (target.Index == 1)
+            {
+                facing = Vector2.left;
+            }
+            else if (target.Index == 2 && !_target3Spawned)
+            {
+                facing = Vector2.left;
+            }
+            else if (target.Index == 2 && !_target3ExitStarted)
+            {
+                facing = Vector2.up;
+            }
+            else
+            {
+                return;
+            }
+
+            person.SetFacing(facing, true);
+            SetBackgroundNpcMotion(person, facing, false, true);
         }
 
         private float RemainingThiefRouteLength()
