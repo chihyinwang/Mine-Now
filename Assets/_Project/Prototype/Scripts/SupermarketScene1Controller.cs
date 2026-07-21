@@ -42,6 +42,17 @@ namespace MineNow.Prototype
             SceneCharacterVisibleHeight * RuntimeFrameSize / 86f;
         private const float ThiefWalkingFramesPerSecond = 10f;
         private const float ThiefStealingFramesPerSecond = 12f;
+        private const float EntranceSlidingGateHoldSeconds = 4.5f;
+        private const float EntranceElectricGateHoldSeconds = 3.5f;
+        private const float ExitSlidingGateHoldSeconds = 4.5f;
+        private const float EntranceLaneX = 4.965f;
+        private const float ExitLaneX = -5.585f;
+        private const float EntranceBetweenGatesY = -3.82f;
+        private const float GateInsideY = -1.85f;
+        private const float QueueLaneY = -1.4f;
+        private const float QueueEntryX = 0.7f;
+        private const float QueueTurnX = -0.58f;
+        private const float CheckoutCorridorY = -3.3f;
         private const float PocketPhoneHeight = 0.14f;
         private const float BackpackPhoneHeight = 0.16f;
         private const int PocketPhoneSortingOrder = 36;
@@ -105,21 +116,27 @@ namespace MineNow.Prototype
         private static readonly Color StarColor = new(1f, 0.84f, 0.22f, 1f);
         private static readonly Color MissedColor = new(1f, 0.42f, 0.34f, 1f);
         private static readonly Vector3 ThiefStart = new(5.55f, -2.65f, 0f);
-        private static readonly Vector3 EntranceSpawn = new(6.25f, -2.65f, 0f);
+        private static readonly Vector3 EntranceSpawn =
+            new(EntranceLaneX, -6.5f, 0f);
         private static readonly Vector3 QueueShopperStart = new(2.25f, 0.55f, 0f);
         private static readonly Vector3 Target3ShelfStop = new(4.52f, 0.65f, 0f);
         private static readonly Vector3 Target3FruitApproach = new(-5.02f, -0.35f, 0f);
         private static readonly Vector3 Target3FruitStop = new(-5.65f, -0.35f, 0f);
-        private static readonly Vector3 Target3QueueEntry = new(0.85f, -2.25f, 0f);
+        private static readonly Vector3 Target3QueueEntry =
+            new(QueueEntryX, QueueLaneY, 0f);
         private static readonly Vector3 Target1StopA = new(5.85f, -0.55f, 0f);
         private static readonly Vector3 Target1StopB = new(5.85f, 0.65f, 0f);
         private static readonly Vector3 Target2Start = new(2.8f, -0.8f, 0f);
         private static readonly Vector3 Target2StopA = new(0.58f, 0.1f, 0f);
         private static readonly Vector3 Target2StopB = new(0.58f, 1.35f, 0f);
-        private static readonly Vector3 CheckoutRegister = new(-3.9f, -3.05f, 0f);
-        private static readonly Vector3 QueueFront = new(-1.25f, -2.25f, 0f);
-        private static readonly Vector3 QueueBack = new(-0.25f, -2.25f, 0f);
-        private static readonly Vector3 StoreExit = new(6.45f, -7f, 0f);
+        private static readonly Vector3 CheckoutRegister =
+            new(-3.9f, CheckoutCorridorY, 0f);
+        private static readonly Vector3 QueueFront =
+            new(QueueTurnX, QueueLaneY, 0f);
+        private static readonly Vector3 QueueBack =
+            new(0.08f, QueueLaneY, 0f);
+        private static readonly Vector3 StoreExit =
+            new(ExitLaneX, -6.5f, 0f);
         private static readonly Vector3 Target3Waiting = QueueBack;
         private static readonly Vector3 Target3QueueFront = QueueFront;
         private static readonly Vector3 Target3Position = CheckoutRegister;
@@ -144,6 +161,21 @@ namespace MineNow.Prototype
             Stealing,
             Retreating,
             Ended
+        }
+
+        private enum GatePassageKind
+        {
+            None,
+            EntranceSliding,
+            EntranceElectric,
+            Exit
+        }
+
+        private sealed class GateTrigger
+        {
+            public int PointIndex;
+            public GatePassageKind Passage;
+            public bool Triggered;
         }
 
         [Serializable]
@@ -185,7 +217,9 @@ namespace MineNow.Prototype
         {
             public TutorialGeometryPerson Person;
             public readonly List<Vector3> Points = new();
+            public readonly List<GateTrigger> GateTriggers = new();
             public int PointIndex;
+            public float GateWaitRemaining;
             public float Speed;
 
             public bool IsMoving => Person != null && PointIndex < Points.Count;
@@ -193,7 +227,9 @@ namespace MineNow.Prototype
             public void Stop()
             {
                 Points.Clear();
+                GateTriggers.Clear();
                 PointIndex = 0;
+                GateWaitRemaining = 0f;
             }
         }
 
@@ -207,6 +243,10 @@ namespace MineNow.Prototype
             public float Speed;
             public float InitialDelay;
             public float WaitUntil;
+            public float EntranceTime = -1f;
+            public bool EntryStarted;
+            public bool EnteredStore = true;
+            public GeometryMover EntryMover;
         }
 
         private sealed class DirectionalNpcSpriteSet
@@ -260,6 +300,9 @@ namespace MineNow.Prototype
         }
 
         private TutorialGeometryPerson _thief;
+        private Scene1GateAnimation _entranceSlidingGate;
+        private Scene1GateAnimation _exitSlidingGate;
+        private Scene1GateAnimation _entranceElectricGate;
         private Sprite[] _thiefIdleSouthFrames;
         private Sprite[] _thiefIdleNorthFrames;
         private Sprite[] _thiefIdleWestFrames;
@@ -331,6 +374,15 @@ namespace MineNow.Prototype
 
         public void Initialize(Transform root)
         {
+            _entranceSlidingGate = FindGate(
+                root,
+                SupermarketScene1Bootstrap.RightEntranceSlidingGateName);
+            _exitSlidingGate = FindGate(
+                root,
+                SupermarketScene1Bootstrap.LeftExitSlidingGateName);
+            _entranceElectricGate = FindGate(
+                root,
+                SupermarketScene1Bootstrap.RightEntranceElectricGateName);
             BuildPeople(root);
 
             var canvas = PrototypeUIFactory.CreateCanvas();
@@ -342,6 +394,70 @@ namespace MineNow.Prototype
             _timelineDebug.Initialize(canvas, SceneDuration, SeekToTime);
 
             Restart();
+        }
+
+        private static Scene1GateAnimation FindGate(
+            Transform root,
+            string gateName)
+        {
+            var gateTransform = root.Find(gateName);
+            var gate = gateTransform != null
+                ? gateTransform.GetComponent<Scene1GateAnimation>()
+                : null;
+            if (gate == null)
+            {
+                Debug.LogError(
+                    $"[SupermarketScene1] Missing runtime gate: {gateName}");
+            }
+
+            return gate;
+        }
+
+        private void ForceGatesClosed()
+        {
+            _entranceSlidingGate?.ForceClosed();
+            _exitSlidingGate?.ForceClosed();
+            _entranceElectricGate?.ForceClosed();
+        }
+
+        private void TickGates(float deltaTime)
+        {
+            _entranceSlidingGate?.Tick(deltaTime);
+            _exitSlidingGate?.Tick(deltaTime);
+            _entranceElectricGate?.Tick(deltaTime);
+        }
+
+        private float RequestGatePassage(GatePassageKind gatePassage)
+        {
+            var openingDuration = 0f;
+            if (gatePassage == GatePassageKind.EntranceSliding)
+            {
+                if (_entranceSlidingGate != null)
+                {
+                    _entranceSlidingGate.RequestPass(
+                        EntranceSlidingGateHoldSeconds);
+                    openingDuration =
+                        _entranceSlidingGate.OpeningDuration;
+                }
+            }
+            else if (gatePassage == GatePassageKind.EntranceElectric)
+            {
+                if (_entranceElectricGate != null)
+                {
+                    _entranceElectricGate.RequestPass(
+                        EntranceElectricGateHoldSeconds);
+                    openingDuration =
+                        _entranceElectricGate.OpeningDuration;
+                }
+            }
+            else if (gatePassage == GatePassageKind.Exit &&
+                     _exitSlidingGate != null)
+            {
+                _exitSlidingGate.RequestPass(ExitSlidingGateHoldSeconds);
+                openingDuration = _exitSlidingGate.OpeningDuration;
+            }
+
+            return openingDuration;
         }
 
         private void BuildPeople(Transform root)
@@ -525,6 +641,9 @@ namespace MineNow.Prototype
                 new Color(0.82f, 0.48f, 0.55f, 1f),
                 0.38f,
                 1f);
+            // The two targets, four checkout-area shoppers, and the first two
+            // patrols make eight visible NPCs at scene start. The remaining
+            // patrols enter through both right-side gates over time.
             AddPatrol(
                 root,
                 "Ambient Wall Fridge Shopper",
@@ -540,7 +659,8 @@ namespace MineNow.Prototype
                 },
                 new Color(0.32f, 0.72f, 0.68f, 1f),
                 0.35f,
-                0.6f);
+                0.6f,
+                entranceTime: 18f);
             AddPatrol(
                 root,
                 "Ambient Centre-Left Aisle Shopper",
@@ -556,7 +676,8 @@ namespace MineNow.Prototype
                 },
                 new Color(0.88f, 0.62f, 0.28f, 1f),
                 0.4f,
-                1.8f);
+                1.8f,
+                entranceTime: 40f);
             AddPatrol(
                 root,
                 "Ambient Lower Aisle Walker",
@@ -570,7 +691,8 @@ namespace MineNow.Prototype
                 },
                 new Color(0.48f, 0.42f, 0.86f, 1f),
                 0.5f,
-                0.4f);
+                0.4f,
+                entranceTime: 64f);
             AddPatrol(
                 root,
                 "Ambient Left Aisle Walker",
@@ -587,7 +709,8 @@ namespace MineNow.Prototype
                 new Color(0.86f, 0.38f, 0.48f, 1f),
                 0.44f,
                 1.4f,
-                3);
+                3,
+                88f);
         }
 
         private void AddPatrol(
@@ -598,7 +721,8 @@ namespace MineNow.Prototype
             Color color,
             float speed,
             float initialDelay,
-            int shoppingWaypointIndex = -1)
+            int shoppingWaypointIndex = -1,
+            float entranceTime = -1f)
         {
             if (waypoints == null || waypoints.Length < 2)
             {
@@ -645,7 +769,13 @@ namespace MineNow.Prototype
                 ShoppingWaypointIndex = shoppingWaypointIndex,
                 Speed = speed,
                 InitialDelay = initialDelay,
-                WaitUntil = initialDelay
+                WaitUntil = initialDelay,
+                EntranceTime = entranceTime,
+                EnteredStore = entranceTime < 0f,
+                EntryMover = new GeometryMover
+                {
+                    Person = person
+                }
             });
         }
 
@@ -1701,6 +1831,7 @@ namespace MineNow.Prototype
         private void Restart()
         {
             Time.timeScale = 1f;
+            ForceGatesClosed();
             _sceneElapsed = 0f;
             _arrivalElapsed = 0f;
             _stealElapsed = 0f;
@@ -1760,9 +1891,21 @@ namespace MineNow.Prototype
             }
             foreach (var patrol in _ambientPatrols)
             {
-                patrol.Person.transform.position = patrol.Waypoints[0];
+                patrol.EntryMover?.Stop();
+                patrol.EntryStarted = false;
+                patrol.EnteredStore = patrol.EntranceTime < 0f;
                 patrol.WaypointIndex = 1;
                 patrol.LastReachedWaypointIndex = 0;
+                if (!patrol.EnteredStore)
+                {
+                    patrol.Person.transform.position = EntranceSpawn;
+                    patrol.Person.gameObject.SetActive(false);
+                    patrol.WaitUntil = patrol.EntranceTime;
+                    continue;
+                }
+
+                patrol.Person.gameObject.SetActive(true);
+                patrol.Person.transform.position = patrol.Waypoints[0];
                 var initialDirection =
                     patrol.Waypoints[patrol.WaypointIndex] -
                     patrol.Waypoints[0];
@@ -1866,6 +2009,14 @@ namespace MineNow.Prototype
                 _target3Mover,
                 BuildStoreEntryRoute(Target3ShelfStop),
                 0.85f);
+            PrepareGatePassage(
+                _target3Mover,
+                0,
+                GatePassageKind.EntranceSliding);
+            PrepareGatePassage(
+                _target3Mover,
+                1,
+                GatePassageKind.EntranceElectric);
 
             SetFlow(FlowState.Observe);
             _hud.SetClock(SceneDuration);
@@ -1888,6 +2039,7 @@ namespace MineNow.Prototype
             {
                 var delta = Mathf.Min(simulationStep, destination - _sceneElapsed);
                 _sceneElapsed += delta;
+                TickGates(delta);
                 UpdateTimeline();
                 UpdateCheckoutMovers(delta);
                 if (TickMover(_target1Mover, delta) && _target1ExitStarted)
@@ -1923,6 +2075,7 @@ namespace MineNow.Prototype
             }
 
             _sceneElapsed = Mathf.Min(SceneDuration, _sceneElapsed + Time.deltaTime);
+            TickGates(Time.deltaTime);
             UpdateTimeline();
             UpdateCheckoutMovers();
             if (TickMover(_target1Mover) && _target1ExitStarted)
@@ -2079,6 +2232,12 @@ namespace MineNow.Prototype
             var step = deltaTime >= 0f ? deltaTime : Time.deltaTime;
             foreach (var patrol in _ambientPatrols)
             {
+                if (!patrol.EnteredStore)
+                {
+                    UpdateAmbientStoreEntry(patrol, step);
+                    continue;
+                }
+
                 var destination = patrol.Waypoints[patrol.WaypointIndex];
                 if (_sceneElapsed < patrol.WaitUntil)
                 {
@@ -2138,6 +2297,56 @@ namespace MineNow.Prototype
                 patrol.WaitUntil =
                     _sceneElapsed + 0.9f + 0.25f * (patrol.WaypointIndex % 3);
             }
+        }
+
+        private void UpdateAmbientStoreEntry(
+            AmbientPatrol patrol,
+            float deltaTime)
+        {
+            if (!patrol.EntryStarted)
+            {
+                if (_sceneElapsed < patrol.EntranceTime)
+                {
+                    return;
+                }
+
+                patrol.EntryStarted = true;
+                patrol.Person.gameObject.SetActive(true);
+                patrol.Person.transform.position = EntranceSpawn;
+                patrol.Person.ClearActionLabel();
+                StartMover(
+                    patrol.EntryMover,
+                    BuildStoreEntryRoute(patrol.Waypoints[0]),
+                    0.95f);
+                PrepareGatePassage(
+                    patrol.EntryMover,
+                    0,
+                    GatePassageKind.EntranceSliding);
+                PrepareGatePassage(
+                    patrol.EntryMover,
+                    1,
+                    GatePassageKind.EntranceElectric);
+            }
+
+            if (!TickMover(patrol.EntryMover, deltaTime))
+            {
+                return;
+            }
+
+            patrol.EnteredStore = true;
+            patrol.EntryStarted = false;
+            patrol.WaypointIndex = 1;
+            patrol.LastReachedWaypointIndex = 0;
+            patrol.WaitUntil = _sceneElapsed + patrol.InitialDelay;
+            var initialDirection =
+                patrol.Waypoints[patrol.WaypointIndex] -
+                patrol.Waypoints[0];
+            patrol.Person.SetFacing(initialDirection, true);
+            SetBackgroundNpcMotion(
+                patrol.Person,
+                initialDirection,
+                false,
+                true);
         }
 
         private void ApplyAmbientShoppingAnimation(AmbientPatrol patrol)
@@ -2208,17 +2417,13 @@ namespace MineNow.Prototype
             {
                 _initialCheckoutLeaving = true;
                 _checkoutPayingShopper.SetActionLabel("LEAVING");
-                StartMover(
-                    _checkoutPayingMover,
-                    BuildStoreExitRoute(_checkoutPayingShopper.transform.position),
-                    1.35f);
+                StartStoreExitMover(_checkoutPayingMover, 1.35f);
 
                 _queueFrontShopper.SetActionLabel("TO CHECKOUT");
                 StartMover(
                     _queueFrontMover,
-                    BuildDirectCardinalRoute(
-                        _queueFrontShopper.transform.position,
-                        CheckoutRegister),
+                    BuildQueueToCheckoutRoute(
+                        _queueFrontShopper.transform.position),
                     1.05f);
 
                 _queueBackShopper.SetActionLabel("QUEUE FORWARD");
@@ -2234,17 +2439,13 @@ namespace MineNow.Prototype
             {
                 _queueFrontLeaving = true;
                 _queueFrontShopper.SetActionLabel("LEAVING");
-                StartMover(
-                    _queueFrontMover,
-                    BuildStoreExitRoute(_queueFrontShopper.transform.position),
-                    1.35f);
+                StartStoreExitMover(_queueFrontMover, 1.35f);
 
                 _queueBackShopper.SetActionLabel("TO CHECKOUT");
                 StartMover(
                     _queueBackMover,
-                    BuildDirectCardinalRoute(
-                        _queueBackShopper.transform.position,
-                        CheckoutRegister),
+                    BuildQueueToCheckoutRoute(
+                        _queueBackShopper.transform.position),
                     1.05f);
             }
 
@@ -2255,7 +2456,9 @@ namespace MineNow.Prototype
                 _queueShopper.SetActionLabel("FINISHED SHOPPING / TO CHECKOUT");
                 StartMover(
                     _queueMover,
-                    BuildAisleRoute(QueueShopperStart, QueueFront),
+                    BuildCheckoutQueueJoinRoute(
+                        _queueShopper.transform.position,
+                        QueueFront),
                     1.15f);
             }
 
@@ -2263,17 +2466,13 @@ namespace MineNow.Prototype
             {
                 _queueBackLeaving = true;
                 _queueBackShopper.SetActionLabel("LEAVING");
-                StartMover(
-                    _queueBackMover,
-                    BuildStoreExitRoute(_queueBackShopper.transform.position),
-                    1.35f);
+                StartStoreExitMover(_queueBackMover, 1.35f);
 
                 _queueShopper.SetActionLabel("TO CHECKOUT");
                 StartMover(
                     _queueMover,
-                    BuildDirectCardinalRoute(
-                        _queueShopper.transform.position,
-                        CheckoutRegister),
+                    BuildQueueToCheckoutRoute(
+                        _queueShopper.transform.position),
                     1.05f);
             }
 
@@ -2281,10 +2480,7 @@ namespace MineNow.Prototype
             {
                 _newQueueLeaving = true;
                 _queueShopper.SetActionLabel("LEAVING");
-                StartMover(
-                    _queueMover,
-                    BuildStoreExitRoute(_queueShopper.transform.position),
-                    1.35f);
+                StartStoreExitMover(_queueMover, 1.35f);
             }
         }
 
@@ -2325,9 +2521,8 @@ namespace MineNow.Prototype
                 target.Person.SetActionLabel("MOVING TO CHECKOUT");
                 StartMover(
                     _target3Mover,
-                    BuildDirectCardinalRoute(
-                        target.Person.transform.position,
-                        Target3Position),
+                    BuildQueueToCheckoutRoute(
+                        target.Person.transform.position),
                     1.15f);
             }
 
@@ -2406,10 +2601,7 @@ namespace MineNow.Prototype
                         target.State == TargetState.Stolen
                             ? "CHECKOUT COMPLETE / LEAVING"
                             : "MISSED / LEAVING STORE");
-                    StartMover(
-                        _target3Mover,
-                        BuildStoreExitRoute(target.Person.transform.position),
-                        1.35f);
+                    StartStoreExitMover(_target3Mover, 1.35f);
                 }
             }
         }
@@ -2442,7 +2634,9 @@ namespace MineNow.Prototype
                 target.Person.SetActionLabel("WALKING TO CHECKOUT");
                 StartMover(
                     _target1Mover,
-                    BuildAisleRoute(target.Person.transform.position, QueueFront),
+                    BuildCheckoutQueueJoinRoute(
+                        target.Person.transform.position,
+                        QueueFront),
                     0.9f);
             }
 
@@ -2457,9 +2651,8 @@ namespace MineNow.Prototype
                 target.Person.SetActionLabel("MOVING TO CHECKOUT");
                 StartMover(
                     _target1Mover,
-                    BuildDirectCardinalRoute(
-                        target.Person.transform.position,
-                        CheckoutRegister),
+                    BuildQueueToCheckoutRoute(
+                        target.Person.transform.position),
                     1.05f);
             }
 
@@ -2516,10 +2709,7 @@ namespace MineNow.Prototype
                     target.State == TargetState.Stolen
                         ? "LEAVING STORE / UPSET"
                         : "CHECKOUT COMPLETE / LEAVING");
-                StartMover(
-                    _target1Mover,
-                    BuildStoreExitRoute(target.Person.transform.position),
-                    1.35f);
+                StartStoreExitMover(_target1Mover, 1.35f);
             }
         }
 
@@ -3387,8 +3577,10 @@ namespace MineNow.Prototype
         {
             return new List<Vector3>
             {
-                new(EntranceSpawn.x, MainAisleY, 0f),
-                new(EntranceSpawn.x, destination.y, 0f),
+                new(EntranceLaneX, EntranceBetweenGatesY, 0f),
+                new(EntranceLaneX, GateInsideY, 0f),
+                new(EntranceLaneX, MainAisleY, 0f),
+                new(EntranceLaneX, destination.y, 0f),
                 destination
             };
         }
@@ -3402,21 +3594,77 @@ namespace MineNow.Prototype
 
         private static List<Vector3> BuildTarget3QueueRoute(Vector3 start)
         {
-            // The checkout queue is entered from the right. This route keeps
-            // Target 3 behind Target 1 instead of cutting across the queue.
+            return BuildCheckoutQueueJoinRoute(start, Target3Waiting);
+        }
+
+        private static List<Vector3> BuildCheckoutQueueJoinRoute(
+            Vector3 start,
+            Vector3 queuePosition)
+        {
+            // Follow the marked queue entrance: approach from the right-hand
+            // aisle, move up into the lane, then advance left in the queue.
             var route = BuildAisleRoute(
                 start,
-                new Vector3(Target3QueueEntry.x, MainAisleY, 0f));
+                new Vector3(QueueEntryX, MainAisleY, 0f));
             route.Add(Target3QueueEntry);
-            route.Add(Target3Waiting);
+            route.Add(queuePosition);
+            return route;
+        }
+
+        private static List<Vector3> BuildQueueToCheckoutRoute(Vector3 start)
+        {
+            // At the front of the queue, turn down through the barrier opening
+            // before moving left along the checkout corridor.
+            var route = new List<Vector3>();
+            var current = start;
+            if (Mathf.Abs(current.y - QueueLaneY) > 0.03f)
+            {
+                current = new Vector3(current.x, QueueLaneY, 0f);
+                route.Add(current);
+            }
+
+            var queueTurn = new Vector3(QueueTurnX, QueueLaneY, 0f);
+            if (Vector3.Distance(current, queueTurn) > 0.03f)
+            {
+                route.Add(queueTurn);
+                current = queueTurn;
+            }
+
+            var corridorTurn =
+                new Vector3(QueueTurnX, CheckoutCorridorY, 0f);
+            if (Vector3.Distance(current, corridorTurn) > 0.03f)
+            {
+                route.Add(corridorTurn);
+            }
+
+            route.Add(CheckoutRegister);
             return route;
         }
 
         private static List<Vector3> BuildStoreExitRoute(Vector3 start)
         {
-            var route = BuildAisleRoute(start, new Vector3(5.85f, MainAisleY, 0f));
-            route.Add(new Vector3(5.85f, -3.25f, 0f));
-            route.Add(new Vector3(StoreExit.x, -3.25f, 0f));
+            // Continue left from the self-checkout corridor, matching the
+            // marked path, then turn down through the left exit gate.
+            var route = new List<Vector3>();
+            var current = start;
+            if (Mathf.Abs(current.y - CheckoutCorridorY) > 0.03f)
+            {
+                current = new Vector3(
+                    current.x,
+                    CheckoutCorridorY,
+                    0f);
+                route.Add(current);
+            }
+
+            if (Mathf.Abs(current.x - ExitLaneX) > 0.03f)
+            {
+                current = new Vector3(
+                    ExitLaneX,
+                    CheckoutCorridorY,
+                    0f);
+                route.Add(current);
+            }
+
             route.Add(StoreExit);
             return route;
         }
@@ -3481,6 +3729,44 @@ namespace MineNow.Prototype
             }
         }
 
+        private void StartStoreExitMover(GeometryMover mover, float speed)
+        {
+            if (mover?.Person == null)
+            {
+                return;
+            }
+
+            StartMover(
+                mover,
+                BuildStoreExitRoute(mover.Person.transform.position),
+                speed);
+            PrepareGatePassage(
+                mover,
+                mover.Points.Count - 1,
+                GatePassageKind.Exit);
+        }
+
+        private static void PrepareGatePassage(
+            GeometryMover mover,
+            int gatePointIndex,
+            GatePassageKind gatePassage)
+        {
+            if (mover == null || mover.Points.Count == 0)
+            {
+                return;
+            }
+
+            mover.GateTriggers.Add(new GateTrigger
+            {
+                PointIndex = Mathf.Clamp(
+                    gatePointIndex,
+                    0,
+                    mover.Points.Count - 1),
+                Passage = gatePassage,
+                Triggered = false
+            });
+        }
+
         private bool TickMover(GeometryMover mover, float deltaTime = -1f)
         {
             if (!mover.IsMoving)
@@ -3488,8 +3774,53 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            var step = deltaTime >= 0f ? deltaTime : Time.deltaTime;
             var destination = mover.Points[mover.PointIndex];
             var delta = destination - mover.Person.transform.position;
+            GateTrigger gateTrigger = null;
+            for (var index = 0; index < mover.GateTriggers.Count; index++)
+            {
+                var candidate = mover.GateTriggers[index];
+                if (!candidate.Triggered &&
+                    candidate.PointIndex == mover.PointIndex)
+                {
+                    gateTrigger = candidate;
+                    break;
+                }
+            }
+
+            if (gateTrigger != null)
+            {
+                gateTrigger.Triggered = true;
+                mover.GateWaitRemaining = RequestGatePassage(
+                    gateTrigger.Passage);
+
+                if (delta.sqrMagnitude > 0.0001f)
+                {
+                    mover.Person.SetFacing(delta, true);
+                    if (mover.Person == _thief)
+                    {
+                        SetThiefMotion(delta, false, true);
+                    }
+                    else
+                    {
+                        SetBackgroundNpcMotion(
+                            mover.Person,
+                            delta,
+                            false,
+                            true);
+                    }
+                }
+            }
+
+            if (mover.GateWaitRemaining > 0f)
+            {
+                mover.GateWaitRemaining = Mathf.Max(
+                    0f,
+                    mover.GateWaitRemaining - step);
+                return false;
+            }
+
             if (delta.sqrMagnitude > 0.0001f)
             {
                 mover.Person.SetFacing(delta, true);
@@ -3506,7 +3837,6 @@ namespace MineNow.Prototype
                 }
             }
 
-            var step = deltaTime >= 0f ? deltaTime : Time.deltaTime;
             mover.Person.transform.position = Vector3.MoveTowards(
                 mover.Person.transform.position,
                 destination,
