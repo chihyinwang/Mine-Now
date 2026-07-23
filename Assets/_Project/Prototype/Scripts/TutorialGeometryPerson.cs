@@ -484,6 +484,39 @@ namespace MineNow.Prototype
             }
         }
 
+        public void SetWorldSortingOrder(int bodySortingOrder)
+        {
+            if (_spriteRenderer != null)
+            {
+                _spriteRenderer.sortingOrder = bodySortingOrder;
+            }
+
+            if (_phoneRenderer != null)
+            {
+                _phoneRenderer.sortingOrder = bodySortingOrder + 1;
+            }
+
+            if (_carriedPhoneRenderer != null)
+            {
+                _carriedPhoneRenderer.sortingOrder = bodySortingOrder + 1;
+            }
+
+            if (_phoneSpriteRenderer != null)
+            {
+                _phoneSpriteRenderer.sortingOrder = bodySortingOrder + 1;
+            }
+
+            if (_phoneHighlightRenderer != null)
+            {
+                _phoneHighlightRenderer.sortingOrder = bodySortingOrder + 2;
+            }
+
+            if (_selectionRing != null)
+            {
+                _selectionRing.sortingOrder = bodySortingOrder + 3;
+            }
+        }
+
         public void SetPhonePresentation(
             Vector3 localPosition,
             Vector2 size,

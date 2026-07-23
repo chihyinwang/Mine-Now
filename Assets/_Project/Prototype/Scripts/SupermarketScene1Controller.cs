@@ -49,10 +49,19 @@ namespace MineNow.Prototype
         private const float ExitLaneX = -5.585f;
         private const float EntranceBetweenGatesY = -3.82f;
         private const float GateInsideY = -1.85f;
-        private const float QueueLaneY = -1.4f;
-        private const float QueueEntryX = 0.7f;
-        private const float QueueTurnX = -0.58f;
-        private const float CheckoutCorridorY = -3.3f;
+        private const float QueueLeftX = -0.66f;
+        private const float QueueRightX = 0.54f;
+        private const float QueueApproachX = QueueRightX;
+        private const float QueueTopY = -1.66f;
+        private const float QueueBottomY = -2.35f;
+        private const float CheckoutCorridorY = -3.55f;
+        private const float ExitGateWaitY = -3.85f;
+        private const float PersonalSpaceRadius = 0.34f;
+        private const float PersonalSpaceDiameter = PersonalSpaceRadius * 2f;
+        private const float AmbientBrowseSeconds = 2.6f;
+        private const float MainAisleTolerance = 0.08f;
+        private const int CharacterDepthBaseOrder = 20;
+        private const float CharacterDepthOrdersPerWorldUnit = 5f;
         private const float PocketPhoneHeight = 0.14f;
         private const float BackpackPhoneHeight = 0.16f;
         private const int PocketPhoneSortingOrder = 36;
@@ -103,7 +112,7 @@ namespace MineNow.Prototype
         private const float Target1CheckoutExit = 69f;
         private const float Target3MoveToFruit = 12f;
         private const float Target3FruitArrival = 26f;
-        private const float Target3JoinQueue = 49f;
+        private const float Target3JoinQueue = 56.5f;
         private const float Target3QueueAdvance = 66f;
         private const float Target3CheckoutStart = 75f;
         private const float Target3PaymentStart = 77.6f;
@@ -122,19 +131,25 @@ namespace MineNow.Prototype
         private static readonly Vector3 Target3ShelfStop = new(4.52f, 0.65f, 0f);
         private static readonly Vector3 Target3FruitApproach = new(-5.02f, -0.35f, 0f);
         private static readonly Vector3 Target3FruitStop = new(-5.65f, -0.35f, 0f);
-        private static readonly Vector3 Target3QueueEntry =
-            new(QueueEntryX, QueueLaneY, 0f);
+        private static readonly Vector3 QueueSpot1 =
+            new(QueueLeftX, QueueBottomY, 0f);
+        private static readonly Vector3 QueueSpot2 =
+            new(QueueLeftX, QueueTopY, 0f);
+        private static readonly Vector3 QueueSpot3 =
+            new(QueueRightX, QueueTopY, 0f);
+        private static readonly Vector3 QueueSpot4 =
+            new(QueueRightX, QueueBottomY, 0f);
         private static readonly Vector3 Target1StopA = new(5.85f, -0.55f, 0f);
         private static readonly Vector3 Target1StopB = new(5.85f, 0.65f, 0f);
         private static readonly Vector3 Target2Start = new(2.8f, -0.8f, 0f);
         private static readonly Vector3 Target2StopA = new(0.58f, 0.1f, 0f);
         private static readonly Vector3 Target2StopB = new(0.58f, 1.35f, 0f);
         private static readonly Vector3 CheckoutRegister =
-            new(-3.9f, CheckoutCorridorY, 0f);
-        private static readonly Vector3 QueueFront =
-            new(QueueTurnX, QueueLaneY, 0f);
-        private static readonly Vector3 QueueBack =
-            new(0.08f, QueueLaneY, 0f);
+            new(-3.02f, -3.25f, 0f);
+        private static readonly Vector3 CheckoutRegister2 =
+            new(-5.77f, -3.25f, 0f);
+        private static readonly Vector3 QueueFront = QueueSpot1;
+        private static readonly Vector3 QueueBack = QueueSpot2;
         private static readonly Vector3 StoreExit =
             new(ExitLaneX, -6.5f, 0f);
         private static readonly Vector3 Target3Waiting = QueueBack;
@@ -615,12 +630,9 @@ namespace MineNow.Prototype
                 "npc-12",
                 new[]
                 {
-                    new Vector3(-5.35f, 0.15f, 0f),
-                    new Vector3(-5.35f, MainAisleY, 0f),
-                    new Vector3(4.95f, MainAisleY, 0f),
-                    new Vector3(4.95f, 2.25f, 0f),
-                    new Vector3(4.95f, MainAisleY, 0f),
-                    new Vector3(-5.35f, MainAisleY, 0f)
+                    new Vector3(-5.35f, 0.75f, 0f),
+                    new Vector3(-5.35f, 1.55f, 0f),
+                    new Vector3(-5.35f, 2.4f, 0f)
                 },
                 new Color(0.38f, 0.55f, 0.88f, 1f),
                 0.42f,
@@ -631,12 +643,9 @@ namespace MineNow.Prototype
                 "npc-13",
                 new[]
                 {
-                    new Vector3(4.95f, 1.65f, 0f),
-                    new Vector3(4.95f, MainAisleY, 0f),
-                    new Vector3(-5.35f, MainAisleY, 0f),
-                    new Vector3(-5.35f, 1.75f, 0f),
-                    new Vector3(-5.35f, MainAisleY, 0f),
-                    new Vector3(4.95f, MainAisleY, 0f)
+                    new Vector3(5.4f, 1.45f, 0f),
+                    new Vector3(5.4f, 2f, 0f),
+                    new Vector3(5.4f, 2.55f, 0f)
                 },
                 new Color(0.82f, 0.48f, 0.55f, 1f),
                 0.38f,
@@ -650,12 +659,9 @@ namespace MineNow.Prototype
                 "npc-14",
                 new[]
                 {
-                    new Vector3(1.55f, -0.45f, 0f),
-                    new Vector3(1.55f, MainAisleY, 0f),
-                    new Vector3(-1.55f, MainAisleY, 0f),
-                    new Vector3(-1.55f, 1.85f, 0f),
-                    new Vector3(-1.55f, MainAisleY, 0f),
-                    new Vector3(1.55f, MainAisleY, 0f)
+                    new Vector3(-1.75f, -0.35f, 0f),
+                    new Vector3(-1.75f, 0.9f, 0f),
+                    new Vector3(-1.75f, 2.15f, 0f)
                 },
                 new Color(0.32f, 0.72f, 0.68f, 1f),
                 0.35f,
@@ -667,12 +673,9 @@ namespace MineNow.Prototype
                 "npc-15",
                 new[]
                 {
-                    new Vector3(-1.55f, 2.15f, 0f),
-                    new Vector3(-1.55f, MainAisleY, 0f),
-                    new Vector3(1.55f, MainAisleY, 0f),
-                    new Vector3(1.55f, 1.65f, 0f),
-                    new Vector3(1.55f, MainAisleY, 0f),
-                    new Vector3(-1.55f, MainAisleY, 0f)
+                    new Vector3(1.55f, -0.25f, 0f),
+                    new Vector3(1.55f, 0.95f, 0f),
+                    new Vector3(1.55f, 2.15f, 0f)
                 },
                 new Color(0.88f, 0.62f, 0.28f, 1f),
                 0.4f,
@@ -680,14 +683,13 @@ namespace MineNow.Prototype
                 entranceTime: 40f);
             AddPatrol(
                 root,
-                "Ambient Lower Aisle Walker",
+                "Ambient Fridge And Centre-Aisle Shopper",
                 "npc-07",
                 new[]
                 {
-                    new Vector3(0.75f, -2f, 0f),
-                    new Vector3(4.95f, -2f, 0f),
-                    new Vector3(4.95f, 1.4f, 0f),
-                    new Vector3(4.95f, -2f, 0f)
+                    new Vector3(4.65f, -0.35f, 0f),
+                    new Vector3(4.65f, 0.9f, 0f),
+                    new Vector3(4.65f, 2.2f, 0f)
                 },
                 new Color(0.48f, 0.42f, 0.86f, 1f),
                 0.5f,
@@ -695,21 +697,18 @@ namespace MineNow.Prototype
                 entranceTime: 64f);
             AddPatrol(
                 root,
-                "Ambient Left Aisle Walker",
+                "Ambient Jacket Shelf Shopper",
                 "npc-25-jacket",
                 new[]
                 {
-                    new Vector3(-2.65f, -0.45f, 0f),
-                    new Vector3(-2.65f, MainAisleY, 0f),
-                    new Vector3(-5.35f, MainAisleY, 0f),
-                    new Vector3(-5.35f, 2.05f, 0f),
-                    new Vector3(-5.35f, MainAisleY, 0f),
-                    new Vector3(-2.65f, MainAisleY, 0f)
+                    new Vector3(-2.8f, -0.35f, 0f),
+                    new Vector3(-2.8f, 0.9f, 0f),
+                    new Vector3(-2.8f, 2.15f, 0f)
                 },
                 new Color(0.86f, 0.38f, 0.48f, 1f),
                 0.44f,
                 1.4f,
-                3,
+                2,
                 88f);
         }
 
@@ -1906,16 +1905,7 @@ namespace MineNow.Prototype
 
                 patrol.Person.gameObject.SetActive(true);
                 patrol.Person.transform.position = patrol.Waypoints[0];
-                var initialDirection =
-                    patrol.Waypoints[patrol.WaypointIndex] -
-                    patrol.Waypoints[0];
-                patrol.Person.SetFacing(initialDirection, true);
-                SetBackgroundNpcMotion(
-                    patrol.Person,
-                    initialDirection,
-                    false,
-                    true);
-                patrol.WaitUntil = patrol.InitialDelay;
+                BeginAmbientBrowse(patrol, 0, patrol.InitialDelay);
             }
 
             ResetCheckoutShopper(
@@ -2028,6 +2018,7 @@ namespace MineNow.Prototype
             UpdateDecoyCues();
             UpdateCheckoutPhoneStates();
             UpdateTargetTracker();
+            UpdateWorldDepthSorting();
         }
 
         private void SeekToTime(float seconds)
@@ -2057,6 +2048,7 @@ namespace MineNow.Prototype
             UpdateDecoyCues();
             UpdateCheckoutPhoneStates();
             UpdateTargetTracker();
+            UpdateWorldDepthSorting();
             _hud.SetClock(SceneDuration - _sceneElapsed);
             _timelineDebug.SetTime(_sceneElapsed);
             ShowFeedback(
@@ -2092,6 +2084,7 @@ namespace MineNow.Prototype
             UpdateCheckoutPhoneStates();
             UpdateAttempt();
             UpdateTargetTracker();
+            UpdateWorldDepthSorting();
             _hud.SetClock(SceneDuration - _sceneElapsed);
             _timelineDebug.SetTime(_sceneElapsed);
 
@@ -2117,6 +2110,29 @@ namespace MineNow.Prototype
             {
                 EndScene();
             }
+        }
+
+        private void UpdateWorldDepthSorting()
+        {
+            ApplyWorldDepthSorting(_thief);
+            foreach (var visual in _backgroundNpcVisuals.Values)
+            {
+                ApplyWorldDepthSorting(visual?.Person);
+            }
+        }
+
+        private static void ApplyWorldDepthSorting(
+            TutorialGeometryPerson person)
+        {
+            if (person == null || !person.gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
+            var order = CharacterDepthBaseOrder - Mathf.RoundToInt(
+                person.transform.position.y *
+                CharacterDepthOrdersPerWorldUnit);
+            person.SetWorldSortingOrder(Mathf.Clamp(order, 5, 39));
         }
 
         private void UpdateKeyboardShortcuts()
@@ -2241,18 +2257,6 @@ namespace MineNow.Prototype
                 var destination = patrol.Waypoints[patrol.WaypointIndex];
                 if (_sceneElapsed < patrol.WaitUntil)
                 {
-                    if (patrol.LastReachedWaypointIndex ==
-                        patrol.ShoppingWaypointIndex)
-                    {
-                        continue;
-                    }
-
-                    var waitingDirection =
-                        destination - patrol.Person.transform.position;
-                    SetBackgroundNpcMotion(
-                        patrol.Person,
-                        waitingDirection,
-                        false);
                     continue;
                 }
 
@@ -2266,10 +2270,20 @@ namespace MineNow.Prototype
                         true);
                 }
 
-                patrol.Person.transform.position = Vector3.MoveTowards(
+                var nextPosition = Vector3.MoveTowards(
                     patrol.Person.transform.position,
                     destination,
                     patrol.Speed * step);
+                if (!CanNpcOccupy(patrol.Person, nextPosition))
+                {
+                    SetBackgroundNpcMotion(
+                        patrol.Person,
+                        delta,
+                        false);
+                    continue;
+                }
+
+                patrol.Person.transform.position = nextPosition;
                 if (Vector3.Distance(patrol.Person.transform.position, destination) > 0.02f)
                 {
                     continue;
@@ -2281,22 +2295,73 @@ namespace MineNow.Prototype
                     (patrol.WaypointIndex + 1) % patrol.Waypoints.Length;
                 var nextDirection =
                     patrol.Waypoints[patrol.WaypointIndex] - destination;
-                if (patrol.LastReachedWaypointIndex ==
-                    patrol.ShoppingWaypointIndex)
+                if (IsAmbientTransitWaypoint(destination))
                 {
-                    ApplyAmbientShoppingAnimation(patrol);
-                }
-                else
-                {
+                    patrol.WaitUntil = _sceneElapsed;
+                    patrol.Person.SetFacing(nextDirection, true);
                     SetBackgroundNpcMotion(
                         patrol.Person,
                         nextDirection,
-                        false,
+                        true,
                         true);
                 }
-                patrol.WaitUntil =
-                    _sceneElapsed + 0.9f + 0.25f * (patrol.WaypointIndex % 3);
+                else
+                {
+                    BeginAmbientBrowse(patrol, patrol.LastReachedWaypointIndex);
+                }
             }
+        }
+
+        private static bool IsAmbientTransitWaypoint(Vector3 waypoint)
+        {
+            return Mathf.Abs(waypoint.y - MainAisleY) <= MainAisleTolerance;
+        }
+
+        private static Vector2 AmbientBrowseFacing(Vector3 waypoint)
+        {
+            if (waypoint.y >= 2.05f)
+            {
+                return Vector2.up;
+            }
+
+            if (waypoint.x <= -4.8f)
+            {
+                return waypoint.y <= 0.8f ? Vector2.left : Vector2.right;
+            }
+
+            if (waypoint.x >= 4.8f)
+            {
+                return Vector2.right;
+            }
+
+            return waypoint.x < 0f ? Vector2.right : Vector2.left;
+        }
+
+        private void BeginAmbientBrowse(
+            AmbientPatrol patrol,
+            int waypointIndex,
+            float additionalDelay = 0f)
+        {
+            var waypoint = patrol.Waypoints[waypointIndex];
+            var facing = waypointIndex == patrol.ShoppingWaypointIndex
+                ? Vector2.left
+                : AmbientBrowseFacing(waypoint);
+            patrol.Person.SetFacing(facing, true);
+            if (waypointIndex == patrol.ShoppingWaypointIndex)
+            {
+                ApplyAmbientShoppingAnimation(patrol);
+            }
+            else
+            {
+                SetBackgroundNpcMotion(
+                    patrol.Person,
+                    facing,
+                    false,
+                    true);
+            }
+
+            patrol.WaitUntil = _sceneElapsed + additionalDelay +
+                AmbientBrowseSeconds + 0.25f * (waypointIndex % 3);
         }
 
         private void UpdateAmbientStoreEntry(
@@ -2337,16 +2402,7 @@ namespace MineNow.Prototype
             patrol.EntryStarted = false;
             patrol.WaypointIndex = 1;
             patrol.LastReachedWaypointIndex = 0;
-            patrol.WaitUntil = _sceneElapsed + patrol.InitialDelay;
-            var initialDirection =
-                patrol.Waypoints[patrol.WaypointIndex] -
-                patrol.Waypoints[0];
-            patrol.Person.SetFacing(initialDirection, true);
-            SetBackgroundNpcMotion(
-                patrol.Person,
-                initialDirection,
-                false,
-                true);
+            BeginAmbientBrowse(patrol, 0, patrol.InitialDelay);
         }
 
         private void ApplyAmbientShoppingAnimation(AmbientPatrol patrol)
@@ -2508,14 +2564,29 @@ namespace MineNow.Prototype
                     1.1f);
             }
 
-            if (!_target3Advanced && _sceneElapsed >= Target3QueueAdvance)
+            if (!_target3Advanced &&
+                _sceneElapsed >= Target3QueueAdvance &&
+                !_target3Mover.IsMoving &&
+                Vector3.Distance(
+                    target.Person.transform.position,
+                    Target3Waiting) < 0.18f)
             {
                 _target3Advanced = true;
                 target.Person.SetActionLabel("QUEUE MOVES FORWARD");
-                StartMover(_target3Mover, new[] { Target3QueueFront }, 1.15f);
+                StartMover(
+                    _target3Mover,
+                    BuildDirectCardinalRoute(
+                        target.Person.transform.position,
+                        Target3QueueFront),
+                    1.15f);
             }
 
-            if (!_target3CheckoutStarted && _sceneElapsed >= Target3CheckoutStart)
+            if (!_target3CheckoutStarted &&
+                _sceneElapsed >= Target3CheckoutStart &&
+                !_target3Mover.IsMoving &&
+                Vector3.Distance(
+                    target.Person.transform.position,
+                    Target3QueueFront) < 0.18f)
             {
                 _target3CheckoutStarted = true;
                 target.Person.SetActionLabel("MOVING TO CHECKOUT");
@@ -2560,7 +2631,9 @@ namespace MineNow.Prototype
             {
                 target.Person.SetCarryingPhone(false);
                 if (_sceneElapsed >= Target3PaymentStart &&
-                    _sceneElapsed < Target3OpportunityStart)
+                    _sceneElapsed < Target3OpportunityStart &&
+                    !_target3Mover.IsMoving &&
+                    IsAtCheckout(target.Person))
                 {
                     target.Initialized = true;
                     target.State = TargetState.Settling;
@@ -2637,7 +2710,7 @@ namespace MineNow.Prototype
                     BuildCheckoutQueueJoinRoute(
                         target.Person.transform.position,
                         QueueFront),
-                    0.9f);
+                    1.15f);
             }
 
             if (!_target1CheckoutStarted)
@@ -2645,7 +2718,12 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (!_target1CheckoutAdvanced && _sceneElapsed >= Target1CheckoutAdvance)
+            if (!_target1CheckoutAdvanced &&
+                _sceneElapsed >= Target1CheckoutAdvance &&
+                !_target1Mover.IsMoving &&
+                Vector3.Distance(
+                    target.Person.transform.position,
+                    QueueFront) < 0.18f)
             {
                 _target1CheckoutAdvanced = true;
                 target.Person.SetActionLabel("MOVING TO CHECKOUT");
@@ -2658,7 +2736,9 @@ namespace MineNow.Prototype
 
             if (_sceneElapsed >= Target1CheckoutAdvance + 2f &&
                 _sceneElapsed < Target1CheckoutReaction &&
-                !_target1ReactionShown)
+                !_target1ReactionShown &&
+                !_target1Mover.IsMoving &&
+                IsAtCheckout(target.Person))
             {
                 target.Person.SetFacing(Vector2.right, false);
                 target.Person.SetAttention(true, Vector2.right, false);
@@ -2680,7 +2760,10 @@ namespace MineNow.Prototype
                 }
             }
 
-            if (!_target1ReactionShown && _sceneElapsed >= Target1CheckoutReaction)
+            if (!_target1ReactionShown &&
+                _sceneElapsed >= Target1CheckoutReaction &&
+                !_target1Mover.IsMoving &&
+                IsAtCheckout(target.Person))
             {
                 _target1ReactionShown = true;
                 target.Person.SetFacing(Vector2.right, false);
@@ -2728,6 +2811,7 @@ namespace MineNow.Prototype
                 }
                 else
                 {
+                    SetCheckoutFacing(_queueFrontShopper, Vector2.right);
                     _queueFrontShopper.SetActionLabel("PAYING");
                 }
             }
@@ -2740,6 +2824,12 @@ namespace MineNow.Prototype
                 }
                 else
                 {
+                    if (IsAtCheckout(_queueBackShopper))
+                    {
+                        SetCheckoutFacing(
+                            _queueBackShopper,
+                            Vector2.right);
+                    }
                     _queueBackShopper.SetActionLabel(
                         Vector3.Distance(_queueBackShopper.transform.position, CheckoutRegister) < 0.1f
                             ? "PAYING"
@@ -2755,6 +2845,10 @@ namespace MineNow.Prototype
                 }
                 else
                 {
+                    if (IsAtCheckout(_queueShopper))
+                    {
+                        SetCheckoutFacing(_queueShopper, Vector2.right);
+                    }
                     _queueShopper.SetActionLabel(
                         Vector3.Distance(_queueShopper.transform.position, CheckoutRegister) < 0.1f
                             ? "PAYING"
@@ -2830,8 +2924,14 @@ namespace MineNow.Prototype
 
         private static bool IsAtCheckout(TutorialGeometryPerson person)
         {
-            return person != null &&
-                   Vector3.Distance(person.transform.position, CheckoutRegister) < 0.18f;
+            if (person == null)
+            {
+                return false;
+            }
+
+            var position = person.transform.position;
+            return Vector3.Distance(position, CheckoutRegister) < 0.18f ||
+                   Vector3.Distance(position, CheckoutRegister2) < 0.18f;
         }
 
         private static bool IsInCheckoutQueue(TutorialGeometryPerson person)
@@ -2842,8 +2942,10 @@ namespace MineNow.Prototype
             }
 
             var position = person.transform.position;
-            return Vector3.Distance(position, QueueFront) < 0.18f ||
-                   Vector3.Distance(position, QueueBack) < 0.18f;
+            return Vector3.Distance(position, QueueSpot1) < 0.18f ||
+                   Vector3.Distance(position, QueueSpot2) < 0.18f ||
+                   Vector3.Distance(position, QueueSpot3) < 0.18f ||
+                   Vector3.Distance(position, QueueSpot4) < 0.18f;
         }
 
         private void SetCheckoutFacing(
@@ -3580,7 +3682,7 @@ namespace MineNow.Prototype
                 new(EntranceLaneX, EntranceBetweenGatesY, 0f),
                 new(EntranceLaneX, GateInsideY, 0f),
                 new(EntranceLaneX, MainAisleY, 0f),
-                new(EntranceLaneX, destination.y, 0f),
+                new(destination.x, MainAisleY, 0f),
                 destination
             };
         }
@@ -3601,13 +3703,31 @@ namespace MineNow.Prototype
             Vector3 start,
             Vector3 queuePosition)
         {
-            // Follow the marked queue entrance: approach from the right-hand
-            // aisle, move up into the lane, then advance left in the queue.
+            // Enter above the right queue column, then advance only as far as
+            // the assigned spot. This avoids making every arriving shopper
+            // walk down to spot 4, reverse to spot 3, then double back again.
             var route = BuildAisleRoute(
                 start,
-                new Vector3(QueueEntryX, MainAisleY, 0f));
-            route.Add(Target3QueueEntry);
-            route.Add(queuePosition);
+                new Vector3(QueueApproachX, MainAisleY, 0f));
+            route.Add(QueueSpot3);
+
+            if (Vector3.Distance(queuePosition, QueueSpot3) < 0.03f)
+            {
+                return route;
+            }
+
+            if (Vector3.Distance(queuePosition, QueueSpot4) < 0.03f)
+            {
+                route.Add(QueueSpot4);
+                return route;
+            }
+
+            route.Add(QueueSpot2);
+            if (Vector3.Distance(queuePosition, QueueSpot1) < 0.03f)
+            {
+                route.Add(QueueSpot1);
+            }
+
             return route;
         }
 
@@ -3617,27 +3737,44 @@ namespace MineNow.Prototype
             // before moving left along the checkout corridor.
             var route = new List<Vector3>();
             var current = start;
-            if (Mathf.Abs(current.y - QueueLaneY) > 0.03f)
-            {
-                current = new Vector3(current.x, QueueLaneY, 0f);
-                route.Add(current);
-            }
-
-            var queueTurn = new Vector3(QueueTurnX, QueueLaneY, 0f);
+            var queueTurn = QueueSpot1;
             if (Vector3.Distance(current, queueTurn) > 0.03f)
             {
-                route.Add(queueTurn);
-                current = queueTurn;
+                if (Mathf.Abs(current.x - queueTurn.x) > 0.03f)
+                {
+                    current = new Vector3(
+                        queueTurn.x,
+                        current.y,
+                        0f);
+                    route.Add(current);
+                }
+
+                if (Mathf.Abs(current.y - queueTurn.y) > 0.03f)
+                {
+                    current = queueTurn;
+                    route.Add(current);
+                }
             }
 
             var corridorTurn =
-                new Vector3(QueueTurnX, CheckoutCorridorY, 0f);
+                new Vector3(QueueLeftX, CheckoutCorridorY, 0f);
             if (Vector3.Distance(current, corridorTurn) > 0.03f)
             {
                 route.Add(corridorTurn);
+                current = corridorTurn;
             }
 
-            route.Add(CheckoutRegister);
+            var registerTurn =
+                new Vector3(CheckoutRegister.x, CheckoutCorridorY, 0f);
+            if (Vector3.Distance(current, registerTurn) > 0.03f)
+            {
+                route.Add(registerTurn);
+            }
+
+            if (Vector3.Distance(registerTurn, CheckoutRegister) > 0.03f)
+            {
+                route.Add(CheckoutRegister);
+            }
             return route;
         }
 
@@ -3665,6 +3802,7 @@ namespace MineNow.Prototype
                 route.Add(current);
             }
 
+            route.Add(new Vector3(ExitLaneX, ExitGateWaitY, 0f));
             route.Add(StoreExit);
             return route;
         }
@@ -3837,10 +3975,21 @@ namespace MineNow.Prototype
                 }
             }
 
-            mover.Person.transform.position = Vector3.MoveTowards(
+            var nextPosition = Vector3.MoveTowards(
                 mover.Person.transform.position,
                 destination,
                 mover.Speed * step);
+            if (mover.Person != _thief &&
+                !CanNpcOccupy(mover.Person, nextPosition))
+            {
+                SetBackgroundNpcMotion(
+                    mover.Person,
+                    delta,
+                    false);
+                return false;
+            }
+
+            mover.Person.transform.position = nextPosition;
 
             if (Vector3.Distance(mover.Person.transform.position, destination) > 0.015f)
             {
@@ -3867,6 +4016,52 @@ namespace MineNow.Prototype
                     false);
             }
             ApplyTargetArrivalFacing(mover.Person);
+            return true;
+        }
+
+        private bool CanNpcOccupy(
+            TutorialGeometryPerson person,
+            Vector3 nextPosition)
+        {
+            if (person == null)
+            {
+                return false;
+            }
+
+            var currentPosition = person.transform.position;
+            foreach (var visual in _backgroundNpcVisuals.Values)
+            {
+                var other = visual?.Person;
+                if (other == null ||
+                    other == person ||
+                    !other.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                var currentDistance = Vector2.Distance(
+                    currentPosition,
+                    other.transform.position);
+                var nextDistance = Vector2.Distance(
+                    nextPosition,
+                    other.transform.position);
+                if (nextDistance >= PersonalSpaceDiameter)
+                {
+                    continue;
+                }
+
+                // An actor that spawned too close may move only when that
+                // step actively increases the gap. Parallel movement while
+                // already overlapping used to let two NPCs remain stacked.
+                if (currentDistance < PersonalSpaceDiameter &&
+                    nextDistance > currentDistance + 0.001f)
+                {
+                    continue;
+                }
+
+                return false;
+            }
+
             return true;
         }
 

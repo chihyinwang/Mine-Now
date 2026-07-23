@@ -13,6 +13,10 @@ namespace MineNow.Prototype
 
     public sealed class PrototypeHUD : MonoBehaviour
     {
+        private const float TutorialBaseHeight = 170f;
+        private const float TutorialTextVerticalPadding = 64f;
+        private const float TutorialAccentInset = 24f;
+
         private Text _instruction;
         private Text _feedback;
         private GameObject _feedbackBackground;
@@ -23,6 +27,8 @@ namespace MineNow.Prototype
         private GameObject _stealPanel;
         private RectTransform _stealFill;
         private GameObject _tutorialPanel;
+        private RectTransform _tutorialPanelRect;
+        private RectTransform _tutorialAccentRect;
         private Text _tutorialText;
         private Button _continueButton;
         private Button _highlightedButton;
@@ -174,6 +180,18 @@ namespace MineNow.Prototype
         {
             _tutorialPanel.SetActive(true);
             _tutorialText.text = message;
+            Canvas.ForceUpdateCanvases();
+
+            var requiredHeight = Mathf.Max(
+                TutorialBaseHeight,
+                Mathf.Ceil(_tutorialText.preferredHeight +
+                           TutorialTextVerticalPadding));
+            _tutorialPanelRect.SetSizeWithCurrentAnchors(
+                RectTransform.Axis.Vertical,
+                requiredHeight);
+            _tutorialAccentRect.SetSizeWithCurrentAnchors(
+                RectTransform.Axis.Vertical,
+                requiredHeight - TutorialAccentInset);
         }
 
         public void HideTutorialMessage()
@@ -311,8 +329,10 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 1f),
                 new Vector2(0f, -24f),
-                new Vector2(1040f, 170f),
+                new Vector2(1040f, TutorialBaseHeight),
                 new Color(0.025f, 0.06f, 0.065f, 0.94f));
+            _tutorialPanelRect =
+                _tutorialPanel.GetComponent<RectTransform>();
             _tutorialPanel.GetComponent<Image>().raycastTarget = false;
 
             var accent = PrototypeUIFactory.CreatePanel(
@@ -321,8 +341,11 @@ namespace MineNow.Prototype
                 new Vector2(0f, 0.5f),
                 new Vector2(0f, 0.5f),
                 new Vector2(0f, 0f),
-                new Vector2(7f, 146f),
+                new Vector2(
+                    7f,
+                    TutorialBaseHeight - TutorialAccentInset),
                 new Color(0.18f, 0.78f, 0.86f, 1f));
+            _tutorialAccentRect = accent.GetComponent<RectTransform>();
             accent.GetComponent<Image>().raycastTarget = false;
 
             PrototypeUIFactory.CreateText(

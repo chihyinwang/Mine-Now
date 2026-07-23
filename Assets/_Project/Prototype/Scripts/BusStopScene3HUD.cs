@@ -30,7 +30,6 @@ namespace MineNow.Prototype
             Action startScene)
         {
             CreateTopBar(canvas);
-            CreateEventTracker(canvas);
             CreateActionBar(canvas, send, cancel, abort);
             CreateStealProgress(canvas);
             CreateSummary(canvas, restart);
@@ -75,7 +74,9 @@ namespace MineNow.Prototype
 
         public void SetEventStatus(int index, string value, Color color)
         {
-            if (index < 0 || index >= _eventRows.Length)
+            if (index < 0 ||
+                index >= _eventRows.Length ||
+                _eventRows[index] == null)
             {
                 return;
             }

@@ -32,7 +32,6 @@ namespace MineNow.Prototype
             Action<float> seek)
         {
             CreateTopBar(canvas);
-            CreateTargetTracker(canvas);
             CreateActionBar(canvas, send, cancel, abort);
             CreateStealProgress(canvas);
             CreateSummary(canvas, restart);

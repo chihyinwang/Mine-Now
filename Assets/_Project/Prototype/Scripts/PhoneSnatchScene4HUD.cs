@@ -75,7 +75,9 @@ namespace MineNow.Prototype
 
         public void SetEventStatus(int index, string value, Color color)
         {
-            if (index < 0 || index >= _eventRows.Length)
+            if (index < 0 ||
+                index >= _eventRows.Length ||
+                _eventRows[index] == null)
             {
                 return;
             }

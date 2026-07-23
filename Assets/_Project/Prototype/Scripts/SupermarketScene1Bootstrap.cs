@@ -106,21 +106,15 @@ namespace MineNow.Prototype
                 -90);
             CreateLayoutSprite(
                 parent,
-                "Self Checkout 1",
-                "Prototype/Art/supermarket-self-service-checkout-v2",
-                new Rect(236f, 1338f, 188f, 264f),
-                -89);
-            CreateLayoutSprite(
-                parent,
                 "Self Checkout 2",
                 "Prototype/Art/supermarket-self-service-checkout-v2",
-                new Rect(646f, 1338f, 188f, 264f),
+                new Rect(560f, 1338f, 188f, 264f),
                 -89);
             CreateLayoutSprite(
                 parent,
-                "Self Checkout 3",
+                "Self Checkout 1",
                 "Prototype/Art/supermarket-self-service-checkout-v2",
-                new Rect(1026f, 1338f, 188f, 264f),
+                new Rect(1113f, 1338f, 188f, 264f),
                 -89);
         }
 

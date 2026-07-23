@@ -804,8 +804,9 @@ namespace MineNow.Prototype
             _hud.SetInstruction("Notice the phone sticking out of their tote bag.");
             SetDebugMoment("03  PHONE OUT IN THE OPEN");
             PauseForContinue(
-                "Good eye. Their exposed phone is flashing bright pink, so it's easy to " +
-                "spot. A phone out in the open is the first sign of a suitable target.",
+                "Good eye. Now that you've selected them, their exposed phone flashes " +
+                "bright pink as a visual hint. A phone out in the open is the first " +
+                "sign of a suitable target.",
                 BeginAttentionDemo);
         }
 
@@ -838,9 +839,10 @@ namespace MineNow.Prototype
 
         private static string DistractedLessonCopy()
         {
-            return "They're focused on the bus-stop information, not on what's happening " +
-                   "around them -- that means they're distracted. When the yellow area " +
-                   "narrows to 45°, it confirms the distracted state.";
+            return "Watch their movements closely. They're focused on the bus-stop " +
+                   "information, not on what's happening around them — that means " +
+                   "they're distracted. When the yellow area narrows to 45°, that " +
+                   "confirms they're distracted.";
         }
 
         private void BeginAttentionRecovery()
