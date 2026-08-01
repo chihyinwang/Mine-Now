@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -69,9 +70,13 @@ namespace MineNow.Prototype
         {
             public int EventIndex;
             public TutorialGeometryPerson Person;
+            public Scene3SpriteActor SpriteActor;
+            public string SpriteId = string.Empty;
             public CandidateStage Stage;
             public PhoneStage Phone;
             public Vector2 AttentionDirection = Vector2.up;
+            public Vector3 MotionDirection;
+            public string Action = string.Empty;
             public Vector3 SafeAnchor;
             public bool IsTrueTarget;
             public bool Active;
@@ -104,6 +109,7 @@ namespace MineNow.Prototype
         private CandidateSlot _queueFrontDecoy;
         private TutorialGeometryPerson _thief;
         private TutorialGeometryPerson _accomplice;
+        private Scene3SpriteActor _accompliceSpriteActor;
         private GameObject _bus;
         private BusStopScene3HUD _hud;
         private PrototypeTimelineDebugModule _timelineDebug;
@@ -145,6 +151,7 @@ namespace MineNow.Prototype
                 false,
                 -1,
                 new Vector3(3.2f, -1.2f, 0f));
+            ConfigureCandidateSprite(_warmDecoy, "npc-10", true, false);
 
             _event1Target = CreateCandidate(
                 root,
@@ -154,6 +161,7 @@ namespace MineNow.Prototype
                 true,
                 0,
                 new Vector3(-0.65f, -1.35f, 0f));
+            ConfigureCandidateSprite(_event1Target, "npc-22", false, false);
             _event1Decoy = CreateCandidate(
                 root,
                 "Event 1 Candidate — No Phone",
@@ -162,6 +170,7 @@ namespace MineNow.Prototype
                 false,
                 0,
                 new Vector3(-0.65f, -1.35f, 0f));
+            ConfigureCandidateSprite(_event1Decoy, "npc-09", true, false);
 
             _event2Target = CreateCandidate(
                 root,
@@ -171,6 +180,7 @@ namespace MineNow.Prototype
                 true,
                 1,
                 new Vector3(-2.65f, -1.35f, 0f));
+            ConfigureCandidateSprite(_event2Target, "npc-13", true, false);
             _event2SecuredPhoneDecoy = CreateCandidate(
                 root,
                 "Event 2 Candidate — Phone Secured Before Conversation",
@@ -179,6 +189,11 @@ namespace MineNow.Prototype
                 false,
                 1,
                 new Vector3(-2.65f, -1.35f, 0f));
+            ConfigureCandidateSprite(
+                _event2SecuredPhoneDecoy,
+                "target-totebag-05",
+                false,
+                true);
             _event2HiddenDecoy = CreateCandidate(
                 root,
                 "Event 2 Candidate — Phone Hidden",
@@ -187,6 +202,7 @@ namespace MineNow.Prototype
                 false,
                 1,
                 new Vector3(-2.65f, -1.35f, 0f));
+            ConfigureCandidateSprite(_event2HiddenDecoy, "npc-14", true, false);
 
             _event3Target = CreateCandidate(
                 root,
@@ -196,6 +212,11 @@ namespace MineNow.Prototype
                 true,
                 2,
                 new Vector3(2.7f, -1.55f, 0f));
+            ConfigureCandidateSprite(
+                _event3Target,
+                "target-totebag-02",
+                false,
+                true);
             _queueRearDecoy = CreateCandidate(
                 root,
                 "Queue Decoy — Exposed Phone / Alert",
@@ -204,6 +225,7 @@ namespace MineNow.Prototype
                 false,
                 2,
                 new Vector3(2.7f, -1.55f, 0f));
+            ConfigureCandidateSprite(_queueRearDecoy, "npc-10", true, false);
             _queueMiddleDecoy = CreateCandidate(
                 root,
                 "Queue Decoy — Distracted / No Phone",
@@ -212,6 +234,7 @@ namespace MineNow.Prototype
                 false,
                 2,
                 new Vector3(2.7f, -1.55f, 0f));
+            ConfigureCandidateSprite(_queueMiddleDecoy, "npc-13", true, false);
             _queueFrontDecoy = CreateCandidate(
                 root,
                 "Queue Decoy — Exposed Phone / Alert",
@@ -220,6 +243,7 @@ namespace MineNow.Prototype
                 false,
                 2,
                 new Vector3(2.7f, -1.55f, 0f));
+            ConfigureCandidateSprite(_queueFrontDecoy, "npc-14", true, false);
 
             _trueTargets = new[] { _event1Target, _event2Target, _event3Target };
 
@@ -231,16 +255,26 @@ namespace MineNow.Prototype
                 new Color(1f, 0.58f, 0.16f, 1f),
                 false,
                 false);
+            _accompliceSpriteActor = ConfigureSpriteActor(
+                _accomplice,
+                "npc-15",
+                true,
+                false,
+                false);
+            _accomplice.SetCrewRole(PrototypeCrewRole.Accomplice);
+            _accomplice.EnsureClickCollider();
             _accomplice.SetActionLabel("STANDBY");
 
             _thief = CreatePerson(
                 root,
-                "Player Thief",
-                "PLAYER",
+                "Crew Thief",
+                string.Empty,
                 ThiefStart,
                 new Color(0.94f, 0.25f, 0.27f, 1f),
                 false,
                 false);
+            _thief.SetCrewRole(PrototypeCrewRole.Operative);
+            _thief.EnsureClickCollider();
 
             AddAmbientWalker(
                 root,
@@ -249,7 +283,8 @@ namespace MineNow.Prototype
                 new Vector3(7.2f, -1.05f, 0f),
                 0.38f,
                 1.5f,
-                new Color(0.38f, 0.55f, 0.86f, 1f));
+                new Color(0.38f, 0.55f, 0.86f, 1f),
+                "npc-07");
             AddAmbientWalker(
                 root,
                 "Ambient Walker B",
@@ -257,7 +292,8 @@ namespace MineNow.Prototype
                 new Vector3(-7.2f, -1.62f, 0f),
                 0.32f,
                 8f,
-                new Color(0.82f, 0.46f, 0.55f, 1f));
+                new Color(0.82f, 0.46f, 0.55f, 1f),
+                "npc-11");
             AddAmbientWalker(
                 root,
                 "Ambient Walker C",
@@ -265,7 +301,8 @@ namespace MineNow.Prototype
                 new Vector3(4.5f, -0.45f, 0f),
                 0.29f,
                 4.5f,
-                new Color(0.36f, 0.72f, 0.58f, 1f));
+                new Color(0.36f, 0.72f, 0.58f, 1f),
+                "npc-12");
             AddAmbientWalker(
                 root,
                 "Ambient Walker D",
@@ -273,7 +310,8 @@ namespace MineNow.Prototype
                 new Vector3(0.5f, -1.45f, 0f),
                 0.35f,
                 11f,
-                new Color(0.84f, 0.62f, 0.3f, 1f));
+                new Color(0.84f, 0.62f, 0.3f, 1f),
+                "npc-10");
             AddAmbientWalker(
                 root,
                 "Ambient Walker E",
@@ -281,7 +319,8 @@ namespace MineNow.Prototype
                 new Vector3(-1f, -0.45f, 0f),
                 0.25f,
                 9.2f,
-                new Color(0.58f, 0.48f, 0.82f, 1f));
+                new Color(0.58f, 0.48f, 0.82f, 1f),
+                "npc-09");
             AddAmbientWalker(
                 root,
                 "Ambient Walker F",
@@ -289,7 +328,8 @@ namespace MineNow.Prototype
                 new Vector3(-6.8f, -1.78f, 0f),
                 0.3f,
                 2.8f,
-                new Color(0.42f, 0.68f, 0.8f, 1f));
+                new Color(0.42f, 0.68f, 0.8f, 1f),
+                "npc-14");
         }
 
         private CandidateSlot CreateCandidate(
@@ -327,7 +367,40 @@ namespace MineNow.Prototype
             personObject.transform.localScale = Vector3.one * PersonScale;
             var person = personObject.AddComponent<TutorialGeometryPerson>();
             person.Initialize(role, color, showAwareness, selectable);
+            person.SetWorldLabelsVisible(false);
             return person;
+        }
+
+        private void ConfigureCandidateSprite(
+            CandidateSlot candidate,
+            string spriteId,
+            bool reuseScene1Walking,
+            bool totePhone)
+        {
+            candidate.SpriteId = spriteId;
+            candidate.SpriteActor = ConfigureSpriteActor(
+                candidate.Person,
+                spriteId,
+                reuseScene1Walking,
+                totePhone,
+                false);
+        }
+
+        private static Scene3SpriteActor ConfigureSpriteActor(
+            TutorialGeometryPerson person,
+            string spriteId,
+            bool reuseScene1Walking,
+            bool totePhone,
+            bool showWorldLabels)
+        {
+            var actor = person.gameObject.AddComponent<Scene3SpriteActor>();
+            actor.Initialize(
+                person,
+                spriteId,
+                reuseScene1Walking,
+                totePhone,
+                showWorldLabels);
+            return actor;
         }
 
         private void AddAmbientWalker(
@@ -337,7 +410,8 @@ namespace MineNow.Prototype
             Vector3 end,
             float speed,
             float offset,
-            Color color)
+            Color color,
+            string spriteId)
         {
             var candidate = CreateCandidate(
                 root,
@@ -347,6 +421,7 @@ namespace MineNow.Prototype
                 false,
                 -2,
                 ThiefStart);
+            ConfigureCandidateSprite(candidate, spriteId, true, false);
             candidate.Person.ClearActionLabel();
             _ambientWalkers.Add(new AmbientWalker
             {
@@ -448,6 +523,7 @@ namespace MineNow.Prototype
             _accomplice.SetGreeting(false);
             _accomplice.SetReaching(false);
             _accomplice.SetActionLabel("STANDBY");
+            _accompliceSpriteActor?.SetMotion(Vector2.left, false, true);
 
             _bus.SetActive(false);
             foreach (var walker in _ambientWalkers)
@@ -476,6 +552,7 @@ namespace MineNow.Prototype
             _introActive = false;
             _hud.SetIntroVisible(false);
             Time.timeScale = 1f;
+            _accomplice.PulseCrewMarker();
             SetFlow(FlowState.Observe);
         }
 
@@ -874,6 +951,9 @@ namespace MineNow.Prototype
             candidate.AttentionDirection = attention.sqrMagnitude > 0.001f
                 ? attention.normalized
                 : Vector2.up;
+            candidate.MotionDirection =
+                position - candidate.Person.transform.position;
+            candidate.Action = action ?? string.Empty;
             candidate.Person.gameObject.SetActive(true);
             candidate.Person.transform.position = position;
             candidate.Person.SetFacing(candidate.AttentionDirection);
@@ -931,6 +1011,89 @@ namespace MineNow.Prototype
                 candidate.Person.SetPhoneExposed(false);
                 candidate.Person.SetCarryingPhone(false);
             }
+
+            ApplyCandidateSprite(candidate);
+            candidate.Person.SetWorldSortingOrder(
+                40 - Mathf.RoundToInt(candidate.Person.transform.position.y * 3f));
+        }
+
+        private static void ApplyCandidateSprite(CandidateSlot candidate)
+        {
+            if (candidate?.SpriteActor == null)
+            {
+                return;
+            }
+
+            var walking = candidate.Stage == CandidateStage.Departing ||
+                          candidate.MotionDirection.sqrMagnitude > 0.000001f;
+            var facing = candidate.MotionDirection.sqrMagnitude > 0.000001f
+                ? (Vector2)candidate.MotionDirection
+                : candidate.AttentionDirection;
+
+            if (!walking && candidate.SpriteId == "npc-22")
+            {
+                if (candidate.Secured || candidate.Person.IsAngry)
+                {
+                    if (candidate.SpriteActor.PlayAction(
+                            "AngryWest",
+                            "Action",
+                            Vector2.left,
+                            false))
+                    {
+                        return;
+                    }
+                }
+                else if (candidate.Stage == CandidateStage.Narrowing)
+                {
+                    if (candidate.SpriteActor.PlayAction(
+                            "GreetingEast",
+                            "Loop",
+                            Vector2.right,
+                            true))
+                    {
+                        return;
+                    }
+                }
+                else if (candidate.Stage == CandidateStage.Open)
+                {
+                    if (candidate.SpriteActor.PlayAction(
+                            "TalkingEast",
+                            "Loop",
+                            Vector2.right,
+                            true))
+                    {
+                        return;
+                    }
+                }
+            }
+
+            if (!walking &&
+                candidate.SpriteId == "target-totebag-02" &&
+                (candidate.Stage == CandidateStage.Narrowing ||
+                 candidate.Stage == CandidateStage.Open))
+            {
+                if (candidate.SpriteActor.PlayAction(
+                        "ReadingBusInfoWest",
+                        "Loop",
+                        Vector2.left,
+                        true))
+                {
+                    return;
+                }
+            }
+
+            // target-totebag-05 intentionally falls back to its authored
+            // West idle while the exposed phone attachment disappears. Its
+            // secure-phone-and-turn runtime has not been normalized yet.
+            if (!walking &&
+                candidate.SpriteId == "target-totebag-05" &&
+                candidate.Action == "SECURING PHONE")
+            {
+                candidate.SpriteActor.SetMotion(Vector2.left, false);
+                return;
+            }
+
+            candidate.SpriteActor.SetMotion(facing, walking);
         }
 
         private void UpdateAccomplice()
@@ -1035,6 +1198,50 @@ namespace MineNow.Prototype
                 moveDelta.sqrMagnitude > 0.0001f ? moveDelta : focus - position,
                 true);
             _accomplice.SetActionLabel(action);
+            ApplyAccompliceSprite(
+                moveDelta,
+                focus - position,
+                talking,
+                reaching);
+            _accomplice.SetWorldSortingOrder(
+                40 - Mathf.RoundToInt(_accomplice.transform.position.y * 3f));
+        }
+
+        private void ApplyAccompliceSprite(
+            Vector3 moveDelta,
+            Vector3 focusDirection,
+            bool talking,
+            bool reaching)
+        {
+            if (_accompliceSpriteActor == null)
+            {
+                return;
+            }
+
+            if (talking)
+            {
+                var greetingBeat =
+                    _sceneElapsed >= 4.5f && _sceneElapsed < 5.8f ||
+                    _sceneElapsed >= 12f && _sceneElapsed < 13.5f ||
+                    _sceneElapsed >= 39f && _sceneElapsed < 40.5f;
+                _accompliceSpriteActor.PlayAction(
+                    greetingBeat ? "GreetingWest" : "TalkingWest",
+                    "Loop",
+                    Vector2.left,
+                    true);
+                return;
+            }
+
+            if (moveDelta.sqrMagnitude > 0.000001f)
+            {
+                _accompliceSpriteActor.SetMotion((Vector2)moveDelta, true);
+                return;
+            }
+
+            var idleFacing = reaching && focusDirection.sqrMagnitude > 0.0001f
+                ? (Vector2)focusDirection
+                : Vector2.left;
+            _accompliceSpriteActor.SetMotion(idleFacing, false);
         }
 
         private void UpdateBackgroundLife()
@@ -1160,7 +1367,7 @@ namespace MineNow.Prototype
             else if (_sceneElapsed >= 12f && _sceneElapsed < 35f)
             {
                 _hud.SetInstruction(
-                    "Directions affect two people. Inspect both — only one has the full cue set.");
+                    "Directions affect two people. Inspect both and watch phone exposure and attention.");
             }
             else if (_sceneElapsed >= 39f && _sceneElapsed < 62f)
             {
@@ -1199,6 +1406,15 @@ namespace MineNow.Prototype
             var person = hit != null
                 ? hit.GetComponentInParent<TutorialGeometryPerson>()
                 : null;
+            if (person == _thief || person == _accomplice)
+            {
+                _hud.SetContextFeedback(
+                    person == _accomplice
+                        ? "Crew accomplice — select a civilian to inspect."
+                        : "Crew operative — select a civilian to inspect.",
+                    screen);
+                return;
+            }
             var candidate = FindCandidate(person);
 
             if (candidate == null || !candidate.Active || candidate.Secured || candidate.Missed)
@@ -1228,32 +1444,6 @@ namespace MineNow.Prototype
             candidate.Person.SetAwarenessVisible(true);
             _hud.SetActionTarget(candidate.Person.transform);
             SetFlow(FlowState.Focus);
-
-            if (candidate.Phone != PhoneStage.Exposed)
-            {
-                ShowFeedback(
-                    "Distracted, but no phone is exposed. Do not act.",
-                    WaitingColor,
-                    3f);
-            }
-            else if (candidate.Stage == CandidateStage.Narrowing)
-            {
-                ShowFeedback(
-                    "Cues incomplete — wait until attention reaches 45°.",
-                    WaitingColor,
-                    2.5f);
-            }
-            else if (candidate.Stage == CandidateStage.Open)
-            {
-                ShowFeedback("Both cues present — window open.", OpenColor, 2f);
-            }
-            else
-            {
-                ShowFeedback(
-                    "Phone exposed, but attention is alert or recovering.",
-                    MissedColor,
-                    2.5f);
-            }
         }
 
         private void CancelSelection()
@@ -1287,35 +1477,12 @@ namespace MineNow.Prototype
             _hud.SetStealProgress(0f);
             _thief.SetCarryingPhone(false);
             _thief.SetActionLabel("APPROACHING FROM BEHIND");
+            _thief.PulseCrewMarker();
             SetFlow(FlowState.Approaching);
-            if (_activeTarget.Person.IsFullyAlert)
-            {
-                ShowFeedback(
-                    "RISK — this target is alert. They must become distracted before the theft finishes.",
-                    WarningColor,
-                    2.4f);
-            }
-            else if (_activeTarget.Stage == CandidateStage.Recovering)
-            {
-                ShowFeedback(
-                    "RISK — attention is returning. ABORT unless it narrows again before the theft.",
-                    WarningColor,
-                    2.6f);
-            }
-            else if (_activeTarget.Phone != PhoneStage.Exposed)
-            {
-                ShowFeedback(
-                    "RISK — no phone is visible. It must appear before the theft finishes.",
-                    WarningColor,
-                    2.6f);
-            }
-            else
-            {
-                ShowFeedback(
-                    "Thief moving — the result will be checked at the theft moment.",
-                    OpenColor,
-                    2f);
-            }
+            ShowFeedback(
+                "Attempt in progress — keep watching the target.",
+                WaitingColor,
+                2f);
         }
 
         private void Abort()

@@ -280,6 +280,7 @@ namespace MineNow.Prototype
             personObject.transform.localScale = Vector3.one * PersonScale;
             var person = personObject.AddComponent<TutorialGeometryPerson>();
             person.Initialize(string.Empty, color, true, true);
+            person.SetWorldLabelsVisible(false);
 
             var tears = new GameObject($"{name} Tears");
             tears.transform.SetParent(person.transform, false);
@@ -351,13 +352,20 @@ namespace MineNow.Prototype
                 new Vector2(0.16f, 0.3f),
                 new Color(1f, 0.08f, 0.52f, 1f), 50);
             _riderPhone.SetActive(false);
-            TutorialGeometryFactory.Label(
+            var riderRole = TutorialGeometryFactory.Label(
                 "Rider Role", _rider.transform, new Vector3(0f, -0.58f, 0f),
                 "RIDER", Color.white, 0.055f, 60);
+            riderRole.gameObject.SetActive(false);
             _riderAction = TutorialGeometryFactory.Label(
                 "Rider Action", _rider.transform, new Vector3(0f, -0.84f, 0f),
                 "PATROLLING ROAD",
                 new Color(1f, 0.84f, 0.22f, 1f), 0.045f, 62);
+            _riderAction.gameObject.SetActive(false);
+            var riderMarker = _rider.AddComponent<PrototypeCrewMarker>();
+            riderMarker.Initialize(PrototypeCrewRole.Operative, 1.32f);
+            var riderCollider = _rider.AddComponent<BoxCollider2D>();
+            riderCollider.size = new Vector2(1.5f, 1.55f);
+            riderCollider.offset = new Vector2(0f, 0.24f);
             SetRiderFacing(true);
         }
 
@@ -366,26 +374,32 @@ namespace MineNow.Prototype
             _runner = CreateAgentPerson(
                 root,
                 "Player Pavement Runner",
-                "RUNNER",
+                string.Empty,
                 RunnerHome,
                 new Color(1f, 0.42f, 0.18f, 1f));
+            _runner.SetCrewRole(PrototypeCrewRole.Operative);
+            _runner.EnsureClickCollider();
             _runner.SetActionLabel("PACING PAVEMENT");
 
             _roadBlocker = CreateAgentPerson(
                 root,
                 "Road Getaway Accomplice",
-                "ACCOMPLICE",
+                string.Empty,
                 RoadBlockerStandby,
                 new Color(1f, 0.72f, 0.18f, 1f));
+            _roadBlocker.SetCrewRole(PrototypeCrewRole.Accomplice);
+            _roadBlocker.EnsureClickCollider();
             _roadBlocker.SetActionLabel("WAITING");
             _roadBlocker.SetFacing(Vector2.left, true);
 
             _tripBlocker = CreateAgentPerson(
                 root,
                 "Runner Getaway Accomplice",
-                "ACCOMPLICE",
+                string.Empty,
                 TripBlockerStandby,
                 new Color(0.96f, 0.62f, 0.16f, 1f));
+            _tripBlocker.SetCrewRole(PrototypeCrewRole.Accomplice);
+            _tripBlocker.EnsureClickCollider();
             _tripBlocker.SetActionLabel("WAITING BY RUNNER ROUTE");
             _tripBlocker.SetFacing(Vector2.left, true);
         }
@@ -455,6 +469,7 @@ namespace MineNow.Prototype
             personObject.transform.localScale = Vector3.one * PersonScale;
             var person = personObject.AddComponent<TutorialGeometryPerson>();
             person.Initialize(role, color, false, false);
+            person.SetWorldLabelsVisible(false);
             return person;
         }
 
@@ -505,6 +520,7 @@ namespace MineNow.Prototype
             _activeTarget = null;
             _reactionTarget = null;
             _hud.SetActionTarget(null);
+            _hud.SetActionOperative(string.Empty);
             _endAfterAgent = false;
 
             foreach (var candidate in _candidates)
@@ -572,6 +588,8 @@ namespace MineNow.Prototype
             _introActive = false;
             _hud.SetIntroVisible(false);
             Time.timeScale = 1f;
+            _rider.GetComponent<PrototypeCrewMarker>()?.Pulse();
+            _runner.PulseCrewMarker();
             SetFlow(FlowState.Observe);
         }
 
@@ -1409,6 +1427,18 @@ namespace MineNow.Prototype
             var screen = Mouse.current.position.ReadValue();
             var world = camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 0f));
             var hit = Physics2D.OverlapPoint(world);
+            var crewMarker = hit != null
+                ? hit.GetComponentInParent<PrototypeCrewMarker>()
+                : null;
+            if (crewMarker != null)
+            {
+                _hud.SetContextFeedback(
+                    crewMarker.Role == PrototypeCrewRole.Accomplice
+                        ? "Crew accomplice — select a civilian to inspect."
+                        : "Crew operative — select a civilian to inspect.",
+                    screen);
+                return;
+            }
             var person = hit != null
                 ? hit.GetComponentInParent<TutorialGeometryPerson>()
                 : null;
@@ -1438,36 +1468,9 @@ namespace MineNow.Prototype
             candidate.Person.SetSelected(true);
             candidate.Person.SetAwarenessVisible(true);
             _hud.SetActionTarget(candidate.Person.transform);
+            _hud.SetActionOperative(
+                candidate.Agent == AgentKind.Rider ? "RIDER" : "RUNNER");
             SetFlow(FlowState.Focus);
-
-            if (candidate.PhoneInHand && candidate.Stage == CandidateStage.Open)
-            {
-                ShowFeedback(
-                    "PHONE + 45° DISTRACTION — snatch window open.",
-                    OpenColor,
-                    2.2f);
-            }
-            else if (candidate.PhoneInHand)
-            {
-                ShowFeedback(
-                    "Phone visible, but attention is alert.",
-                    WarningColor,
-                    2.5f);
-            }
-            else if (candidate.Stage == CandidateStage.Open)
-            {
-                ShowFeedback(
-                    "Distracted, but no phone is in hand.",
-                    WaitingColor,
-                    2.5f);
-            }
-            else
-            {
-                ShowFeedback(
-                    "Neither cue is currently complete.",
-                    WaitingColor,
-                    2.2f);
-            }
         }
 
         private void CancelSelection()
@@ -1500,37 +1503,19 @@ namespace MineNow.Prototype
                 _activeAgent == AgentKind.Runner
                     ? "WALKING TO TARGET"
                     : "INTERCEPTING");
-            SetFlow(FlowState.Intercepting);
-            if (_activeTarget.Person.IsFullyAlert)
+            if (_activeAgent == AgentKind.Runner)
             {
-                ShowFeedback(
-                    "RISK — this target is alert. They must become distracted before contact.",
-                    WarningColor,
-                    2.5f);
-            }
-            else if (_activeTarget.Stage == CandidateStage.Recovering)
-            {
-                ShowFeedback(
-                    "RISK — attention is returning. ABORT unless it narrows again before contact.",
-                    WarningColor,
-                    2.6f);
-            }
-            else if (!_activeTarget.PhoneInHand)
-            {
-                ShowFeedback(
-                    "RISK — no phone is visible. It must appear before contact.",
-                    WarningColor,
-                    2.6f);
+                _runner.PulseCrewMarker();
             }
             else
             {
-                ShowFeedback(
-                    _activeAgent == AgentKind.Rider
-                        ? "Road rider dispatched."
-                        : "Pavement runner dispatched.",
-                    OpenColor,
-                    2f);
+                _rider.GetComponent<PrototypeCrewMarker>()?.Pulse();
             }
+            SetFlow(FlowState.Intercepting);
+            ShowFeedback(
+                "Attempt in progress — keep watching the target.",
+                WaitingColor,
+                2f);
         }
 
         private void Abort()
@@ -1641,6 +1626,7 @@ namespace MineNow.Prototype
             }
             _selectedCandidate = null;
             _hud?.SetActionTarget(null);
+            _hud?.SetActionOperative(string.Empty);
         }
 
         private void UpdateContextInstruction()

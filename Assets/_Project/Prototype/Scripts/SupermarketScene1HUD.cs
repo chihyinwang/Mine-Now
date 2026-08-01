@@ -12,6 +12,7 @@ namespace MineNow.Prototype
         private Text _feedback;
         private readonly Text[] _targetRows = new Text[3];
         private PrototypeFocusActionCard _focusActionCard;
+        private PrototypeContextFeedbackBubble _contextFeedback;
         private GameObject _stealPanel;
         private RectTransform _stealFill;
         private GameObject _summaryPanel;
@@ -42,6 +43,8 @@ namespace MineNow.Prototype
                 new Vector2(0f, 250f),
                 new Vector2(1040f, 74f),
                 new Color(1f, 0.95f, 0.68f, 1f));
+            _contextFeedback = canvas.gameObject.AddComponent<PrototypeContextFeedbackBubble>();
+            _contextFeedback.Initialize(canvas);
 
             SetPhase(AttemptPhase.Observe);
             HideSummary();
@@ -81,9 +84,9 @@ namespace MineNow.Prototype
             _instruction.text = phase switch
             {
                 AttemptPhase.Observe =>
-                    "Click any shopper. Both cues together indicate the safest target.",
+                    "Click any shopper. Look for an exposed phone and distracted attention.",
                 AttemptPhase.Focus =>
-                    "Compare phone exposure with attention, then SEND or CANCEL.",
+                    "Watch the shopper, then choose STEAL PHONE or CANCEL.",
                 AttemptPhase.Approaching => "Approaching — keep watching. ABORT if attention returns.",
                 AttemptPhase.Stealing => "Stealing — the scene clock and attention still move.",
                 AttemptPhase.Resolved => "Returning to a nearby safe position…",
@@ -105,6 +108,11 @@ namespace MineNow.Prototype
         {
             _feedback.text = value ?? string.Empty;
             _feedback.color = color;
+        }
+
+        public void SetContextFeedback(string value, Vector2 screenPosition)
+        {
+            _contextFeedback?.Show(value, screenPosition);
         }
 
         public void SetStealProgress(float normalizedProgress)

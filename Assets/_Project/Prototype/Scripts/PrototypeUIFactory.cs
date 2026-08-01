@@ -6,6 +6,15 @@ using UnityEngine.UI;
 
 namespace MineNow.Prototype
 {
+    internal enum PrototypeFocusCardPlacement
+    {
+        Auto,
+        Right,
+        Left,
+        Above,
+        Below
+    }
+
     internal static class PrototypeUIFactory
     {
         private static Font _font;
@@ -171,13 +180,95 @@ namespace MineNow.Prototype
         }
     }
 
+    internal sealed class PrototypeContextFeedbackBubble : MonoBehaviour
+    {
+        private RectTransform _canvasRect;
+        private RectTransform _bubbleRect;
+        private Text _text;
+        private float _hideAt;
+
+        public void Initialize(Canvas canvas)
+        {
+            _canvasRect = canvas.GetComponent<RectTransform>();
+            var bubble = PrototypeUIFactory.CreatePanel(
+                canvas.transform,
+                "Context Feedback",
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                Vector2.zero,
+                new Vector2(440f, 58f),
+                new Color(0.025f, 0.06f, 0.065f, 0.94f));
+            _bubbleRect = bubble.GetComponent<RectTransform>();
+            _text = PrototypeUIFactory.CreateText(
+                bubble.transform,
+                "Context Feedback Text",
+                string.Empty,
+                22,
+                TextAnchor.MiddleCenter,
+                Vector2.zero,
+                Vector2.one,
+                new Vector2(0.5f, 0.5f),
+                Vector2.zero,
+                Vector2.zero,
+                new Color(0.96f, 0.98f, 1f, 1f));
+            _text.rectTransform.offsetMin = new Vector2(12f, 4f);
+            _text.rectTransform.offsetMax = new Vector2(-12f, -4f);
+            bubble.GetComponent<Image>().raycastTarget = false;
+            bubble.SetActive(false);
+        }
+
+        public void Show(string message, Vector2 screenPosition)
+        {
+            if (_text == null || _bubbleRect == null || _canvasRect == null)
+            {
+                return;
+            }
+
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                _canvasRect,
+                screenPosition,
+                null,
+                out var localPoint);
+            var bounds = _canvasRect.rect;
+            localPoint += new Vector2(0f, 76f);
+            localPoint.x = Mathf.Clamp(localPoint.x, bounds.xMin + 230f, bounds.xMax - 230f);
+            localPoint.y = Mathf.Clamp(localPoint.y, bounds.yMin + 45f, bounds.yMax - 45f);
+            _bubbleRect.anchoredPosition = localPoint;
+            _text.text = message ?? string.Empty;
+            _bubbleRect.gameObject.SetActive(!string.IsNullOrWhiteSpace(message));
+            _hideAt = Time.unscaledTime + 1.8f;
+        }
+
+        private void Update()
+        {
+            if (_bubbleRect != null && _bubbleRect.gameObject.activeSelf &&
+                Time.unscaledTime >= _hideAt)
+            {
+                _bubbleRect.gameObject.SetActive(false);
+            }
+        }
+    }
+
     internal sealed class PrototypeFocusActionCard : MonoBehaviour
     {
-        private const float CardWidth = 460f;
-        private const float CardHeight = 78f;
+        private enum CardPlacement
+        {
+            Right,
+            Left,
+            Above,
+            Below
+        }
+
+        private const float CardWidth = 350f;
+        private const float CardHeight = 70f;
+        private const float CardHeightWithOperative = 96f;
+        private const float HorizontalTargetGap = 48f;
+        private const float VerticalTargetGap = 38f;
         private const float HorizontalInset = 24f;
         private const float TopInset = 128f;
         private const float BottomInset = 224f;
+        private const float FollowSmoothTime = 0.075f;
+        private const float PlacementRefreshInterval = 0.18f;
 
         private RectTransform _canvasRect;
         private RectTransform _cardRect;
@@ -186,10 +277,19 @@ namespace MineNow.Prototype
         private Button _sendButton;
         private Button _cancelButton;
         private Button _abortButton;
+        private Text _operativeLabel;
         private Button _highlightedButton;
         private Color _highlightBaseColor;
         private AttemptPhase _phase;
         private bool _abortVisible = true;
+        private CardPlacement _placement = CardPlacement.Right;
+        private bool _placementChosen;
+        private bool _placementLocked;
+        private bool _positionInitialized;
+        private Vector2 _positionVelocity;
+        private float _nextPlacementRefreshAt;
+        private PrototypeFocusCardPlacement _placementPreference =
+            PrototypeFocusCardPlacement.Auto;
 
         public void Initialize(
             Canvas canvas,
@@ -197,7 +297,7 @@ namespace MineNow.Prototype
             Action send,
             Action cancel,
             Action abort,
-            string sendLabel = "SEND")
+            string sendLabel = "STEAL PHONE")
         {
             _canvasRect = canvas.GetComponent<RectTransform>();
             _camera = camera;
@@ -216,26 +316,43 @@ namespace MineNow.Prototype
                 card.transform,
                 "Focus Send Button",
                 sendLabel,
-                new Vector2(-112f, 10f),
-                new Vector2(210f, 58f),
+                new Vector2(-61f, 35f),
+                new Vector2(196f, 48f),
                 new Color(0.12f, 0.48f, 0.58f, 1f),
                 send);
             _cancelButton = PrototypeUIFactory.CreateButton(
                 card.transform,
                 "Focus Cancel Button",
                 "CANCEL",
-                new Vector2(112f, 10f),
-                new Vector2(190f, 58f),
+                new Vector2(103f, 35f),
+                new Vector2(112f, 48f),
                 new Color(0.28f, 0.3f, 0.34f, 1f),
                 cancel);
             _abortButton = PrototypeUIFactory.CreateButton(
                 card.transform,
                 "Focus Abort Button",
                 "ABORT",
-                new Vector2(0f, 10f),
-                new Vector2(230f, 58f),
+                new Vector2(0f, 35f),
+                new Vector2(250f, 52f),
                 new Color(0.52f, 0.18f, 0.18f, 1f),
                 abort);
+            SetButtonFontSize(_sendButton, 24);
+            SetButtonFontSize(_cancelButton, 23);
+            SetButtonFontSize(_abortButton, 24);
+
+            _operativeLabel = PrototypeUIFactory.CreateText(
+                card.transform,
+                "Focus Operative Label",
+                string.Empty,
+                21,
+                TextAnchor.UpperCenter,
+                new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f),
+                new Vector2(0f, -7f),
+                new Vector2(330f, 26f),
+                new Color(1f, 0.74f, 0.28f, 1f));
+            _operativeLabel.gameObject.SetActive(false);
 
             _phase = AttemptPhase.Observe;
             RefreshVisibility();
@@ -244,15 +361,61 @@ namespace MineNow.Prototype
         public void SetTrackedTarget(Transform target)
         {
             _trackedTarget = target;
+            _placementChosen = false;
+            _placementLocked = false;
+            _positionInitialized = false;
+            _positionVelocity = Vector2.zero;
+            _nextPlacementRefreshAt = 0f;
             RefreshVisibility();
+            UpdatePosition();
+        }
+
+        public void SetPlacementPreference(
+            PrototypeFocusCardPlacement placement)
+        {
+            _placementPreference = placement;
+            _placementChosen = false;
+            _positionInitialized = false;
+            _positionVelocity = Vector2.zero;
+            _nextPlacementRefreshAt = 0f;
             UpdatePosition();
         }
 
         public void SetPhase(AttemptPhase phase)
         {
+            var previousPhase = _phase;
             _phase = phase;
             _abortVisible = true;
+            if (phase == AttemptPhase.Focus && previousPhase != AttemptPhase.Focus)
+            {
+                _placementLocked = false;
+            }
+            else if (phase == AttemptPhase.Approaching || phase == AttemptPhase.Stealing)
+            {
+                _placementLocked = true;
+            }
             RefreshVisibility();
+        }
+
+        public void SetOperativeLabel(string operative)
+        {
+            if (_operativeLabel == null || _cardRect == null)
+            {
+                return;
+            }
+
+            var hasOperative = !string.IsNullOrWhiteSpace(operative);
+            _operativeLabel.text = hasOperative
+                ? $"OPERATIVE: {operative.Trim().ToUpperInvariant()}"
+                : string.Empty;
+            _operativeLabel.gameObject.SetActive(hasOperative);
+            var height = hasOperative ? CardHeightWithOperative : CardHeight;
+            _cardRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+
+            var buttonY = hasOperative ? 33f : 35f;
+            SetButtonY(_sendButton, buttonY);
+            SetButtonY(_cancelButton, buttonY);
+            SetButtonY(_abortButton, buttonY);
         }
 
         public void SetSendInteractable(bool interactable)
@@ -331,30 +494,258 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var screenPoint = camera.WorldToScreenPoint(
-                _trackedTarget.position + Vector3.up * 1.65f);
-            if (screenPoint.z < 0f ||
-                !RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                    _canvasRect,
-                    screenPoint,
-                    null,
-                    out var localPoint))
+            if (!TryGetTargetLocalBounds(camera, out var targetBounds))
             {
                 _cardRect.gameObject.SetActive(false);
                 return;
             }
 
-            localPoint.y += CardHeight * 0.5f + 10f;
             var canvasBounds = _canvasRect.rect;
-            localPoint.x = Mathf.Clamp(
-                localPoint.x,
-                canvasBounds.xMin + HorizontalInset + CardWidth * 0.5f,
-                canvasBounds.xMax - HorizontalInset - CardWidth * 0.5f);
-            localPoint.y = Mathf.Clamp(
-                localPoint.y,
-                canvasBounds.yMin + BottomInset + CardHeight * 0.5f,
-                canvasBounds.yMax - TopInset - CardHeight * 0.5f);
-            _cardRect.anchoredPosition = localPoint;
+            var currentHeight = _operativeLabel != null &&
+                                _operativeLabel.gameObject.activeSelf
+                ? CardHeightWithOperative
+                : CardHeight;
+            var safeLeft = canvasBounds.xMin + HorizontalInset;
+            var safeRight = canvasBounds.xMax - HorizontalInset;
+            var safeBottom = canvasBounds.yMin + BottomInset;
+            var safeTop = canvasBounds.yMax - TopInset;
+            var safeBounds = Rect.MinMaxRect(
+                safeLeft,
+                safeBottom,
+                safeRight,
+                safeTop);
+
+            if (_placementPreference != PrototypeFocusCardPlacement.Auto)
+            {
+                _placement = PreferredPlacement(_placementPreference);
+                _placementChosen = true;
+            }
+            else if (!_placementChosen ||
+                     !_placementLocked &&
+                     Time.unscaledTime >= _nextPlacementRefreshAt)
+            {
+                _placement = ChoosePlacement(
+                    targetBounds,
+                    safeBounds,
+                    currentHeight,
+                    camera);
+                _placementChosen = true;
+                _nextPlacementRefreshAt =
+                    Time.unscaledTime + PlacementRefreshInterval;
+            }
+
+            var desired = PlacementCenter(
+                _placement,
+                targetBounds,
+                currentHeight);
+            desired.x = Mathf.Clamp(
+                desired.x,
+                safeLeft + CardWidth * 0.5f,
+                safeRight - CardWidth * 0.5f);
+            desired.y = Mathf.Clamp(
+                desired.y,
+                safeBottom + currentHeight * 0.5f,
+                safeTop - currentHeight * 0.5f);
+
+            if (!_positionInitialized)
+            {
+                _cardRect.anchoredPosition = desired;
+                _positionInitialized = true;
+            }
+            else
+            {
+                _cardRect.anchoredPosition = Vector2.SmoothDamp(
+                    _cardRect.anchoredPosition,
+                    desired,
+                    ref _positionVelocity,
+                    FollowSmoothTime,
+                    Mathf.Infinity,
+                    Time.unscaledDeltaTime);
+            }
+
+        }
+
+        private CardPlacement ChoosePlacement(
+            Rect targetBounds,
+            Rect safeBounds,
+            float cardHeight,
+            Camera camera)
+        {
+            var placements = new[]
+            {
+                CardPlacement.Right,
+                CardPlacement.Left,
+                CardPlacement.Above,
+                CardPlacement.Below
+            };
+            var people = FindObjectsByType<TutorialGeometryPerson>(
+                FindObjectsInactive.Exclude,
+                FindObjectsSortMode.None);
+            var bestPlacement = CardPlacement.Right;
+            var bestScore = float.PositiveInfinity;
+
+            for (var index = 0; index < placements.Length; index++)
+            {
+                var placement = placements[index];
+                var center = PlacementCenter(placement, targetBounds, cardHeight);
+                var cardBounds = Rect.MinMaxRect(
+                    center.x - CardWidth * 0.5f,
+                    center.y - cardHeight * 0.5f,
+                    center.x + CardWidth * 0.5f,
+                    center.y + cardHeight * 0.5f);
+                var score = index * 2f + OverflowPenalty(cardBounds, safeBounds);
+
+                foreach (var person in people)
+                {
+                    if (person == null || person.transform == _trackedTarget ||
+                        !person.TryGetFocusVisualBounds(out var worldBounds) ||
+                        !TryWorldBoundsToCanvasRect(camera, worldBounds, out var personBounds))
+                    {
+                        continue;
+                    }
+
+                    if (!cardBounds.Overlaps(personBounds))
+                    {
+                        continue;
+                    }
+
+                    var overlapWidth = Mathf.Min(cardBounds.xMax, personBounds.xMax) -
+                                       Mathf.Max(cardBounds.xMin, personBounds.xMin);
+                    var overlapHeight = Mathf.Min(cardBounds.yMax, personBounds.yMax) -
+                                        Mathf.Max(cardBounds.yMin, personBounds.yMin);
+                    score += 100000f +
+                             Mathf.Max(0f, overlapWidth) * Mathf.Max(0f, overlapHeight);
+                }
+
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    bestPlacement = placement;
+                }
+            }
+
+            return bestPlacement;
+        }
+
+        private static Vector2 PlacementCenter(
+            CardPlacement placement,
+            Rect targetBounds,
+            float cardHeight)
+        {
+            return placement switch
+            {
+                CardPlacement.Left => new Vector2(
+                    targetBounds.xMin - HorizontalTargetGap - CardWidth * 0.5f,
+                    targetBounds.center.y),
+                CardPlacement.Above => new Vector2(
+                    targetBounds.center.x,
+                    targetBounds.yMax + VerticalTargetGap + cardHeight * 0.5f),
+                CardPlacement.Below => new Vector2(
+                    targetBounds.center.x,
+                    targetBounds.yMin - VerticalTargetGap - cardHeight * 0.5f),
+                _ => new Vector2(
+                    targetBounds.xMax + HorizontalTargetGap + CardWidth * 0.5f,
+                    targetBounds.center.y)
+            };
+        }
+
+        private static float OverflowPenalty(Rect cardBounds, Rect safeBounds)
+        {
+            var overflow =
+                Mathf.Max(0f, safeBounds.xMin - cardBounds.xMin) +
+                Mathf.Max(0f, cardBounds.xMax - safeBounds.xMax) +
+                Mathf.Max(0f, safeBounds.yMin - cardBounds.yMin) +
+                Mathf.Max(0f, cardBounds.yMax - safeBounds.yMax);
+            return overflow * 10000f;
+        }
+
+        private bool TryGetTargetLocalBounds(Camera camera, out Rect bounds)
+        {
+            var person = _trackedTarget != null
+                ? _trackedTarget.GetComponent<TutorialGeometryPerson>()
+                : null;
+            if (person != null && person.TryGetFocusVisualBounds(out var worldBounds))
+            {
+                return TryWorldBoundsToCanvasRect(camera, worldBounds, out bounds);
+            }
+
+            var fallback = new Bounds(
+                _trackedTarget.position + Vector3.up * 0.75f,
+                new Vector3(0.9f, 1.5f, 0.1f));
+            return TryWorldBoundsToCanvasRect(camera, fallback, out bounds);
+        }
+
+        private bool TryWorldBoundsToCanvasRect(
+            Camera camera,
+            Bounds worldBounds,
+            out Rect bounds)
+        {
+            bounds = default;
+            var worldCorners = new[]
+            {
+                new Vector3(worldBounds.min.x, worldBounds.min.y, worldBounds.center.z),
+                new Vector3(worldBounds.min.x, worldBounds.max.y, worldBounds.center.z),
+                new Vector3(worldBounds.max.x, worldBounds.min.y, worldBounds.center.z),
+                new Vector3(worldBounds.max.x, worldBounds.max.y, worldBounds.center.z)
+            };
+            var min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            var max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+
+            foreach (var corner in worldCorners)
+            {
+                var screenPoint = camera.WorldToScreenPoint(corner);
+                if (screenPoint.z < 0f ||
+                    !RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                        _canvasRect,
+                        screenPoint,
+                        null,
+                        out var localPoint))
+                {
+                    return false;
+                }
+
+                min = Vector2.Min(min, localPoint);
+                max = Vector2.Max(max, localPoint);
+            }
+
+            bounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            return true;
+        }
+
+        private static void SetButtonY(Button button, float y)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            var rect = button.GetComponent<RectTransform>();
+            var position = rect.anchoredPosition;
+            position.y = y;
+            rect.anchoredPosition = position;
+        }
+
+        private static void SetButtonFontSize(Button button, int fontSize)
+        {
+            var label = button != null
+                ? button.GetComponentInChildren<Text>()
+                : null;
+            if (label != null)
+            {
+                label.fontSize = fontSize;
+            }
+        }
+
+        private static CardPlacement PreferredPlacement(
+            PrototypeFocusCardPlacement preference)
+        {
+            return preference switch
+            {
+                PrototypeFocusCardPlacement.Left => CardPlacement.Left,
+                PrototypeFocusCardPlacement.Above => CardPlacement.Above,
+                PrototypeFocusCardPlacement.Below => CardPlacement.Below,
+                _ => CardPlacement.Right
+            };
         }
 
         private void UpdateHighlight()

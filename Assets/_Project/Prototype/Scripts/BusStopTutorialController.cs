@@ -33,8 +33,6 @@ namespace MineNow.Prototype
             public bool visible = false;
         }
 
-        private const float WelcomeDuration = 3.5f;
-        private const float AttentionDemoLeadIn = 0.65f;
         private const float ApproachSpeed = 1.4f;
         private const float ReturnSpeed = 2.15f;
         private const float StealDuration = ThiefController.StealDurationSeconds;
@@ -262,9 +260,7 @@ namespace MineNow.Prototype
         private enum TutorialBeat
         {
             Inactive,
-            Welcome,
             AwaitSignSelection,
-            AttentionDemoFull,
             AttentionDemoNarrowing,
             AttentionDemoExpanding,
             SwapAtBusStop,
@@ -359,6 +355,7 @@ namespace MineNow.Prototype
                 Abort,
                 Restart,
                 ContinueTutorial);
+            _hud.SetInstructionVisible(false);
             var momentDebug =
                 canvas.gameObject.AddComponent<PrototypeTutorialMomentDebugPanel>();
             momentDebug.Initialize(
@@ -514,6 +511,9 @@ namespace MineNow.Prototype
                 1f,
                 TutorialTargetBackCanvasHeight,
                 Vector3.zero);
+            _signTarget.SetFocusVisualBounds(
+                new Vector2(0f, TutorialCharacterVisibleHeight * 0.5f),
+                new Vector2(0.72f, TutorialCharacterVisibleHeight));
             _signTarget.ConfigurePhoneSprite(
                 _tutorialTargetExposedPhone,
                 _tutorialTargetExposedPhoneHighlight,
@@ -533,6 +533,9 @@ namespace MineNow.Prototype
                 1f,
                 ReplacementWaitingCanvasHeight,
                 Vector3.zero);
+            _replacement.SetFocusVisualBounds(
+                new Vector2(0f, TutorialCharacterVisibleHeight * 0.5f),
+                new Vector2(0.7f, TutorialCharacterVisibleHeight));
             _replacement.ConfigurePhoneSprite(
                 _tutorialTargetExposedPhone,
                 _tutorialTargetExposedPhoneHighlight,
@@ -542,7 +545,7 @@ namespace MineNow.Prototype
             _chatTarget = CreatePerson(
                 root,
                 "Chat Target — Abort Practice",
-                "TARGET 2",
+                string.Empty,
                 ChatTargetStart,
                 new Color(0.26f, 0.64f, 0.95f, 1f),
                 false,
@@ -552,6 +555,9 @@ namespace MineNow.Prototype
                 ChatCharacterFramesPerSecond,
                 ChatTargetWalkingCanvasHeight,
                 Vector3.zero);
+            _chatTarget.SetFocusVisualBounds(
+                new Vector2(0.08f, TutorialCharacterVisibleHeight * 0.5f),
+                new Vector2(0.72f, TutorialCharacterVisibleHeight));
             _chatTarget.ConfigurePhoneSprite(
                 _backpocketPhone,
                 _backpocketPhoneHighlight,
@@ -561,7 +567,7 @@ namespace MineNow.Prototype
             _chatFriend = CreatePerson(
                 root,
                 "Chat Partner",
-                "FRIEND",
+                string.Empty,
                 ChatFriendStart,
                 new Color(0.72f, 0.42f, 0.94f, 1f),
                 false,
@@ -571,10 +577,13 @@ namespace MineNow.Prototype
                 ChatCharacterFramesPerSecond,
                 ChatFriendWalkingCanvasHeight,
                 Vector3.zero);
+            _chatFriend.SetFocusVisualBounds(
+                new Vector2(-0.02f, TutorialCharacterVisibleHeight * 0.5f),
+                new Vector2(0.65f, TutorialCharacterVisibleHeight));
             _thief = CreatePerson(
                 root,
-                "Player Thief",
-                "PLAYER",
+                "Crew Thief",
+                "YOUR THIEF",
                 ThiefStartPosition,
                 new Color(0.94f, 0.26f, 0.28f, 1f),
                 false,
@@ -584,11 +593,22 @@ namespace MineNow.Prototype
                 1f,
                 ThiefIdleEastCanvasHeight,
                 Vector3.zero);
+            _thief.SetFocusVisualBounds(
+                new Vector2(0f, TutorialCharacterVisibleHeight * 0.5f),
+                new Vector2(0.62f, TutorialCharacterVisibleHeight));
             _signTarget.SetActionLabelsVisible(false);
             _replacement.SetActionLabelsVisible(false);
             _chatTarget.SetActionLabelsVisible(false);
             _chatFriend.SetActionLabelsVisible(false);
             _thief.SetActionLabelsVisible(false);
+            _signTarget.SetRoleLabelVisible(false);
+            _replacement.SetRoleLabelVisible(false);
+            _chatTarget.SetRoleLabelVisible(false);
+            _chatFriend.SetRoleLabelVisible(false);
+            _thief.SetRoleLabelVisible(true);
+            _thief.SetCrewRole(PrototypeCrewRole.Operative);
+            _chatFriend.EnsureClickCollider();
+            _thief.EnsureClickCollider();
             SetThiefMotion(Vector2.right, false, true);
         }
 
@@ -689,15 +709,24 @@ namespace MineNow.Prototype
             _selectionTarget = null;
             _selectedTarget = null;
             _hud.SetActionTarget(null);
+            _hud.SetActionPlacement(PrototypeFocusCardPlacement.Auto);
             SetPhase(AttemptPhase.Observe, string.Empty);
             _hud.SetRestartLabel("RESTART");
             _hud.SetContinueVisible(false);
             _hud.SetActionHighlight(TutorialActionHighlight.None);
-            _hud.SetInstruction("Take a look around the bus stop.");
-            _hud.SetTutorialMessage(
-                "Welcome! Let's get you ready for your first job.");
+            _hud.HideWorldPrompt();
+            _hud.SetActionOperative(string.Empty);
+            _thief.SetRoleLabel("YOUR THIEF");
+            _thief.SetRoleLabelVisible(true);
+            _thief.PulseCrewMarker();
             SetDebugMoment("01  WELCOME");
-            ChangeBeat(TutorialBeat.Welcome);
+            PauseForContinue(
+                "You're calling the shots for a theft crew at a busy bus stop. " +
+                "Watch the people around you, choose a target, and decide when " +
+                "your thief should act.\n\nA good opportunity needs two things: " +
+                "an exposed phone and a distracted target. You'll learn how to " +
+                "recognise both.",
+                BeginSignSelection);
         }
 
         private void Update()
@@ -712,13 +741,6 @@ namespace MineNow.Prototype
             _beatElapsed += Time.deltaTime;
             switch (_beat)
             {
-                case TutorialBeat.Welcome:
-                    if (_beatElapsed >= WelcomeDuration)
-                    {
-                        BeginSignSelection();
-                    }
-                    break;
-
                 case TutorialBeat.AwaitSignSelection:
                 case TutorialBeat.AwaitReplacementSelection:
                 case TutorialBeat.AwaitReplacementSend:
@@ -727,20 +749,12 @@ namespace MineNow.Prototype
                     UpdateSelectionInput();
                     break;
 
-                case TutorialBeat.AttentionDemoFull:
-                    if (_beatElapsed >= AttentionDemoLeadIn)
-                    {
-                        _signTarget.StartLookingAtSign(SignDirection, false);
-                        _signTarget.SetSpriteAnimationPlaying(true);
-                        ChangeBeat(TutorialBeat.AttentionDemoNarrowing);
-                    }
-                    break;
-
                 case TutorialBeat.AttentionDemoNarrowing:
                     if (_signTarget.IsFullyNarrowed)
                     {
+                        _hud.HideWorldPrompt();
                         PauseForContinue(
-                            DistractedLessonCopy(),
+                            DistractedResultCopy(),
                             BeginAttentionRecovery);
                     }
                     break;
@@ -748,6 +762,7 @@ namespace MineNow.Prototype
                 case TutorialBeat.AttentionDemoExpanding:
                     if (_signTarget.IsFullyAlert)
                     {
+                        _hud.HideWorldPrompt();
                         PauseForContinue(
                             AlertLessonCopy(),
                             BeginBusStopSwap);
@@ -790,14 +805,13 @@ namespace MineNow.Prototype
 
         private void BeginSignSelection()
         {
+            _thief.SetRoleLabelVisible(false);
             _selectionTarget = _signTarget;
-            _hud.SetInstruction("Click the person at the front of the line.");
             _hud.SetTutorialMessage(
-                "You're the thief. Your job is to find a suitable target and steal their " +
-                "phone. Start with the person at the front of the line — click them to " +
-                "take a closer look.");
+                "Start by inspecting the person at the front of the line. Click them " +
+                "to enter Focus and look more closely.");
             _hud.SetContinueVisible(false);
-            SetDebugMoment("02  FIND A SUITABLE TARGET");
+            SetDebugMoment("02  INSPECT THE FRONT PERSON");
             ChangeBeat(TutorialBeat.AwaitSignSelection);
         }
 
@@ -811,12 +825,12 @@ namespace MineNow.Prototype
             SetDebugMoment("03  PHONE OUT IN THE OPEN");
             PauseForContinue(
                 "Good eye. Now that you've selected them, their exposed phone flashes " +
-                "bright pink as a visual hint. A phone out in the open is the first " +
-                "sign of a suitable target.",
-                BeginAttentionDemo);
+                "bright pink as a visual hint. An exposed phone is the first part of " +
+                "a good opportunity.",
+                ExplainAttentionDemo);
         }
 
-        private void BeginAttentionDemo()
+        private void ExplainAttentionDemo()
         {
             _signTarget.SetPhoneHighlight(false);
             _signTarget.SetSpriteClipAtHeight(
@@ -836,31 +850,42 @@ namespace MineNow.Prototype
             _signTarget.SetAttention(false, Vector2.up, true);
             _signTarget.SetAwarenessVisible(true);
             _signTarget.SetActionLabel("READING BUS INFO");
-            _hud.SetInstruction("Watch the yellow area shrink from 360° to 45°.");
-            _hud.SetTutorialMessage(DistractedLessonCopy());
-            _hud.SetContinueVisible(false);
+            PauseForContinue(
+                DistractedLessonCopy(),
+                BeginAttentionDemo);
+        }
+
+        private void BeginAttentionDemo()
+        {
+            _hud.HideTutorialMessage();
             SetDebugMoment("04  DISTRACTED: 360° → 45°");
-            ChangeBeat(TutorialBeat.AttentionDemoFull);
+            _signTarget.StartLookingAtSign(SignDirection, false);
+            _signTarget.SetSpriteAnimationPlaying(true);
+            ChangeBeat(TutorialBeat.AttentionDemoNarrowing);
         }
 
         private static string DistractedLessonCopy()
         {
-            return "Watch their movements closely. They're focused on the bus-stop " +
-                   "information, not on what's happening around them — that means " +
-                   "they're distracted. When the yellow area narrows to 45°, that " +
-                   "confirms they're distracted.";
+            return "The yellow area begins at 360°, which means the person is alert. " +
+                   "Press CONTINUE, then watch it narrow as they focus on the bus-stop " +
+                   "information.";
+        }
+
+        private static string DistractedResultCopy()
+        {
+            return "The yellow area has narrowed to 45°. Their attention is on the " +
+                   "sign, so they are distracted. Next, watch what happens when their " +
+                   "attention returns.";
         }
 
         private void BeginAttentionRecovery()
         {
+            _hud.HideTutorialMessage();
             _signTarget.SetSpriteAnimationPlaying(
                 false,
                 TutorialTargetReadingFrameNames.Length - 1);
             _signTarget.StopLookingAtSign(Vector2.left);
             _signTarget.SetAwarenessVisible(true);
-            _hud.SetInstruction("Watch the yellow area return from 45° to 360°.");
-            _hud.SetTutorialMessage(AlertLessonCopy());
-            _hud.SetContinueVisible(false);
             SetDebugMoment("05  ALERT AGAIN: 45° → 360°");
             ChangeBeat(TutorialBeat.AttentionDemoExpanding);
         }
@@ -874,6 +899,8 @@ namespace MineNow.Prototype
 
         private void BeginBusStopSwap()
         {
+            _hud.HideWorldPrompt();
+            _hud.HideTutorialMessage();
             _signTarget.SetSelected(false);
             _signTarget.SetSpriteClipAtHeight(
                 _tutorialTargetEastWalkFrames,
@@ -905,10 +932,6 @@ namespace MineNow.Prototype
             _selectionTarget = null;
             _selectedTarget = null;
             SetPhase(AttemptPhase.Observe, string.Empty);
-            _hud.SetInstruction("The first person leaves; the next person moves forward.");
-            _hud.SetTutorialMessage(
-                "Let this one go. The person behind them is moving up to the sign.");
-            _hud.SetContinueVisible(false);
             SetDebugMoment("06  QUEUE MOVES FORWARD");
             ChangeBeat(TutorialBeat.SwapAtBusStop);
         }
@@ -946,7 +969,7 @@ namespace MineNow.Prototype
             _replacement.SetAwarenessVisible(false);
             _selectionTarget = _replacement;
             _selectedTarget = null;
-            _hud.SetInstruction("Click the person now reading the sign.");
+            _hud.HideWorldPrompt();
             _hud.SetTutorialMessage(
                 "Now look at the person who just stepped forward. Their phone is out, " +
                 "and they're busy reading the sign. Click them.");
@@ -959,14 +982,14 @@ namespace MineNow.Prototype
             _selectedTarget = _replacement;
             _replacement.SetSelected(true);
             _replacement.SetAwarenessVisible(true);
+            _hud.SetActionPlacement(PrototypeFocusCardPlacement.Auto);
             _hud.SetActionTarget(_replacement.transform);
             SetPhase(AttemptPhase.Focus, string.Empty);
-            _hud.SetInstruction("Both clues are there. Press Send.");
             _hud.SetTutorialMessage(
-                "This is the opening you want: the phone is out, and their attention is " +
-                "on the sign. Press SEND.");
+                "The phone is exposed and their attention has narrowed. STEAL " +
+                "PHONE sends your thief toward the selected person. Press it now.");
             _hud.SetActionHighlight(TutorialActionHighlight.Send);
-            SetDebugMoment("08  SEND");
+            SetDebugMoment("08  STEAL PHONE");
             ChangeBeat(TutorialBeat.AwaitReplacementSend);
         }
 
@@ -975,7 +998,7 @@ namespace MineNow.Prototype
             if (_phase != AttemptPhase.Focus || _selectedTarget == null)
             {
                 _hud.SetFeedback(
-                    "SEND is unavailable until you select the person named in the instruction.");
+                    "STEAL PHONE is available after you Focus the person named in the instruction.");
                 return;
             }
 
@@ -984,24 +1007,19 @@ namespace MineNow.Prototype
             _chatAttemptElapsed = 0f;
             _hud.SetActionHighlight(TutorialActionHighlight.None);
             SetPhase(AttemptPhase.Approaching, string.Empty);
-
+            _hud.SetAbortVisible(_attemptIsChat);
+            _hud.HideTutorialMessage();
             if (_attemptIsChat)
             {
-                _hud.SetAbortVisible(true);
-                _hud.SetInstruction("Keep watching the target.");
-                _hud.SetTutorialMessage(
-                    "You're moving in. Keep an eye on that yellow area; if it starts " +
-                    "opening up, her attention is coming back.");
-                SetDebugMoment("13  WATCH THE ABORT ATTEMPT");
-                ChangeBeat(TutorialBeat.ChatApproach);
+                SetDebugMoment("13  INTRODUCE ABORT");
+                PauseForContinue(
+                    "ABORT is now available while your thief is approaching. It " +
+                    "stops the attempt if the opportunity disappears. Press " +
+                    "CONTINUE, then keep an eye on the yellow attention area.",
+                    BeginChatApproach);
             }
             else
             {
-                _hud.SetAbortVisible(false);
-                _hud.SetInstruction("The thief is moving in.");
-                _hud.SetTutorialMessage(
-                    "You're on the move. The phone is still out, and they're still busy " +
-                    "with the sign.");
                 SetDebugMoment("09  SUCCESSFUL ATTEMPT");
                 ChangeBeat(TutorialBeat.ReplacementApproach);
             }
@@ -1049,6 +1067,7 @@ namespace MineNow.Prototype
             _replacement.SetPhoneExposed(false);
             _replacement.SetSelected(false);
             _replacement.SetAwarenessVisible(false);
+            _hud.HideWorldPrompt();
             SetPhase(AttemptPhase.Resolved, "SUCCESS");
             SetDebugMoment("10  SUCCESS");
             PauseForContinue(
@@ -1106,10 +1125,16 @@ namespace MineNow.Prototype
             _chatAttemptElapsed = 0f;
             _stealElapsed = 0f;
             SetPhase(AttemptPhase.Observe, string.Empty);
-            _hud.SetInstruction("Watch the two people meet.");
-            _hud.SetTutorialMessage(
-                "One more thing: a safe-looking moment can change fast. Watch these two " +
-                "greet each other.");
+            SetDebugMoment("11  PREPARE TO WATCH THE GREETING");
+            PauseForContinue(
+                "A good-looking opportunity can change quickly. Press CONTINUE, then " +
+                "watch what happens when these two people meet.",
+                StartChatEntrance);
+        }
+
+        private void StartChatEntrance()
+        {
+            _hud.HideTutorialMessage();
             SetDebugMoment("11  WATCH THE GREETING");
             ChangeBeat(TutorialBeat.ChatEntrance);
         }
@@ -1167,8 +1192,8 @@ namespace MineNow.Prototype
             _selectionTarget = _chatTarget;
             _selectedTarget = null;
             _hud.SetActionTarget(null);
+            _hud.HideWorldPrompt();
             SetPhase(AttemptPhase.Observe, string.Empty);
-            _hud.SetInstruction("Click the person with the exposed phone.");
             _hud.SetTutorialMessage(
                 "Her phone is out, and she's caught up in the conversation. Click her " +
                 "to take a closer look.");
@@ -1181,15 +1206,22 @@ namespace MineNow.Prototype
             _selectedTarget = _chatTarget;
             _chatTarget.SetSelected(true);
             _chatTarget.SetAwarenessVisible(true);
+            _hud.SetActionPlacement(PrototypeFocusCardPlacement.Above);
             _hud.SetActionTarget(_chatTarget.transform);
             SetPhase(AttemptPhase.Focus, string.Empty);
-            _hud.SetInstruction("Press Send, then keep watching.");
             _hud.SetTutorialMessage(
-                "Looks good for now. Press SEND — but don't look away. This moment " +
-                "might not last.");
+                "Her phone is exposed. Her narrowed attention shows that she's " +
+                "distracted. Press STEAL PHONE, then keep an eye on the yellow " +
+                "attention area.");
             _hud.SetActionHighlight(TutorialActionHighlight.Send);
-            SetDebugMoment("13  SEND, THEN KEEP WATCHING");
+            SetDebugMoment("13  STEAL PHONE, THEN KEEP WATCHING");
             ChangeBeat(TutorialBeat.AwaitChatSend);
+        }
+
+        private void BeginChatApproach()
+        {
+            SetDebugMoment("13  ATTEMPT IN PROGRESS");
+            ChangeBeat(TutorialBeat.ChatApproach);
         }
 
         private void UpdateChatAttempt(bool stealing)
@@ -1255,10 +1287,6 @@ namespace MineNow.Prototype
             _chatTarget.SetAwarenessVisible(true);
             _hud.SetAbortVisible(true);
             _hud.SetActionHighlight(TutorialActionHighlight.Abort);
-            _hud.SetInstruction("Abort before the yellow area reaches 360°.");
-            _hud.SetTutorialMessage(
-                "She's turning back — that yellow area is opening up. ABORT now, " +
-                "before it reaches 360°!");
             SetDebugMoment("14  ABORT NOW");
         }
 
@@ -1292,9 +1320,7 @@ namespace MineNow.Prototype
             _selectedTarget?.SetSelected(false);
             _hud.SetActionTarget(null);
             SetPhase(AttemptPhase.Observe, string.Empty);
-            _hud.SetInstruction("The thief is backing away.");
-            _hud.SetTutorialMessage(
-                "Good call. You spotted the change and pulled out in time.");
+            _hud.HideTutorialMessage();
             SetDebugMoment("15  SAFE WITHDRAWAL");
             ChangeBeat(TutorialBeat.ChatWithdrawal);
         }
@@ -1315,9 +1341,9 @@ namespace MineNow.Prototype
             _chatTarget.ClearActionLabel();
             _chatTarget.SetAwarenessDanger(true);
             _hud.SetActionHighlight(TutorialActionHighlight.None);
+            _hud.HideWorldPrompt();
             SetPhase(AttemptPhase.Resolved, "CAUGHT!");
             _hud.SetRestartLabel("RETRY");
-            _hud.SetInstruction("Press Retry and try the Abort once more.");
             _hud.SetTutorialMessage(
                 "Too late — she spotted you. That's okay. Reset and try again; " +
                 "hit ABORT before the yellow area fills into a full circle.");
@@ -1345,11 +1371,12 @@ namespace MineNow.Prototype
             _selectionTarget = null;
             _selectedTarget = null;
             _hud.SetActionTarget(null);
+            _hud.HideWorldPrompt();
             SetPhase(AttemptPhase.Resolved, string.Empty);
             SetDebugMoment("16  TUTORIAL COMPLETE");
             PauseForContinue(
                 "Perfect. You backed out before she noticed. That's the whole loop: " +
-                "spot the opening, SEND, and ABORT when it disappears. You're ready.",
+                "spot the opening, choose STEAL PHONE, and ABORT when it disappears. You're ready.",
                 FinishTutorial);
         }
 
@@ -1405,19 +1432,23 @@ namespace MineNow.Prototype
             }
             else if (_phase == AttemptPhase.Focus)
             {
-                var feedback = clicked == null
-                    ? "Selection cancelled — click the person again when you're ready."
-                    : "That is not the person this tutorial is checking. Your selection was cancelled.";
-                CancelSelection();
-                _hud.SetFeedback(feedback);
+                var feedback = clicked == _thief
+                    ? "Crew member — select a civilian to inspect."
+                    : clicked == null
+                        ? "Focus stays on the current person. Use CANCEL to choose again."
+                        : "This practice keeps the current person in Focus. Use CANCEL to choose again.";
+                _hud.SetContextFeedback(feedback, pointer);
             }
             else if (clicked == null)
             {
-                _hud.SetFeedback("Select the person, not the background.");
+                _hud.SetContextFeedback("Select a person, not the background.", pointer);
             }
             else
             {
-                _hud.SetFeedback(WrongTutorialSelectionMessage());
+                var feedback = clicked == _thief
+                    ? "Crew member — select a civilian to inspect."
+                    : WrongTutorialSelectionMessage();
+                _hud.SetContextFeedback(feedback, pointer);
             }
         }
 
@@ -1454,7 +1485,7 @@ namespace MineNow.Prototype
             {
                 _hud.SetInstruction("Click the person again when you're ready.");
                 _hud.SetTutorialMessage(
-                    "No rush. Click the person again when you're ready to send the thief.");
+                    "No rush. Click the person again when you're ready to inspect them.");
                 ChangeBeat(TutorialBeat.AwaitReplacementSelection);
             }
             else
@@ -1490,22 +1521,17 @@ namespace MineNow.Prototype
 
             switch (_beat)
             {
-                case TutorialBeat.Welcome:
-                    BeginSignSelection();
-                    break;
-
                 case TutorialBeat.AwaitSignSelection:
                     SelectSignTarget();
                     break;
 
-                case TutorialBeat.AttentionDemoFull:
                 case TutorialBeat.AttentionDemoNarrowing:
                     _signTarget.StartLookingAtSign(SignDirection);
                     _signTarget.SetSpriteAnimationPlaying(true);
                     _signTarget.SetAwarenessVisible(true);
                     SetDebugMoment("04  DISTRACTED: 360° → 45°");
                     PauseForContinue(
-                        DistractedLessonCopy(),
+                        DistractedResultCopy(),
                         BeginAttentionRecovery);
                     break;
 
@@ -1597,6 +1623,7 @@ namespace MineNow.Prototype
 
             Time.timeScale = 1f;
             _hud.SetContinueVisible(false);
+            _hud.HideTutorialMessage();
             var continuation = _continueAction;
             _continueAction = null;
             continuation?.Invoke();
@@ -1607,6 +1634,7 @@ namespace MineNow.Prototype
             _beat = TutorialBeat.AwaitContinue;
             _beatElapsed = 0f;
             _continueAction = continuation;
+            _hud.HideWorldPrompt();
             _hud.SetTutorialMessage(message);
             _hud.SetContinueVisible(true);
             _hud.SetActionHighlight(TutorialActionHighlight.None);

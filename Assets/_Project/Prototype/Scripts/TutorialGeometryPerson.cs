@@ -168,6 +168,202 @@ namespace MineNow.Prototype
         }
     }
 
+    public enum PrototypeCrewRole
+    {
+        None,
+        Operative,
+        Accomplice
+    }
+
+    /// <summary>
+    /// Small, non-verbal marker for player-aligned crew members.
+    /// Operatives use a filled orange down-triangle; accomplices use an
+    /// outlined amber diamond. It remains still unless a scene explicitly
+    /// pulses it to introduce or dispatch that character.
+    /// </summary>
+    public sealed class PrototypeCrewMarker : MonoBehaviour
+    {
+        private static readonly Color OperativeColor =
+            new(1f, 0.3f, 0.08f, 1f);
+        private static readonly Color AccompliceColor =
+            new(1f, 0.7f, 0.16f, 1f);
+
+        private const float PulseDuration = 0.52f;
+
+        private Transform _visual;
+        private Renderer[] _renderers;
+        private Color _baseColor;
+        private float _pulseStartedAt = float.NegativeInfinity;
+        private float _baseScale = 1f;
+
+        public PrototypeCrewRole Role { get; private set; }
+
+        public void Initialize(
+            PrototypeCrewRole role,
+            float localHeight,
+            float scale = 1f)
+        {
+            Role = role;
+            _baseScale = Mathf.Max(0.01f, scale);
+            BuildVisual(role);
+            SetLocalHeight(localHeight);
+            SetVisible(role != PrototypeCrewRole.None);
+        }
+
+        public void SetLocalHeight(float localHeight)
+        {
+            if (_visual != null)
+            {
+                _visual.localPosition = new Vector3(0f, localHeight, 0f);
+            }
+        }
+
+        public void SetVisible(bool visible)
+        {
+            if (_visual != null)
+            {
+                _visual.gameObject.SetActive(visible && Role != PrototypeCrewRole.None);
+            }
+        }
+
+        public void Pulse()
+        {
+            _pulseStartedAt = Time.unscaledTime;
+            SetVisible(true);
+        }
+
+        private void Update()
+        {
+            if (_visual == null || !_visual.gameObject.activeSelf)
+            {
+                return;
+            }
+
+            var elapsed = Time.unscaledTime - _pulseStartedAt;
+            if (elapsed < 0f || elapsed >= PulseDuration)
+            {
+                _visual.localScale = Vector3.one * _baseScale;
+                SetRendererColor(_baseColor);
+                return;
+            }
+
+            var progress = elapsed / PulseDuration;
+            var wave = Mathf.Sin(progress * Mathf.PI);
+            _visual.localScale = Vector3.one * (_baseScale * (1f + wave * 0.28f));
+            SetRendererColor(Color.Lerp(_baseColor, Color.white, wave * 0.5f));
+        }
+
+        private void BuildVisual(PrototypeCrewRole role)
+        {
+            if (_visual != null)
+            {
+                Destroy(_visual.gameObject);
+            }
+
+            var root = new GameObject($"{role} Crew Marker");
+            root.transform.SetParent(transform, false);
+            _visual = root.transform;
+
+            switch (role)
+            {
+                case PrototypeCrewRole.Operative:
+                    BuildOperativeTriangle(root.transform);
+                    _baseColor = OperativeColor;
+                    break;
+
+                case PrototypeCrewRole.Accomplice:
+                    BuildAccompliceDiamond(root.transform);
+                    _baseColor = AccompliceColor;
+                    break;
+
+                default:
+                    _baseColor = Color.clear;
+                    break;
+            }
+
+            _renderers = root.GetComponentsInChildren<Renderer>(true);
+            _visual.localScale = Vector3.one * _baseScale;
+        }
+
+        private static void BuildOperativeTriangle(Transform parent)
+        {
+            var marker = new GameObject(
+                "Filled Operative Triangle",
+                typeof(MeshFilter),
+                typeof(MeshRenderer));
+            marker.transform.SetParent(parent, false);
+
+            var mesh = new Mesh { name = "Prototype Operative Down Triangle" };
+            mesh.vertices = new[]
+            {
+                new Vector3(-0.17f, 0.11f, 0f),
+                new Vector3(0.17f, 0.11f, 0f),
+                new Vector3(0f, -0.11f, 0f)
+            };
+            mesh.triangles = new[] { 0, 1, 2 };
+            mesh.RecalculateBounds();
+            marker.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = marker.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = CreateMaterial(OperativeColor);
+            renderer.sortingOrder = 72;
+        }
+
+        private static void BuildAccompliceDiamond(Transform parent)
+        {
+            var points = new[]
+            {
+                new Vector3(0f, 0.14f, 0f),
+                new Vector3(0.14f, 0f, 0f),
+                new Vector3(0f, -0.14f, 0f),
+                new Vector3(-0.14f, 0f, 0f)
+            };
+            var line = TutorialGeometryFactory.Line(
+                "Outlined Accomplice Diamond",
+                parent,
+                points,
+                AccompliceColor,
+                0.055f,
+                72,
+                true);
+            line.transform.localPosition = Vector3.zero;
+        }
+
+        private void SetRendererColor(Color color)
+        {
+            if (_renderers == null)
+            {
+                return;
+            }
+
+            foreach (var markerRenderer in _renderers)
+            {
+                if (markerRenderer == null)
+                {
+                    continue;
+                }
+
+                if (markerRenderer is LineRenderer line)
+                {
+                    line.startColor = color;
+                    line.endColor = color;
+                }
+
+                if (markerRenderer.sharedMaterial != null)
+                {
+                    markerRenderer.sharedMaterial.color = color;
+                }
+            }
+        }
+
+        private static Material CreateMaterial(Color color)
+        {
+            var shader = Shader.Find("Sprites/Default")
+                         ?? Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default")
+                         ?? Shader.Find("UI/Default");
+            return new Material(shader) { color = color };
+        }
+    }
+
     public sealed class TutorialGeometryPerson : MonoBehaviour
     {
         private static readonly Color NeutralPhoneColor =
@@ -190,7 +386,9 @@ namespace MineNow.Prototype
         private Vector3[] _phoneSpriteFrameSockets;
         private bool _phoneHighlightFlashing;
         private GameObject _angerMark;
-        private LineRenderer _selectionRing;
+        private readonly List<LineRenderer> _focusBrackets = new();
+        private bool _focusBracketsSelected;
+        private float _focusBracketsSelectedAt;
         private AwarenessIndicator _awareness;
         private TextMesh _actionLabel;
         private Vector2 _facing = Vector2.down;
@@ -217,7 +415,11 @@ namespace MineNow.Prototype
         private float _spriteFrameElapsed;
         private int _spriteFrameIndex;
         private float _spriteTargetHeight;
+        private bool _hasFocusVisualBoundsOverride;
+        private Rect _focusVisualLocalBounds;
         private TextMesh _roleLabel;
+        private bool _roleLabelVisible = true;
+        private PrototypeCrewMarker _crewMarker;
 
         public bool IsFullyAlert => _awareness != null && _awareness.IsFullyAlert;
         public bool IsFullyNarrowed => _awareness != null && _awareness.IsFullyNarrowed;
@@ -329,25 +531,7 @@ namespace MineNow.Prototype
             _awareness.Initialize(1.05f, 0.5f);
             _awareness.SetVisible(showAwareness);
 
-            var ringPoints = new List<Vector3>();
-            const int ringSegments = 36;
-            for (var index = 0; index < ringSegments; index++)
-            {
-                var angle = index / (float)ringSegments * Mathf.PI * 2f;
-                ringPoints.Add(new Vector3(
-                    Mathf.Cos(angle) * 0.52f,
-                    Mathf.Sin(angle) * 0.2f + 0.04f));
-            }
-
-            _selectionRing = TutorialGeometryFactory.Line(
-                "Selection Ring",
-                transform,
-                ringPoints,
-                new Color(0.15f, 0.95f, 1f, 1f),
-                0.055f,
-                50,
-                true);
-            _selectionRing.enabled = false;
+            CreateFocusBrackets();
 
             if (selectable)
             {
@@ -374,6 +558,56 @@ namespace MineNow.Prototype
         public void SetAwarenessDanger(bool danger)
         {
             _awareness.SetDanger(danger);
+        }
+
+        public void EnsureClickCollider()
+        {
+            if (GetComponent<Collider2D>() != null)
+            {
+                return;
+            }
+
+            var collider = gameObject.AddComponent<CapsuleCollider2D>();
+            collider.size = new Vector2(0.85f, 1.55f);
+            collider.offset = new Vector2(0f, 0.72f);
+        }
+
+        public bool TryGetFocusVisualBounds(out Bounds bounds)
+        {
+            bounds = default;
+            var hasBounds = false;
+
+            if (_hasFocusVisualBoundsOverride)
+            {
+                bounds = LocalRectToWorldBounds(_focusVisualLocalBounds);
+                hasBounds = true;
+            }
+            else if (_spriteRenderer != null &&
+                _spriteRenderer.gameObject.activeInHierarchy &&
+                _spriteRenderer.sprite != null)
+            {
+                bounds = _spriteRenderer.bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                EncapsulateVisual(_bodyVisual, ref bounds, ref hasBounds);
+                EncapsulateVisual(_headVisual, ref bounds, ref hasBounds);
+            }
+
+            EncapsulateVisual(_phone, ref bounds, ref hasBounds);
+            EncapsulateVisual(_phoneSpriteVisual, ref bounds, ref hasBounds);
+            return hasBounds;
+        }
+
+        public void SetFocusVisualBounds(Vector2 localCenter, Vector2 localSize)
+        {
+            var size = new Vector2(
+                Mathf.Max(0.1f, localSize.x),
+                Mathf.Max(0.1f, localSize.y));
+            _focusVisualLocalBounds = new Rect(localCenter - size * 0.5f, size);
+            _hasFocusVisualBoundsOverride = true;
+            UpdateCrewMarkerHeight();
         }
 
         public void ConfigureSpriteVisual(
@@ -413,6 +647,7 @@ namespace MineNow.Prototype
             var scale = _spriteTargetHeight / spriteHeight;
             _spriteVisual.transform.localScale = Vector3.one * scale;
             _spriteAnimationPlaying = false;
+            UpdateCrewMarkerHeight();
         }
 
         public void SetSpriteClip(
@@ -461,6 +696,7 @@ namespace MineNow.Prototype
             _spriteVisual.transform.localScale = Vector3.one * scale;
             _spriteAnimationPlaying = playing;
             _spriteAnimationLoop = loop;
+            UpdateCrewMarkerHeight();
         }
 
         public void SetSpriteAnimationPlaying(
@@ -512,9 +748,12 @@ namespace MineNow.Prototype
                 _phoneHighlightRenderer.sortingOrder = bodySortingOrder + 2;
             }
 
-            if (_selectionRing != null)
+            foreach (var bracket in _focusBrackets)
             {
-                _selectionRing.sortingOrder = bodySortingOrder + 3;
+                if (bracket != null)
+                {
+                    bracket.sortingOrder = bodySortingOrder + 3;
+                }
             }
         }
 
@@ -773,7 +1012,7 @@ namespace MineNow.Prototype
             _worldLabelsVisible = visible;
             if (_roleLabel != null)
             {
-                _roleLabel.gameObject.SetActive(visible);
+                _roleLabel.gameObject.SetActive(visible && _roleLabelVisible);
             }
             if (_actionLabel != null)
             {
@@ -790,6 +1029,45 @@ namespace MineNow.Prototype
                 _actionLabel.gameObject.SetActive(
                     _worldLabelsVisible && visible);
             }
+        }
+
+        public void SetRoleLabel(string value)
+        {
+            if (_roleLabel != null)
+            {
+                _roleLabel.text = value ?? string.Empty;
+            }
+        }
+
+        public void SetRoleLabelVisible(bool visible)
+        {
+            _roleLabelVisible = visible;
+            if (_roleLabel != null)
+            {
+                _roleLabel.gameObject.SetActive(_worldLabelsVisible && visible);
+            }
+        }
+
+        public void SetCrewRole(PrototypeCrewRole role, float markerHeight = -1f)
+        {
+            if (_crewMarker == null)
+            {
+                _crewMarker = gameObject.AddComponent<PrototypeCrewMarker>();
+            }
+
+            _crewMarker.Initialize(
+                role,
+                markerHeight > 0f ? markerHeight : CrewMarkerHeight());
+        }
+
+        public void PulseCrewMarker()
+        {
+            _crewMarker?.Pulse();
+        }
+
+        public void SetCrewMarkerVisible(bool visible)
+        {
+            _crewMarker?.SetVisible(visible);
         }
 
         public void SetAngry(bool angry)
@@ -809,7 +1087,7 @@ namespace MineNow.Prototype
 
         public void SetSelected(bool selected)
         {
-            _selectionRing.enabled = selected;
+            SetFocusBracketsVisible(selected);
             var phoneColor = selected ? FocusedPhoneColor : NeutralPhoneColor;
             if (_phoneRenderer != null && _phoneSpriteVisual == null)
             {
@@ -848,6 +1126,9 @@ namespace MineNow.Prototype
 
         private void Update()
         {
+            UpdateFocusBrackets();
+            UpdateCrewMarkerHeight();
+
             if (_phoneHighlightFlashing && _phoneHighlightRenderer != null)
             {
                 var pulse = (Mathf.Sin(Time.unscaledTime * 9f) + 1f) * 0.5f;
@@ -929,6 +1210,165 @@ namespace MineNow.Prototype
                     0f,
                     Mathf.Sin(Time.unscaledTime * 13f) * 8f);
             }
+        }
+
+        private void CreateFocusBrackets()
+        {
+            var cyan = new Color(0.15f, 0.95f, 1f, 1f);
+            var corners = new[]
+            {
+                new[]
+                {
+                    new Vector3(-0.62f, 1.48f),
+                    new Vector3(-0.62f, 1.72f),
+                    new Vector3(-0.38f, 1.72f)
+                },
+                new[]
+                {
+                    new Vector3(0.38f, 1.72f),
+                    new Vector3(0.62f, 1.72f),
+                    new Vector3(0.62f, 1.48f)
+                },
+                new[]
+                {
+                    new Vector3(-0.62f, 0.22f),
+                    new Vector3(-0.62f, -0.02f),
+                    new Vector3(-0.38f, -0.02f)
+                },
+                new[]
+                {
+                    new Vector3(0.38f, -0.02f),
+                    new Vector3(0.62f, -0.02f),
+                    new Vector3(0.62f, 0.22f)
+                }
+            };
+
+            for (var index = 0; index < corners.Length; index++)
+            {
+                var bracket = TutorialGeometryFactory.Line(
+                    $"Focus Corner {index + 1}",
+                    transform,
+                    corners[index],
+                    cyan,
+                    0.045f,
+                    68,
+                    false);
+                bracket.enabled = false;
+                _focusBrackets.Add(bracket);
+            }
+        }
+
+        private void SetFocusBracketsVisible(bool visible)
+        {
+            _focusBracketsSelected = visible;
+            _focusBracketsSelectedAt = visible ? Time.unscaledTime : 0f;
+            foreach (var bracket in _focusBrackets)
+            {
+                if (bracket == null)
+                {
+                    continue;
+                }
+
+                bracket.enabled = visible;
+                bracket.startColor = new Color(
+                    0.15f,
+                    0.95f,
+                    1f,
+                    visible ? 0.45f : 0f);
+                bracket.endColor = bracket.startColor;
+            }
+        }
+
+        private void UpdateFocusBrackets()
+        {
+            if (!_focusBracketsSelected)
+            {
+                return;
+            }
+
+            var elapsed = Time.unscaledTime - _focusBracketsSelectedAt;
+            var alpha = 0.45f;
+            if (elapsed < 0.55f)
+            {
+                var pulse = Mathf.Sin(Mathf.Clamp01(elapsed / 0.55f) * Mathf.PI);
+                alpha = Mathf.Lerp(0.45f, 1f, pulse);
+            }
+            var color = new Color(0.15f, 0.95f, 1f, alpha);
+            foreach (var bracket in _focusBrackets)
+            {
+                if (bracket == null || !bracket.enabled)
+                {
+                    continue;
+                }
+
+                bracket.startColor = color;
+                bracket.endColor = color;
+            }
+        }
+
+        private float CrewMarkerHeight()
+        {
+            if (!TryGetFocusVisualBounds(out var worldBounds))
+            {
+                return 1.62f;
+            }
+
+            var worldTop = new Vector3(
+                worldBounds.center.x,
+                worldBounds.max.y,
+                transform.position.z);
+            var localTop = transform.InverseTransformPoint(worldTop).y;
+            var worldScale = Mathf.Max(0.01f, Mathf.Abs(transform.lossyScale.y));
+            return localTop + 0.18f / worldScale;
+        }
+
+        private void UpdateCrewMarkerHeight()
+        {
+            _crewMarker?.SetLocalHeight(CrewMarkerHeight());
+        }
+
+        private static void EncapsulateVisual(
+            GameObject visual,
+            ref Bounds bounds,
+            ref bool hasBounds)
+        {
+            if (visual == null || !visual.activeInHierarchy)
+            {
+                return;
+            }
+
+            var renderer = visual.GetComponent<Renderer>();
+            if (renderer == null || !renderer.enabled)
+            {
+                return;
+            }
+
+            if (!hasBounds)
+            {
+                bounds = renderer.bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                bounds.Encapsulate(renderer.bounds);
+            }
+        }
+
+        private Bounds LocalRectToWorldBounds(Rect localBounds)
+        {
+            var corners = new[]
+            {
+                new Vector3(localBounds.xMin, localBounds.yMin, 0f),
+                new Vector3(localBounds.xMin, localBounds.yMax, 0f),
+                new Vector3(localBounds.xMax, localBounds.yMin, 0f),
+                new Vector3(localBounds.xMax, localBounds.yMax, 0f)
+            };
+            var bounds = new Bounds(transform.TransformPoint(corners[0]), Vector3.zero);
+            for (var index = 1; index < corners.Length; index++)
+            {
+                bounds.Encapsulate(transform.TransformPoint(corners[index]));
+            }
+            return bounds;
         }
 
         private void UpdateFacePointer()

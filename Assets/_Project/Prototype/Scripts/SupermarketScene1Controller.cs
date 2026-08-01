@@ -551,8 +551,8 @@ namespace MineNow.Prototype
 
             _thief = CreatePerson(
                 root,
-                "Player Thief",
-                "PLAYER",
+                "Crew Thief",
+                string.Empty,
                 ThiefStart,
                 new Color(0.94f, 0.25f, 0.27f, 1f),
                 false,
@@ -560,6 +560,11 @@ namespace MineNow.Prototype
                 PersonScale);
             _thiefMover.Person = _thief;
             ConfigureThief();
+            _thief.SetFocusVisualBounds(
+                new Vector2(0f, SceneCharacterVisibleHeight * 0.5f),
+                new Vector2(0.76f, SceneCharacterVisibleHeight));
+            _thief.SetCrewRole(PrototypeCrewRole.Operative);
+            _thief.EnsureClickCollider();
 
             _checkoutPayingShopper = CreatePerson(
                 root,
@@ -3117,25 +3122,6 @@ namespace MineNow.Prototype
             person.SetAwarenessVisible(true);
             _hud.SetActionTarget(person.transform);
             SetFlow(FlowState.Focus);
-
-            if (person.HasExposedPhone)
-            {
-                ShowFeedback(
-                    "Phone exposed, but this shopper is alert — one cue only.",
-                    WaitingColor,
-                    2.5f);
-            }
-            else if (person.IsAttentionNarrowed)
-            {
-                ShowFeedback(
-                    "Distracted, but the phone is not exposed — one cue only.",
-                    WaitingColor,
-                    2.5f);
-            }
-            else
-            {
-                ShowFeedback("No complete cue set on this shopper.", WaitingColor, 2.2f);
-            }
         }
 
         private void CancelSelection()
@@ -3168,7 +3154,7 @@ namespace MineNow.Prototype
                 : _selectedCivilian;
             if (_activePerson == null)
             {
-                ShowFeedback("Select a shopper before sending the thief.", WaitingColor, 2.2f);
+                ShowFeedback("Select a shopper before attempting the theft.", WaitingColor, 2.2f);
                 return;
             }
 
@@ -3188,41 +3174,17 @@ namespace MineNow.Prototype
             var route = BuildAisleRoute(_thief.transform.position, contact);
             _plannedRouteLength = RouteLength(_thief.transform.position, route);
             StartMover(_thiefMover, route, ApproachSpeed);
+            _thief.PulseCrewMarker();
             SetFlow(FlowState.Approaching);
             if (!_thiefMover.IsMoving)
             {
                 SetFlow(FlowState.ArrivalPause);
             }
 
-            if (_activePerson.IsFullyAlert)
-            {
-                ShowFeedback(
-                    "RISK — this shopper is alert. They must become distracted before the theft finishes.",
-                    WarningColor,
-                    2.6f);
-            }
-            else if (_activeTarget != null &&
-                     _activeTarget.State == TargetState.Alert)
-            {
-                ShowFeedback(
-                    "RISK — attention is returning. ABORT unless it narrows again before the theft.",
-                    WarningColor,
-                    2.6f);
-            }
-            else if (!_activePerson.HasExposedPhone)
-            {
-                ShowFeedback(
-                    "RISK — no phone is visible. It must appear before the theft finishes.",
-                    WarningColor,
-                    2.6f);
-            }
-            else
-            {
-                ShowFeedback(
-                    "Thief moving — the result will be checked at the theft moment.",
-                    OpenColor,
-                    2f);
-            }
+            ShowFeedback(
+                "Attempt in progress — keep watching the target.",
+                WaitingColor,
+                2f);
         }
 
         private void Abort()
@@ -3490,6 +3452,13 @@ namespace MineNow.Prototype
             var person = hit != null
                 ? hit.GetComponentInParent<TutorialGeometryPerson>()
                 : null;
+            if (person == _thief)
+            {
+                _hud.SetContextFeedback(
+                    "Crew operative — select a shopper to inspect.",
+                    pointer);
+                return;
+            }
             var target = TargetFor(person);
 
             if (target != null)

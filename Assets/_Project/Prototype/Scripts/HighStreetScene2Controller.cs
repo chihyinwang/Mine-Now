@@ -186,12 +186,14 @@ namespace MineNow.Prototype
 
             _thief = CreatePerson(
                 root,
-                "Player Thief",
-                "PLAYER",
+                "Crew Thief",
+                string.Empty,
                 ThiefStart,
                 new Color(0.94f, 0.25f, 0.27f, 1f),
                 false,
                 false);
+            _thief.SetCrewRole(PrototypeCrewRole.Operative);
+            _thief.EnsureClickCollider();
 
             _performer = CreatePerson(
                 root,
@@ -304,6 +306,7 @@ namespace MineNow.Prototype
             personObject.transform.localScale = Vector3.one * PersonScale;
             var person = personObject.AddComponent<TutorialGeometryPerson>();
             person.Initialize(role, color, showAwareness, selectable);
+            person.SetWorldLabelsVisible(false);
             return person;
         }
 
@@ -1402,7 +1405,14 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var person = hit.GetComponent<TutorialGeometryPerson>();
+            var person = hit.GetComponentInParent<TutorialGeometryPerson>();
+            if (person == _thief)
+            {
+                _hud.SetContextFeedback(
+                    "Crew operative — select a pedestrian to inspect.",
+                    screen);
+                return;
+            }
             var target = FindTarget(person);
             if (target != null && target.IsActive && !target.Secured && !target.Missed)
             {
@@ -1439,37 +1449,6 @@ namespace MineNow.Prototype
             target.Person.SetAwarenessVisible(true);
             _hud.SetActionTarget(target.Person.transform);
             SetFlow(FlowState.Focus);
-
-            if (target.Phone == PhoneStage.InHand)
-            {
-                ShowFeedback(
-                    "This is phone snatch, not a pickpocket opportunity.",
-                    PhoneWarningColor,
-                    3f);
-            }
-            else if (target.Phone == PhoneStage.Hidden)
-            {
-                ShowFeedback("No exposed phone — observe only.", WaitingColor, 2.5f);
-            }
-            else if (target.Stage == TargetStage.Narrowing)
-            {
-                ShowFeedback(
-                    "Phone exposed, but attention has not reached 45° yet.",
-                    WaitingColor,
-                    2.5f);
-            }
-            else if (target.Stage == TargetStage.Recovering ||
-                     target.Stage == TargetStage.Departing)
-            {
-                ShowFeedback(
-                    "Attention is returning — no new SEND accepted.",
-                    MissedColor,
-                    2.5f);
-            }
-            else if (target.Stage == TargetStage.Open)
-            {
-                ShowFeedback("Window open — approach from behind.", OpenColor, 2f);
-            }
         }
 
         private void SelectCivilian(TutorialGeometryPerson person)
@@ -1496,32 +1475,6 @@ namespace MineNow.Prototype
             person.SetAwarenessVisible(true);
             _hud.SetActionTarget(person.transform);
             SetFlow(FlowState.Focus);
-
-            if (person.HasPhoneInHand)
-            {
-                ShowFeedback(
-                    "Phone is in hand for payment — it is put away before walking.",
-                    PhoneWarningColor,
-                    2.8f);
-            }
-            else if (person.HasExposedPhone)
-            {
-                ShowFeedback(
-                    "Phone exposed, but this pedestrian is alert — one cue only.",
-                    WaitingColor,
-                    2.5f);
-            }
-            else if (person.IsAttentionNarrowed)
-            {
-                ShowFeedback(
-                    "Distracted, but no phone is exposed — one cue only.",
-                    WaitingColor,
-                    2.5f);
-            }
-            else
-            {
-                ShowFeedback("No complete cue set on this pedestrian.", WaitingColor, 2.2f);
-            }
         }
 
         private void CancelSelection()
@@ -1560,7 +1513,7 @@ namespace MineNow.Prototype
                 : _selectedCivilian;
             if (_activePerson == null)
             {
-                ShowFeedback("Select a pedestrian before sending the thief.", WaitingColor, 2.2f);
+                ShowFeedback("Select a pedestrian before choosing STEAL PHONE.", WaitingColor, 2.2f);
                 return;
             }
 
@@ -1570,36 +1523,12 @@ namespace MineNow.Prototype
             _hud.SetStealProgress(0f);
             _thief.SetCarryingPhone(false);
             _thief.SetActionLabel("APPROACHING FROM BEHIND");
+            _thief.PulseCrewMarker();
             SetFlow(FlowState.Approaching);
-            if (_activePerson.IsFullyAlert)
-            {
-                ShowFeedback(
-                    "RISK — this pedestrian is alert. They must become distracted before the theft finishes.",
-                    PhoneWarningColor,
-                    2.6f);
-            }
-            else if (_activeTarget != null &&
-                     _activeTarget.Stage == TargetStage.Recovering)
-            {
-                ShowFeedback(
-                    "RISK — attention is returning. ABORT unless it narrows again before the theft.",
-                    PhoneWarningColor,
-                    2.6f);
-            }
-            else if (!HasPickpocketablePhone())
-            {
-                ShowFeedback(
-                    "RISK — no phone is exposed. It must appear before the theft finishes.",
-                    PhoneWarningColor,
-                    2.6f);
-            }
-            else
-            {
-                ShowFeedback(
-                    "Thief moving — the result will be checked at the theft moment.",
-                    OpenColor,
-                    2f);
-            }
+            ShowFeedback(
+                "Attempt in progress — keep watching the target.",
+                WaitingColor,
+                2f);
         }
 
         private void Abort()
@@ -2011,7 +1940,7 @@ namespace MineNow.Prototype
             {
                 _hud.SetTargetStatus(
                     target.Index,
-                    $"T{target.Index + 1} • {label}  •  CLOSING / NO NEW SEND",
+                    $"T{target.Index + 1} • {label}  •  CLOSING / NO NEW ATTEMPT",
                     MissedColor);
                 return;
             }

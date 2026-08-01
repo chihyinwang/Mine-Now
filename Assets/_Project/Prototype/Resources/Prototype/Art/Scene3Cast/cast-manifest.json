@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "scene": 3,
+  "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites",
+  "characters": {
+    "npc-22": {
+      "north": {
+        "loop": 10,
+        "idle": 1
+      },
+      "south": {
+        "loop": 10,
+        "idle": 1
+      },
+      "west": {
+        "loop": 10,
+        "idle": 1
+      },
+      "east": {
+        "loop": 10,
+        "idle": 1
+      }
+    },
+    "target-totebag-02": {
+      "north": {
+        "loop": 10,
+        "idle": 1
+      },
+      "south": {
+        "loop": 10,
+        "idle": 1
+      },
+      "west": {
+        "loop": 10,
+        "idle": 1
+      },
+      "east": {
+        "loop": 10,
+        "idle": 1
+      }
+    },
+    "target-totebag-05": {
+      "north": {
+        "loop": 10,
+        "idle": 1
+      },
+      "south": {
+        "loop": 10,
+        "idle": 1
+      },
+      "west": {
+        "loop": 10,
+        "idle": 1
+      },
+      "east": {
+        "loop": 10,
+        "idle": 1
+      }
+    }
+  },
+  "actions": [
+    {
+      "sprite": "npc-15",
+      "clip": "Actions/GreetingWest/Loop",
+      "frames": 15
+    },
+    {
+      "sprite": "npc-15",
+      "clip": "Actions/TalkingWest/Loop",
+      "frames": 8
+    },
+    {
+      "sprite": "npc-22",
+      "clip": "Actions/GreetingEast/Loop",
+      "frames": 15
+    },
+    {
+      "sprite": "npc-22",
+      "clip": "Actions/TalkingEast/Loop",
+      "frames": 8
+    },
+    {
+      "sprite": "npc-22",
+      "clip": "Actions/AngryWest/Action",
+      "frames": 26
+    },
+    {
+      "sprite": "target-totebag-02",
+      "clip": "Actions/ReadingBusInfoWest/Loop",
+      "frames": 29
+    }
+  ],
+  "notes": [
+    "Body sprites remain phone-free.",
+    "Phone attachments are configured independently by the Scene 3 Unity actor.",
+    "Walk-only npc-07 and npc-09 through npc-14 reuse Scene1Ambient Resources."
+  ]
+}

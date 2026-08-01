@@ -12,6 +12,7 @@ namespace MineNow.Prototype
         private Text _feedback;
         private readonly Text[] _eventRows = new Text[3];
         private PrototypeFocusActionCard _focusActionCard;
+        private PrototypeContextFeedbackBubble _contextFeedback;
         private GameObject _stealPanel;
         private RectTransform _stealFill;
         private GameObject _summaryPanel;
@@ -45,6 +46,8 @@ namespace MineNow.Prototype
                 new Vector2(0f, 250f),
                 new Vector2(1160f, 78f),
                 new Color(1f, 0.95f, 0.68f, 1f));
+            _contextFeedback = canvas.gameObject.AddComponent<PrototypeContextFeedbackBubble>();
+            _contextFeedback.Initialize(canvas);
 
             SetPhase(AttemptPhase.Observe);
             HideSummary();
@@ -117,6 +120,11 @@ namespace MineNow.Prototype
         {
             _feedback.text = value ?? string.Empty;
             _feedback.color = color;
+        }
+
+        public void SetContextFeedback(string value, Vector2 screenPosition)
+        {
+            _contextFeedback?.Show(value, screenPosition);
         }
 
         public void SetStealProgress(float normalizedProgress)
@@ -431,7 +439,7 @@ namespace MineNow.Prototype
             PrototypeUIFactory.CreateText(
                 _introPanel.transform,
                 "Scene 3 Accomplice Pointer",
-                "ACCOMPLICE\n↓",
+                "◇  ACCOMPLICE",
                 34,
                 TextAnchor.MiddleCenter,
                 new Vector2(0.5f, 0.5f),

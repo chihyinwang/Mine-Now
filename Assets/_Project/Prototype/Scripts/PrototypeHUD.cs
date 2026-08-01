@@ -16,7 +16,10 @@ namespace MineNow.Prototype
         private const float TutorialBaseHeight = 170f;
         private const float TutorialTextVerticalPadding = 64f;
         private const float TutorialAccentInset = 24f;
+        private const float ContextFeedbackDuration = 2.25f;
 
+        private Canvas _canvas;
+        private RectTransform _canvasRect;
         private Text _instruction;
         private Text _feedback;
         private GameObject _feedbackBackground;
@@ -29,6 +32,7 @@ namespace MineNow.Prototype
         private RectTransform _tutorialAccentRect;
         private Text _tutorialText;
         private Button _continueButton;
+        private float _contextFeedbackHideAt;
 
         public void Initialize(
             Canvas canvas,
@@ -38,6 +42,8 @@ namespace MineNow.Prototype
             Action restart,
             Action continueTutorial)
         {
+            _canvas = canvas;
+            _canvasRect = canvas.GetComponent<RectTransform>();
             _instruction = PrototypeUIFactory.CreateText(
                 canvas.transform,
                 "Instruction",
@@ -108,7 +114,7 @@ namespace MineNow.Prototype
             _instruction.text = phase switch
             {
                 AttemptPhase.Observe => "Select a target to enter Focus Mode",
-                AttemptPhase.Focus => "Watch the phone and awareness, then decide whether to Send",
+                AttemptPhase.Focus => "Watch the person, then choose STEAL PHONE or CANCEL",
                 AttemptPhase.Approaching => "Keep watching. Abort if the situation changes.",
                 AttemptPhase.Stealing => "Stealing… Keep watching and Abort if needed.",
                 AttemptPhase.Resolved => string.Empty,
@@ -119,10 +125,13 @@ namespace MineNow.Prototype
                 "CAUGHT!",
                 StringComparison.OrdinalIgnoreCase);
             _feedbackBackground.SetActive(caught);
+            _feedback.fontSize = 38;
+            _feedback.rectTransform.anchoredPosition = new Vector2(0f, 220f);
             _feedback.color = caught
                 ? Color.white
                 : new Color(1f, 0.96f, 0.77f, 1f);
             _feedback.text = feedback;
+            _contextFeedbackHideAt = 0f;
         }
 
         public void SetActionTarget(Transform target)
@@ -130,11 +139,47 @@ namespace MineNow.Prototype
             _focusActionCard?.SetTrackedTarget(target);
         }
 
+        internal void SetActionPlacement(PrototypeFocusCardPlacement placement)
+        {
+            _focusActionCard?.SetPlacementPreference(placement);
+        }
+
         public void SetFeedback(string feedback)
         {
             _feedbackBackground.SetActive(false);
+            _feedback.fontSize = 30;
+            _feedback.rectTransform.anchoredPosition = new Vector2(0f, 220f);
             _feedback.color = new Color(1f, 0.96f, 0.77f, 1f);
             _feedback.text = feedback ?? string.Empty;
+            _contextFeedbackHideAt = string.IsNullOrWhiteSpace(feedback)
+                ? 0f
+                : Time.unscaledTime + ContextFeedbackDuration;
+        }
+
+        public void SetContextFeedback(string feedback, Vector2 screenPosition)
+        {
+            if (_feedback == null || _canvasRect == null)
+            {
+                return;
+            }
+
+            _feedbackBackground.SetActive(false);
+            _feedback.fontSize = 29;
+            _feedback.color = new Color(1f, 0.96f, 0.77f, 1f);
+            _feedback.text = feedback ?? string.Empty;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                    _canvasRect,
+                    screenPosition,
+                    null,
+                    out var localPoint))
+            {
+                var bounds = _canvasRect.rect;
+                localPoint.x = Mathf.Clamp(localPoint.x, bounds.xMin + 310f, bounds.xMax - 310f);
+                localPoint.y = Mathf.Clamp(localPoint.y + 72f, bounds.yMin + 120f, bounds.yMax - 190f);
+                _feedback.rectTransform.anchoredPosition = localPoint;
+            }
+
+            _contextFeedbackHideAt = Time.unscaledTime + ContextFeedbackDuration;
         }
 
         public void SetInstruction(string instruction)
@@ -143,6 +188,18 @@ namespace MineNow.Prototype
             {
                 _instruction.text = instruction;
             }
+        }
+
+        public void SetInstructionVisible(bool visible)
+        {
+            if (_instruction != null)
+            {
+                _instruction.gameObject.SetActive(visible);
+            }
+        }
+
+        public void HideWorldPrompt()
+        {
         }
 
         public void SetStealProgress(float normalizedProgress)
@@ -220,6 +277,20 @@ namespace MineNow.Prototype
         public void SetActionHighlight(TutorialActionHighlight highlight)
         {
             _focusActionCard?.SetHighlight(highlight);
+        }
+
+        public void SetActionOperative(string operative)
+        {
+            _focusActionCard?.SetOperativeLabel(operative);
+        }
+
+        private void Update()
+        {
+            if (_contextFeedbackHideAt > 0f && Time.unscaledTime >= _contextFeedbackHideAt)
+            {
+                _feedback.text = string.Empty;
+                _contextFeedbackHideAt = 0f;
+            }
         }
 
         private void CreateStealProgress(Canvas canvas)

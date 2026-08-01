@@ -21,6 +21,8 @@ namespace MineNow.Prototype.Editor
             "Assets/_Project/Prototype/Resources/Prototype/Art/Target01";
         private const string StreetPerformerRoot =
             "Assets/_Project/Prototype/Resources/Prototype/Art/StreetPerformer01";
+        private const string Scene3CastRoot =
+            "Assets/_Project/Prototype/Resources/Prototype/Art/Scene3Cast";
 
         private void OnPreprocessTexture()
         {
@@ -44,7 +46,8 @@ namespace MineNow.Prototype.Editor
                 Target01Root,
                 Target02Root,
                 Target03Root,
-                StreetPerformerRoot
+                StreetPerformerRoot,
+                Scene3CastRoot
             };
             var frameCount = 0;
             foreach (var root in roots)
@@ -76,7 +79,8 @@ namespace MineNow.Prototype.Editor
                    path.StartsWith(Target01Root) ||
                    path.StartsWith(Target02Root) ||
                    path.StartsWith(Target03Root) ||
-                   path.StartsWith(StreetPerformerRoot);
+                   path.StartsWith(StreetPerformerRoot) ||
+                   path.StartsWith(Scene3CastRoot);
         }
 
         private static void Configure(TextureImporter importer)

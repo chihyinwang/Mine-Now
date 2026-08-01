@@ -12,6 +12,7 @@ namespace MineNow.Prototype
         private Text _feedback;
         private readonly Text[] _eventRows = new Text[3];
         private PrototypeFocusActionCard _focusActionCard;
+        private PrototypeContextFeedbackBubble _contextFeedback;
         private GameObject _interceptPanel;
         private RectTransform _interceptFill;
         private Text _interceptLabel;
@@ -46,6 +47,8 @@ namespace MineNow.Prototype
                 new Vector2(0f, 250f),
                 new Vector2(1120f, 76f),
                 new Color(1f, 0.95f, 0.68f, 1f));
+            _contextFeedback = canvas.gameObject.AddComponent<PrototypeContextFeedbackBubble>();
+            _contextFeedback.Initialize(canvas);
 
             SetPhase(AttemptPhase.Observe);
             HideSummary();
@@ -94,7 +97,7 @@ namespace MineNow.Prototype
                 AttemptPhase.Observe =>
                     "Scan both pavements. Phone use always narrows attention to 45°.",
                 AttemptPhase.Focus =>
-                    "Compare phone-in-hand with attention, then SEND or CANCEL.",
+                    "Watch the person, then choose STEAL PHONE or CANCEL.",
                 AttemptPhase.Approaching =>
                     "Snatcher approaching — ABORT if attention starts returning.",
                 AttemptPhase.Resolved => "Snatcher escaping or returning…",
@@ -107,6 +110,11 @@ namespace MineNow.Prototype
             _focusActionCard?.SetTrackedTarget(target);
         }
 
+        public void SetActionOperative(string operative)
+        {
+            _focusActionCard?.SetOperativeLabel(operative);
+        }
+
         public void SetInstruction(string value)
         {
             _instruction.text = value ?? string.Empty;
@@ -116,6 +124,11 @@ namespace MineNow.Prototype
         {
             _feedback.text = value ?? string.Empty;
             _feedback.color = color;
+        }
+
+        public void SetContextFeedback(string value, Vector2 screenPosition)
+        {
+            _contextFeedback?.Show(value, screenPosition);
         }
 
         public void SetInterceptProgress(float normalizedProgress)
@@ -289,7 +302,7 @@ namespace MineNow.Prototype
                 send,
                 cancel,
                 abort,
-                "SEND SNATCHER");
+                "STEAL PHONE");
         }
 
         private void CreateInterceptProgress(Canvas canvas)
@@ -375,11 +388,10 @@ namespace MineNow.Prototype
             PrototypeUIFactory.CreateText(
                 card.transform,
                 "Scene 4 Intro Body",
-                "A rider patrols the road and a runner patrols the pavement. " +
-                "Inspect anyone; both cues together mark the safest window. " +
-                "SEND dispatches the nearby snatcher.\n\n" +
-                "Anyone using a phone is distracted: the phone appears as attention narrows to 45°. " +
-                "ABORT if attention starts returning before contact.",
+                "You choose the target and the moment. The crew automatically uses " +
+                "the rider for the road or the runner for the pavement.\n\n" +
+                "A good opportunity needs an exposed phone and a distracted target. " +
+                "Choose STEAL PHONE to dispatch the shown operative; ABORT remains available before contact.",
                 27,
                 TextAnchor.MiddleCenter,
                 Vector2.zero,
