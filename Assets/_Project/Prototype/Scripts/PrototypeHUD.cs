@@ -20,9 +20,7 @@ namespace MineNow.Prototype
         private Text _instruction;
         private Text _feedback;
         private GameObject _feedbackBackground;
-        private Button _sendButton;
-        private Button _cancelButton;
-        private Button _abortButton;
+        private PrototypeFocusActionCard _focusActionCard;
         private Button _restartButton;
         private GameObject _stealPanel;
         private RectTransform _stealFill;
@@ -31,8 +29,6 @@ namespace MineNow.Prototype
         private RectTransform _tutorialAccentRect;
         private Text _tutorialText;
         private Button _continueButton;
-        private Button _highlightedButton;
-        private Color _highlightBaseColor;
 
         public void Initialize(
             Canvas canvas,
@@ -42,60 +38,36 @@ namespace MineNow.Prototype
             Action restart,
             Action continueTutorial)
         {
-            var statusPanel = PrototypeUIFactory.CreatePanel(
-                canvas.transform,
-                "Status Panel",
-                new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0f),
-                new Vector2(0f, 30f),
-                new Vector2(780f, 132f),
-                new Color(0.025f, 0.06f, 0.065f, 0.92f));
-
             _instruction = PrototypeUIFactory.CreateText(
-                statusPanel.transform,
+                canvas.transform,
                 "Instruction",
                 string.Empty,
                 26,
-                TextAnchor.UpperCenter,
-                new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f),
-                new Vector2(0f, -16f),
-                new Vector2(720f, 42f),
+                TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f),
+                new Vector2(0f, 32f),
+                new Vector2(920f, 44f),
                 new Color(0.92f, 0.96f, 0.94f, 1f));
 
-            _sendButton = PrototypeUIFactory.CreateButton(
-                statusPanel.transform,
-                "Send Button",
-                "SEND",
-                new Vector2(-120f, 14f),
-                new Vector2(210f, 58f),
-                new Color(0.12f, 0.48f, 0.58f, 1f),
-                send);
-            _cancelButton = PrototypeUIFactory.CreateButton(
-                statusPanel.transform,
-                "Cancel Selection Button",
-                "CANCEL",
-                new Vector2(120f, 14f),
-                new Vector2(210f, 58f),
-                new Color(0.28f, 0.3f, 0.34f, 1f),
-                cancel);
-            _abortButton = PrototypeUIFactory.CreateButton(
-                statusPanel.transform,
-                "Abort Button",
-                "ABORT",
-                new Vector2(0f, 14f),
-                new Vector2(220f, 58f),
-                new Color(0.52f, 0.18f, 0.18f, 1f),
-                abort);
             _restartButton = PrototypeUIFactory.CreateButton(
-                statusPanel.transform,
+                canvas.transform,
                 "Restart Button",
                 "RESTART",
-                new Vector2(0f, 14f),
+                new Vector2(0f, 74f),
                 new Vector2(220f, 58f),
                 new Color(0.22f, 0.36f, 0.25f, 1f),
                 restart);
+
+            _focusActionCard =
+                canvas.gameObject.AddComponent<PrototypeFocusActionCard>();
+            _focusActionCard.Initialize(
+                canvas,
+                Camera.main,
+                send,
+                cancel,
+                abort);
 
             CreateStealProgress(canvas);
             CreateTutorialPanel(canvas, continueTutorial);
@@ -129,10 +101,7 @@ namespace MineNow.Prototype
 
         public void SetPhase(AttemptPhase phase, string feedback)
         {
-            _sendButton.gameObject.SetActive(phase == AttemptPhase.Focus);
-            _cancelButton.gameObject.SetActive(phase == AttemptPhase.Focus);
-            _abortButton.gameObject.SetActive(
-                phase == AttemptPhase.Approaching || phase == AttemptPhase.Stealing);
+            _focusActionCard.SetPhase(phase);
             _restartButton.gameObject.SetActive(phase == AttemptPhase.Resolved);
             _stealPanel.SetActive(phase == AttemptPhase.Stealing);
 
@@ -154,6 +123,18 @@ namespace MineNow.Prototype
                 ? Color.white
                 : new Color(1f, 0.96f, 0.77f, 1f);
             _feedback.text = feedback;
+        }
+
+        public void SetActionTarget(Transform target)
+        {
+            _focusActionCard?.SetTrackedTarget(target);
+        }
+
+        public void SetFeedback(string feedback)
+        {
+            _feedbackBackground.SetActive(false);
+            _feedback.color = new Color(1f, 0.96f, 0.77f, 1f);
+            _feedback.text = feedback ?? string.Empty;
         }
 
         public void SetInstruction(string instruction)
@@ -216,18 +197,12 @@ namespace MineNow.Prototype
 
         public void SetSendEnabled(bool enabled)
         {
-            if (_sendButton != null)
-            {
-                _sendButton.interactable = enabled;
-            }
+            _focusActionCard?.SetSendInteractable(enabled);
         }
 
         public void SetAbortVisible(bool visible)
         {
-            if (_abortButton != null)
-            {
-                _abortButton.gameObject.SetActive(visible);
-            }
+            _focusActionCard?.SetAbortVisible(visible);
         }
 
         public void SetRestartLabel(string label)
@@ -244,36 +219,7 @@ namespace MineNow.Prototype
 
         public void SetActionHighlight(TutorialActionHighlight highlight)
         {
-            if (_highlightedButton != null)
-            {
-                _highlightedButton.image.color = _highlightBaseColor;
-            }
-
-            _highlightedButton = highlight switch
-            {
-                TutorialActionHighlight.Send => _sendButton,
-                TutorialActionHighlight.Abort => _abortButton,
-                _ => null
-            };
-
-            if (_highlightedButton != null)
-            {
-                _highlightBaseColor = _highlightedButton.image.color;
-            }
-        }
-
-        private void Update()
-        {
-            if (_highlightedButton == null)
-            {
-                return;
-            }
-
-            var pulse = (Mathf.Sin(Time.unscaledTime * 8f) + 1f) * 0.5f;
-            _highlightedButton.image.color = Color.Lerp(
-                _highlightBaseColor,
-                new Color(1f, 0.82f, 0.12f, 1f),
-                0.4f + pulse * 0.6f);
+            _focusActionCard?.SetHighlight(highlight);
         }
 
         private void CreateStealProgress(Canvas canvas)

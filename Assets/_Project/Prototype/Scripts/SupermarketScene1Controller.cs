@@ -115,7 +115,6 @@ namespace MineNow.Prototype
         private const float Target3JoinQueue = 56.5f;
         private const float Target3QueueAdvance = 66f;
         private const float Target3CheckoutStart = 75f;
-        private const float Target3PaymentStart = 77.6f;
         private const float Target3OpportunityStart = 80f;
         private const float Target3OpportunityEnd = 98f;
         private const float Target3Exit = 102f;
@@ -124,6 +123,7 @@ namespace MineNow.Prototype
         private static readonly Color WaitingColor = new(0.78f, 0.84f, 0.86f, 1f);
         private static readonly Color StarColor = new(1f, 0.84f, 0.22f, 1f);
         private static readonly Color MissedColor = new(1f, 0.42f, 0.34f, 1f);
+        private static readonly Color WarningColor = new(1f, 0.62f, 0.2f, 1f);
         private static readonly Vector3 ThiefStart = new(5.55f, -2.65f, 0f);
         private static readonly Vector3 EntranceSpawn =
             new(EntranceLaneX, -6.5f, 0f);
@@ -356,6 +356,7 @@ namespace MineNow.Prototype
         private TargetSlot _selectedTarget;
         private TutorialGeometryPerson _selectedCivilian;
         private TargetSlot _activeTarget;
+        private TutorialGeometryPerson _activePerson;
         private FlowState _flow;
         private float _sceneElapsed;
         private float _arrivalElapsed;
@@ -1870,6 +1871,8 @@ namespace MineNow.Prototype
             _selectedTarget = null;
             _selectedCivilian = null;
             _activeTarget = null;
+            _activePerson = null;
+            _hud.SetActionTarget(null);
             _thief.transform.position = ThiefStart;
             _thief.SetFacing(Vector2.left, true);
             SetThiefMotion(Vector2.left, false, true);
@@ -2630,15 +2633,14 @@ namespace MineNow.Prototype
             if (target.State != TargetState.Stolen && target.State != TargetState.Missed)
             {
                 target.Person.SetCarryingPhone(false);
-                if (_sceneElapsed >= Target3PaymentStart &&
-                    _sceneElapsed < Target3OpportunityStart &&
+                if (_sceneElapsed < Target3OpportunityStart &&
                     !_target3Mover.IsMoving &&
                     IsAtCheckout(target.Person))
                 {
                     target.Initialized = true;
                     target.State = TargetState.Settling;
-                    target.Person.SetPhoneExposed(false);
-                    target.Person.SetCarryingPhone(true);
+                    target.Person.SetPhoneExposed(true);
+                    target.Person.SetCarryingPhone(false);
                     target.Person.SetFacing(Vector2.right, false);
                     target.Person.SetAttention(true, Vector2.right, false);
                     SetBackgroundNpcMotion(
@@ -2646,7 +2648,7 @@ namespace MineNow.Prototype
                         Vector2.right,
                         false,
                         true);
-                    target.Person.SetActionLabel("PAYING BY PHONE");
+                    target.Person.SetActionLabel("PHONE OUT / ATTENTION NARROWING");
                     UpdateAwarenessVisibility(target);
                 }
                 else if (_sceneElapsed >= Target3OpportunityStart &&
@@ -3089,6 +3091,7 @@ namespace MineNow.Prototype
             _selectedTarget = target;
             _selectedTarget.Person.SetSelected(true);
             _selectedTarget.Person.SetAwarenessVisible(true);
+            _hud.SetActionTarget(_selectedTarget.Person.transform);
             SetFlow(FlowState.Focus);
         }
 
@@ -3112,6 +3115,7 @@ namespace MineNow.Prototype
             _selectedCivilian = person;
             person.SetSelected(true);
             person.SetAwarenessVisible(true);
+            _hud.SetActionTarget(person.transform);
             SetFlow(FlowState.Focus);
 
             if (person.HasExposedPhone)
@@ -3147,6 +3151,7 @@ namespace MineNow.Prototype
             _selectedCivilian?.SetAwarenessVisible(false);
             _selectedTarget = null;
             _selectedCivilian = null;
+            _hud.SetActionTarget(null);
             SetFlow(FlowState.Observe);
         }
 
@@ -3157,45 +3162,29 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (_selectedTarget == null)
-            {
-                ShowFeedback(
-                    "SEND blocked — this shopper never has phone exposure and distraction together.",
-                    MissedColor,
-                    2.8f);
-                return;
-            }
-
-            if (!_selectedTarget.Person.HasExposedPhone)
-            {
-                ShowFeedback(
-                    "SEND blocked — this shopper's phone is put away.",
-                    WaitingColor,
-                    2.8f);
-                return;
-            }
-
             _activeTarget = _selectedTarget;
+            _activePerson = _selectedTarget != null
+                ? _selectedTarget.Person
+                : _selectedCivilian;
+            if (_activePerson == null)
+            {
+                ShowFeedback("Select a shopper before sending the thief.", WaitingColor, 2.2f);
+                return;
+            }
+
             _selectedTarget = null;
-            _returnAnchor = _activeTarget.SafeAnchor;
-            _returnAnchorName = _activeTarget.SafeAnchorName;
+            _returnAnchor = _activeTarget != null
+                ? _activeTarget.SafeAnchor
+                : _currentAnchor;
+            _returnAnchorName = _activeTarget != null
+                ? _activeTarget.SafeAnchorName
+                : _currentAnchorName;
             _arrivalElapsed = 0f;
             _stealElapsed = 0f;
             _hud.SetStealProgress(0f);
             _thief.SetActionLabel("APPROACHING");
 
-            if (_activeTarget.State != TargetState.Opportunity)
-            {
-                _returnAnchor = _currentAnchor;
-                _returnAnchorName = _currentAnchorName;
-                ResolveCaught(
-                    _activeTarget.State == TargetState.Settling
-                        ? "Too early: wait until attention finishes narrowing to 45°."
-                        : "Caught: this target is alert and still moving.");
-                return;
-            }
-
-            var contact = ContactPoint(_activeTarget);
+            var contact = ContactPoint(_activeTarget, _activePerson);
             var route = BuildAisleRoute(_thief.transform.position, contact);
             _plannedRouteLength = RouteLength(_thief.transform.position, route);
             StartMover(_thiefMover, route, ApproachSpeed);
@@ -3203,6 +3192,36 @@ namespace MineNow.Prototype
             if (!_thiefMover.IsMoving)
             {
                 SetFlow(FlowState.ArrivalPause);
+            }
+
+            if (_activePerson.IsFullyAlert)
+            {
+                ShowFeedback(
+                    "RISK — this shopper is alert. They must become distracted before the theft finishes.",
+                    WarningColor,
+                    2.6f);
+            }
+            else if (_activeTarget != null &&
+                     _activeTarget.State == TargetState.Alert)
+            {
+                ShowFeedback(
+                    "RISK — attention is returning. ABORT unless it narrows again before the theft.",
+                    WarningColor,
+                    2.6f);
+            }
+            else if (!_activePerson.HasExposedPhone)
+            {
+                ShowFeedback(
+                    "RISK — no phone is visible. It must appear before the theft finishes.",
+                    WarningColor,
+                    2.6f);
+            }
+            else
+            {
+                ShowFeedback(
+                    "Thief moving — the result will be checked at the theft moment.",
+                    OpenColor,
+                    2f);
             }
         }
 
@@ -3216,8 +3235,14 @@ namespace MineNow.Prototype
 
             _thief.SetReaching(false);
             _hud.SetStealProgress(0f);
-            ShowFeedback("Good abort — no star lost.", OpenColor, 3f);
-            BeginRetreat();
+            _returnAnchor = TheftAttemptPositioning.ShortAbortDestination(
+                _thief.transform.position,
+                _activePerson != null
+                    ? _activePerson.transform.position
+                    : _thief.transform.position + Vector3.up);
+            _returnAnchorName = "ABORT HOLD";
+            ShowFeedback("Good abort — stepping back and holding position.", OpenColor, 3f);
+            BeginRetreat(true);
         }
 
         private void UpdateAttempt()
@@ -3225,11 +3250,6 @@ namespace MineNow.Prototype
             switch (_flow)
             {
                 case FlowState.Approaching:
-                    if (ActiveTargetCaughtPlayer())
-                    {
-                        return;
-                    }
-
                     if (TickMover(_thiefMover))
                     {
                         _arrivalElapsed = 0f;
@@ -3239,11 +3259,6 @@ namespace MineNow.Prototype
                     break;
 
                 case FlowState.ArrivalPause:
-                    if (ActiveTargetCaughtPlayer())
-                    {
-                        return;
-                    }
-
                     _arrivalElapsed += Time.deltaTime;
                     if (_arrivalElapsed >= ArrivalPause)
                     {
@@ -3256,17 +3271,12 @@ namespace MineNow.Prototype
                     break;
 
                 case FlowState.Stealing:
-                    if (ActiveTargetCaughtPlayer())
-                    {
-                        return;
-                    }
-
                     _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
                     _hud.SetStealProgress(_stealElapsed / StealDuration);
                     SetThiefStealProgress(_stealElapsed / StealDuration);
                     if (_stealElapsed >= StealDuration)
                     {
-                        ResolveSuccess();
+                        ResolveAttemptCompletion();
                     }
                     break;
 
@@ -3279,29 +3289,55 @@ namespace MineNow.Prototype
             }
         }
 
-        private bool ActiveTargetCaughtPlayer()
+        private void ResolveAttemptCompletion()
         {
-            if (_activeTarget == null || !_activeTarget.Person.IsFullyAlert)
-            {
-                return false;
-            }
-
-            ResolveCaught("Caught: attention reached 360° before the theft finished.");
-            return true;
-        }
-
-        private void ResolveSuccess()
-        {
-            if (_activeTarget == null || _activeTarget.State == TargetState.Stolen)
+            if (_activePerson == null)
             {
                 return;
             }
 
-            _activeTarget.State = TargetState.Stolen;
-            _activeTarget.Person.SetPhoneExposed(false);
-            _activeTarget.Person.SetAwarenessVisible(false);
-            _activeTarget.Person.SetActionLabel("PHONE SECURED");
-            ApplyBackpackTargetStateAnimation(_activeTarget);
+            switch (TheftWindowEvaluator.EvaluateAtTheft(
+                        _activePerson.HasExposedPhone,
+                        _activePerson.IsFullyNarrowed))
+            {
+                case TheftWindowResult.Success:
+                    ResolveSuccess();
+                    break;
+                case TheftWindowResult.NoPhone:
+                    _thief.SetReaching(false);
+                    _thief.SetCarryingPhone(false);
+                    _hud.SetStealProgress(0f);
+                    ShowFeedback(
+                        "NO PHONE — the thief reached the shopper but found nothing to take.",
+                        WaitingColor,
+                        3.5f);
+                    BeginRetreat();
+                    break;
+                case TheftWindowResult.Caught:
+                    ResolveCaught(
+                        "CAUGHT — the shopper was not distracted when the thief tried to steal.");
+                    break;
+            }
+        }
+
+        private void ResolveSuccess()
+        {
+            if (_activePerson == null ||
+                _activeTarget != null && _activeTarget.State == TargetState.Stolen)
+            {
+                return;
+            }
+
+            if (_activeTarget != null)
+            {
+                _activeTarget.State = TargetState.Stolen;
+                ApplyBackpackTargetStateAnimation(_activeTarget);
+            }
+
+            _activePerson.SetPhoneExposed(false);
+            _activePerson.SetCarryingPhone(false);
+            _activePerson.SetAwarenessVisible(false);
+            _activePerson.SetActionLabel("PHONE SECURED");
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(true);
             _stars++;
@@ -3317,19 +3353,29 @@ namespace MineNow.Prototype
 
         private void ResolveCaught(string message)
         {
+            _activePerson?.SetAngry(true);
             _thief.SetReaching(false);
             _hud.SetStealProgress(0f);
             ShowFeedback(message, MissedColor, 3.5f);
             BeginRetreat();
         }
 
-        private void BeginRetreat()
+        private void BeginRetreat(bool directShortRetreat = false)
         {
             _thiefMover.Stop();
             _activeTarget?.Person.SetSelected(false);
             _activeTarget?.Person.SetAwarenessVisible(false);
+            if (_activePerson != null)
+            {
+                _activePerson.SetSelected(false);
+                _activePerson.SetAwarenessVisible(false);
+            }
+            _selectedCivilian = null;
+            _hud.SetActionTarget(null);
             _thief.SetActionLabel("RETURNING TO SAFE POSITION");
-            var route = BuildAisleRoute(_thief.transform.position, _returnAnchor);
+            var route = directShortRetreat
+                ? new List<Vector3> { _returnAnchor }
+                : BuildAisleRoute(_thief.transform.position, _returnAnchor);
             StartMover(_thiefMover, route, RetreatSpeed);
             SetFlow(FlowState.Retreating);
             if (!_thiefMover.IsMoving)
@@ -3346,6 +3392,7 @@ namespace MineNow.Prototype
             _thief.SetCarryingPhone(false);
             _thief.SetActionLabel("SAFE POSITION");
             _activeTarget = null;
+            _activePerson = null;
             _plannedRouteLength = 0f;
             _hud.SetStealProgress(0f);
 
@@ -3394,6 +3441,8 @@ namespace MineNow.Prototype
             _selectedTarget = null;
             _selectedCivilian = null;
             _activeTarget = null;
+            _activePerson = null;
+            _hud.SetActionTarget(null);
             _feedbackUntil = 0f;
             _hud.SetFeedback(string.Empty, Color.white);
             SetFlow(FlowState.Ended);
@@ -3556,13 +3605,16 @@ namespace MineNow.Prototype
             {
                 _hud.SetTargetStatus(2, "T3 • CHECKOUT  •  WAITING IN QUEUE", WaitingColor);
             }
-            else if (_sceneElapsed < Target3PaymentStart)
+            else if (_target3Mover.IsMoving || !IsAtCheckout(target3.Person))
             {
                 _hud.SetTargetStatus(2, "T3 • CHECKOUT  •  MOVING TO REGISTER", WaitingColor);
             }
             else if (_sceneElapsed < Target3OpportunityStart)
             {
-                _hud.SetTargetStatus(2, "T3 • CHECKOUT  •  PAYING BY PHONE", WaitingColor);
+                _hud.SetTargetStatus(
+                    2,
+                    "T3 • CHECKOUT  •  PHONE OUT / ATTENTION NARROWING",
+                    WaitingColor);
             }
             else if (_sceneElapsed < Target3OpportunityEnd)
             {
@@ -3634,8 +3686,15 @@ namespace MineNow.Prototype
                     _flow == FlowState.Stealing);
         }
 
-        private static Vector3 ContactPoint(TargetSlot target)
+        private static Vector3 ContactPoint(
+            TargetSlot target,
+            TutorialGeometryPerson person)
         {
+            if (target == null)
+            {
+                return person.transform.position + new Vector3(-0.52f, 0f, 0f);
+            }
+
             var direction = target.AttentionDirection;
             Vector3 offset;
             if (Mathf.Abs(direction.x) >= Mathf.Abs(direction.y))

@@ -207,6 +207,7 @@ namespace MineNow.Prototype
         private bool _phoneInHand;
         private bool _geometryPhoneVisualsVisible = true;
         private bool _worldLabelsVisible = true;
+        private bool _actionLabelsVisible = true;
         private GameObject _spriteVisual;
         private SpriteRenderer _spriteRenderer;
         private Sprite[] _spriteFrames;
@@ -776,7 +777,18 @@ namespace MineNow.Prototype
             }
             if (_actionLabel != null)
             {
-                _actionLabel.gameObject.SetActive(visible);
+                _actionLabel.gameObject.SetActive(
+                    visible && _actionLabelsVisible);
+            }
+        }
+
+        public void SetActionLabelsVisible(bool visible)
+        {
+            _actionLabelsVisible = visible;
+            if (_actionLabel != null)
+            {
+                _actionLabel.gameObject.SetActive(
+                    _worldLabelsVisible && visible);
             }
         }
 

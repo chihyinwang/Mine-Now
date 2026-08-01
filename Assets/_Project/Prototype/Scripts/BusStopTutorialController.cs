@@ -584,6 +584,11 @@ namespace MineNow.Prototype
                 1f,
                 ThiefIdleEastCanvasHeight,
                 Vector3.zero);
+            _signTarget.SetActionLabelsVisible(false);
+            _replacement.SetActionLabelsVisible(false);
+            _chatTarget.SetActionLabelsVisible(false);
+            _chatFriend.SetActionLabelsVisible(false);
+            _thief.SetActionLabelsVisible(false);
             SetThiefMotion(Vector2.right, false, true);
         }
 
@@ -683,6 +688,7 @@ namespace MineNow.Prototype
 
             _selectionTarget = null;
             _selectedTarget = null;
+            _hud.SetActionTarget(null);
             SetPhase(AttemptPhase.Observe, string.Empty);
             _hud.SetRestartLabel("RESTART");
             _hud.SetContinueVisible(false);
@@ -953,6 +959,7 @@ namespace MineNow.Prototype
             _selectedTarget = _replacement;
             _replacement.SetSelected(true);
             _replacement.SetAwarenessVisible(true);
+            _hud.SetActionTarget(_replacement.transform);
             SetPhase(AttemptPhase.Focus, string.Empty);
             _hud.SetInstruction("Both clues are there. Press Send.");
             _hud.SetTutorialMessage(
@@ -967,6 +974,8 @@ namespace MineNow.Prototype
         {
             if (_phase != AttemptPhase.Focus || _selectedTarget == null)
             {
+                _hud.SetFeedback(
+                    "SEND is unavailable until you select the person named in the instruction.");
                 return;
             }
 
@@ -978,7 +987,7 @@ namespace MineNow.Prototype
 
             if (_attemptIsChat)
             {
-                _hud.SetAbortVisible(false);
+                _hud.SetAbortVisible(true);
                 _hud.SetInstruction("Keep watching the target.");
                 _hud.SetTutorialMessage(
                     "You're moving in. Keep an eye on that yellow area; if it starts " +
@@ -1017,7 +1026,7 @@ namespace MineNow.Prototype
             _stealElapsed = 0f;
             SetThiefStealProgress(0f);
             SetPhase(AttemptPhase.Stealing, string.Empty);
-            _hud.SetAbortVisible(_attemptIsChat && _chatEnding);
+            _hud.SetAbortVisible(_attemptIsChat);
             ChangeBeat(_attemptIsChat
                 ? TutorialBeat.ChatSteal
                 : TutorialBeat.ReplacementSteal);
@@ -1090,6 +1099,7 @@ namespace MineNow.Prototype
 
             _selectionTarget = null;
             _selectedTarget = null;
+            _hud.SetActionTarget(null);
             _attemptIsChat = false;
             _chatEnding = false;
             _chatFriendLeaving = false;
@@ -1156,6 +1166,7 @@ namespace MineNow.Prototype
 
             _selectionTarget = _chatTarget;
             _selectedTarget = null;
+            _hud.SetActionTarget(null);
             SetPhase(AttemptPhase.Observe, string.Empty);
             _hud.SetInstruction("Click the person with the exposed phone.");
             _hud.SetTutorialMessage(
@@ -1170,6 +1181,7 @@ namespace MineNow.Prototype
             _selectedTarget = _chatTarget;
             _chatTarget.SetSelected(true);
             _chatTarget.SetAwarenessVisible(true);
+            _hud.SetActionTarget(_chatTarget.transform);
             SetPhase(AttemptPhase.Focus, string.Empty);
             _hud.SetInstruction("Press Send, then keep watching.");
             _hud.SetTutorialMessage(
@@ -1252,10 +1264,25 @@ namespace MineNow.Prototype
 
         private void Abort()
         {
-            if (!_attemptIsChat ||
-                !_chatEnding ||
-                (_phase != AttemptPhase.Approaching && _phase != AttemptPhase.Stealing))
+            if (!_attemptIsChat)
             {
+                _hud.SetFeedback(
+                    "No need to ABORT here — the phone is still exposed and the target is still distracted.");
+                return;
+            }
+
+            if (_phase != AttemptPhase.Approaching &&
+                _phase != AttemptPhase.Stealing)
+            {
+                _hud.SetFeedback(
+                    "ABORT is only available after the thief has started approaching.");
+                return;
+            }
+
+            if (!_chatEnding)
+            {
+                _hud.SetFeedback(
+                    "Not yet — she is still distracted. ABORT when the yellow area starts opening.");
                 return;
             }
 
@@ -1263,6 +1290,7 @@ namespace MineNow.Prototype
             _thief.SetReaching(false);
             SetThiefMotion(CurrentThiefDirection(), false, true);
             _selectedTarget?.SetSelected(false);
+            _hud.SetActionTarget(null);
             SetPhase(AttemptPhase.Observe, string.Empty);
             _hud.SetInstruction("The thief is backing away.");
             _hud.SetTutorialMessage(
@@ -1316,6 +1344,7 @@ namespace MineNow.Prototype
             _chatTarget.SetAwarenessVisible(false);
             _selectionTarget = null;
             _selectedTarget = null;
+            _hud.SetActionTarget(null);
             SetPhase(AttemptPhase.Resolved, string.Empty);
             SetDebugMoment("16  TUTORIAL COMPLETE");
             PauseForContinue(
@@ -1376,8 +1405,34 @@ namespace MineNow.Prototype
             }
             else if (_phase == AttemptPhase.Focus)
             {
+                var feedback = clicked == null
+                    ? "Selection cancelled — click the person again when you're ready."
+                    : "That is not the person this tutorial is checking. Your selection was cancelled.";
                 CancelSelection();
+                _hud.SetFeedback(feedback);
             }
+            else if (clicked == null)
+            {
+                _hud.SetFeedback("Select the person, not the background.");
+            }
+            else
+            {
+                _hud.SetFeedback(WrongTutorialSelectionMessage());
+            }
+        }
+
+        private string WrongTutorialSelectionMessage()
+        {
+            return _beat switch
+            {
+                TutorialBeat.AwaitSignSelection =>
+                    "That is not the person at the front of the line. Click the person closest to the bus-stop sign.",
+                TutorialBeat.AwaitReplacementSelection =>
+                    "Wait for the person who moved up to the sign, then click them.",
+                TutorialBeat.AwaitChatSelection =>
+                    "The friend is the distraction. Select the person with the exposed phone.",
+                _ => "Follow the current instruction and select the highlighted situation."
+            };
         }
 
         private void CancelSelection()
@@ -1391,6 +1446,7 @@ namespace MineNow.Prototype
             cancelledTarget?.SetSelected(false);
             cancelledTarget?.SetAwarenessVisible(false);
             _selectedTarget = null;
+            _hud.SetActionTarget(null);
             SetPhase(AttemptPhase.Observe, string.Empty);
             _hud.SetActionHighlight(TutorialActionHighlight.None);
 

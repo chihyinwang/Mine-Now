@@ -504,6 +504,7 @@ namespace MineNow.Prototype
             _selectedCandidate = null;
             _activeTarget = null;
             _reactionTarget = null;
+            _hud.SetActionTarget(null);
             _endAfterAgent = false;
 
             foreach (var candidate in _candidates)
@@ -1153,12 +1154,6 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (_activeTarget.Person.IsFullyAlert)
-            {
-                ResolveMiss("ATTENTION RETURNED — opportunity missed.");
-                return;
-            }
-
             var contact = ContactPoint(_activeTarget);
             MoveActiveAgentToward(
                 contact,
@@ -1170,7 +1165,21 @@ namespace MineNow.Prototype
                 1f - remaining / Mathf.Max(0.01f, _interceptStartDistance));
             if (remaining <= 0.08f)
             {
-                ResolveSuccess();
+                switch (TheftWindowEvaluator.EvaluateAtTheft(
+                            _activeTarget.PhoneInHand,
+                            _activeTarget.Person.IsFullyNarrowed))
+                {
+                    case TheftWindowResult.Success:
+                        ResolveSuccess();
+                        break;
+                    case TheftWindowResult.NoPhone:
+                        ResolveEmptyHanded();
+                        break;
+                    case TheftWindowResult.Caught:
+                        ResolveMiss(
+                            "CAUGHT — the target was not distracted when the snatcher reached for the phone.");
+                        break;
+                }
             }
         }
 
@@ -1428,6 +1437,7 @@ namespace MineNow.Prototype
             _selectedCandidate = candidate;
             candidate.Person.SetSelected(true);
             candidate.Person.SetAwarenessVisible(true);
+            _hud.SetActionTarget(candidate.Person.transform);
             SetFlow(FlowState.Focus);
 
             if (candidate.PhoneInHand && candidate.Stage == CandidateStage.Open)
@@ -1478,17 +1488,6 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (!_selectedCandidate.PhoneInHand ||
-                _selectedCandidate.Stage != CandidateStage.Open ||
-                !_selectedCandidate.IsTrueTarget)
-            {
-                ShowFeedback(
-                    "SEND blocked — phone and distraction are not both present.",
-                    MissedColor,
-                    2.6f);
-                return;
-            }
-
             _activeTarget = _selectedCandidate;
             _activeAgent = _activeTarget.Agent;
             var contact = ContactPoint(_activeTarget);
@@ -1502,12 +1501,36 @@ namespace MineNow.Prototype
                     ? "WALKING TO TARGET"
                     : "INTERCEPTING");
             SetFlow(FlowState.Intercepting);
-            ShowFeedback(
-                _activeAgent == AgentKind.Rider
-                    ? "Road rider dispatched."
-                    : "Pavement runner dispatched.",
-                OpenColor,
-                2f);
+            if (_activeTarget.Person.IsFullyAlert)
+            {
+                ShowFeedback(
+                    "RISK — this target is alert. They must become distracted before contact.",
+                    WarningColor,
+                    2.5f);
+            }
+            else if (_activeTarget.Stage == CandidateStage.Recovering)
+            {
+                ShowFeedback(
+                    "RISK — attention is returning. ABORT unless it narrows again before contact.",
+                    WarningColor,
+                    2.6f);
+            }
+            else if (!_activeTarget.PhoneInHand)
+            {
+                ShowFeedback(
+                    "RISK — no phone is visible. It must appear before contact.",
+                    WarningColor,
+                    2.6f);
+            }
+            else
+            {
+                ShowFeedback(
+                    _activeAgent == AgentKind.Rider
+                        ? "Road rider dispatched."
+                        : "Pavement runner dispatched.",
+                    OpenColor,
+                    2f);
+            }
         }
 
         private void Abort()
@@ -1518,16 +1541,15 @@ namespace MineNow.Prototype
             }
 
             ClearSelection();
-            _returnDestination = _activeAgent == AgentKind.Rider
-                ? new Vector3(
-                    Mathf.Clamp(ActiveAgentPosition().x, RiderLeft.x, RiderRight.x),
-                    RiderRoadY,
-                    0f)
-                : RunnerHome;
+            _returnDestination = TheftAttemptPositioning.ShortAbortDestination(
+                ActiveAgentPosition(),
+                _activeTarget != null
+                    ? _activeTarget.Person.transform.position
+                    : ActiveAgentPosition() + Vector3.up);
             SetActiveAgentPhone(false);
-            SetActiveAgentAction("ABORTING / RETURNING");
+            SetActiveAgentAction("ABORTING / STEPPING BACK");
             SetFlow(FlowState.Returning);
-            ShowFeedback("ABORTED — snatcher returns.", WaitingColor, 2.5f);
+            ShowFeedback("ABORTED — snatcher steps back, then resumes patrol.", WaitingColor, 2.5f);
         }
 
         private void ResolveSuccess()
@@ -1559,7 +1581,10 @@ namespace MineNow.Prototype
         {
             if (_activeTarget != null)
             {
-                _activeTarget.Missed = true;
+                if (_activeTarget.IsTrueTarget)
+                {
+                    _activeTarget.Missed = true;
+                }
                 _activeTarget.Person.SetAngry(true);
             }
 
@@ -1574,6 +1599,24 @@ namespace MineNow.Prototype
             SetActiveAgentAction("RETURNING");
             SetFlow(FlowState.Returning);
             ShowFeedback(message, MissedColor, 3f);
+        }
+
+        private void ResolveEmptyHanded()
+        {
+            ClearSelection();
+            _returnDestination = _activeAgent == AgentKind.Rider
+                ? new Vector3(
+                    Mathf.Clamp(ActiveAgentPosition().x, RiderLeft.x, RiderRight.x),
+                    RiderRoadY,
+                    0f)
+                : RunnerHome;
+            SetActiveAgentPhone(false);
+            SetActiveAgentAction("NO PHONE / RETURNING");
+            SetFlow(FlowState.Returning);
+            ShowFeedback(
+                "NO PHONE — the snatcher reached the person but returned empty-handed.",
+                WaitingColor,
+                3f);
         }
 
         private void PrepareEscapeDestination()
@@ -1597,6 +1640,7 @@ namespace MineNow.Prototype
                 _selectedCandidate.Person.SetAwarenessVisible(false);
             }
             _selectedCandidate = null;
+            _hud?.SetActionTarget(null);
         }
 
         private void UpdateContextInstruction()

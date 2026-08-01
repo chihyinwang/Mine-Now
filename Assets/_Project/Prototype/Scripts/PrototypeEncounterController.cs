@@ -76,9 +76,15 @@ namespace MineNow.Prototype
         public void SelectTarget(TargetRiskController target)
         {
             if (target == null ||
-                (_selectionRestriction != null && target != _selectionRestriction) ||
                 (CurrentPhase != AttemptPhase.Observe && CurrentPhase != AttemptPhase.Focus))
             {
+                return;
+            }
+
+            if (_selectionRestriction != null && target != _selectionRestriction)
+            {
+                _hud.SetFeedback(
+                    "This tutorial is asking you to inspect a different person.");
                 return;
             }
 
@@ -92,6 +98,7 @@ namespace MineNow.Prototype
             _selectedTarget = target;
             CurrentPhase = AttemptPhase.Focus;
             _selectedTarget.SetHintsVisible(true);
+            _hud.SetActionTarget(_selectedTarget.transform);
             _hud.SetPhase(CurrentPhase, string.Empty);
             _debugPanel.Refresh();
         }
@@ -105,6 +112,7 @@ namespace MineNow.Prototype
 
             _selectedTarget?.SetHintsVisible(false);
             _selectedTarget = null;
+            _hud.SetActionTarget(null);
             CurrentPhase = AttemptPhase.Observe;
             _hud.SetPhase(CurrentPhase, string.Empty);
             _debugPanel.Refresh();
@@ -163,13 +171,19 @@ namespace MineNow.Prototype
             ActiveTarget?.SetHintsVisible(false);
 
             var current = _thief.transform.position;
+            var retreatDestination = TheftAttemptPositioning.ShortAbortDestination(
+                current,
+                ActiveTarget != null
+                    ? ActiveTarget.transform.position
+                    : current + Vector3.up);
             var exitRoute = new[]
             {
-                new Vector3(_thiefStartPosition.x, current.y, 0f),
-                _thiefStartPosition
+                new Vector3(retreatDestination.x, current.y, 0f),
+                retreatDestination
             };
             _thief.AbortTo(exitRoute, ApproachWorldUnitsPerSecond);
             LastResolution = AttemptResolution.Aborted;
+            _hud.SetActionTarget(null);
             _hud.SetPhase(CurrentPhase, "Good abort.");
             StopFriendDeparturePerformance();
             _debugPanel.Refresh();
@@ -181,6 +195,7 @@ namespace MineNow.Prototype
             {
                 _selectedTarget.SetHintsVisible(false);
                 _selectedTarget = null;
+                _hud.SetActionTarget(null);
                 if (CurrentPhase == AttemptPhase.Focus)
                 {
                     CurrentPhase = AttemptPhase.Observe;
@@ -251,6 +266,7 @@ namespace MineNow.Prototype
             _attemptTarget?.SetHintsVisible(false);
             _selectedTarget = null;
             _attemptTarget = null;
+            _hud.SetActionTarget(null);
 
             _friend.position = _friendStartPosition;
             _friend.gameObject.SetActive(true);
@@ -340,8 +356,7 @@ namespace MineNow.Prototype
             var result = TheftWindowEvaluator.Evaluate(
                 ActiveTarget.Snapshot,
                 _hasStartedStealing,
-                progressComplete,
-                ActiveTarget.IsFullyAlert);
+                progressComplete);
 
             switch (result)
             {
@@ -500,6 +515,7 @@ namespace MineNow.Prototype
             }
             ActiveTarget?.SetHintsVisible(false);
             StopFriendDeparturePerformance();
+            _hud.SetActionTarget(null);
             _hud.SetPhase(CurrentPhase, feedback);
             _debugPanel.Refresh();
         }

@@ -11,9 +11,7 @@ namespace MineNow.Prototype
         private Text _instruction;
         private Text _feedback;
         private readonly Text[] _targetRows = new Text[3];
-        private Button _sendButton;
-        private Button _cancelButton;
-        private Button _abortButton;
+        private PrototypeFocusActionCard _focusActionCard;
         private GameObject _stealPanel;
         private RectTransform _stealFill;
         private GameObject _summaryPanel;
@@ -83,10 +81,7 @@ namespace MineNow.Prototype
 
         public void SetPhase(AttemptPhase phase)
         {
-            _sendButton.gameObject.SetActive(phase == AttemptPhase.Focus);
-            _cancelButton.gameObject.SetActive(phase == AttemptPhase.Focus);
-            _abortButton.gameObject.SetActive(
-                phase == AttemptPhase.Approaching || phase == AttemptPhase.Stealing);
+            _focusActionCard.SetPhase(phase);
             _stealPanel.SetActive(phase == AttemptPhase.Stealing);
 
             _instruction.text = phase switch
@@ -102,6 +97,11 @@ namespace MineNow.Prototype
                 AttemptPhase.Resolved => "Returning to your last safe position…",
                 _ => string.Empty
             };
+        }
+
+        public void SetActionTarget(Transform target)
+        {
+            _focusActionCard?.SetTrackedTarget(target);
         }
 
         public void SetInstruction(string value)
@@ -289,29 +289,13 @@ namespace MineNow.Prototype
                 new Vector2(890f, 40f),
                 new Color(0.92f, 0.96f, 0.94f, 1f));
 
-            _sendButton = PrototypeUIFactory.CreateButton(
-                actionBar.transform,
-                "Scene 2 Send Button",
-                "SEND",
-                new Vector2(-130f, 13f),
-                new Vector2(220f, 56f),
-                new Color(0.12f, 0.48f, 0.58f, 1f),
-                send);
-            _cancelButton = PrototypeUIFactory.CreateButton(
-                actionBar.transform,
-                "Scene 2 Cancel Button",
-                "CANCEL",
-                new Vector2(130f, 13f),
-                new Vector2(220f, 56f),
-                new Color(0.28f, 0.3f, 0.34f, 1f),
-                cancel);
-            _abortButton = PrototypeUIFactory.CreateButton(
-                actionBar.transform,
-                "Scene 2 Abort Button",
-                "ABORT",
-                new Vector2(0f, 13f),
-                new Vector2(230f, 56f),
-                new Color(0.52f, 0.18f, 0.18f, 1f),
+            _focusActionCard =
+                canvas.gameObject.AddComponent<PrototypeFocusActionCard>();
+            _focusActionCard.Initialize(
+                canvas,
+                Camera.main,
+                send,
+                cancel,
                 abort);
         }
 

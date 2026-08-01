@@ -18,6 +18,7 @@ namespace MineNow.Prototype
         private static readonly Color WaitingColor = new(0.78f, 0.84f, 0.86f, 1f);
         private static readonly Color StarColor = new(1f, 0.84f, 0.22f, 1f);
         private static readonly Color MissedColor = new(1f, 0.42f, 0.34f, 1f);
+        private static readonly Color WarningColor = new(1f, 0.62f, 0.2f, 1f);
 
         private static readonly Vector3 ThiefStart = new(-4.8f, -1.85f, 0f);
         private static readonly Vector3 AccompliceStandby = new(3.8f, -0.55f, 0f);
@@ -412,6 +413,7 @@ namespace MineNow.Prototype
             _endAfterRetreat = false;
             _selectedCandidate = null;
             _activeTarget = null;
+            _hud.SetActionTarget(null);
             _returnAnchor = ThiefStart;
 
             foreach (var candidate in _candidates)
@@ -1224,6 +1226,7 @@ namespace MineNow.Prototype
             _selectedCandidate = candidate;
             candidate.Person.SetSelected(true);
             candidate.Person.SetAwarenessVisible(true);
+            _hud.SetActionTarget(candidate.Person.transform);
             SetFlow(FlowState.Focus);
 
             if (candidate.Phone != PhoneStage.Exposed)
@@ -1266,6 +1269,7 @@ namespace MineNow.Prototype
                 _selectedCandidate.Person.SetAwarenessVisible(false);
             }
             _selectedCandidate = null;
+            _hud.SetActionTarget(null);
             SetFlow(FlowState.Observe);
         }
 
@@ -1273,28 +1277,6 @@ namespace MineNow.Prototype
         {
             if (_flow != FlowState.Focus || _selectedCandidate == null)
             {
-                return;
-            }
-
-            if (_selectedCandidate.Phone != PhoneStage.Exposed)
-            {
-                ShowFeedback("SEND blocked — no phone is exposed.", MissedColor, 2.5f);
-                return;
-            }
-
-            if (_selectedCandidate.Stage == CandidateStage.Narrowing)
-            {
-                ShowFeedback("SEND blocked — wait for 45° attention.", WaitingColor, 2.5f);
-                return;
-            }
-
-            if (_selectedCandidate.Stage != CandidateStage.Open ||
-                !_selectedCandidate.IsTrueTarget)
-            {
-                ShowFeedback(
-                    "SEND blocked — phone exposure and distraction are not both present.",
-                    MissedColor,
-                    2.5f);
                 return;
             }
 
@@ -1306,7 +1288,34 @@ namespace MineNow.Prototype
             _thief.SetCarryingPhone(false);
             _thief.SetActionLabel("APPROACHING FROM BEHIND");
             SetFlow(FlowState.Approaching);
-            ShowFeedback("SEND accepted — keep watching attention.", OpenColor, 2f);
+            if (_activeTarget.Person.IsFullyAlert)
+            {
+                ShowFeedback(
+                    "RISK — this target is alert. They must become distracted before the theft finishes.",
+                    WarningColor,
+                    2.4f);
+            }
+            else if (_activeTarget.Stage == CandidateStage.Recovering)
+            {
+                ShowFeedback(
+                    "RISK — attention is returning. ABORT unless it narrows again before the theft.",
+                    WarningColor,
+                    2.6f);
+            }
+            else if (_activeTarget.Phone != PhoneStage.Exposed)
+            {
+                ShowFeedback(
+                    "RISK — no phone is visible. It must appear before the theft finishes.",
+                    WarningColor,
+                    2.6f);
+            }
+            else
+            {
+                ShowFeedback(
+                    "Thief moving — the result will be checked at the theft moment.",
+                    OpenColor,
+                    2f);
+            }
         }
 
         private void Abort()
@@ -1318,7 +1327,12 @@ namespace MineNow.Prototype
 
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
-            BeginRetreat("ABORTED — returning to safety.", WaitingColor);
+            _returnAnchor = TheftAttemptPositioning.ShortAbortDestination(
+                _thief.transform.position,
+                _activeTarget != null
+                    ? _activeTarget.Person.transform.position
+                    : _thief.transform.position + Vector3.up);
+            BeginRetreat("ABORTED — stepped back and holding position.", WaitingColor);
         }
 
         private void UpdateAttempt()
@@ -1334,9 +1348,13 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (!_activeTarget.Active || _activeTarget.Person.IsFullyAlert)
+            if (!_activeTarget.Active)
             {
-                ResolveCaught();
+                _thief.SetReaching(false);
+                _thief.SetCarryingPhone(false);
+                BeginRetreat(
+                    "TARGET LEFT — the thief returned empty-handed.",
+                    WaitingColor);
                 return;
             }
 
@@ -1371,8 +1389,35 @@ namespace MineNow.Prototype
                     _hud.SetStealProgress(_stealElapsed / StealDuration);
                     if (_stealElapsed >= StealDuration)
                     {
-                        ResolveSuccess();
+                        ResolveAttemptCompletion();
                     }
+                    break;
+            }
+        }
+
+        private void ResolveAttemptCompletion()
+        {
+            if (_activeTarget == null)
+            {
+                return;
+            }
+
+            switch (TheftWindowEvaluator.EvaluateAtTheft(
+                        _activeTarget.Phone == PhoneStage.Exposed,
+                        _activeTarget.Person.IsFullyNarrowed))
+            {
+                case TheftWindowResult.Success:
+                    ResolveSuccess();
+                    break;
+                case TheftWindowResult.NoPhone:
+                    _thief.SetReaching(false);
+                    _thief.SetCarryingPhone(false);
+                    BeginRetreat(
+                        "NO PHONE — the thief reached the target but found nothing to take.",
+                        WaitingColor);
+                    break;
+                case TheftWindowResult.Caught:
+                    ResolveCaught();
                     break;
             }
         }
@@ -1403,12 +1448,15 @@ namespace MineNow.Prototype
                 return;
             }
 
-            _activeTarget.Missed = true;
+            if (_activeTarget.IsTrueTarget)
+            {
+                _activeTarget.Missed = true;
+            }
             _activeTarget.Person.SetAngry(true);
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
             BeginRetreat(
-                $"CAUGHT — EVENT {_activeTarget.EventIndex + 1} reached 360°.",
+                $"CAUGHT — EVENT {_activeTarget.EventIndex + 1} was not distracted.",
                 MissedColor);
         }
 
@@ -1420,6 +1468,7 @@ namespace MineNow.Prototype
                 _selectedCandidate.Person.SetAwarenessVisible(false);
             }
             _selectedCandidate = null;
+            _hud.SetActionTarget(null);
             _thief.SetActionLabel("RETREATING TO SAFETY");
             SetFlow(FlowState.Retreating);
             ShowFeedback(feedback, color, 3f);
@@ -1501,6 +1550,7 @@ namespace MineNow.Prototype
             _flow = FlowState.Ended;
             _selectedCandidate = null;
             _activeTarget = null;
+            _hud.SetActionTarget(null);
             _thief.SetReaching(false);
             foreach (var candidate in _candidates)
             {

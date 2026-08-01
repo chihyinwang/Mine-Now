@@ -11,9 +11,7 @@ namespace MineNow.Prototype
         private Text _instruction;
         private Text _feedback;
         private readonly Text[] _eventRows = new Text[3];
-        private Button _sendButton;
-        private Button _cancelButton;
-        private Button _abortButton;
+        private PrototypeFocusActionCard _focusActionCard;
         private GameObject _interceptPanel;
         private RectTransform _interceptFill;
         private Text _interceptLabel;
@@ -88,9 +86,7 @@ namespace MineNow.Prototype
 
         public void SetPhase(AttemptPhase phase)
         {
-            _sendButton.gameObject.SetActive(phase == AttemptPhase.Focus);
-            _cancelButton.gameObject.SetActive(phase == AttemptPhase.Focus);
-            _abortButton.gameObject.SetActive(phase == AttemptPhase.Approaching);
+            _focusActionCard.SetPhase(phase);
             _interceptPanel.SetActive(phase == AttemptPhase.Approaching);
 
             _instruction.text = phase switch
@@ -98,12 +94,17 @@ namespace MineNow.Prototype
                 AttemptPhase.Observe =>
                     "Scan both pavements. Phone use always narrows attention to 45°.",
                 AttemptPhase.Focus =>
-                    "SEND only when phone-in-hand and 45° distraction are both present.",
+                    "Compare phone-in-hand with attention, then SEND or CANCEL.",
                 AttemptPhase.Approaching =>
                     "Snatcher approaching — ABORT if attention starts returning.",
                 AttemptPhase.Resolved => "Snatcher escaping or returning…",
                 _ => string.Empty
             };
+        }
+
+        public void SetActionTarget(Transform target)
+        {
+            _focusActionCard?.SetTrackedTarget(target);
         }
 
         public void SetInstruction(string value)
@@ -280,30 +281,15 @@ namespace MineNow.Prototype
                 new Vector2(930f, 42f),
                 new Color(0.92f, 0.96f, 0.94f, 1f));
 
-            _sendButton = PrototypeUIFactory.CreateButton(
-                actionBar.transform,
-                "Scene 4 Send Button",
-                "SEND SNATCHER",
-                new Vector2(-135f, 13f),
-                new Vector2(240f, 56f),
-                new Color(0.12f, 0.48f, 0.58f, 1f),
-                send);
-            _cancelButton = PrototypeUIFactory.CreateButton(
-                actionBar.transform,
-                "Scene 4 Cancel Button",
-                "CANCEL",
-                new Vector2(135f, 13f),
-                new Vector2(220f, 56f),
-                new Color(0.28f, 0.3f, 0.34f, 1f),
-                cancel);
-            _abortButton = PrototypeUIFactory.CreateButton(
-                actionBar.transform,
-                "Scene 4 Abort Button",
-                "ABORT",
-                new Vector2(0f, 13f),
-                new Vector2(230f, 56f),
-                new Color(0.52f, 0.18f, 0.18f, 1f),
-                abort);
+            _focusActionCard =
+                canvas.gameObject.AddComponent<PrototypeFocusActionCard>();
+            _focusActionCard.Initialize(
+                canvas,
+                Camera.main,
+                send,
+                cancel,
+                abort,
+                "SEND SNATCHER");
         }
 
         private void CreateInterceptProgress(Canvas canvas)
@@ -390,7 +376,8 @@ namespace MineNow.Prototype
                 card.transform,
                 "Scene 4 Intro Body",
                 "A rider patrols the road and a runner patrols the pavement. " +
-                "Select anyone with both cues; SEND dispatches the nearby snatcher.\n\n" +
+                "Inspect anyone; both cues together mark the safest window. " +
+                "SEND dispatches the nearby snatcher.\n\n" +
                 "Anyone using a phone is distracted: the phone appears as attention narrows to 45°. " +
                 "ABORT if attention starts returning before contact.",
                 27,
