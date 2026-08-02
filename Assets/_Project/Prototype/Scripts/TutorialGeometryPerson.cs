@@ -721,6 +721,14 @@ namespace MineNow.Prototype
             }
         }
 
+        public void SetSpriteFlipX(bool flipX)
+        {
+            if (_spriteRenderer != null)
+            {
+                _spriteRenderer.flipX = flipX;
+            }
+        }
+
         public void SetWorldSortingOrder(int bodySortingOrder)
         {
             if (_spriteRenderer != null)

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "npcId": "target-totebag-04",
+  "action": "walking",
+  "direction": "south",
+  "phoneEmbedded": false,
+  "supportedPlacements": [],
+  "placements": [],
+  "attachmentAlphaDrivesFocusMode": true,
+  "review": "not-required-phone-free-action"
+}

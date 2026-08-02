@@ -94,7 +94,7 @@ namespace MineNow.Prototype
             _instruction.text = phase switch
             {
                 AttemptPhase.Observe =>
-                    "Your accomplice creates distractions. Inspect everyone affected.",
+                    "Watch the whole stop — distractions can come from people or events.",
                 AttemptPhase.Focus =>
                     "Check the same two cues: exposed phone and 45° attention.",
                 AttemptPhase.Approaching =>
@@ -424,9 +424,10 @@ namespace MineNow.Prototype
             PrototypeUIFactory.CreateText(
                 card.transform,
                 "Scene 3 Intro Body",
-                "They will create distractions, but they will not tell you who the correct target is.\n\n" +
-                "Everyone directly engaged becomes distracted, but some secure their phone first. " +
-                "Look for an exposed phone together with 45° attention.",
+                "Your accomplice sometimes creates distractions.\n" +
+                "The bus stop can distract people too.\n\n" +
+                "A theft succeeds only when the phone is exposed\n" +
+                "and the target is distracted at contact.",
                 29,
                 TextAnchor.MiddleCenter,
                 Vector2.zero,

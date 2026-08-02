@@ -8,35 +8,85 @@ namespace MineNow.Prototype
 {
     public sealed class BusStopScene3Controller : MonoBehaviour
     {
-        private const float SceneDuration = 120f;
+        private const float SceneDuration = 125f;
         private const float PersonScale = 0.58f;
         private const float ApproachSpeed = 1.4f;
         private const float RetreatSpeed = 2.15f;
+        private const float NpcWalkSpeed = 1.4f;
+        private const float SceneLeft = -9f;
+        private const float SceneRight = 9f;
+        private const float BusStopCentreX = -4.8f;
+        private const float BusStopY = 2.25f;
         private const float ArrivalPause = 0.3f;
         private const float StealDuration = ThiefController.StealDurationSeconds;
+        private const float NpcNameLabelY = 2.12f;
+        private const float MotionSqrEpsilon = 0.0000000001f;
+        private const float FootAreaWidth = 1.05f;
+        private const float FootAreaDepth = 0.5f;
+        private const float ThiefNoGoClearance = 0.12f;
+        private const float ThiefSafeLaneY = -2.45f;
+        private const float FalseConversationStart = 52.1f;
+        private const float Npc23PhoneHiddenTime =
+            FalseConversationStart + 13f / 8f;
+        private const float Npc23StowEndTime =
+            FalseConversationStart + 26f / 8f;
 
         private static readonly Color OpenColor = new(0.38f, 1f, 0.64f, 1f);
         private static readonly Color WaitingColor = new(0.78f, 0.84f, 0.86f, 1f);
         private static readonly Color StarColor = new(1f, 0.84f, 0.22f, 1f);
         private static readonly Color MissedColor = new(1f, 0.42f, 0.34f, 1f);
         private static readonly Color WarningColor = new(1f, 0.62f, 0.2f, 1f);
+        private static readonly float[] Npc23StowSocketX =
+        {
+            102f, 102f, 100f, 98f, 93f, 88f, 85f,
+            83f, 79f, 77f, 75f, 73f, 76f
+        };
+        private static readonly float[] Npc23StowSocketY =
+        {
+            71f, 71f, 71f, 71f, 71f, 74f, 77f,
+            79f, 80f, 82f, 84f, 87f, 86f
+        };
+        private static readonly (string Name, Rect Bounds)[] NoGoZones =
+        {
+            ("BUS STOP SHELTER", Rect.MinMaxRect(-1.75f, 0f, 3.05f, 2.15f)),
+            ("LOWER LEFT BUILDING", Rect.MinMaxRect(-9.5f, -5.2f, -3.2f, -3f)),
+            ("LOWER RIGHT BUILDING", Rect.MinMaxRect(3.2f, -5.2f, 9.5f, -3f)),
+            ("LEFT PLANTER", Rect.MinMaxRect(-8.85f, 0.5f, -7.65f, 1.8f)),
+            ("RIGHT PLANTER", Rect.MinMaxRect(7.65f, 0.5f, 8.85f, 1.8f))
+        };
+        private static readonly float AccompliceClearsQueueTime = 92.3f;
+        private static readonly float FirstQueueMoveTime =
+            AccompliceClearsQueueTime + 2f;
 
-        private static readonly Vector3 ThiefStart = new(-4.8f, -1.85f, 0f);
-        private static readonly Vector3 AccompliceStandby = new(3.8f, -0.55f, 0f);
-        private static readonly Vector3 WarmPartner = new(3.65f, 0.35f, 0f);
-        private static readonly Vector3 WarmDecoyAnchor = new(4.95f, 0.35f, 0f);
-        private static readonly Vector3 Event1Partner = new(1.85f, -0.42f, 0f);
-        private static readonly Vector3 Event2Partner = new(0.3f, -0.15f, 0f);
-        private static readonly Vector3 BoardingPartner = new(5.05f, 1.92f, 0f);
-        private static readonly Vector3 Event1TargetAnchor = new(1.05f, 0.22f, 0f);
-        private static readonly Vector3 Event1DecoyAnchor = new(2.48f, 0.48f, 0f);
-        private static readonly Vector3 Event2TargetAnchor = new(-2f, -0.65f, 0f);
-        private static readonly Vector3 Event2HandAnchor = new(-0.55f, -0.7f, 0f);
-        private static readonly Vector3 Event2HiddenAnchor = new(1.15f, -0.6f, 0f);
-        private static readonly Vector3 QueueTargetAnchor = new(4.45f, -0.98f, 0f);
-        private static readonly Vector3 QueueRearAnchor = new(4.45f, -0.18f, 0f);
-        private static readonly Vector3 QueueMiddleAnchor = new(4.45f, 0.62f, 0f);
-        private static readonly Vector3 QueueFrontAnchor = new(4.45f, 1.38f, 0f);
+        private static readonly Vector3 ThiefStart = new(2.5f, -3.35f, 0f);
+        private static readonly Vector3 AccompliceStandby = new(4.3f, -2.15f, 0f);
+        private static readonly Vector3 WarmPartner = new(3.65f, 0.2f, 0f);
+        private static readonly Vector3 WarmDecoyAnchor = new(4.75f, 0.2f, 0f);
+        private static readonly Vector3 Event1Partner = new(2.05f, -0.15f, 0f);
+        private static readonly Vector3 Event2Partner = new(-0.1f, -0.55f, 0f);
+        private static readonly Vector3 BusFrontDoorApproach =
+            new(BusStopCentreX - 1.55f, 0.75f, 0f);
+        private static readonly Vector3 BusFrontDoorInside =
+            new(BusStopCentreX - 1.55f, 1.95f, 0f);
+        private static readonly Vector3 BusRearDoorInside =
+            new(BusStopCentreX + 1.55f, 1.75f, 0f);
+        private static readonly Vector3 BusRearDoorExit =
+            new(BusStopCentreX + 1.55f, 0.75f, 0f);
+        private static readonly Vector3 BoardingPartner = BusFrontDoorApproach;
+        private static readonly Vector3 Event1TargetAnchor = new(3.2f, -0.15f, 0f);
+        private static readonly Vector3 Event1DecoyAnchor = new(4.35f, 0.65f, 0f);
+        private static readonly Vector3 Event2TargetAnchor = new(5.6f, -0.35f, 0f);
+        private static readonly Vector3 Event2HandAnchor = new(-1.35f, -0.05f, 0f);
+        private static readonly Vector3 Event2HiddenAnchor = new(-1.65f, -1.05f, 0f);
+        private static readonly Vector3 AccompliceExitCorner =
+            new(BusStopCentreX - 0.35f, 0.75f, 0f);
+        private static readonly Vector3 AccompliceExitLane =
+            new(BusStopCentreX - 0.35f, -2.15f, 0f);
+        private static readonly Vector3 BusWatchAnchor = new(7f, 0f, 0f);
+        private static readonly Vector3 QueueTargetAnchor = new(-6.35f, -2.25f, 0f);
+        private static readonly Vector3 QueueRearAnchor = new(-6.35f, -1.45f, 0f);
+        private static readonly Vector3 QueueMiddleAnchor = new(-6.35f, -0.65f, 0f);
+        private static readonly Vector3 QueueFrontAnchor = new(-6.35f, 0.15f, 0f);
 
         private enum CandidateStage
         {
@@ -79,6 +129,7 @@ namespace MineNow.Prototype
             public string Action = string.Empty;
             public Vector3 SafeAnchor;
             public bool IsTrueTarget;
+            public bool CanCarryPhone;
             public bool Active;
             public bool Secured;
             public bool Missed;
@@ -87,15 +138,23 @@ namespace MineNow.Prototype
         private sealed class AmbientWalker
         {
             public CandidateSlot Candidate;
-            public Vector3 Start;
-            public Vector3 End;
-            public float Speed;
-            public float Offset;
-            public int CueIndex;
+            public Vector3[] Path;
+            public float StartTime;
+            public float EndTime;
+            public float PhoneStart = float.PositiveInfinity;
+            public float PhoneEnd = float.NegativeInfinity;
+            public bool IsCentral;
+            public float DistanceTravelled;
+            public float LastUpdateTime;
+            public float TotalDistance;
         }
 
         private readonly List<CandidateSlot> _candidates = new();
         private readonly List<AmbientWalker> _ambientWalkers = new();
+        private readonly Dictionary<TutorialGeometryPerson, TextMesh>
+            _npcNameLabels = new();
+        private readonly HashSet<ulong> _reportedOverlapPairs = new();
+        private readonly HashSet<int> _reportedNoGoActors = new();
         private CandidateSlot[] _trueTargets;
         private CandidateSlot _warmDecoy;
         private CandidateSlot _event1Target;
@@ -103,12 +162,19 @@ namespace MineNow.Prototype
         private CandidateSlot _event2Target;
         private CandidateSlot _event2SecuredPhoneDecoy;
         private CandidateSlot _event2HiddenDecoy;
+        private CandidateSlot _busWatchDecoy;
         private CandidateSlot _event3Target;
         private CandidateSlot _queueRearDecoy;
         private CandidateSlot _queueMiddleDecoy;
         private CandidateSlot _queueFrontDecoy;
+        private CandidateSlot _alighterA;
+        private CandidateSlot _alighterB;
+        private CandidateSlot _alighterB2;
+        private CandidateSlot _alighterC;
+        private CandidateSlot _alighterC2;
         private TutorialGeometryPerson _thief;
         private TutorialGeometryPerson _accomplice;
+        private Scene3SpriteActor _thiefSpriteActor;
         private Scene3SpriteActor _accompliceSpriteActor;
         private GameObject _bus;
         private BusStopScene3HUD _hud;
@@ -123,10 +189,13 @@ namespace MineNow.Prototype
         private int _stars;
         private bool _introActive;
         private bool _endAfterRetreat;
+        private bool _npcNamesVisible;
+        private Vector3 _accompliceMotionDirection;
         private Vector3 _returnAnchor = ThiefStart;
 
         public void Initialize(Transform root)
         {
+            ValidateAuthoredNpcSpacing();
             BuildPeople(root);
             BuildBus(root);
 
@@ -139,6 +208,61 @@ namespace MineNow.Prototype
             _timelineDebug.Initialize(canvas, SceneDuration, SeekToTime);
 
             Restart();
+        }
+
+        private static void ValidateAuthoredNpcSpacing()
+        {
+            var standingGroups = new[]
+            {
+                new[] { WarmPartner, WarmDecoyAnchor },
+                new[] { Event1Partner, Event1TargetAnchor, Event1DecoyAnchor },
+                new[] { Event2Partner, Event2HandAnchor, Event2HiddenAnchor },
+                new[] { Event1DecoyAnchor, Event2TargetAnchor, BusWatchAnchor },
+                new[]
+                {
+                    QueueFrontAnchor,
+                    QueueMiddleAnchor,
+                    QueueRearAnchor,
+                    QueueTargetAnchor
+                }
+            };
+
+            foreach (var group in standingGroups)
+            {
+                for (var first = 0; first < group.Length; first++)
+                {
+                    for (var second = first + 1; second < group.Length; second++)
+                    {
+                        if (FootAreasOverlap(group[first], group[second]))
+                        {
+                            Debug.LogError(
+                                "[BusStopScene3] Authored NPC foot areas overlap: " +
+                                $"{group[first]} and {group[second]}.");
+                        }
+                    }
+                }
+            }
+
+            if (FirstQueueMoveTime < AccompliceClearsQueueTime + 2f)
+            {
+                Debug.LogError(
+                    "[BusStopScene3] Queue does not wait two seconds after " +
+                    "npc-15 clears the line.");
+            }
+
+            var sharedPathSpacing = NpcWalkSpeed * 1f;
+            if (sharedPathSpacing < FootAreaWidth)
+            {
+                Debug.LogError(
+                    "[BusStopScene3] Boarding start intervals are too close " +
+                    "for the authored foot area width.");
+            }
+        }
+
+        private static bool FootAreasOverlap(Vector3 first, Vector3 second)
+        {
+            return Mathf.Abs(first.x - second.x) < FootAreaWidth &&
+                   Mathf.Abs(first.y - second.y) < FootAreaDepth;
         }
 
         private void BuildPeople(Transform root)
@@ -164,13 +288,17 @@ namespace MineNow.Prototype
             ConfigureCandidateSprite(_event1Target, "npc-22", false, false);
             _event1Decoy = CreateCandidate(
                 root,
-                "Event 1 Candidate — No Phone",
+                "Event 1 Candidate — Secures Phone",
                 Event1DecoyAnchor,
                 new Color(0.78f, 0.5f, 0.38f, 1f),
                 false,
                 0,
                 new Vector3(-0.65f, -1.35f, 0f));
-            ConfigureCandidateSprite(_event1Decoy, "npc-09", true, false);
+            ConfigureCandidateSprite(
+                _event1Decoy,
+                "target-totebag-05",
+                false,
+                true);
 
             _event2Target = CreateCandidate(
                 root,
@@ -180,10 +308,14 @@ namespace MineNow.Prototype
                 true,
                 1,
                 new Vector3(-2.65f, -1.35f, 0f));
-            ConfigureCandidateSprite(_event2Target, "npc-13", true, false);
+            ConfigureCandidateSprite(
+                _event2Target,
+                "npc-26-jacket",
+                false,
+                false);
             _event2SecuredPhoneDecoy = CreateCandidate(
                 root,
-                "Event 2 Candidate — Phone Secured Before Conversation",
+                "Event 2 False Distraction — No Phone",
                 Event2HandAnchor,
                 new Color(0.3f, 0.7f, 0.52f, 1f),
                 false,
@@ -191,18 +323,35 @@ namespace MineNow.Prototype
                 new Vector3(-2.65f, -1.35f, 0f));
             ConfigureCandidateSprite(
                 _event2SecuredPhoneDecoy,
-                "target-totebag-05",
+                "npc-23-jacket",
                 false,
-                true);
+                false);
             _event2HiddenDecoy = CreateCandidate(
                 root,
-                "Event 2 Candidate — Phone Hidden",
+                "Event 2 False Distraction — No Phone",
                 Event2HiddenAnchor,
                 new Color(0.84f, 0.58f, 0.3f, 1f),
                 false,
                 1,
                 new Vector3(-2.65f, -1.35f, 0f));
-            ConfigureCandidateSprite(_event2HiddenDecoy, "npc-14", true, false);
+            ConfigureCandidateSprite(
+                _event2HiddenDecoy,
+                "target-totebag-06",
+                false,
+                true);
+            _busWatchDecoy = CreateCandidate(
+                root,
+                "Bus Watcher — Distracted / No Phone",
+                BusWatchAnchor,
+                new Color(0.66f, 0.57f, 0.38f, 1f),
+                false,
+                1,
+                new Vector3(2.7f, -1.55f, 0f));
+            ConfigureCandidateSprite(
+                _busWatchDecoy,
+                "npc-25-jacket",
+                true,
+                false);
 
             _event3Target = CreateCandidate(
                 root,
@@ -225,7 +374,11 @@ namespace MineNow.Prototype
                 false,
                 2,
                 new Vector3(2.7f, -1.55f, 0f));
-            ConfigureCandidateSprite(_queueRearDecoy, "npc-10", true, false);
+            ConfigureCandidateSprite(
+                _queueRearDecoy,
+                "npc-28-coat",
+                true,
+                false);
             _queueMiddleDecoy = CreateCandidate(
                 root,
                 "Queue Decoy — Distracted / No Phone",
@@ -243,7 +396,57 @@ namespace MineNow.Prototype
                 false,
                 2,
                 new Vector3(2.7f, -1.55f, 0f));
-            ConfigureCandidateSprite(_queueFrontDecoy, "npc-14", true, false);
+            ConfigureCandidateSprite(
+                _queueFrontDecoy,
+                "npc-25-jacket",
+                true,
+                false);
+
+            _alighterA = CreateCandidate(
+                root,
+                "Bus A Alighting Passenger",
+                new Vector3(3.9f, 2.8f, 0f),
+                new Color(0.4f, 0.62f, 0.82f, 1f),
+                false,
+                -2,
+                ThiefStart);
+            ConfigureCandidateSprite(_alighterA, "npc-28-coat", true, false);
+            _alighterB = CreateCandidate(
+                root,
+                "Bus B Alighting Passenger",
+                new Vector3(3.9f, 2.8f, 0f),
+                new Color(0.78f, 0.48f, 0.58f, 1f),
+                false,
+                -2,
+                ThiefStart);
+            ConfigureCandidateSprite(_alighterB, "npc-11", true, false);
+            _alighterB2 = CreateCandidate(
+                root,
+                "Bus B Alighting Passenger 2",
+                BusRearDoorInside,
+                new Color(0.45f, 0.65f, 0.84f, 1f),
+                false,
+                -2,
+                ThiefStart);
+            ConfigureCandidateSprite(_alighterB2, "npc-12", true, false);
+            _alighterC = CreateCandidate(
+                root,
+                "Bus C Alighting Passenger",
+                new Vector3(3.9f, 2.8f, 0f),
+                new Color(0.37f, 0.7f, 0.55f, 1f),
+                false,
+                -2,
+                ThiefStart);
+            ConfigureCandidateSprite(_alighterC, "npc-07", true, false);
+            _alighterC2 = CreateCandidate(
+                root,
+                "Bus C Alighting Passenger 2",
+                BusRearDoorInside,
+                new Color(0.82f, 0.55f, 0.3f, 1f),
+                false,
+                -2,
+                ThiefStart);
+            ConfigureCandidateSprite(_alighterC2, "npc-10", true, false);
 
             _trueTargets = new[] { _event1Target, _event2Target, _event3Target };
 
@@ -261,6 +464,7 @@ namespace MineNow.Prototype
                 true,
                 false,
                 false);
+            CreateNpcNameLabel(_accomplice, "npc-15");
             _accomplice.SetCrewRole(PrototypeCrewRole.Accomplice);
             _accomplice.EnsureClickCollider();
             _accomplice.SetActionLabel("STANDBY");
@@ -273,63 +477,91 @@ namespace MineNow.Prototype
                 new Color(0.94f, 0.25f, 0.27f, 1f),
                 false,
                 false);
+            _thiefSpriteActor =
+                _thief.gameObject.AddComponent<Scene3SpriteActor>();
+            _thiefSpriteActor.InitializeThief03(_thief, false);
+            CreateNpcNameLabel(_thief, "thief-03");
             _thief.SetCrewRole(PrototypeCrewRole.Operative);
             _thief.EnsureClickCollider();
 
-            AddAmbientWalker(
-                root,
-                "Ambient Walker A",
-                new Vector3(-7.2f, -1.05f, 0f),
-                new Vector3(7.2f, -1.05f, 0f),
-                0.38f,
-                1.5f,
-                new Color(0.38f, 0.55f, 0.86f, 1f),
-                "npc-07");
-            AddAmbientWalker(
-                root,
-                "Ambient Walker B",
-                new Vector3(7.2f, -1.62f, 0f),
-                new Vector3(-7.2f, -1.62f, 0f),
-                0.32f,
-                8f,
-                new Color(0.82f, 0.46f, 0.55f, 1f),
-                "npc-11");
-            AddAmbientWalker(
-                root,
-                "Ambient Walker C",
-                new Vector3(-4.5f, -0.45f, 0f),
-                new Vector3(4.5f, -0.45f, 0f),
-                0.29f,
-                4.5f,
-                new Color(0.36f, 0.72f, 0.58f, 1f),
-                "npc-12");
-            AddAmbientWalker(
-                root,
-                "Ambient Walker D",
-                new Vector3(6.5f, -1.45f, 0f),
-                new Vector3(0.5f, -1.45f, 0f),
-                0.35f,
-                11f,
-                new Color(0.84f, 0.62f, 0.3f, 1f),
-                "npc-10");
-            AddAmbientWalker(
-                root,
-                "Ambient Walker E",
-                new Vector3(-6.5f, -0.45f, 0f),
-                new Vector3(-1f, -0.45f, 0f),
-                0.25f,
-                9.2f,
-                new Color(0.58f, 0.48f, 0.82f, 1f),
-                "npc-09");
-            AddAmbientWalker(
-                root,
-                "Ambient Walker F",
-                new Vector3(6.8f, -1.78f, 0f),
-                new Vector3(-6.8f, -1.78f, 0f),
-                0.3f,
-                2.8f,
-                new Color(0.42f, 0.68f, 0.8f, 1f),
-                "npc-14");
+            BuildAmbientFlow(root);
+        }
+
+        private void BuildAmbientFlow(Transform root)
+        {
+            var eastPath = new[]
+            {
+                new Vector3(-10.6f, -1.15f, 0f),
+                new Vector3(-8.8f, -1.15f, 0f),
+                new Vector3(-8.8f, -2.9f, 0f),
+                new Vector3(-5.1f, -2.9f, 0f),
+                new Vector3(-5.1f, -1.15f, 0f),
+                new Vector3(10.6f, -1.15f, 0f)
+            };
+            var westPath = new[]
+            {
+                new Vector3(10.6f, -1.75f, 0f),
+                new Vector3(-5.1f, -1.75f, 0f),
+                new Vector3(-5.1f, -2.9f, 0f),
+                new Vector3(-8.8f, -2.9f, 0f),
+                new Vector3(-8.8f, -1.75f, 0f),
+                new Vector3(-10.6f, -1.75f, 0f)
+            };
+            var horizontalStarts = new[]
+            {
+                2f, 14f, 22f, 32f, 44f, 54f,
+                66f, 76f, 88f, 98f, 110f
+            };
+            var horizontalSprites = new[]
+            {
+                "npc-07", "npc-11", "npc-12", "npc-10",
+                "npc-28-coat", "npc-07", "npc-11", "npc-12",
+                "npc-10", "npc-28-coat", "npc-07"
+            };
+
+            for (var index = 0; index < horizontalStarts.Length; index++)
+            {
+                AddAmbientWalker(
+                    root,
+                    $"Through Pedestrian {index + 1}",
+                    index % 2 == 0 ? eastPath : westPath,
+                    horizontalStarts[index],
+                    new Color(0.38f + index % 3 * 0.12f, 0.55f, 0.72f, 1f),
+                    horizontalSprites[index],
+                    false);
+            }
+
+            var centralStarts = new[] { 8f, 32f, 56f, 80f, 107f };
+            var centralSprites = new[]
+            {
+                "npc-23-jacket", "target-totebag-04", "target-totebag-04",
+                "npc-26-jacket", "target-totebag-05"
+            };
+            for (var index = 0; index < centralStarts.Length; index++)
+            {
+                var turnsWest = index % 2 == 0;
+                var turnX = turnsWest ? -4.1f : 6.8f;
+                var exitX = turnsWest ? SceneLeft : SceneRight;
+                var path = new[]
+                {
+                    new Vector3(0f, -5.5f, 0f),
+                    new Vector3(0f, -2.45f, 0f),
+                    new Vector3(turnX, -2.45f, 0f),
+                    new Vector3(turnX, -0.65f, 0f),
+                    new Vector3(exitX, -0.65f, 0f)
+                };
+                var alertPhone = index == 1;
+                AddAmbientWalker(
+                    root,
+                    $"Central Passage Pedestrian {index + 1}",
+                    path,
+                    centralStarts[index],
+                    new Color(0.48f, 0.64f + index % 2 * 0.12f, 0.74f, 1f),
+                    centralSprites[index],
+                    true,
+                    alertPhone ? 30f : float.PositiveInfinity,
+                    alertPhone ? 42f : float.NegativeInfinity);
+            }
         }
 
         private CandidateSlot CreateCandidate(
@@ -378,12 +610,55 @@ namespace MineNow.Prototype
             bool totePhone)
         {
             candidate.SpriteId = spriteId;
+            candidate.CanCarryPhone = Scene3SpriteActor.CanCarryPhone(spriteId);
+            if (candidate.IsTrueTarget && !candidate.CanCarryPhone)
+            {
+                Debug.LogError(
+                    $"[BusStopScene3] True target {spriteId} is not allowed " +
+                    "to carry a phone.");
+            }
             candidate.SpriteActor = ConfigureSpriteActor(
                 candidate.Person,
                 spriteId,
                 reuseScene1Walking,
                 totePhone,
                 false);
+            CreateNpcNameLabel(candidate.Person, spriteId);
+        }
+
+        private void CreateNpcNameLabel(
+            TutorialGeometryPerson person,
+            string spriteId)
+        {
+            var label = TutorialGeometryFactory.Label(
+                "NPC Sprite Name",
+                person.transform,
+                new Vector3(0f, NpcNameLabelY, 0f),
+                spriteId,
+                new Color(0.22f, 0.95f, 1f, 1f),
+                0.115f,
+                90);
+            TutorialGeometryFactory.Quad(
+                "NPC Sprite Name Background",
+                label.transform,
+                Vector3.zero,
+                new Vector2(1.45f, 0.38f),
+                new Color(0.015f, 0.035f, 0.045f, 0.86f),
+                89);
+            label.gameObject.SetActive(_npcNamesVisible);
+            _npcNameLabels[person] = label;
+        }
+
+        private void SetNpcNamesVisible(bool visible)
+        {
+            _npcNamesVisible = visible;
+            foreach (var label in _npcNameLabels.Values)
+            {
+                if (label != null)
+                {
+                    label.gameObject.SetActive(visible);
+                }
+            }
         }
 
         private static Scene3SpriteActor ConfigureSpriteActor(
@@ -406,31 +681,47 @@ namespace MineNow.Prototype
         private void AddAmbientWalker(
             Transform root,
             string name,
-            Vector3 start,
-            Vector3 end,
-            float speed,
-            float offset,
+            Vector3[] path,
+            float startTime,
             Color color,
-            string spriteId)
+            string spriteId,
+            bool isCentral,
+            float phoneStart = float.PositiveInfinity,
+            float phoneEnd = float.NegativeInfinity)
         {
+            if (path == null || path.Length < 2)
+            {
+                throw new ArgumentException("Ambient route needs at least two points.");
+            }
+
             var candidate = CreateCandidate(
                 root,
                 name,
-                start,
+                path[0],
                 color,
                 false,
                 -2,
                 ThiefStart);
-            ConfigureCandidateSprite(candidate, spriteId, true, false);
+            var totePhone = spriteId.StartsWith(
+                "target-totebag-",
+                StringComparison.OrdinalIgnoreCase);
+            ConfigureCandidateSprite(
+                candidate,
+                spriteId,
+                !isCentral,
+                totePhone);
             candidate.Person.ClearActionLabel();
+            var distance = PathDistance(path);
             _ambientWalkers.Add(new AmbientWalker
             {
                 Candidate = candidate,
-                Start = start,
-                End = end,
-                Speed = speed,
-                Offset = offset,
-                CueIndex = _ambientWalkers.Count
+                Path = path,
+                StartTime = startTime,
+                EndTime = startTime + distance / NpcWalkSpeed + 8f,
+                PhoneStart = phoneStart,
+                PhoneEnd = phoneEnd,
+                IsCentral = isCentral,
+                TotalDistance = distance
             });
         }
 
@@ -438,29 +729,38 @@ namespace MineNow.Prototype
         {
             _bus = new GameObject("Low-fi Bus");
             _bus.transform.SetParent(root, false);
-            _bus.transform.position = new Vector3(10.5f, 3.65f, 0f);
+            _bus.transform.position = new Vector3(10.5f, BusStopY, 0f);
 
+            var busDepth = Scene3DepthSorting.FromBottomY(
+                BusStopY - 1.08f * 0.5f);
             TutorialGeometryFactory.Quad(
                 "Bus Body",
                 _bus.transform,
                 Vector3.zero,
                 new Vector2(4.3f, 1.08f),
                 new Color(0.9f, 0.42f, 0.12f, 1f),
-                4);
+                busDepth);
             TutorialGeometryFactory.Quad(
                 "Bus Window",
                 _bus.transform,
                 new Vector3(-0.55f, 0.12f, 0f),
                 new Vector2(2.65f, 0.5f),
                 new Color(0.17f, 0.28f, 0.34f, 1f),
-                5);
+                busDepth + 1);
             TutorialGeometryFactory.Quad(
-                "Bus Door",
+                "Bus Front Boarding Door",
+                _bus.transform,
+                new Vector3(-1.55f, -0.05f, 0f),
+                new Vector2(0.65f, 0.82f),
+                new Color(0.1f, 0.16f, 0.2f, 1f),
+                busDepth + 1);
+            TutorialGeometryFactory.Quad(
+                "Bus Rear Alighting Door",
                 _bus.transform,
                 new Vector3(1.55f, -0.05f, 0f),
                 new Vector2(0.65f, 0.82f),
                 new Color(0.1f, 0.16f, 0.2f, 1f),
-                5);
+                busDepth + 1);
             TutorialGeometryFactory.Label(
                 "Bus Label",
                 _bus.transform,
@@ -468,7 +768,7 @@ namespace MineNow.Prototype
                 "BUS",
                 Color.white,
                 0.055f,
-                7);
+                busDepth + 2);
             _bus.SetActive(false);
         }
 
@@ -486,6 +786,9 @@ namespace MineNow.Prototype
             _feedbackUntil = 0f;
             _stars = 0;
             _endAfterRetreat = false;
+            _accompliceMotionDirection = Vector3.zero;
+            _reportedOverlapPairs.Clear();
+            _reportedNoGoActors.Clear();
             _selectedCandidate = null;
             _activeTarget = null;
             _hud.SetActionTarget(null);
@@ -511,6 +814,7 @@ namespace MineNow.Prototype
             _thief.gameObject.SetActive(true);
             _thief.transform.position = ThiefStart;
             _thief.SetFacing(Vector2.right, true);
+            _thiefSpriteActor?.SetMotion(Vector2.right, false, true);
             _thief.SetCarryingPhone(false);
             _thief.SetReaching(false);
             _thief.SetAngry(false);
@@ -528,7 +832,9 @@ namespace MineNow.Prototype
             _bus.SetActive(false);
             foreach (var walker in _ambientWalkers)
             {
-                walker.Candidate.Person.gameObject.SetActive(true);
+                walker.DistanceTravelled = 0f;
+                walker.LastUpdateTime = 0f;
+                walker.Candidate.Person.gameObject.SetActive(false);
             }
 
             SetFlow(FlowState.Observe);
@@ -559,9 +865,19 @@ namespace MineNow.Prototype
         private void SeekToTime(float seconds)
         {
             ResetState(false);
-            _sceneElapsed = Mathf.Clamp(seconds, 0f, SceneDuration);
+            var targetTime = Mathf.Clamp(seconds, 0f, SceneDuration);
+            const float simulationStep = 0.1f;
+            for (var time = simulationStep; time < targetTime; time += simulationStep)
+            {
+                _sceneElapsed = time;
+                UpdateTimeline();
+                UpdateBackgroundLife();
+                ValidateRuntimeNpcSpacing();
+            }
+            _sceneElapsed = targetTime;
             UpdateTimeline();
             UpdateBackgroundLife();
+            ValidateRuntimeNpcSpacing();
             UpdateTracker();
             _hud.SetClock(SceneDuration - _sceneElapsed);
             _timelineDebug.SetTime(_sceneElapsed);
@@ -584,6 +900,7 @@ namespace MineNow.Prototype
             UpdateTimeline();
             UpdateBackgroundLife();
             UpdateAttempt();
+            ValidateRuntimeNpcSpacing();
             UpdateTracker();
             UpdateContextInstruction();
             _hud.SetClock(SceneDuration - _sceneElapsed);
@@ -628,17 +945,34 @@ namespace MineNow.Prototype
                 return;
             }
 
+            if (Keyboard.current.oKey.wasPressedThisFrame)
+            {
+                SetNpcNamesVisible(!_npcNamesVisible);
+            }
+
             if (Keyboard.current.f5Key.wasPressedThisFrame)
             {
-                SeekToTime(15f);
+                SeekToTime(30f);
             }
             else if (Keyboard.current.f6Key.wasPressedThisFrame)
             {
-                SeekToTime(42f);
+                SeekToTime(62f);
             }
             else if (Keyboard.current.f7Key.wasPressedThisFrame)
             {
-                SeekToTime(75f);
+                SeekToTime(76f);
+            }
+            else if (Keyboard.current.f8Key.wasPressedThisFrame)
+            {
+                SeekToTime(92f);
+            }
+            else if (Keyboard.current.f9Key.wasPressedThisFrame)
+            {
+                SeekToTime(110f);
+            }
+            else if (Keyboard.current.f10Key.wasPressedThisFrame)
+            {
+                SeekToTime(124f);
             }
             else if (Keyboard.current.sKey.wasPressedThisFrame)
             {
@@ -667,6 +1001,7 @@ namespace MineNow.Prototype
             UpdateEvent1();
             UpdateEvent2();
             UpdateEvent3();
+            UpdateAlightingPassengers();
             UpdateAccomplice();
 
             foreach (var candidate in _candidates)
@@ -685,7 +1020,7 @@ namespace MineNow.Prototype
 
         private void UpdateWarmDecoy()
         {
-            if (_sceneElapsed >= 14f)
+            if (_sceneElapsed >= 24f)
             {
                 SetInactive(_warmDecoy, false);
                 return;
@@ -694,38 +1029,51 @@ namespace MineNow.Prototype
             CandidateStage stage;
             Vector3 position;
             string action;
-            if (_sceneElapsed < 4.5f)
+            if (_sceneElapsed < 4f)
             {
                 stage = CandidateStage.Alert;
                 position = WarmDecoyAnchor;
                 action = "WAITING / ALERT / NO PHONE";
             }
-            else if (_sceneElapsed < 5.5f)
+            else if (_sceneElapsed < 6.5f)
             {
                 stage = CandidateStage.Narrowing;
                 position = WarmDecoyAnchor;
                 action = "CONVERSATION STARTS / GETTING DISTRACTED";
             }
-            else if (_sceneElapsed < 8f)
+            else if (_sceneElapsed < 12f)
             {
                 stage = CandidateStage.Open;
                 position = WarmDecoyAnchor;
                 action = "DISTRACTED / NO PHONE";
             }
-            else if (_sceneElapsed < 9.5f)
+            else if (_sceneElapsed < 21.35f)
             {
-                stage = CandidateStage.Recovering;
-                position = WarmDecoyAnchor;
-                action = "CONVERSATION ENDED";
+                stage = CandidateStage.Departing;
+                position = WalkPath(
+                    _sceneElapsed,
+                    12f,
+                    WarmDecoyAnchor,
+                    new Vector3(WarmDecoyAnchor.x, -0.65f, 0f),
+                    new Vector3(BusFrontDoorApproach.x, -0.65f, 0f),
+                    BusFrontDoorApproach);
+                action = "JOINING BUS A";
+            }
+            else if (_sceneElapsed < 22.2f)
+            {
+                stage = CandidateStage.Departing;
+                position = WalkPath(
+                    _sceneElapsed,
+                    21.35f,
+                    BusFrontDoorApproach,
+                    BusFrontDoorInside);
+                action = "BOARDING BUS A";
             }
             else
             {
                 stage = CandidateStage.Departing;
-                position = Vector3.Lerp(
-                    WarmDecoyAnchor,
-                    new Vector3(10.6f, 0.48f, 0f),
-                    Mathf.InverseLerp(9.5f, 14f, _sceneElapsed));
-                action = "LEAVING";
+                position = BusFrontDoorInside;
+                action = "ON BUS A";
             }
 
             SetCandidate(
@@ -735,175 +1083,357 @@ namespace MineNow.Prototype
                 PhoneStage.Hidden,
                 stage == CandidateStage.Departing
                     ? Vector2.right
-                    : DirectionTo(position, WarmPartner),
+                    : _sceneElapsed < 4f
+                        ? Vector2.down
+                        : DirectionTo(position, WarmPartner),
                 action);
         }
 
         private void UpdateEvent1()
         {
-            const float start = 8f;
-            const float end = 42f;
-            if (_sceneElapsed < start || _sceneElapsed >= end)
+            if (_sceneElapsed < 18f || _sceneElapsed >= 50f)
             {
-                SetInactive(_event1Target, _sceneElapsed >= end);
+                SetInactive(_event1Target, _sceneElapsed >= 50f);
+            }
+            else
+            {
+                var targetStage = StageFor(_sceneElapsed, 24.5f, 27f, 41f, 44f);
+                var targetPosition = EventPosition(
+                    _sceneElapsed,
+                    18f,
+                    24f,
+                    44f,
+                    50f,
+                    new Vector3(SceneRight, Event1TargetAnchor.y, 0f),
+                    Event1TargetAnchor,
+                    new Vector3(SceneLeft, Event1TargetAnchor.y, 0f));
+                SetCandidate(
+                    _event1Target,
+                    targetPosition,
+                    targetStage,
+                    _event1Target.Secured
+                        ? PhoneStage.Stolen
+                        : PhoneStage.Exposed,
+                    DirectionTo(targetPosition, Event1Partner),
+                    EventAction(targetStage));
+            }
+
+            if (_sceneElapsed < 18.5f || _sceneElapsed >= 50f)
+            {
                 SetInactive(_event1Decoy, false);
                 return;
             }
 
-            var stage = StageFor(_sceneElapsed, 12f, 15f, 32f, 35f);
-            var targetPosition = EventPosition(
-                _sceneElapsed,
-                8f,
-                12f,
-                35f,
-                42f,
-                new Vector3(10.6f, 0.05f, 0f),
-                Event1TargetAnchor,
-                new Vector3(-10.6f, 0.1f, 0f));
-            var decoyPosition = EventPosition(
-                _sceneElapsed,
-                8f,
-                12f,
-                35f,
-                42f,
-                new Vector3(10.6f, 0.65f, 0f),
-                Event1DecoyAnchor,
-                new Vector3(-10.6f, 0.62f, 0f));
+            CandidateStage decoyStage;
+            if (_sceneElapsed < 26f)
+            {
+                decoyStage = CandidateStage.Alert;
+            }
+            else if (_sceneElapsed < 28.5f)
+            {
+                decoyStage = CandidateStage.Narrowing;
+            }
+            else if (_sceneElapsed < 41f)
+            {
+                decoyStage = CandidateStage.Open;
+            }
+            else if (_sceneElapsed < 44f)
+            {
+                decoyStage = CandidateStage.Recovering;
+            }
+            else
+            {
+                decoyStage = CandidateStage.Departing;
+            }
 
-            SetCandidate(
-                _event1Target,
-                targetPosition,
-                stage,
-                _event1Target.Secured ? PhoneStage.Stolen : PhoneStage.Exposed,
-                DirectionTo(targetPosition, Event1Partner),
-                EventAction(stage));
+            Vector3 decoyPosition;
+            if (_sceneElapsed < 26f)
+            {
+                decoyPosition = WalkPath(
+                    _sceneElapsed,
+                    18.5f,
+                    new Vector3(SceneRight, -2.45f, 0f),
+                    new Vector3(5.7f, -2.45f, 0f),
+                    new Vector3(5.7f, Event1DecoyAnchor.y, 0f),
+                    Event1DecoyAnchor);
+            }
+            else if (_sceneElapsed < 44f)
+            {
+                decoyPosition = Event1DecoyAnchor;
+            }
+            else
+            {
+                decoyPosition = WalkBetween(
+                    Event1DecoyAnchor,
+                    new Vector3(SceneRight, Event1DecoyAnchor.y, 0f),
+                    44f,
+                    _sceneElapsed);
+            }
+
+            var decoyPhone = _sceneElapsed < 27.3f
+                ? PhoneStage.Exposed
+                : PhoneStage.Hidden;
             SetCandidate(
                 _event1Decoy,
                 decoyPosition,
-                stage,
-                PhoneStage.Hidden,
+                decoyStage,
+                decoyPhone,
                 DirectionTo(decoyPosition, Event1Partner),
-                stage == CandidateStage.Open
-                    ? "DISTRACTED / NO PHONE"
-                    : EventAction(stage));
+                _sceneElapsed >= 27.3f && _sceneElapsed < 28.5f
+                    ? "SECURING PHONE"
+                    : decoyStage == CandidateStage.Open
+                        ? "DISTRACTED / PHONE SECURED"
+                        : EventAction(decoyStage));
         }
 
         private void UpdateEvent2()
         {
-            const float start = 30f;
-            const float end = 68f;
-            if (_sceneElapsed < start || _sceneElapsed >= end)
+            if (_sceneElapsed < 44f || _sceneElapsed >= 94f)
             {
-                SetInactive(_event2Target, _sceneElapsed >= end);
+                SetInactive(_event2Target, _sceneElapsed >= 94f);
+            }
+            else
+            {
+                var targetStage = StageFor(_sceneElapsed, 57.5f, 60f, 88f, 91f);
+                var targetPosition = EventPosition(
+                    _sceneElapsed,
+                    44f,
+                    51f,
+                    91f,
+                    94f,
+                    new Vector3(SceneRight, Event2TargetAnchor.y, 0f),
+                    Event2TargetAnchor,
+                    new Vector3(SceneRight, Event2TargetAnchor.y, 0f));
+
+                SetCandidate(
+                    _event2Target,
+                    targetPosition,
+                    targetStage,
+                    _event2Target.Secured
+                        ? PhoneStage.Stolen
+                        : PhoneStage.Exposed,
+                    targetStage == CandidateStage.Narrowing ||
+                    targetStage == CandidateStage.Open
+                        ? Vector2.up
+                        : Vector2.left,
+                    EventAction(targetStage));
+            }
+
+            UpdateNpc23FalseDistraction();
+            UpdateTotebag06FalseDistraction();
+
+            if (_sceneElapsed < 50f || _sceneElapsed >= 82f)
+            {
+                SetInactive(_busWatchDecoy, false);
+            }
+            else
+            {
+                var watcherPosition = EventPosition(
+                    _sceneElapsed,
+                    50f,
+                    56f,
+                    76f,
+                    82f,
+                    new Vector3(SceneRight, BusWatchAnchor.y, 0f),
+                    BusWatchAnchor,
+                    new Vector3(SceneRight, BusWatchAnchor.y, 0f));
+                SetCandidate(
+                    _busWatchDecoy,
+                    watcherPosition,
+                    CandidateStage.Alert,
+                    PhoneStage.Hidden,
+                    Vector2.left,
+                    "IGNORES ACCOMPLICE / ALERT");
+            }
+        }
+
+        private void UpdateNpc23FalseDistraction()
+        {
+            const float appearTime = 46f;
+            const float arriveTime = 49.9f;
+            const float leaveTime = 70f;
+            const float disappearTime = 79f;
+            if (_sceneElapsed < appearTime || _sceneElapsed >= disappearTime)
+            {
                 SetInactive(_event2SecuredPhoneDecoy, false);
+                return;
+            }
+
+            var stage = StageFor(
+                _sceneElapsed,
+                FalseConversationStart,
+                54.6f,
+                68f,
+                leaveTime);
+            var position = EventPosition(
+                _sceneElapsed,
+                appearTime,
+                arriveTime,
+                leaveTime,
+                disappearTime,
+                new Vector3(Event2HandAnchor.x, -5.5f, 0f),
+                Event2HandAnchor,
+                new Vector3(SceneRight, Event2HandAnchor.y, 0f));
+            var action = _sceneElapsed < FalseConversationStart
+                ? "USING PHONE"
+                : _sceneElapsed < Npc23StowEndTime
+                    ? "SECURING PHONE"
+                    : stage == CandidateStage.Open
+                        ? "DISTRACTED / PHONE SECURED"
+                        : EventAction(stage);
+            SetCandidate(
+                _event2SecuredPhoneDecoy,
+                position,
+                stage,
+                _sceneElapsed < Npc23PhoneHiddenTime
+                    ? PhoneStage.Exposed
+                    : PhoneStage.Hidden,
+                DirectionTo(position, Event2Partner),
+                action);
+        }
+
+        private void UpdateTotebag06FalseDistraction()
+        {
+            const float appearTime = 46.5f;
+            const float arriveTime = 51.8f;
+            const float leaveTime = 70f;
+            const float disappearTime = 80f;
+            if (_sceneElapsed < appearTime || _sceneElapsed >= disappearTime)
+            {
                 SetInactive(_event2HiddenDecoy, false);
                 return;
             }
 
-            var stage = StageFor(_sceneElapsed, 39f, 42f, 59f, 62f);
-            var targetPosition = EventPosition(
-                _sceneElapsed, 30f, 39f, 62f, 68f,
-                new Vector3(-10.6f, 0f, 0f), Event2TargetAnchor,
-                new Vector3(10.6f, -0.02f, 0f));
-            var securedPhonePosition = EventPosition(
-                _sceneElapsed, 30f, 39f, 62f, 68f,
-                new Vector3(-10.6f, -0.5f, 0f), Event2HandAnchor,
-                new Vector3(10.6f, -0.42f, 0f));
-            var hiddenPosition = EventPosition(
-                _sceneElapsed, 30f, 39f, 62f, 68f,
-                new Vector3(-10.6f, 0.62f, 0f), Event2HiddenAnchor,
-                new Vector3(10.6f, 0.55f, 0f));
-
-            SetCandidate(
-                _event2Target,
-                targetPosition,
-                stage,
-                _event2Target.Secured ? PhoneStage.Stolen : PhoneStage.Exposed,
-                DirectionTo(targetPosition, Event2Partner),
-                EventAction(stage));
-            SetCandidate(
-                _event2SecuredPhoneDecoy,
-                securedPhonePosition,
-                stage,
-                _sceneElapsed < 39f ? PhoneStage.Exposed : PhoneStage.Hidden,
-                DirectionTo(securedPhonePosition, Event2Partner),
-                _sceneElapsed < 37f
-                    ? "PHONE EXPOSED / ALERT"
-                    : _sceneElapsed < 39f
-                        ? "SECURING PHONE"
-                        : stage == CandidateStage.Open
-                            ? "DISTRACTED / PHONE SECURED"
-                            : EventAction(stage));
+            var stage = StageFor(
+                _sceneElapsed,
+                FalseConversationStart,
+                54.6f,
+                68f,
+                leaveTime);
+            var position = EventPosition(
+                _sceneElapsed,
+                appearTime,
+                arriveTime,
+                leaveTime,
+                disappearTime,
+                new Vector3(SceneLeft, Event2HiddenAnchor.y, 0f),
+                Event2HiddenAnchor,
+                new Vector3(SceneRight, Event2HiddenAnchor.y, 0f));
             SetCandidate(
                 _event2HiddenDecoy,
-                hiddenPosition,
+                position,
                 stage,
-                PhoneStage.Hidden,
-                DirectionTo(hiddenPosition, Event2Partner),
-                stage == CandidateStage.Open
-                    ? "DISTRACTED / NO PHONE"
-                    : EventAction(stage));
+                _sceneElapsed < FalseConversationStart
+                    ? PhoneStage.Exposed
+                    : PhoneStage.Hidden,
+                Vector2.right,
+                _sceneElapsed < FalseConversationStart
+                    ? "PHONE EXPOSED"
+                    : stage == CandidateStage.Open
+                        ? "DISTRACTED / PHONE SECURED"
+                        : EventAction(stage));
         }
 
         private void UpdateEvent3()
         {
-            var queueStage = StageFor(_sceneElapsed, 72f, 75f, 91f, 94f);
+            var queueStage = StageFor(_sceneElapsed, 81.5f, 84f, 98f, 101f);
             UpdateQueueCandidate(
                 _queueFrontDecoy,
+                new Vector3(-7.5f, QueueFrontAnchor.y, 0f),
                 QueueFrontAnchor,
-                55f,
-                94f,
-                97f,
+                64f,
+                75f,
+                FirstQueueMoveTime,
+                104f,
                 CandidateStage.Alert,
                 PhoneStage.Exposed);
             UpdateQueueCandidate(
                 _queueMiddleDecoy,
+                new Vector3(-7.7f, QueueMiddleAnchor.y, 0f),
                 QueueMiddleAnchor,
-                55f,
-                95f,
-                98.5f,
+                67f,
+                76f,
+                FirstQueueMoveTime + 1.2f,
+                106f,
                 queueStage,
                 PhoneStage.Hidden);
             UpdateQueueCandidate(
                 _queueRearDecoy,
+                new Vector3(-7.5f, QueueRearAnchor.y, 0f),
                 QueueRearAnchor,
-                55f,
-                96f,
-                100f,
+                70f,
+                77f,
+                FirstQueueMoveTime + 2.4f,
+                108f,
                 CandidateStage.Alert,
                 PhoneStage.Exposed);
             UpdateQueueCandidate(
                 _event3Target,
+                new Vector3(-7.7f, QueueTargetAnchor.y, 0f),
                 QueueTargetAnchor,
-                62f,
-                97f,
-                102f,
+                73f,
+                78f,
+                FirstQueueMoveTime + 3.6f,
+                110f,
                 queueStage,
                 _event3Target.Secured ? PhoneStage.Stolen : PhoneStage.Exposed);
         }
 
         private void UpdateQueueCandidate(
             CandidateSlot candidate,
+            Vector3 waitingAnchor,
             Vector3 anchor,
             float appearTime,
+            float queueTime,
             float boardStart,
             float boardEnd,
             CandidateStage stage,
             PhoneStage phone)
         {
-            if (_sceneElapsed < appearTime || _sceneElapsed >= 102f)
+            var boardingDistance =
+                CardinalDistance(
+                    anchor,
+                    new Vector3(BusFrontDoorApproach.x, anchor.y, 0f)) +
+                CardinalDistance(
+                    new Vector3(BusFrontDoorApproach.x, anchor.y, 0f),
+                    BusFrontDoorApproach) +
+                CardinalDistance(BusFrontDoorApproach, BusFrontDoorInside);
+            var actualBoardEnd = Mathf.Min(
+                boardEnd,
+                boardStart + boardingDistance / NpcWalkSpeed + 0.05f);
+            if (_sceneElapsed < appearTime || _sceneElapsed >= actualBoardEnd)
             {
-                SetInactive(candidate, candidate.IsTrueTarget && _sceneElapsed >= 102f);
+                SetInactive(
+                    candidate,
+                    candidate.IsTrueTarget && _sceneElapsed >= actualBoardEnd);
                 return;
             }
 
+            var entry = new Vector3(SceneLeft, waitingAnchor.y, 0f);
+            var arrivalTime = appearTime +
+                              CardinalDistance(entry, waitingAnchor) /
+                              NpcWalkSpeed;
+
             Vector3 position;
-            if (_sceneElapsed < appearTime + 7f)
+            if (_sceneElapsed < arrivalTime)
             {
-                position = Vector3.Lerp(
-                    new Vector3(10.6f, anchor.y - 0.18f, 0f),
+                position = WalkBetween(
+                    entry,
+                    waitingAnchor,
+                    appearTime,
+                    _sceneElapsed);
+            }
+            else if (_sceneElapsed < queueTime - 3f)
+            {
+                position = waitingAnchor;
+            }
+            else if (_sceneElapsed < queueTime)
+            {
+                position = WalkBetween(
+                    waitingAnchor,
                     anchor,
-                    Mathf.InverseLerp(appearTime, appearTime + 7f, _sceneElapsed));
+                    queueTime - 3f,
+                    _sceneElapsed);
             }
             else if (_sceneElapsed < boardStart)
             {
@@ -911,15 +1441,16 @@ namespace MineNow.Prototype
             }
             else
             {
-                position = Vector3.Lerp(
+                position = WalkPath(
+                    _sceneElapsed,
+                    boardStart,
                     anchor,
-                    new Vector3(anchor.x, 8f, 0f),
-                    Mathf.InverseLerp(boardStart, boardEnd, _sceneElapsed));
+                    new Vector3(BusFrontDoorApproach.x, anchor.y, 0f),
+                    BusFrontDoorApproach,
+                    BusFrontDoorInside);
             }
 
-            var effectiveStage = _sceneElapsed < 72f
-                ? CandidateStage.Alert
-                : stage;
+            var effectiveStage = stage;
             SetCandidate(
                 candidate,
                 position,
@@ -937,6 +1468,57 @@ namespace MineNow.Prototype
                             : "WAITING");
         }
 
+        private void UpdateAlightingPassengers()
+        {
+            UpdateAlightingPassenger(_alighterA, 13f, 24f);
+            UpdateAlightingPassenger(_alighterB, 43f, 54f);
+            UpdateAlightingPassenger(_alighterB2, 44.3f, 55.3f);
+            UpdateAlightingPassenger(_alighterC, 73f, 84f);
+            UpdateAlightingPassenger(_alighterC2, 74.3f, 85.3f);
+        }
+
+        private void UpdateAlightingPassenger(
+            CandidateSlot candidate,
+            float appearTime,
+            float disappearTime)
+        {
+            var belowSign = new Vector3(
+                BusRearDoorExit.x,
+                -2.35f,
+                0f);
+            var exitPathDistance =
+                CardinalDistance(BusRearDoorInside, BusRearDoorExit) +
+                CardinalDistance(BusRearDoorExit, belowSign) +
+                CardinalDistance(
+                    belowSign,
+                    new Vector3(SceneRight, belowSign.y, 0f));
+            var actualDisappearTime = Mathf.Min(
+                disappearTime,
+                appearTime + exitPathDistance / NpcWalkSpeed + 0.05f);
+            if (_sceneElapsed < appearTime ||
+                _sceneElapsed >= actualDisappearTime)
+            {
+                SetInactive(candidate, false);
+                return;
+            }
+
+            var position = WalkPath(
+                _sceneElapsed,
+                appearTime,
+                BusRearDoorInside,
+                BusRearDoorExit,
+                belowSign,
+                new Vector3(SceneRight, belowSign.y, 0f));
+
+            SetCandidate(
+                candidate,
+                position,
+                CandidateStage.Departing,
+                PhoneStage.Hidden,
+                Vector2.right,
+                "LEAVING BUS");
+        }
+
         private void SetCandidate(
             CandidateSlot candidate,
             Vector3 position,
@@ -945,14 +1527,26 @@ namespace MineNow.Prototype
             Vector2 attention,
             string action)
         {
+            var currentPosition = candidate.Person.transform.position;
+            if (candidate.Active)
+            {
+                position = EnforceCardinalStep(
+                    currentPosition,
+                    position,
+                    candidate.MotionDirection);
+            }
+
             candidate.Active = true;
             candidate.Stage = candidate.Missed ? CandidateStage.Departing : stage;
-            candidate.Phone = candidate.Secured ? PhoneStage.Stolen : phone;
+            candidate.Phone = candidate.Secured
+                ? PhoneStage.Stolen
+                : candidate.CanCarryPhone
+                    ? phone
+                    : PhoneStage.Hidden;
             candidate.AttentionDirection = attention.sqrMagnitude > 0.001f
                 ? attention.normalized
                 : Vector2.up;
-            candidate.MotionDirection =
-                position - candidate.Person.transform.position;
+            candidate.MotionDirection = position - currentPosition;
             candidate.Action = action ?? string.Empty;
             candidate.Person.gameObject.SetActive(true);
             candidate.Person.transform.position = position;
@@ -960,6 +1554,42 @@ namespace MineNow.Prototype
             candidate.Person.SetActionLabel(
                 candidate.Secured ? "PHONE SECURED  ★" :
                 candidate.Missed ? "MISSED / ALERT" : action);
+        }
+
+        private static Vector3 EnforceCardinalStep(
+            Vector3 current,
+            Vector3 desired,
+            Vector3 previousMotion)
+        {
+            var delta = desired - current;
+            if (Mathf.Abs(delta.x) <= 0.00001f ||
+                Mathf.Abs(delta.y) <= 0.00001f)
+            {
+                return desired;
+            }
+
+            var wasHorizontal = Mathf.Abs(previousMotion.x) >
+                                Mathf.Abs(previousMotion.y);
+            var wasVertical = Mathf.Abs(previousMotion.y) >
+                              Mathf.Abs(previousMotion.x);
+            if (wasHorizontal)
+            {
+                desired.y = current.y;
+            }
+            else if (wasVertical)
+            {
+                desired.x = current.x;
+            }
+            else if (Mathf.Abs(delta.x) >= Mathf.Abs(delta.y))
+            {
+                desired.y = current.y;
+            }
+            else
+            {
+                desired.x = current.x;
+            }
+
+            return desired;
         }
 
         private void SetInactive(CandidateSlot candidate, bool markMissed)
@@ -981,7 +1611,9 @@ namespace MineNow.Prototype
             }
 
             candidate.Person.SetReaching(false);
-            candidate.Person.SetPhoneExposed(candidate.Phone == PhoneStage.Exposed);
+            candidate.Person.SetPhoneExposed(
+                candidate.CanCarryPhone &&
+                candidate.Phone == PhoneStage.Exposed);
             candidate.Person.SetCarryingPhone(false);
 
             switch (candidate.Stage)
@@ -1001,9 +1633,7 @@ namespace MineNow.Prototype
             }
 
             var inspected = candidate == _selectedCandidate ||
-                            candidate == _activeTarget && IsAttemptInProgress() ||
-                            candidate == _warmDecoy &&
-                            _sceneElapsed >= 4.5f && _sceneElapsed < 8f;
+                            candidate == _activeTarget && IsAttemptInProgress();
             candidate.Person.SetAwarenessVisible(inspected);
 
             if (candidate.Secured)
@@ -1013,26 +1643,87 @@ namespace MineNow.Prototype
             }
 
             ApplyCandidateSprite(candidate);
-            candidate.Person.SetWorldSortingOrder(
-                40 - Mathf.RoundToInt(candidate.Person.transform.position.y * 3f));
+            ApplyWorldDepthSorting(candidate.Person);
         }
 
-        private static void ApplyCandidateSprite(CandidateSlot candidate)
+        private void ApplyCandidateSprite(CandidateSlot candidate)
         {
             if (candidate?.SpriteActor == null)
             {
                 return;
             }
 
-            var walking = candidate.Stage == CandidateStage.Departing ||
-                          candidate.MotionDirection.sqrMagnitude > 0.000001f;
-            var facing = candidate.MotionDirection.sqrMagnitude > 0.000001f
-                ? (Vector2)candidate.MotionDirection
+            var walking =
+                candidate.MotionDirection.sqrMagnitude > MotionSqrEpsilon;
+            var facing = walking
+                ? ((Vector2)candidate.MotionDirection).normalized
                 : candidate.AttentionDirection;
+
+            if (!walking && candidate.SpriteId == "npc-23-jacket")
+            {
+                if (candidate.Action == "USING PHONE" &&
+                    candidate.Phone == PhoneStage.Exposed)
+                {
+                    if (candidate.SpriteActor.PlayAction(
+                            "PhoneUseEast",
+                            "Loop",
+                            Vector2.right,
+                            true))
+                    {
+                        candidate.SpriteActor.SetPhoneSocketPixels(107f, 60f);
+                        return;
+                    }
+                }
+
+                if (candidate.Action == "SECURING PHONE" &&
+                    candidate.SpriteActor.PlayAction(
+                        "PhoneStowSoutheast",
+                        "Action",
+                        Vector2.right,
+                        false))
+                {
+                    var frameIndex = Mathf.Clamp(
+                        Mathf.FloorToInt(
+                            (_sceneElapsed - FalseConversationStart) * 8f),
+                        0,
+                        25);
+                    if (frameIndex < Npc23StowSocketX.Length)
+                    {
+                        candidate.SpriteActor.SetPhoneSocketPixels(
+                            Npc23StowSocketX[frameIndex],
+                            Npc23StowSocketY[frameIndex]);
+                    }
+                    return;
+                }
+
+                if (_sceneElapsed >= Npc23StowEndTime &&
+                    _sceneElapsed < 70f &&
+                    candidate.SpriteActor.ShowActionFrame(
+                        "PhoneStowSoutheast",
+                        "Action",
+                        new Vector2(1f, -1f),
+                        25))
+                {
+                    return;
+                }
+            }
+
+            if (!walking &&
+                candidate.SpriteId == "target-totebag-06" &&
+                _sceneElapsed >= FalseConversationStart &&
+                _sceneElapsed < 70f &&
+                candidate.SpriteActor.ShowActionFrame(
+                    "IdleNortheast",
+                    "Idle",
+                    new Vector2(1f, 1f),
+                    0))
+            {
+                return;
+            }
 
             if (!walking && candidate.SpriteId == "npc-22")
             {
-                if (candidate.Secured || candidate.Person.IsAngry)
+                if (candidate.Person.IsAngry)
                 {
                     if (candidate.SpriteActor.PlayAction(
                             "AngryWest",
@@ -1048,7 +1739,7 @@ namespace MineNow.Prototype
                     if (candidate.SpriteActor.PlayAction(
                             "GreetingEast",
                             "Loop",
-                            Vector2.right,
+                            Vector2.left,
                             true))
                     {
                         return;
@@ -1059,7 +1750,7 @@ namespace MineNow.Prototype
                     if (candidate.SpriteActor.PlayAction(
                             "TalkingEast",
                             "Loop",
-                            Vector2.right,
+                            Vector2.left,
                             true))
                     {
                         return;
@@ -1073,9 +1764,9 @@ namespace MineNow.Prototype
                  candidate.Stage == CandidateStage.Open))
             {
                 if (candidate.SpriteActor.PlayAction(
-                        "ReadingBusInfoWest",
+                        "LookingNorth",
                         "Loop",
-                        Vector2.left,
+                        Vector2.up,
                         true))
                 {
                     return;
@@ -1098,104 +1789,159 @@ namespace MineNow.Prototype
 
         private void UpdateAccomplice()
         {
+            _accomplice.gameObject.SetActive(true);
             Vector3 position;
             Vector3 focus;
             string action;
             var talking = false;
             var reaching = false;
 
-            if (_sceneElapsed < 3f)
+            if (_sceneElapsed < 1.5f)
             {
                 position = AccompliceStandby;
-                focus = Vector3.left;
+                focus = position + Vector3.left;
                 action = "STANDBY";
             }
-            else if (_sceneElapsed < 4.5f)
+            else if (_sceneElapsed < 4f)
             {
-                position = Vector3.Lerp(
+                position = WalkBetween(
                     AccompliceStandby,
                     WarmPartner,
-                    Mathf.InverseLerp(3f, 4.5f, _sceneElapsed));
+                    1.5f,
+                    _sceneElapsed);
                 focus = WarmDecoyAnchor;
                 action = "MOVING";
             }
-            else if (_sceneElapsed < 8f)
+            else if (_sceneElapsed < 12f)
             {
                 position = WarmPartner;
                 focus = _warmDecoy.Person.transform.position;
                 action = "CHATTING";
                 talking = true;
             }
-            else if (_sceneElapsed < 12f)
+            else if (_sceneElapsed < 15f)
             {
-                position = Vector3.Lerp(
+                position = WalkPath(
+                    _sceneElapsed,
+                    12f,
                     WarmPartner,
-                    Event1Partner,
-                    Mathf.InverseLerp(8f, 12f, _sceneElapsed));
+                    new Vector3(
+                        WarmPartner.x,
+                        AccompliceStandby.y,
+                        0f),
+                    AccompliceStandby);
+                focus = AccompliceStandby;
+                action = "RETURNING";
+            }
+            else if (_sceneElapsed < 21.4f)
+            {
+                position = AccompliceStandby;
+                focus = position + Vector3.left;
+                action = "STANDBY";
+            }
+            else if (_sceneElapsed < 24.5f)
+            {
+                position = WalkPath(
+                    _sceneElapsed,
+                    21.4f,
+                    AccompliceStandby,
+                    new Vector3(
+                        Event1Partner.x,
+                        AccompliceStandby.y,
+                        0f),
+                    Event1Partner);
                 focus = Event1TargetAnchor;
                 action = "MOVING";
             }
-            else if (_sceneElapsed < 32f)
+            else if (_sceneElapsed < 41f)
             {
                 position = Event1Partner;
-                focus = (Event1TargetAnchor + Event1DecoyAnchor) * 0.5f;
+                focus = Event1TargetAnchor;
                 action = "ASKING DIRECTIONS";
                 talking = true;
             }
-            else if (_sceneElapsed < 39f)
+            else if (_sceneElapsed < 44.1f)
             {
-                position = Vector3.Lerp(
+                position = WalkBetween(
                     Event1Partner,
+                    AccompliceStandby,
+                    41f,
+                    _sceneElapsed);
+                focus = AccompliceStandby;
+                action = "RETURNING";
+            }
+            else if (_sceneElapsed < 47.4f)
+            {
+                position = AccompliceStandby;
+                focus = position + Vector3.left;
+                action = "STANDBY";
+            }
+            else if (_sceneElapsed < 52.1f)
+            {
+                position = WalkBetween(
+                    AccompliceStandby,
                     Event2Partner,
-                    Mathf.InverseLerp(32f, 39f, _sceneElapsed));
-                focus = Event2TargetAnchor;
+                    47.4f,
+                    _sceneElapsed);
+                focus = Event2HandAnchor;
                 action = "MOVING";
             }
-            else if (_sceneElapsed < 59f)
+            else if (_sceneElapsed < 68f)
             {
                 position = Event2Partner;
-                focus = (Event2TargetAnchor + Event2HiddenAnchor) * 0.5f;
-                action = "CHATTING";
+                focus = (Event2HandAnchor + Event2HiddenAnchor) * 0.5f;
+                action = "ASKING DIRECTIONS";
                 talking = true;
             }
-            else if (_sceneElapsed < 72f)
+            else if (_sceneElapsed < 73.4f)
             {
-                position = Vector3.Lerp(
+                position = WalkPath(
+                    _sceneElapsed,
+                    68f,
                     Event2Partner,
-                    BoardingPartner,
-                    Mathf.InverseLerp(59f, 72f, _sceneElapsed));
-                focus = QueueFrontAnchor;
-                action = "MOVING TO BUS";
+                    new Vector3(
+                        BoardingPartner.x,
+                        Event2Partner.y,
+                        0f),
+                    BoardingPartner);
+                focus = BoardingPartner + Vector3.up;
+                action = "MOVING TO FRONT DOOR";
             }
-            else if (_sceneElapsed < 94f)
+            else if (_sceneElapsed < 91.4f)
             {
                 position = BoardingPartner;
-                focus = new Vector3(4.45f, 2.7f, 0f);
-                action = "FINDING TICKET";
+                focus = BoardingPartner + Vector3.up;
+                action = "SEARCHING FOR TRAVEL CARD";
                 reaching = true;
-            }
-            else if (_sceneElapsed < 102f)
-            {
-                position = Vector3.Lerp(
-                    BoardingPartner,
-                    AccompliceStandby,
-                    Mathf.InverseLerp(94f, 102f, _sceneElapsed));
-                focus = AccompliceStandby;
-                action = "LEAVING";
             }
             else
             {
-                position = AccompliceStandby;
-                focus = Vector3.left;
-                action = "STANDBY";
+                position = WalkPath(
+                    _sceneElapsed,
+                    91.4f,
+                    BoardingPartner,
+                    AccompliceExitCorner,
+                    AccompliceExitLane,
+                    AccompliceStandby);
+                focus = AccompliceStandby;
+                action = position == AccompliceStandby
+                    ? "STANDING BY"
+                    : "CLEARING THE QUEUE";
             }
 
-            var moveDelta = position - _accomplice.transform.position;
+            var currentPosition = _accomplice.transform.position;
+            position = EnforceCardinalStep(
+                currentPosition,
+                position,
+                _accompliceMotionDirection);
+            var moveDelta = position - currentPosition;
+            var moving = moveDelta.sqrMagnitude > MotionSqrEpsilon;
+            _accompliceMotionDirection = moveDelta;
             _accomplice.transform.position = position;
             _accomplice.SetTalking(talking, focus - position);
             _accomplice.SetReaching(reaching);
             _accomplice.SetFacing(
-                moveDelta.sqrMagnitude > 0.0001f ? moveDelta : focus - position,
+                moving ? moveDelta.normalized : focus - position,
                 true);
             _accomplice.SetActionLabel(action);
             ApplyAccompliceSprite(
@@ -1203,8 +1949,7 @@ namespace MineNow.Prototype
                 focus - position,
                 talking,
                 reaching);
-            _accomplice.SetWorldSortingOrder(
-                40 - Mathf.RoundToInt(_accomplice.transform.position.y * 3f));
+            ApplyWorldDepthSorting(_accomplice);
         }
 
         private void ApplyAccompliceSprite(
@@ -1221,20 +1966,38 @@ namespace MineNow.Prototype
             if (talking)
             {
                 var greetingBeat =
-                    _sceneElapsed >= 4.5f && _sceneElapsed < 5.8f ||
-                    _sceneElapsed >= 12f && _sceneElapsed < 13.5f ||
-                    _sceneElapsed >= 39f && _sceneElapsed < 40.5f;
+                    _sceneElapsed >= 4f && _sceneElapsed < 5.5f ||
+                    _sceneElapsed >= 24.5f && _sceneElapsed < 26f ||
+                    _sceneElapsed >= 52.1f && _sceneElapsed < 53.6f;
                 _accompliceSpriteActor.PlayAction(
                     greetingBeat ? "GreetingWest" : "TalkingWest",
                     "Loop",
-                    Vector2.left,
+                    focusDirection.sqrMagnitude > 0.0001f
+                        ? (Vector2)focusDirection
+                        : Vector2.left,
                     true);
                 return;
             }
 
-            if (moveDelta.sqrMagnitude > 0.000001f)
+            if (reaching)
             {
-                _accompliceSpriteActor.SetMotion((Vector2)moveDelta, true);
+                if (_accompliceSpriteActor.PlayAction(
+                        "FindThingsInPocketNorth",
+                        "Action",
+                        Vector2.up,
+                        false,
+                        false,
+                        3))
+                {
+                    return;
+                }
+            }
+
+            if (moveDelta.sqrMagnitude > MotionSqrEpsilon)
+            {
+                _accompliceSpriteActor.SetMotion(
+                    ((Vector2)moveDelta).normalized,
+                    true);
                 return;
             }
 
@@ -1248,67 +2011,143 @@ namespace MineNow.Prototype
         {
             foreach (var walker in _ambientWalkers)
             {
-                var distance = Vector3.Distance(walker.Start, walker.End);
-                var rawDistance = walker.Offset + _sceneElapsed * walker.Speed;
-                var travelled = Mathf.PingPong(rawDistance, distance);
-                var t = distance > 0.001f ? travelled / distance : 0f;
-                var position = Vector3.Lerp(walker.Start, walker.End, t);
-                var movingForward = distance <= 0.001f ||
-                                    Mathf.Repeat(rawDistance, distance * 2f) < distance;
-                var cuePhase = Mathf.Repeat(
-                    _sceneElapsed + walker.CueIndex * 3.7f,
-                    18f);
-                var phoneOnly = cuePhase >= 3f && cuePhase < 8f;
-                var distractedOnly = cuePhase >= 10f && cuePhase < 15f;
+                var deltaTime = Mathf.Max(
+                    0f,
+                    _sceneElapsed - walker.LastUpdateTime);
+                walker.LastUpdateTime = _sceneElapsed;
+                if (_sceneElapsed < walker.StartTime)
+                {
+                    SetInactive(walker.Candidate, false);
+                    continue;
+                }
+
+                var proposedDistance = Mathf.Min(
+                    walker.TotalDistance,
+                    walker.DistanceTravelled + deltaTime * NpcWalkSpeed);
+                var proposedPosition = CardinalPositionAlongPath(
+                    walker.Path,
+                    proposedDistance);
+                var yielding = ShouldAmbientWalkerYield(
+                    walker.Candidate,
+                    proposedPosition);
+                if (!yielding)
+                {
+                    walker.DistanceTravelled = proposedDistance;
+                }
+
+                if (walker.DistanceTravelled >= walker.TotalDistance - 0.001f ||
+                    _sceneElapsed >= walker.EndTime)
+                {
+                    SetInactive(walker.Candidate, false);
+                    continue;
+                }
+
+                var position = CardinalPositionAlongPath(
+                    walker.Path,
+                    walker.DistanceTravelled);
+                var lookAhead = CardinalPositionAlongPath(
+                    walker.Path,
+                    Mathf.Min(
+                        walker.TotalDistance,
+                        walker.DistanceTravelled + 0.08f));
+                Vector3 motionDirection = yielding
+                    ? (Vector3)walker.Candidate.AttentionDirection
+                    : lookAhead - position;
+                var phone = _sceneElapsed >= walker.PhoneStart &&
+                            _sceneElapsed < walker.PhoneEnd
+                    ? PhoneStage.Exposed
+                    : PhoneStage.Hidden;
                 SetCandidate(
                     walker.Candidate,
                     position,
-                    distractedOnly ? CandidateStage.Open : CandidateStage.Alert,
-                    phoneOnly ? PhoneStage.Exposed : PhoneStage.Hidden,
-                    (walker.End - walker.Start) * (movingForward ? 1f : -1f),
-                    phoneOnly
-                        ? "PHONE EXPOSED / ALERT"
-                        : distractedOnly
-                            ? "DISTRACTED / PHONE HIDDEN"
-                            : "PASSING THROUGH");
+                    CandidateStage.Alert,
+                    phone,
+                    motionDirection,
+                    yielding
+                        ? "YIELDING TO PEDESTRIANS"
+                        : phone == PhoneStage.Exposed
+                            ? "PHONE EXPOSED / ALERT"
+                            : walker.IsCentral
+                                ? "CROSSING FROM SIDE STREET"
+                                : "PASSING THROUGH");
                 ApplyCandidateVisuals(walker.Candidate);
             }
 
-            if (_sceneElapsed < 68f || _sceneElapsed >= 105f)
+            if (TryGetBusPosition(
+                    _sceneElapsed,
+                    8f,
+                    12f,
+                    24f,
+                    28f,
+                    out var busPosition) ||
+                TryGetBusPosition(
+                    _sceneElapsed,
+                    36f,
+                    42f,
+                    62f,
+                    66f,
+                    out busPosition) ||
+                TryGetBusPosition(
+                    _sceneElapsed,
+                    66f,
+                    72f,
+                    116f,
+                    120f,
+                    out busPosition))
             {
-                _bus.SetActive(false);
+                _bus.SetActive(true);
+                _bus.transform.position = busPosition;
             }
             else
             {
-                _bus.SetActive(true);
-                Vector3 position;
-                if (_sceneElapsed < 72f)
-                {
-                    position = Vector3.Lerp(
-                        new Vector3(10.5f, 3.65f, 0f),
-                        new Vector3(2.9f, 3.65f, 0f),
-                        Mathf.InverseLerp(68f, 72f, _sceneElapsed));
-                }
-                else if (_sceneElapsed < 100f)
-                {
-                    position = new Vector3(2.9f, 3.65f, 0f);
-                }
-                else
-                {
-                    position = Vector3.Lerp(
-                        new Vector3(2.9f, 3.65f, 0f),
-                        new Vector3(-10.5f, 3.65f, 0f),
-                        Mathf.InverseLerp(100f, 105f, _sceneElapsed));
-                }
-                _bus.transform.position = position;
+                _bus.SetActive(false);
             }
+        }
+
+        private static bool TryGetBusPosition(
+            float time,
+            float approachStart,
+            float stopTime,
+            float leaveTime,
+            float disappearTime,
+            out Vector3 position)
+        {
+            var entry = new Vector3(10.5f, BusStopY, 0f);
+            var stop = new Vector3(BusStopCentreX, BusStopY, 0f);
+            var exit = new Vector3(-10.5f, BusStopY, 0f);
+            if (time < approachStart || time >= disappearTime)
+            {
+                position = default;
+                return false;
+            }
+
+            if (time < stopTime)
+            {
+                position = Vector3.Lerp(
+                    entry,
+                    stop,
+                    Mathf.InverseLerp(approachStart, stopTime, time));
+            }
+            else if (time < leaveTime)
+            {
+                position = stop;
+            }
+            else
+            {
+                position = Vector3.Lerp(
+                    stop,
+                    exit,
+                    Mathf.InverseLerp(leaveTime, disappearTime, time));
+            }
+
+            return true;
         }
 
         private void UpdateTracker()
         {
-            UpdateEventRow(0, _event1Target, "DIRECTIONS", 12f, 15f, 32f, 42f);
-            UpdateEventRow(1, _event2Target, "CONVERSATION", 39f, 42f, 59f, 68f);
-            UpdateEventRow(2, _event3Target, "BOARDING", 72f, 75f, 91f, 102f);
+            UpdateEventRow(0, _event1Target, "DIRECTIONS", 24.5f, 27f, 41f, 50f);
+            UpdateEventRow(1, _event2Target, "STREET DISTRACTION", 57.5f, 60f, 88f, 94f);
+            UpdateEventRow(2, _event3Target, "BOARDING", 81.5f, 84f, 98f, 102f);
         }
 
         private void UpdateEventRow(
@@ -1359,31 +2198,8 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (_sceneElapsed >= 3f && _sceneElapsed < 8f)
-            {
-                _hud.SetInstruction(
-                    "DECOY: the person is distracted, but check whether any phone is exposed.");
-            }
-            else if (_sceneElapsed >= 12f && _sceneElapsed < 35f)
-            {
-                _hud.SetInstruction(
-                    "Directions affect two people. Inspect both and watch phone exposure and attention.");
-            }
-            else if (_sceneElapsed >= 39f && _sceneElapsed < 62f)
-            {
-                _hud.SetInstruction(
-                    "All three are distracted. One secured their phone first — compare exposure.");
-            }
-            else if (_sceneElapsed >= 72f && _sceneElapsed < 94f)
-            {
-                _hud.SetInstruction(
-                    "Some passengers expose phones but stay alert; others are distracted without one.");
-            }
-            else
-            {
-                _hud.SetInstruction(
-                    "Watch your accomplice, then inspect every person affected by the event.");
-            }
+            _hud.SetInstruction(
+                "Read the whole stop: success depends on phone exposure and attention at contact.");
         }
 
         private void UpdateSelectionInput()
@@ -1554,6 +2370,10 @@ namespace MineNow.Prototype
                     MoveThiefToward(contact, ApproachSpeed);
                     _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
                     _hud.SetStealProgress(_stealElapsed / StealDuration);
+                    _thiefSpriteActor?.SetThiefStealProgress(
+                        _activeTarget.Person.transform.position -
+                        _thief.transform.position,
+                        _stealElapsed / StealDuration);
                     if (_stealElapsed >= StealDuration)
                     {
                         ResolveAttemptCompletion();
@@ -1605,6 +2425,9 @@ namespace MineNow.Prototype
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(true);
             _endAfterRetreat = _stars >= 3;
+            _returnAnchor = TheftAttemptPositioning.ShortAbortDestination(
+                _thief.transform.position,
+                _activeTarget.Person.transform.position);
             BeginRetreat($"EVENT {_activeTarget.EventIndex + 1} SECURED  ★", StarColor);
         }
 
@@ -1650,6 +2473,7 @@ namespace MineNow.Prototype
             }
 
             _thief.transform.position = _returnAnchor;
+            _thiefSpriteActor?.SetMotion(Vector2.zero, false);
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
             _thief.SetActionLabel("SAFE POSITION");
@@ -1671,23 +2495,286 @@ namespace MineNow.Prototype
 
         private void MoveThiefToward(Vector3 destination, float speed)
         {
-            var delta = destination - _thief.transform.position;
-            if (delta.sqrMagnitude > 0.0001f)
-            {
-                _thief.SetFacing(delta);
-            }
-            _thief.transform.position = Vector3.MoveTowards(
-                _thief.transform.position,
-                destination,
+            var current = _thief.transform.position;
+            var currentInsideNoGo = TryGetThiefNoGoZone(
+                current,
+                out _,
+                out _);
+            var waypoint = SelectThiefWaypoint(current, destination);
+            var next = MoveCardinalTowards(
+                current,
+                waypoint,
                 speed * Time.deltaTime);
+            if (TryGetThiefNoGoZone(next, out _) && !currentInsideNoGo)
+            {
+                // This is a hard safety boundary, not merely a diagnostic.
+                // Authored targets may move, but the thief may never enter a
+                // shelter, planter, or building footprint to reach them.
+                next = current;
+            }
+            var movement = next - current;
+            if (movement.sqrMagnitude > 0.000001f)
+            {
+                _thief.SetFacing(movement, true);
+                _thiefSpriteActor?.SetMotion(movement, true);
+            }
+            else
+            {
+                _thiefSpriteActor?.SetMotion(Vector2.zero, false);
+            }
+            _thief.transform.position = next;
+            ApplyWorldDepthSorting(_thief);
         }
 
-        private static Vector3 ContactPoint(CandidateSlot candidate)
+        private static Vector3 SelectThiefWaypoint(
+            Vector3 current,
+            Vector3 destination)
+        {
+            if (TryGetThiefNoGoZone(
+                    current,
+                    out _,
+                    out var occupiedBounds))
+            {
+                return ClosestNoGoExit(current, occupiedBounds);
+            }
+
+            var sameX = Mathf.Abs(current.x - destination.x) <= 0.0001f;
+            var sameY = Mathf.Abs(current.y - destination.y) <= 0.0001f;
+            if ((sameX || sameY) &&
+                IsThiefSegmentClear(current, destination))
+            {
+                return destination;
+            }
+
+            var xFirstCorner = new Vector3(
+                destination.x,
+                current.y,
+                destination.z);
+            var yFirstCorner = new Vector3(
+                current.x,
+                destination.y,
+                destination.z);
+            var xFirstClear =
+                IsThiefSegmentClear(current, xFirstCorner) &&
+                IsThiefSegmentClear(xFirstCorner, destination);
+            var yFirstClear =
+                IsThiefSegmentClear(current, yFirstCorner) &&
+                IsThiefSegmentClear(yFirstCorner, destination);
+
+            if (xFirstClear && yFirstClear)
+            {
+                return Mathf.Abs(destination.x - current.x) <=
+                       Mathf.Abs(destination.y - current.y)
+                    ? xFirstCorner
+                    : yFirstCorner;
+            }
+            if (xFirstClear)
+            {
+                return xFirstCorner;
+            }
+            if (yFirstClear)
+            {
+                return yFirstCorner;
+            }
+
+            // Targets to the right of the lower building need a three-leg
+            // route on return: up to the clear pavement, across, then down.
+            var laneEntry = new Vector3(current.x, ThiefSafeLaneY, destination.z);
+            var laneExit = new Vector3(destination.x, ThiefSafeLaneY, destination.z);
+            if (IsThiefSegmentClear(current, laneEntry) &&
+                IsThiefSegmentClear(laneEntry, laneExit) &&
+                IsThiefSegmentClear(laneExit, destination))
+            {
+                if ((current - laneEntry).sqrMagnitude > 0.000001f)
+                {
+                    return laneEntry;
+                }
+                if ((current - laneExit).sqrMagnitude > 0.000001f)
+                {
+                    return laneExit;
+                }
+            }
+
+            // No valid authored route: remain outside the hard boundary.
+            return current;
+        }
+
+        private static Vector3 ClosestNoGoExit(Vector3 current, Rect bounds)
+        {
+            const float exitPadding = 0.02f;
+            var leftDistance = Mathf.Abs(current.x - bounds.xMin);
+            var rightDistance = Mathf.Abs(bounds.xMax - current.x);
+            var bottomDistance = Mathf.Abs(current.y - bounds.yMin);
+            var topDistance = Mathf.Abs(bounds.yMax - current.y);
+            var minimum = Mathf.Min(
+                Mathf.Min(leftDistance, rightDistance),
+                Mathf.Min(bottomDistance, topDistance));
+
+            if (minimum == leftDistance)
+            {
+                return new Vector3(
+                    bounds.xMin - exitPadding,
+                    current.y,
+                    current.z);
+            }
+            if (minimum == rightDistance)
+            {
+                return new Vector3(
+                    bounds.xMax + exitPadding,
+                    current.y,
+                    current.z);
+            }
+            if (minimum == bottomDistance)
+            {
+                return new Vector3(
+                    current.x,
+                    bounds.yMin - exitPadding,
+                    current.z);
+            }
+            return new Vector3(
+                current.x,
+                bounds.yMax + exitPadding,
+                current.z);
+        }
+
+        private static bool IsThiefSegmentClear(Vector3 start, Vector3 end)
+        {
+            foreach (var zone in NoGoZones)
+            {
+                if (CardinalSegmentIntersects(
+                        start,
+                        end,
+                        ExpandedThiefBounds(zone.Bounds)))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool CardinalSegmentIntersects(
+            Vector3 start,
+            Vector3 end,
+            Rect bounds)
+        {
+            if (Mathf.Abs(start.x - end.x) <= 0.0001f)
+            {
+                var minY = Mathf.Min(start.y, end.y);
+                var maxY = Mathf.Max(start.y, end.y);
+                return start.x >= bounds.xMin && start.x <= bounds.xMax &&
+                       maxY >= bounds.yMin && minY <= bounds.yMax;
+            }
+
+            if (Mathf.Abs(start.y - end.y) <= 0.0001f)
+            {
+                var minX = Mathf.Min(start.x, end.x);
+                var maxX = Mathf.Max(start.x, end.x);
+                return start.y >= bounds.yMin && start.y <= bounds.yMax &&
+                       maxX >= bounds.xMin && minX <= bounds.xMax;
+            }
+
+            return true;
+        }
+
+        private static Rect ExpandedThiefBounds(Rect bounds)
+        {
+            var horizontal = FootAreaWidth * 0.5f + ThiefNoGoClearance;
+            var vertical = FootAreaDepth * 0.5f + ThiefNoGoClearance;
+            return Rect.MinMaxRect(
+                bounds.xMin - horizontal,
+                bounds.yMin - vertical,
+                bounds.xMax + horizontal,
+                bounds.yMax + vertical);
+        }
+
+        private static bool TryGetThiefNoGoZone(
+            Vector3 position,
+            out string zoneName)
+        {
+            return TryGetThiefNoGoZone(position, out zoneName, out _);
+        }
+
+        private static bool TryGetThiefNoGoZone(
+            Vector3 position,
+            out string zoneName,
+            out Rect expandedBounds)
+        {
+            foreach (var zone in NoGoZones)
+            {
+                var bounds = ExpandedThiefBounds(zone.Bounds);
+                if (bounds.Contains(position))
+                {
+                    zoneName = zone.Name;
+                    expandedBounds = bounds;
+                    return true;
+                }
+            }
+
+            zoneName = string.Empty;
+            expandedBounds = default;
+            return false;
+        }
+
+        private static void ApplyWorldDepthSorting(
+            TutorialGeometryPerson person)
+        {
+            if (person == null || !person.gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
+            person.SetWorldSortingOrder(
+                Scene3DepthSorting.FromBottomY(person.transform.position.y));
+        }
+
+        private Vector3 ContactPoint(CandidateSlot candidate)
         {
             var facing = candidate.AttentionDirection.sqrMagnitude > 0.001f
                 ? candidate.AttentionDirection.normalized
                 : Vector2.up;
-            return candidate.Person.transform.position - (Vector3)(facing * 0.55f);
+            var targetPosition = candidate.Person.transform.position;
+            var behind = targetPosition - (Vector3)(facing * 0.55f);
+            if (IsReachableThiefContact(behind))
+            {
+                return behind;
+            }
+
+            var perpendicular = new Vector2(-facing.y, facing.x);
+            var firstSide = targetPosition + (Vector3)(perpendicular * 0.55f);
+            var secondSide = targetPosition - (Vector3)(perpendicular * 0.55f);
+            if (Vector3.Distance(_thief.transform.position, secondSide) <
+                Vector3.Distance(_thief.transform.position, firstSide))
+            {
+                (firstSide, secondSide) = (secondSide, firstSide);
+            }
+
+            if (IsReachableThiefContact(firstSide))
+            {
+                return firstSide;
+            }
+            if (IsReachableThiefContact(secondSide))
+            {
+                return secondSide;
+            }
+
+            var inFront = targetPosition + (Vector3)(facing * 0.55f);
+            return IsReachableThiefContact(inFront)
+                ? inFront
+                : targetPosition;
+        }
+
+        private bool IsReachableThiefContact(Vector3 contact)
+        {
+            if (TryGetThiefNoGoZone(contact, out _))
+            {
+                return false;
+            }
+
+            var current = _thief.transform.position;
+            return (contact - current).sqrMagnitude <= 0.000001f ||
+                   (SelectThiefWaypoint(current, contact) - current)
+                   .sqrMagnitude > 0.000001f;
         }
 
         private bool IsAttemptInProgress()
@@ -1790,19 +2877,320 @@ namespace MineNow.Prototype
         {
             if (time < entryEnd)
             {
-                return Vector3.Lerp(
+                return WalkBetween(
                     entry,
                     anchor,
-                    Mathf.InverseLerp(entryStart, entryEnd, time));
+                    entryStart,
+                    time);
             }
             if (time < exitStart)
             {
                 return anchor;
             }
-            return Vector3.Lerp(
+            return WalkBetween(
                 anchor,
                 exit,
-                Mathf.InverseLerp(exitStart, exitEnd, time));
+                exitStart,
+                time);
+        }
+
+        private static Vector3 WalkBetween(
+            Vector3 start,
+            Vector3 end,
+            float startTime,
+            float time)
+        {
+            return CardinalPositionAtDistance(
+                start,
+                end,
+                Mathf.Max(0f, time - startTime) * NpcWalkSpeed);
+        }
+
+        private static Vector3 WalkPath(
+            float time,
+            float startTime,
+            params Vector3[] points)
+        {
+            if (points == null || points.Length == 0)
+            {
+                return Vector3.zero;
+            }
+            if (points.Length == 1)
+            {
+                return points[0];
+            }
+
+            var remaining = Mathf.Max(0f, time - startTime) * NpcWalkSpeed;
+            for (var index = 0; index < points.Length - 1; index++)
+            {
+                var segmentDistance = CardinalDistance(
+                    points[index],
+                    points[index + 1]);
+                if (remaining <= segmentDistance)
+                {
+                    return CardinalPositionAtDistance(
+                        points[index],
+                        points[index + 1],
+                        remaining);
+                }
+                remaining -= segmentDistance;
+            }
+
+            return points[^1];
+        }
+
+        private bool ShouldAmbientWalkerYield(
+            CandidateSlot walker,
+            Vector3 proposedPosition)
+        {
+            if (TryGetNoGoZone(proposedPosition, out _))
+            {
+                return true;
+            }
+
+            foreach (var candidate in _candidates)
+            {
+                if (candidate == walker || !candidate.Active)
+                {
+                    continue;
+                }
+
+                if (FootAreasOverlap(
+                        proposedPosition,
+                        candidate.Person.transform.position))
+                {
+                    return true;
+                }
+            }
+
+            if (_accomplice != null &&
+                _accomplice.gameObject.activeInHierarchy &&
+                FootAreasOverlap(
+                    proposedPosition,
+                    _accomplice.transform.position))
+            {
+                return true;
+            }
+
+            return _thief != null &&
+                   _thief.gameObject.activeInHierarchy &&
+                   FootAreasOverlap(
+                       proposedPosition,
+                       _thief.transform.position);
+        }
+
+        private void ValidateRuntimeNpcSpacing()
+        {
+            for (var first = 0; first < _candidates.Count; first++)
+            {
+                var firstCandidate = _candidates[first];
+                if (!firstCandidate.Active)
+                {
+                    continue;
+                }
+
+                for (var second = first + 1; second < _candidates.Count; second++)
+                {
+                    var secondCandidate = _candidates[second];
+                    if (!secondCandidate.Active ||
+                        !FootAreasOverlap(
+                            firstCandidate.Person.transform.position,
+                            secondCandidate.Person.transform.position))
+                    {
+                        continue;
+                    }
+
+                    ReportRuntimeOverlap(
+                        firstCandidate.Person,
+                        secondCandidate.Person);
+                }
+
+                if (_accomplice != null &&
+                    _accomplice.gameObject.activeInHierarchy &&
+                    FootAreasOverlap(
+                        firstCandidate.Person.transform.position,
+                        _accomplice.transform.position))
+                {
+                    ReportRuntimeOverlap(firstCandidate.Person, _accomplice);
+                }
+
+                ValidateNoGoPosition(firstCandidate.Person);
+            }
+
+            ValidateNoGoPosition(_accomplice);
+            ValidateNoGoPosition(_thief);
+        }
+
+        private void ValidateNoGoPosition(TutorialGeometryPerson person)
+        {
+            if (person == null || !person.gameObject.activeInHierarchy ||
+                !TryGetNoGoZone(person.transform.position, out var zoneName))
+            {
+                return;
+            }
+
+            if (!_reportedNoGoActors.Add(person.GetInstanceID()))
+            {
+                return;
+            }
+
+            Debug.LogError(
+                $"[BusStopScene3] {person.name} entered no-go zone " +
+                $"{zoneName} at t={_sceneElapsed:0.0}s, " +
+                $"position={person.transform.position}.");
+        }
+
+        private static bool TryGetNoGoZone(
+            Vector3 position,
+            out string zoneName)
+        {
+            foreach (var zone in NoGoZones)
+            {
+                if (zone.Bounds.Contains(position))
+                {
+                    zoneName = zone.Name;
+                    return true;
+                }
+            }
+
+            zoneName = string.Empty;
+            return false;
+        }
+
+        private void ReportRuntimeOverlap(
+            TutorialGeometryPerson first,
+            TutorialGeometryPerson second)
+        {
+            var firstId = (uint)first.GetInstanceID();
+            var secondId = (uint)second.GetInstanceID();
+            var low = Math.Min(firstId, secondId);
+            var high = Math.Max(firstId, secondId);
+            var key = ((ulong)low << 32) | high;
+            if (!_reportedOverlapPairs.Add(key))
+            {
+                return;
+            }
+
+            Debug.LogError(
+                $"[BusStopScene3] Runtime NPC foot areas overlap at " +
+                $"t={_sceneElapsed:0.0}s: " +
+                $"{first.name} at {first.transform.position} and " +
+                $"{second.name} at {second.transform.position}.");
+        }
+
+        private static Vector3 CardinalPositionAlongPath(
+            Vector3[] points,
+            float travel)
+        {
+            if (points == null || points.Length == 0)
+            {
+                return Vector3.zero;
+            }
+
+            travel = Mathf.Max(0f, travel);
+            for (var index = 0; index < points.Length - 1; index++)
+            {
+                var segmentDistance = CardinalDistance(
+                    points[index],
+                    points[index + 1]);
+                if (travel <= segmentDistance)
+                {
+                    return CardinalPositionAtDistance(
+                        points[index],
+                        points[index + 1],
+                        travel);
+                }
+                travel -= segmentDistance;
+            }
+
+            return points[^1];
+        }
+
+        private static float PathDistance(Vector3[] points)
+        {
+            if (points == null || points.Length < 2)
+            {
+                return 0f;
+            }
+
+            var distance = 0f;
+            for (var index = 0; index < points.Length - 1; index++)
+            {
+                distance += CardinalDistance(points[index], points[index + 1]);
+            }
+            return distance;
+        }
+
+        private static float CardinalDistance(Vector3 start, Vector3 end)
+        {
+            return Mathf.Abs(end.x - start.x) + Mathf.Abs(end.y - start.y);
+        }
+
+        private static Vector3 CardinalPositionAtDistance(
+            Vector3 start,
+            Vector3 end,
+            float travel)
+        {
+            var xDistance = Mathf.Abs(end.x - start.x);
+            var yDistance = Mathf.Abs(end.y - start.y);
+            var totalDistance = xDistance + yDistance;
+            if (totalDistance <= 0.0001f)
+            {
+                return end;
+            }
+
+            travel = Mathf.Clamp(travel, 0f, totalDistance);
+            var xFirst = xDistance <= yDistance;
+            var position = start;
+            if (xFirst)
+            {
+                var xTravel = Mathf.Min(travel, xDistance);
+                position.x = Mathf.MoveTowards(start.x, end.x, xTravel);
+                var yTravel = Mathf.Max(0f, travel - xDistance);
+                position.y = Mathf.MoveTowards(start.y, end.y, yTravel);
+            }
+            else
+            {
+                var yTravel = Mathf.Min(travel, yDistance);
+                position.y = Mathf.MoveTowards(start.y, end.y, yTravel);
+                var xTravel = Mathf.Max(0f, travel - yDistance);
+                position.x = Mathf.MoveTowards(start.x, end.x, xTravel);
+            }
+
+            position.z = Mathf.Lerp(start.z, end.z, travel / totalDistance);
+            return position;
+        }
+
+        private static Vector3 MoveCardinalTowards(
+            Vector3 current,
+            Vector3 destination,
+            float maxDistanceDelta)
+        {
+            var xDistance = Mathf.Abs(destination.x - current.x);
+            var yDistance = Mathf.Abs(destination.y - current.y);
+            var next = current;
+            if (xDistance > 0.0001f &&
+                (yDistance <= 0.0001f || xDistance <= yDistance))
+            {
+                next.x = Mathf.MoveTowards(
+                    current.x,
+                    destination.x,
+                    maxDistanceDelta);
+            }
+            else if (yDistance > 0.0001f)
+            {
+                next.y = Mathf.MoveTowards(
+                    current.y,
+                    destination.y,
+                    maxDistanceDelta);
+            }
+            else
+            {
+                next = destination;
+            }
+
+            next.z = destination.z;
+            return next;
         }
 
         private static Vector2 DirectionTo(Vector3 from, Vector3 to)

@@ -21,6 +21,70 @@
         "idle": 1
       }
     },
+    "npc-23-jacket": {
+      "north": {
+        "loop": 10,
+        "idle": 1
+      },
+      "south": {
+        "loop": 10,
+        "idle": 1
+      },
+      "west": {
+        "loop": 10,
+        "idle": 1
+      },
+      "east": {
+        "loop": 10,
+        "idle": 1
+      }
+    },
+    "npc-26-jacket": {
+      "north": {
+        "loop": 10,
+        "idle": 1
+      },
+      "south": {
+        "loop": 10,
+        "idle": 1
+      },
+      "west": {
+        "loop": 10,
+        "idle": 1
+      },
+      "east": {
+        "loop": 10,
+        "idle": 1
+      }
+    },
+    "target-totebag-04": {
+      "north": {
+        "loop": 10,
+        "idle": 1
+      },
+      "south": {
+        "loop": 10,
+        "idle": 1
+      },
+      "west": {
+        "loop": 10,
+        "idle": 1
+      },
+      "east": {
+        "loop": 10,
+        "idle": 1
+      }
+    },
+    "target-totebag-06": {
+      "west": {
+        "loop": 10,
+        "idle": 0
+      },
+      "northeast": {
+        "loop": 0,
+        "idle": 1
+      }
+    },
     "target-totebag-02": {
       "north": {
         "loop": 10,
@@ -58,6 +122,26 @@
       }
     }
   },
+  "sharedWalkers": {
+    "npc-15": {
+      "north": {
+        "loop": 11,
+        "idle": 1
+      },
+      "south": {
+        "loop": 10,
+        "idle": 1
+      },
+      "west": {
+        "loop": 10,
+        "idle": 1
+      },
+      "east": {
+        "loop": 10,
+        "idle": 1
+      }
+    }
+  },
   "actions": [
     {
       "sprite": "npc-15",
@@ -68,6 +152,11 @@
       "sprite": "npc-15",
       "clip": "Actions/TalkingWest/Loop",
       "frames": 8
+    },
+    {
+      "sprite": "npc-15",
+      "clip": "Actions/FindThingsInPocketNorth/Action",
+      "frames": 72
     },
     {
       "sprite": "npc-22",
@@ -85,14 +174,30 @@
       "frames": 26
     },
     {
+      "sprite": "npc-23-jacket",
+      "clip": "Actions/PhoneStowSoutheast/Action",
+      "frames": 26
+    },
+    {
+      "sprite": "npc-23-jacket",
+      "clip": "Actions/PhoneUseEast/Loop",
+      "frames": 10
+    },
+    {
+      "sprite": "target-totebag-06",
+      "clip": "Actions/IdleNortheast/Idle",
+      "frames": 1
+    },
+    {
       "sprite": "target-totebag-02",
-      "clip": "Actions/ReadingBusInfoWest/Loop",
-      "frames": 29
+      "clip": "Actions/LookingNorth/Loop",
+      "frames": 61
     }
   ],
   "notes": [
     "Body sprites remain phone-free.",
     "Phone attachments are configured independently by the Scene 3 Unity actor.",
-    "Walk-only npc-07 and npc-09 through npc-14 reuse Scene1Ambient Resources."
+    "target-totebag-06 presents its approved east walk by horizontally reflecting the approved west runtime; Scene 3 never routes it west.",
+    "Walk-only NPCs and the npc-15 accomplice reuse Scene1Ambient Resources."
   ]
 }
