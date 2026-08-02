@@ -2,6 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using AgentKind = MineNow.Prototype.PhoneSnatchScene4OperativeKind;
+using CandidateStage = MineNow.Prototype.PhoneSnatchScene4CandidateStage;
+using ReactionKind = MineNow.Prototype.PhoneSnatchScene4ReactionKind;
+using ScenarioCandidateId = MineNow.Prototype.PhoneSnatchScene4CandidateId;
 
 namespace MineNow.Prototype
 {
@@ -12,7 +16,7 @@ namespace MineNow.Prototype
     /// </summary>
     public sealed class PhoneSnatchScene4Controller : MonoBehaviour
     {
-        private const float SceneDuration = 120f;
+        private const float SceneDuration = PhoneSnatchScene4Scenario.Duration;
         private const float PersonScale = 0.56f;
         private const float RiderRoadY = 0.62f;
         private const float RiderPatrolSpeed = 1.8f;
@@ -42,29 +46,6 @@ namespace MineNow.Prototype
         private static readonly Vector3 RoadBlockerStandby = new(-0.5f, -2.75f, 0f);
         private static readonly Vector3 TripBlockerStandby = new(-2.6f, 2.92f, 0f);
 
-        private enum CandidateStage
-        {
-            Hidden,
-            Alert,
-            Narrowing,
-            Open,
-            Recovering,
-            Departing
-        }
-
-        private enum AgentKind
-        {
-            Rider,
-            Runner
-        }
-
-        private enum ReactionKind
-        {
-            Cry,
-            ChaseBlocked,
-            ChaseTripped
-        }
-
         private enum ReactionState
         {
             None,
@@ -87,6 +68,7 @@ namespace MineNow.Prototype
 
         private sealed class CandidateSlot
         {
+            public ScenarioCandidateId? ScenarioId;
             public int EventIndex;
             public TutorialGeometryPerson Person;
             public GameObject Tears;
@@ -128,10 +110,10 @@ namespace MineNow.Prototype
         private CandidateSlot _innerDistractedNoPhone;
 
         private GameObject _rider;
-        private Transform _riderPointer;
-        private GameObject _riderPhone;
-        private TextMesh _riderAction;
         private TutorialGeometryPerson _runner;
+        private IPrototypeTheftOperative _riderOperative;
+        private IPrototypeTheftOperative _runnerOperative;
+        private IPrototypeTheftOperative _activeOperative;
         private TutorialGeometryPerson _roadBlocker;
         private TutorialGeometryPerson _tripBlocker;
         private TutorialGeometryPerson _activeBlocker;
@@ -176,92 +158,49 @@ namespace MineNow.Prototype
 
         private void BuildCandidates(Transform root)
         {
-            _target1 = CreateCandidate(
+            _target1 = CreateScenarioCandidate(root, ScenarioCandidateId.Target1);
+            _target2 = CreateScenarioCandidate(root, ScenarioCandidateId.Target2);
+            _target3 = CreateScenarioCandidate(root, ScenarioCandidateId.Target3);
+            _topAlertWalker = CreateScenarioCandidate(
                 root,
-                "Target 1 — Upper Kerb / Crying Outcome",
-                new Vector3(-4.15f, 1.92f, 0f),
-                new Color(0.28f, 0.68f, 0.84f, 1f),
-                true,
-                0,
-                AgentKind.Rider,
-                ReactionKind.Cry);
-            _target2 = CreateCandidate(
+                ScenarioCandidateId.TopAlertWalker);
+            _topDistractedNoPhone = CreateScenarioCandidate(
                 root,
-                "Target 2 — Lower Kerb / Chase Blocked",
-                new Vector3(5.5f, -1.94f, 0f),
-                new Color(0.64f, 0.48f, 0.84f, 1f),
-                true,
-                1,
-                AgentKind.Rider,
-                ReactionKind.ChaseBlocked);
-            _target3 = CreateCandidate(
+                ScenarioCandidateId.TopDistractedNoPhone);
+            _lowerAlertWalker = CreateScenarioCandidate(
                 root,
-                "Target 3 — Inland Pavement / Runner / Chase Tripped",
-                new Vector3(2.35f, 2.62f, 0f),
-                new Color(0.26f, 0.72f, 0.58f, 1f),
-                true,
-                2,
-                AgentKind.Runner,
-                ReactionKind.ChaseTripped);
-
-            _topAlertWalker = CreateCandidate(
+                ScenarioCandidateId.LowerAlertWalker);
+            _lowerDistractedNoPhone = CreateScenarioCandidate(
                 root,
-                "Decoy — Upper Pavement / Alert Walker",
-                new Vector3(0.1f, 2.72f, 0f),
-                new Color(0.82f, 0.5f, 0.3f, 1f),
-                false,
-                -1,
-                AgentKind.Runner,
-                ReactionKind.Cry);
-            _topDistractedNoPhone = CreateCandidate(
+                ScenarioCandidateId.LowerDistractedNoPhone);
+            _innerAlertWalker = CreateScenarioCandidate(
                 root,
-                "Decoy — Upper Pavement / Distracted / No Phone",
-                new Vector3(4.9f, 2.42f, 0f),
-                new Color(0.76f, 0.42f, 0.68f, 1f),
-                false,
-                -1,
-                AgentKind.Runner,
-                ReactionKind.Cry);
-            _lowerAlertWalker = CreateCandidate(
+                ScenarioCandidateId.InnerAlertWalker);
+            _innerDistractedNoPhone = CreateScenarioCandidate(
                 root,
-                "Decoy — Lower Pavement / Alert Walker",
-                new Vector3(-0.4f, -2.85f, 0f),
-                new Color(0.78f, 0.66f, 0.34f, 1f),
-                false,
-                -1,
-                AgentKind.Runner,
-                ReactionKind.Cry);
-            _lowerDistractedNoPhone = CreateCandidate(
-                root,
-                "Decoy — Lower Kerb / Distracted / No Phone",
-                new Vector3(-4.5f, -2.05f, 0f),
-                new Color(0.38f, 0.58f, 0.88f, 1f),
-                false,
-                -1,
-                AgentKind.Rider,
-                ReactionKind.Cry);
-            _innerAlertWalker = CreateCandidate(
-                root,
-                "Decoy — Lower Inner Pavement / Alert Walker",
-                new Vector3(3.9f, -3.05f, 0f),
-                new Color(0.84f, 0.48f, 0.54f, 1f),
-                false,
-                -1,
-                AgentKind.Runner,
-                ReactionKind.Cry);
-            _innerDistractedNoPhone = CreateCandidate(
-                root,
-                "Decoy — Upper Inner Pavement / Distracted / No Phone",
-                new Vector3(5.7f, 2.7f, 0f),
-                new Color(0.45f, 0.72f, 0.5f, 1f),
-                false,
-                -1,
-                AgentKind.Runner,
-                ReactionKind.Cry);
+                ScenarioCandidateId.InnerDistractedNoPhone);
 
             _targets[0] = _target1;
             _targets[1] = _target2;
             _targets[2] = _target3;
+        }
+
+        private CandidateSlot CreateScenarioCandidate(
+            Transform root,
+            ScenarioCandidateId scenarioId)
+        {
+            var definition = PhoneSnatchScene4Scenario.Definition(scenarioId);
+            var candidate = CreateCandidate(
+                root,
+                definition.Name,
+                definition.InitialPosition,
+                definition.Color,
+                definition.IsTrueTarget,
+                definition.EventIndex,
+                definition.Operative,
+                definition.Reaction);
+            candidate.ScenarioId = scenarioId;
+            return candidate;
         }
 
         private CandidateSlot CreateCandidate(
@@ -344,29 +283,35 @@ namespace MineNow.Prototype
             TutorialGeometryFactory.Disc(
                 "Rider Head", _rider.transform, new Vector3(0f, 0.78f, 0f),
                 0.2f, new Color(1f, 0.7f, 0.45f, 1f), 46);
-            _riderPointer = TutorialGeometryFactory.Quad(
+            var riderPointer = TutorialGeometryFactory.Quad(
                 "Rider Direction", _rider.transform, new Vector3(0.2f, 0.78f, 0f),
                 new Vector2(0.45f, 0.08f), dark, 48).transform;
-            _riderPhone = TutorialGeometryFactory.Quad(
+            var riderPhone = TutorialGeometryFactory.Quad(
                 "Rider Snatched Phone", _rider.transform, new Vector3(-0.26f, 0.44f, 0f),
                 new Vector2(0.16f, 0.3f),
                 new Color(1f, 0.08f, 0.52f, 1f), 50);
-            _riderPhone.SetActive(false);
+            riderPhone.SetActive(false);
             var riderRole = TutorialGeometryFactory.Label(
                 "Rider Role", _rider.transform, new Vector3(0f, -0.58f, 0f),
                 "RIDER", Color.white, 0.055f, 60);
             riderRole.gameObject.SetActive(false);
-            _riderAction = TutorialGeometryFactory.Label(
+            var riderAction = TutorialGeometryFactory.Label(
                 "Rider Action", _rider.transform, new Vector3(0f, -0.84f, 0f),
                 "PATROLLING ROAD",
                 new Color(1f, 0.84f, 0.22f, 1f), 0.045f, 62);
-            _riderAction.gameObject.SetActive(false);
+            riderAction.gameObject.SetActive(false);
             var riderMarker = _rider.AddComponent<PrototypeCrewMarker>();
             riderMarker.Initialize(PrototypeCrewRole.Operative, 1.32f);
             var riderCollider = _rider.AddComponent<BoxCollider2D>();
             riderCollider.size = new Vector2(1.5f, 1.55f);
             riderCollider.offset = new Vector2(0f, 0.24f);
-            SetRiderFacing(true);
+            _riderOperative = new PrototypeRiderTheftOperative(
+                _rider,
+                riderPointer,
+                riderPhone,
+                riderAction,
+                riderMarker);
+            _riderOperative.Face(Vector2.right, true);
         }
 
         private void BuildRunnerAndBlocker(Transform root)
@@ -380,6 +325,7 @@ namespace MineNow.Prototype
             _runner.SetCrewRole(PrototypeCrewRole.Operative);
             _runner.EnsureClickCollider();
             _runner.SetActionLabel("PACING PAVEMENT");
+            _runnerOperative = new PrototypeGeometryTheftOperative(_runner);
 
             _roadBlocker = CreateAgentPerson(
                 root,
@@ -520,7 +466,6 @@ namespace MineNow.Prototype
             _activeTarget = null;
             _reactionTarget = null;
             _hud.SetActionTarget(null);
-            _hud.SetActionOperative(string.Empty);
             _endAfterAgent = false;
 
             foreach (var candidate in _candidates)
@@ -544,20 +489,20 @@ namespace MineNow.Prototype
                 candidate.Tears.SetActive(false);
             }
 
-            _rider.SetActive(true);
-            _rider.transform.position = new Vector3(-6.4f, RiderRoadY, 0f);
+            _riderOperative.Visible = true;
+            _riderOperative.Position = new Vector3(-6.4f, RiderRoadY, 0f);
             _riderMovingRight = true;
-            _riderPhone.SetActive(false);
-            _riderAction.text = "PATROLLING ROAD";
-            SetRiderFacing(true);
+            _riderOperative.SetCarryingPhone(false);
+            _riderOperative.SetAction("PATROLLING ROAD");
+            _riderOperative.Face(Vector2.right, true);
 
-            _runner.gameObject.SetActive(true);
-            _runner.transform.position = RunnerHome;
+            _runnerOperative.Visible = true;
+            _runnerOperative.Position = RunnerHome;
             _runner.transform.rotation = Quaternion.identity;
             _runnerMovingRight = true;
-            _runner.SetCarryingPhone(false);
-            _runner.SetActionLabel("PACING PAVEMENT");
-            _runner.SetFacing(Vector2.right, true);
+            _runnerOperative.SetCarryingPhone(false);
+            _runnerOperative.SetAction("PACING PAVEMENT");
+            _runnerOperative.Face(Vector2.right, true);
 
             ResetBlocker(_roadBlocker, RoadBlockerStandby, "WAITING");
             ResetBlocker(_tripBlocker, TripBlockerStandby, "WAITING BY RUNNER ROUTE");
@@ -588,8 +533,8 @@ namespace MineNow.Prototype
             _introActive = false;
             _hud.SetIntroVisible(false);
             Time.timeScale = 1f;
-            _rider.GetComponent<PrototypeCrewMarker>()?.Pulse();
-            _runner.PulseCrewMarker();
+            _riderOperative.PulseMarker();
+            _runnerOperative.PulseMarker();
             SetFlow(FlowState.Observe);
         }
 
@@ -622,7 +567,6 @@ namespace MineNow.Prototype
             UpdateAmbientLife();
             UpdateAgents();
             UpdateReactions();
-            UpdateContextInstruction();
             _hud.SetClock(SceneDuration - _sceneElapsed);
             _timelineDebug.SetTime(_sceneElapsed);
 
@@ -668,15 +612,15 @@ namespace MineNow.Prototype
 
             if (Keyboard.current.f5Key.wasPressedThisFrame)
             {
-                SeekToTime(12f);
+                SeekToTime(PhoneSnatchScene4Scenario.DebugSeekTime(0));
             }
             else if (Keyboard.current.f6Key.wasPressedThisFrame)
             {
-                SeekToTime(39f);
+                SeekToTime(PhoneSnatchScene4Scenario.DebugSeekTime(1));
             }
             else if (Keyboard.current.f7Key.wasPressedThisFrame)
             {
-                SeekToTime(83f);
+                SeekToTime(PhoneSnatchScene4Scenario.DebugSeekTime(2));
             }
             else if (Keyboard.current.sKey.wasPressedThisFrame)
             {
@@ -701,13 +645,12 @@ namespace MineNow.Prototype
 
         private void UpdateTimeline()
         {
-            UpdateTarget1();
-            UpdateTarget2();
-            UpdateTarget3();
-            UpdateDecoys();
-
             foreach (var candidate in _candidates)
             {
+                if (candidate.ScenarioId.HasValue)
+                {
+                    UpdateScenarioCandidate(candidate);
+                }
                 ApplyCandidateVisuals(candidate);
             }
 
@@ -721,225 +664,29 @@ namespace MineNow.Prototype
             }
         }
 
-        private void UpdateTarget1()
+        private void UpdateScenarioCandidate(CandidateSlot candidate)
         {
-            if (_target1.Secured)
+            if (candidate.Secured)
             {
-                KeepReactionVisible(_target1);
+                KeepReactionVisible(candidate);
                 return;
             }
 
-            if (_sceneElapsed < 5f || _sceneElapsed >= 40f)
+            var frame = PhoneSnatchScene4Scenario.Evaluate(
+                candidate.ScenarioId.Value,
+                _sceneElapsed);
+            if (!frame.Active)
             {
-                SetInactive(_target1, _sceneElapsed >= 40f);
+                SetInactive(candidate, frame.MarkMissed);
                 return;
             }
 
-            var stage = StageFor(_sceneElapsed, 9f, 12f, 30f, 33f);
-            var position = EventPosition(
-                _sceneElapsed,
-                5f,
-                9f,
-                33f,
-                40f,
-                new Vector3(-10.6f, 1.92f, 0f),
-                new Vector3(-4.15f, 1.92f, 0f),
-                new Vector3(10.6f, 2.2f, 0f));
             SetCandidate(
-                _target1,
-                position,
-                stage,
-                stage == CandidateStage.Narrowing || stage == CandidateStage.Open,
-                "WAITING NEAR KERB");
-        }
-
-        private void UpdateTarget2()
-        {
-            if (_target2.Secured)
-            {
-                KeepReactionVisible(_target2);
-                return;
-            }
-
-            if (_sceneElapsed < 30f || _sceneElapsed >= 67f)
-            {
-                SetInactive(_target2, _sceneElapsed >= 67f);
-                return;
-            }
-
-            var stage = StageFor(_sceneElapsed, 36f, 39f, 57f, 60f);
-            var position = Vector3.Lerp(
-                new Vector3(10.6f, -1.94f, 0f),
-                new Vector3(-10.6f, -1.94f, 0f),
-                Mathf.InverseLerp(30f, 67f, _sceneElapsed));
-            SetCandidate(
-                _target2,
-                position,
-                stage,
-                stage == CandidateStage.Narrowing || stage == CandidateStage.Open,
-                "WALKING BESIDE KERB");
-        }
-
-        private void UpdateTarget3()
-        {
-            if (_target3.Secured)
-            {
-                KeepReactionVisible(_target3);
-                return;
-            }
-
-            if (_sceneElapsed < 65f || _sceneElapsed >= 110f)
-            {
-                SetInactive(_target3, _sceneElapsed >= 110f);
-                return;
-            }
-
-            var stage = StageFor(_sceneElapsed, 80f, 83f, 100f, 103f);
-            var position = EventPosition(
-                _sceneElapsed,
-                65f,
-                73f,
-                103f,
-                110f,
-                new Vector3(10.6f, 2.62f, 0f),
-                new Vector3(2.35f, 2.62f, 0f),
-                new Vector3(-10.6f, 2.78f, 0f));
-            SetCandidate(
-                _target3,
-                position,
-                stage,
-                stage == CandidateStage.Narrowing || stage == CandidateStage.Open,
-                "WALKING INLAND");
-        }
-
-        private void UpdateDecoys()
-        {
-            var topPhoneOnly = PhoneOnlyCue(0f);
-            var lowerPhoneOnly = PhoneOnlyCue(6f);
-            var innerPhoneOnly = PhoneOnlyCue(12f);
-            UpdateDecoy(
-                _topAlertWalker,
-                4f,
-                46f,
-                Vector3.Lerp(
-                    new Vector3(10.6f, 2.55f, 0f),
-                    new Vector3(-10.6f, 2.55f, 0f),
-                    Mathf.InverseLerp(4f, 46f, _sceneElapsed)),
-                CandidateStage.Alert,
-                topPhoneOnly,
-                topPhoneOnly
-                    ? "PHONE AT SIDE / ALERT / NOT USING"
-                    : "ALERT PEDESTRIAN");
-            UpdateStationaryDecoy(
-                _topDistractedNoPhone,
-                7f,
-                43f,
-                new Vector3(4.9f, 2.42f, 0f),
-                CandidateStage.Open,
-                false,
-                "DISTRACTED / NO PHONE");
-            UpdateDecoy(
-                _lowerAlertWalker,
-                27f,
-                74f,
-                Vector3.Lerp(
-                    new Vector3(-10.6f, -2.55f, 0f),
-                    new Vector3(10.6f, -2.55f, 0f),
-                    Mathf.InverseLerp(27f, 74f, _sceneElapsed)),
-                CandidateStage.Alert,
-                lowerPhoneOnly,
-                lowerPhoneOnly
-                    ? "PHONE AT SIDE / ALERT / NOT USING"
-                    : "ALERT PEDESTRIAN");
-            UpdateStationaryDecoy(
-                _lowerDistractedNoPhone,
-                30f,
-                72f,
-                new Vector3(-4.5f, -2.08f, 0f),
-                CandidateStage.Open,
-                false,
-                "DISTRACTED / NO PHONE");
-            UpdateDecoy(
-                _innerAlertWalker,
-                63f,
-                113f,
-                Vector3.Lerp(
-                    new Vector3(10.6f, -2.82f, 0f),
-                    new Vector3(-10.6f, -2.82f, 0f),
-                    Mathf.InverseLerp(63f, 113f, _sceneElapsed)),
-                CandidateStage.Alert,
-                innerPhoneOnly,
-                innerPhoneOnly
-                    ? "PHONE AT SIDE / ALERT / NOT USING"
-                    : "ALERT PEDESTRIAN");
-            UpdateStationaryDecoy(
-                _innerDistractedNoPhone,
-                67f,
-                112f,
-                new Vector3(5.65f, 2.7f, 0f),
-                CandidateStage.Open,
-                false,
-                "DISTRACTED / NO PHONE");
-        }
-
-        private void UpdateStationaryDecoy(
-            CandidateSlot candidate,
-            float start,
-            float end,
-            Vector3 anchor,
-            CandidateStage stage,
-            bool phoneInHand,
-            string action)
-        {
-            const float transitionDuration = 5f;
-            var entry = new Vector3(10.6f, anchor.y, 0f);
-            var exit = new Vector3(-10.6f, anchor.y, 0f);
-            var position = EventPosition(
-                _sceneElapsed,
-                start,
-                start + transitionDuration,
-                end - transitionDuration,
-                end,
-                entry,
-                anchor,
-                exit);
-            var effectiveStage = _sceneElapsed < start + transitionDuration
-                ? CandidateStage.Alert
-                : _sceneElapsed >= end - transitionDuration
-                    ? CandidateStage.Recovering
-                    : stage;
-            UpdateDecoy(
                 candidate,
-                start,
-                end,
-                position,
-                effectiveStage,
-                effectiveStage == stage && phoneInHand,
-                effectiveStage == stage ? action : "PASSING THROUGH");
-        }
-
-        private bool PhoneOnlyCue(float offset)
-        {
-            var phase = Mathf.Repeat(_sceneElapsed + offset, 18f);
-            return phase >= 3f && phase < 9f;
-        }
-
-        private void UpdateDecoy(
-            CandidateSlot candidate,
-            float start,
-            float end,
-            Vector3 position,
-            CandidateStage stage,
-            bool phoneInHand,
-            string action)
-        {
-            if (_sceneElapsed < start || _sceneElapsed >= end)
-            {
-                SetInactive(candidate, false);
-                return;
-            }
-
-            SetCandidate(candidate, position, stage, phoneInHand, action);
+                frame.Position,
+                frame.Stage,
+                frame.PhoneInHand,
+                frame.DefaultAction);
         }
 
         private void SetCandidate(
@@ -1081,19 +828,17 @@ namespace MineNow.Prototype
 
         private void UpdateRiderPatrol()
         {
-            if (!_rider.activeSelf)
+            if (!_riderOperative.Visible)
             {
                 return;
             }
 
             var destination = _riderMovingRight ? RiderRight : RiderLeft;
-            _rider.transform.position = Vector3.MoveTowards(
-                _rider.transform.position,
+            _riderOperative.MoveTowards(
                 destination,
                 RiderPatrolSpeed * Time.deltaTime);
-            SetRiderFacing(_riderMovingRight);
-            _riderAction.text = "PATROLLING ROAD";
-            if (Vector3.Distance(_rider.transform.position, destination) <= 0.02f)
+            _riderOperative.SetAction("PATROLLING ROAD");
+            if (Vector3.Distance(_riderOperative.Position, destination) <= 0.02f)
             {
                 _riderMovingRight = !_riderMovingRight;
             }
@@ -1101,20 +846,17 @@ namespace MineNow.Prototype
 
         private void UpdateRunnerPatrol()
         {
-            if (!_runner.gameObject.activeSelf)
+            if (!_runnerOperative.Visible)
             {
                 return;
             }
 
             var destination = _runnerMovingRight ? RunnerPatrolEnd : RunnerHome;
-            var delta = destination - _runner.transform.position;
-            _runner.transform.position = Vector3.MoveTowards(
-                _runner.transform.position,
+            _runnerOperative.MoveTowards(
                 destination,
                 RunnerPatrolSpeed * Time.deltaTime);
-            _runner.SetFacing(delta);
-            _runner.SetActionLabel("PACING PAVEMENT");
-            if (Vector3.Distance(_runner.transform.position, destination) <= 0.02f)
+            _runnerOperative.SetAction("PACING PAVEMENT");
+            if (Vector3.Distance(_runnerOperative.Position, destination) <= 0.02f)
             {
                 _runnerMovingRight = !_runnerMovingRight;
             }
@@ -1173,12 +915,12 @@ namespace MineNow.Prototype
             }
 
             var contact = ContactPoint(_activeTarget);
-            MoveActiveAgentToward(
+            _activeOperative.MoveTowards(
                 contact,
-                _activeAgent == AgentKind.Rider
+                (_activeAgent == AgentKind.Rider
                     ? RiderInterceptSpeed
-                    : RunnerInterceptSpeed);
-            var remaining = Vector3.Distance(ActiveAgentPosition(), contact);
+                    : RunnerInterceptSpeed) * Time.deltaTime);
+            var remaining = Vector3.Distance(_activeOperative.Position, contact);
             _hud.SetInterceptProgress(
                 1f - remaining / Mathf.Max(0.01f, _interceptStartDistance));
             if (remaining <= 0.08f)
@@ -1203,15 +945,17 @@ namespace MineNow.Prototype
 
         private void UpdateReturning()
         {
-            MoveActiveAgentToward(_returnDestination, ReturnSpeed);
-            if (Vector3.Distance(ActiveAgentPosition(), _returnDestination) > 0.04f)
+            _activeOperative.MoveTowards(
+                _returnDestination,
+                ReturnSpeed * Time.deltaTime);
+            if (Vector3.Distance(_activeOperative.Position, _returnDestination) > 0.04f)
             {
                 return;
             }
 
-            SetActiveAgentPosition(_returnDestination);
-            SetActiveAgentPhone(false);
-            SetActiveAgentAction(
+            _activeOperative.Position = _returnDestination;
+            _activeOperative.SetCarryingPhone(false);
+            _activeOperative.SetAction(
                 _activeAgent == AgentKind.Rider
                     ? "PATROLLING ROAD"
                     : "PACING PAVEMENT");
@@ -1228,18 +972,18 @@ namespace MineNow.Prototype
 
         private void UpdateEscaping()
         {
-            MoveActiveAgentToward(
+            _activeOperative.MoveTowards(
                 _escapeDestination,
-                _activeAgent == AgentKind.Rider
+                (_activeAgent == AgentKind.Rider
                     ? RiderEscapeSpeed
-                    : RunnerEscapeSpeed);
-            if (Vector3.Distance(ActiveAgentPosition(), _escapeDestination) > 0.04f)
+                    : RunnerEscapeSpeed) * Time.deltaTime);
+            if (Vector3.Distance(_activeOperative.Position, _escapeDestination) > 0.04f)
             {
                 return;
             }
 
-            SetActiveAgentVisible(false);
-            SetActiveAgentPhone(false);
+            _activeOperative.Visible = false;
+            _activeOperative.SetCarryingPhone(false);
             _respawnAt = _sceneElapsed + RespawnDelay;
             SetFlow(FlowState.Respawning);
         }
@@ -1259,20 +1003,22 @@ namespace MineNow.Prototype
 
             if (_activeAgent == AgentKind.Rider)
             {
-                _rider.SetActive(true);
+                _riderOperative.Visible = true;
                 _riderMovingRight = _escapeDestination.x > 0f;
-                _rider.transform.position =
+                _riderOperative.Position =
                     _riderMovingRight ? RiderLeft : RiderRight;
-                SetRiderFacing(_riderMovingRight);
-                _riderAction.text = "PATROLLING ROAD";
+                _riderOperative.Face(
+                    _riderMovingRight ? Vector2.right : Vector2.left,
+                    true);
+                _riderOperative.SetAction("PATROLLING ROAD");
             }
             else
             {
-                _runner.gameObject.SetActive(true);
-                _runner.transform.position = RunnerRespawn;
+                _runnerOperative.Visible = true;
+                _runnerOperative.Position = RunnerRespawn;
                 _runnerMovingRight = true;
-                _runner.SetFacing(Vector2.right, true);
-                _runner.SetActionLabel("PACING PAVEMENT");
+                _runnerOperative.Face(Vector2.right, true);
+                _runnerOperative.SetAction("PACING PAVEMENT");
             }
 
             _activeTarget = null;
@@ -1310,8 +1056,8 @@ namespace MineNow.Prototype
                 {
                     target.Person.SetAngry(true);
                     target.Person.SetActionLabel("CHASING SNATCHER");
-                    var chaseDestination = ActiveAgentVisible()
-                        ? ActiveAgentPosition()
+                    var chaseDestination = _activeOperative.Visible
+                        ? _activeOperative.Position
                         : _escapeDestination;
                     var chaseDelta = chaseDestination - target.Person.transform.position;
                     target.Person.SetFacing(chaseDelta);
@@ -1467,9 +1213,7 @@ namespace MineNow.Prototype
             _selectedCandidate = candidate;
             candidate.Person.SetSelected(true);
             candidate.Person.SetAwarenessVisible(true);
-            _hud.SetActionTarget(candidate.Person.transform);
-            _hud.SetActionOperative(
-                candidate.Agent == AgentKind.Rider ? "RIDER" : "RUNNER");
+            _hud.SetActionTarget(candidate.Person);
             SetFlow(FlowState.Focus);
         }
 
@@ -1493,24 +1237,18 @@ namespace MineNow.Prototype
 
             _activeTarget = _selectedCandidate;
             _activeAgent = _activeTarget.Agent;
+            _activeOperative = _activeAgent == AgentKind.Rider
+                ? _riderOperative
+                : _runnerOperative;
             var contact = ContactPoint(_activeTarget);
             _interceptStartDistance =
-                Vector3.Distance(ActiveAgentPosition(), contact);
+                Vector3.Distance(_activeOperative.Position, contact);
             _hud.SetInterceptProgress(0f);
-            _hud.SetApproachAgent(
-                _activeAgent == AgentKind.Rider ? "RIDER" : "RUNNER");
-            SetActiveAgentAction(
+            _activeOperative.SetAction(
                 _activeAgent == AgentKind.Runner
                     ? "WALKING TO TARGET"
                     : "INTERCEPTING");
-            if (_activeAgent == AgentKind.Runner)
-            {
-                _runner.PulseCrewMarker();
-            }
-            else
-            {
-                _rider.GetComponent<PrototypeCrewMarker>()?.Pulse();
-            }
+            _activeOperative.PulseMarker();
             SetFlow(FlowState.Intercepting);
             ShowFeedback(
                 "Attempt in progress — keep watching the target.",
@@ -1527,12 +1265,12 @@ namespace MineNow.Prototype
 
             ClearSelection();
             _returnDestination = TheftAttemptPositioning.ShortAbortDestination(
-                ActiveAgentPosition(),
+                _activeOperative.Position,
                 _activeTarget != null
                     ? _activeTarget.Person.transform.position
-                    : ActiveAgentPosition() + Vector3.up);
-            SetActiveAgentPhone(false);
-            SetActiveAgentAction("ABORTING / STEPPING BACK");
+                    : _activeOperative.Position + Vector3.up);
+            _activeOperative.SetCarryingPhone(false);
+            _activeOperative.SetAction("ABORTING / STEPPING BACK");
             SetFlow(FlowState.Returning);
             ShowFeedback("ABORTED — snatcher steps back, then resumes patrol.", WaitingColor, 2.5f);
         }
@@ -1550,11 +1288,11 @@ namespace MineNow.Prototype
             _stars++;
             _hud.SetStars(_stars);
             _endAfterAgent = _stars >= 3;
-            SetActiveAgentPhone(true);
+            _activeOperative.SetCarryingPhone(true);
             PrepareEscapeDestination();
             BeginVictimReaction(_activeTarget);
             ClearSelection();
-            SetActiveAgentAction("PHONE TAKEN / ESCAPING");
+            _activeOperative.SetAction("PHONE TAKEN / ESCAPING");
             SetFlow(FlowState.Escaping);
             ShowFeedback(
                 $"EVENT {_activeTarget.EventIndex + 1} SNATCHED  ★",
@@ -1576,12 +1314,15 @@ namespace MineNow.Prototype
             ClearSelection();
             _returnDestination = _activeAgent == AgentKind.Rider
                 ? new Vector3(
-                    Mathf.Clamp(ActiveAgentPosition().x, RiderLeft.x, RiderRight.x),
+                    Mathf.Clamp(
+                        _activeOperative.Position.x,
+                        RiderLeft.x,
+                        RiderRight.x),
                     RiderRoadY,
                     0f)
                 : RunnerHome;
-            SetActiveAgentPhone(false);
-            SetActiveAgentAction("RETURNING");
+            _activeOperative.SetCarryingPhone(false);
+            _activeOperative.SetAction("RETURNING");
             SetFlow(FlowState.Returning);
             ShowFeedback(message, MissedColor, 3f);
         }
@@ -1591,12 +1332,15 @@ namespace MineNow.Prototype
             ClearSelection();
             _returnDestination = _activeAgent == AgentKind.Rider
                 ? new Vector3(
-                    Mathf.Clamp(ActiveAgentPosition().x, RiderLeft.x, RiderRight.x),
+                    Mathf.Clamp(
+                        _activeOperative.Position.x,
+                        RiderLeft.x,
+                        RiderRight.x),
                     RiderRoadY,
                     0f)
                 : RunnerHome;
-            SetActiveAgentPhone(false);
-            SetActiveAgentAction("NO PHONE / RETURNING");
+            _activeOperative.SetCarryingPhone(false);
+            _activeOperative.SetAction("NO PHONE / RETURNING");
             SetFlow(FlowState.Returning);
             ShowFeedback(
                 "NO PHONE — the snatcher reached the person but returned empty-handed.",
@@ -1609,7 +1353,7 @@ namespace MineNow.Prototype
             if (_activeAgent == AgentKind.Rider)
             {
                 _escapeDestination =
-                    ActiveAgentPosition().x >= 0f ? RiderRight : RiderLeft;
+                    _activeOperative.Position.x >= 0f ? RiderRight : RiderLeft;
             }
             else
             {
@@ -1626,26 +1370,6 @@ namespace MineNow.Prototype
             }
             _selectedCandidate = null;
             _hud?.SetActionTarget(null);
-            _hud?.SetActionOperative(string.Empty);
-        }
-
-        private void UpdateContextInstruction()
-        {
-            if (_flow != FlowState.Observe)
-            {
-                return;
-            }
-
-            if (_sceneElapsed >= 63f)
-            {
-                _hud.SetInstruction(
-                    "Scan both pavements. Anyone using a phone is distracted; many others are irrelevant.");
-            }
-            else
-            {
-                _hud.SetInstruction(
-                    "Look across both sides. Distracted people without phones mix with alert pedestrians.");
-            }
         }
 
         private void PlaceAgentsForTime(float time)
@@ -1658,13 +1382,15 @@ namespace MineNow.Prototype
             var riderTravelled = _riderMovingRight
                 ? riderRaw
                 : riderDistance * 2f - riderRaw;
-            _rider.transform.position = Vector3.Lerp(
+            _riderOperative.Position = Vector3.Lerp(
                 RiderLeft,
                 RiderRight,
                 riderTravelled / riderDistance);
-            _rider.SetActive(true);
-            _riderPhone.SetActive(false);
-            SetRiderFacing(_riderMovingRight);
+            _riderOperative.Visible = true;
+            _riderOperative.SetCarryingPhone(false);
+            _riderOperative.Face(
+                _riderMovingRight ? Vector2.right : Vector2.left,
+                true);
 
             var runnerDistance = Vector3.Distance(RunnerHome, RunnerPatrolEnd);
             var runnerRaw = Mathf.Repeat(
@@ -1674,13 +1400,13 @@ namespace MineNow.Prototype
             var runnerTravelled = _runnerMovingRight
                 ? runnerRaw
                 : runnerDistance * 2f - runnerRaw;
-            _runner.transform.position = Vector3.Lerp(
+            _runnerOperative.Position = Vector3.Lerp(
                 RunnerHome,
                 RunnerPatrolEnd,
                 runnerTravelled / runnerDistance);
-            _runner.gameObject.SetActive(true);
-            _runner.SetCarryingPhone(false);
-            _runner.SetFacing(
+            _runnerOperative.Visible = true;
+            _runnerOperative.SetCarryingPhone(false);
+            _runnerOperative.Face(
                 _runnerMovingRight ? Vector2.right : Vector2.left,
                 true);
 
@@ -1701,94 +1427,6 @@ namespace MineNow.Prototype
                       candidate.Person.transform.position.y > 0f ? -0.48f : 0.48f,
                       0f)
                 : candidate.Person.transform.position + new Vector3(-0.38f, 0f, 0f);
-        }
-
-        private Vector3 ActiveAgentPosition()
-        {
-            return _activeAgent == AgentKind.Rider
-                ? _rider.transform.position
-                : _runner.transform.position;
-        }
-
-        private void SetActiveAgentPosition(Vector3 position)
-        {
-            if (_activeAgent == AgentKind.Rider)
-            {
-                _rider.transform.position = position;
-            }
-            else
-            {
-                _runner.transform.position = position;
-            }
-        }
-
-        private void MoveActiveAgentToward(Vector3 destination, float speed)
-        {
-            var delta = destination - ActiveAgentPosition();
-            if (_activeAgent == AgentKind.Rider)
-            {
-                SetRiderFacing(delta.x >= 0f);
-            }
-            else
-            {
-                _runner.SetFacing(delta);
-            }
-
-            SetActiveAgentPosition(Vector3.MoveTowards(
-                ActiveAgentPosition(),
-                destination,
-                speed * Time.deltaTime));
-        }
-
-        private void SetActiveAgentPhone(bool visible)
-        {
-            if (_activeAgent == AgentKind.Rider)
-            {
-                _riderPhone.SetActive(visible);
-            }
-            else
-            {
-                _runner.SetCarryingPhone(visible);
-            }
-        }
-
-        private void SetActiveAgentAction(string action)
-        {
-            if (_activeAgent == AgentKind.Rider)
-            {
-                _riderAction.text = action;
-            }
-            else
-            {
-                _runner.SetActionLabel(action);
-            }
-        }
-
-        private void SetActiveAgentVisible(bool visible)
-        {
-            if (_activeAgent == AgentKind.Rider)
-            {
-                _rider.SetActive(visible);
-            }
-            else
-            {
-                _runner.gameObject.SetActive(visible);
-            }
-        }
-
-        private bool ActiveAgentVisible()
-        {
-            return _activeAgent == AgentKind.Rider
-                ? _rider.activeSelf
-                : _runner.gameObject.activeSelf;
-        }
-
-        private void SetRiderFacing(bool right)
-        {
-            _riderPointer.localPosition =
-                new Vector3(right ? 0.2f : -0.2f, 0.78f, 0f);
-            _riderPointer.localRotation =
-                Quaternion.Euler(0f, 0f, right ? 0f : 180f);
         }
 
         private static void SetPersonLabelRotation(
@@ -1864,59 +1502,6 @@ namespace MineNow.Prototype
         {
             _hud.SetFeedback(message, color);
             _feedbackUntil = _sceneElapsed + duration;
-        }
-
-        private static CandidateStage StageFor(
-            float time,
-            float narrowingStart,
-            float openStart,
-            float openEnd,
-            float recoveryEnd)
-        {
-            if (time < narrowingStart)
-            {
-                return CandidateStage.Alert;
-            }
-            if (time < openStart)
-            {
-                return CandidateStage.Narrowing;
-            }
-            if (time < openEnd)
-            {
-                return CandidateStage.Open;
-            }
-            if (time < recoveryEnd)
-            {
-                return CandidateStage.Recovering;
-            }
-            return CandidateStage.Departing;
-        }
-
-        private static Vector3 EventPosition(
-            float time,
-            float enterStart,
-            float settleTime,
-            float leaveStart,
-            float leaveEnd,
-            Vector3 entry,
-            Vector3 anchor,
-            Vector3 exit)
-        {
-            if (time < settleTime)
-            {
-                return Vector3.Lerp(
-                    entry,
-                    anchor,
-                    Mathf.InverseLerp(enterStart, settleTime, time));
-            }
-            if (time < leaveStart)
-            {
-                return anchor;
-            }
-            return Vector3.Lerp(
-                anchor,
-                exit,
-                Mathf.InverseLerp(leaveStart, leaveEnd, time));
         }
 
         private static string Clock(float seconds)

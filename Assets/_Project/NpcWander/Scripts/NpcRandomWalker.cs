@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MineNow.Navigation;
 using UnityEngine;
 
 namespace MineNow.NpcWander
@@ -61,14 +62,13 @@ namespace MineNow.NpcWander
     public sealed class NpcRandomWalker : MonoBehaviour
     {
         private const float FramesPerSecond = 12f;
-        private const float CollisionSampleSpacing = 0.08f;
 
         private readonly List<WanderDirection> _validDirections = new(4);
 
         private SpriteRenderer _renderer;
         private WanderAnimationSet _animations;
         private Rect _walkBounds;
-        private Rect[] _obstacles;
+        private NoGoMap _noGoMap;
         private System.Random _random;
         private Vector3 _destination;
         private WanderDirection _facing;
@@ -81,7 +81,7 @@ namespace MineNow.NpcWander
             SpriteRenderer renderer,
             WanderAnimationSet animations,
             Rect walkBounds,
-            Rect[] obstacles,
+            NoGoMap noGoMap,
             Vector3 startPosition,
             float speed,
             int seed)
@@ -89,7 +89,7 @@ namespace MineNow.NpcWander
             _renderer = renderer;
             _animations = animations;
             _walkBounds = walkBounds;
-            _obstacles = obstacles ?? Array.Empty<Rect>();
+            _noGoMap = noGoMap ?? NoGoMap.Empty;
             _speed = Mathf.Max(0.05f, speed);
             _random = new System.Random(seed);
             transform.position = startPosition;
@@ -171,21 +171,11 @@ namespace MineNow.NpcWander
 
         private bool IsClearSegment(Vector3 from, Vector3 to)
         {
-            var distance = Vector3.Distance(from, to);
-            var sampleCount = Mathf.Max(1, Mathf.CeilToInt(distance / CollisionSampleSpacing));
-            for (var sample = 0; sample <= sampleCount; sample++)
-            {
-                var point = Vector3.Lerp(from, to, sample / (float)sampleCount);
-                for (var obstacleIndex = 0; obstacleIndex < _obstacles.Length; obstacleIndex++)
-                {
-                    if (_obstacles[obstacleIndex].Contains(point))
-                    {
-                        return false;
-                    }
-                }
-            }
-
-            return true;
+            return _noGoMap.IsSegmentClear(
+                from,
+                to,
+                Vector2.zero,
+                0f);
         }
 
         private void CollectValidDirections()

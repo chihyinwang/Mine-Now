@@ -20,7 +20,6 @@ namespace MineNow.Prototype
         private const float BackpackActionFramesPerSecond = 12f;
         private const float BackgroundNpcAnchorYFromTop = 138f;
         private const float RuntimeFrameSize = 160f;
-        private const float RuntimeFrameCentreX = 80f;
         private const float SceneCharacterVisibleHeight = 1.67f;
         private const float ThiefIdleSouthCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 89f;
@@ -191,30 +190,6 @@ namespace MineNow.Prototype
             public int PointIndex;
             public GatePassageKind Passage;
             public bool Triggered;
-        }
-
-        [Serializable]
-        private sealed class RuntimePhoneSocketDocument
-        {
-            public RuntimePhoneSocketPlacement[] placements =
-                Array.Empty<RuntimePhoneSocketPlacement>();
-        }
-
-        [Serializable]
-        private sealed class RuntimePhoneSocketPlacement
-        {
-            public RuntimePhoneSocketFrame[] frames =
-                Array.Empty<RuntimePhoneSocketFrame>();
-        }
-
-        [Serializable]
-        private sealed class RuntimePhoneSocketFrame
-        {
-            public string clip = string.Empty;
-            public int clipIndex = -1;
-            public int x = -1;
-            public int y = -1;
-            public bool visible = false;
         }
 
         private sealed class TargetSlot
@@ -1012,36 +987,54 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var defaultSocket = RuntimeSocketToLocal(
-                102f,
-                82f,
-                BackpackPhoneHeight);
-            var northSocket = RuntimeSocketToLocal(
-                64f,
-                82f,
-                BackpackPhoneHeight);
-            var westSocket = RuntimeSocketToLocal(
-                94f,
-                76f,
-                BackpackPhoneHeight);
+            var northSockets = LoadCatalogPhoneSockets(
+                "target-backpack-01",
+                "walking/north/Loop",
+                visual.Sprites.NorthLoop?.Length ?? 0,
+                BackpackPhoneHeight,
+                out var northVisible);
+            var southSockets = LoadCatalogPhoneSockets(
+                "target-backpack-01",
+                "walking/south/Loop",
+                visual.Sprites.SouthLoop?.Length ?? 0,
+                BackpackPhoneHeight,
+                out var southVisible);
+            var westSockets = LoadCatalogPhoneSockets(
+                "target-backpack-01",
+                "walking/west/Loop",
+                visual.Sprites.WestLoop?.Length ?? 0,
+                BackpackPhoneHeight,
+                out var westVisible);
+            var eastSockets = LoadCatalogPhoneSockets(
+                "target-backpack-01",
+                "walking/east/Loop",
+                visual.Sprites.EastLoop?.Length ?? 0,
+                BackpackPhoneHeight,
+                out var eastVisible);
             visual.PhoneSockets = new DirectionalNpcPhoneSet
             {
-                NorthLoop = new[] { northSocket },
-                SouthLoop = new[] { defaultSocket },
-                WestLoop = new[] { westSocket },
-                EastLoop = new[] { defaultSocket },
-                NorthVisible = true,
-                SouthVisible = false,
-                WestVisible = true,
-                EastVisible = true,
+                NorthLoop = northSockets,
+                SouthLoop = southSockets,
+                WestLoop = westSockets,
+                EastLoop = eastSockets,
+                NorthVisible = northVisible,
+                SouthVisible = southVisible,
+                WestVisible = westVisible,
+                EastVisible = eastVisible,
                 Height = BackpackPhoneHeight
             };
-            visual.LookingPhoneSockets = RepeatSocket(
-                westSocket,
-                visual.LookingAction?.Length ?? 0);
-            visual.ShoppingPhoneSockets = RepeatSocket(
-                westSocket,
-                visual.ShoppingAction?.Length ?? 0);
+            visual.LookingPhoneSockets = LoadCatalogPhoneSockets(
+                "target-backpack-01",
+                "action/looking/west/Loop",
+                visual.LookingAction?.Length ?? 0,
+                BackpackPhoneHeight,
+                out _);
+            visual.ShoppingPhoneSockets = LoadCatalogPhoneSockets(
+                "target-backpack-01",
+                "action/shopping/west/Loop",
+                visual.ShoppingAction?.Length ?? 0,
+                BackpackPhoneHeight,
+                out _);
             ConfigurePhoneSprite(
                 visual,
                 BackpackPhoneResourcePath,
@@ -1060,16 +1053,6 @@ namespace MineNow.Prototype
                 "npc-28-coat",
                 visual.Sprites,
                 PocketPhoneHeight);
-            sockets.NorthVisible = false;
-            sockets.SouthVisible = true;
-            sockets.WestVisible = false;
-            sockets.EastVisible = true;
-            sockets.EastLoop = OffsetSockets(
-                sockets.EastLoop,
-                new Vector3(
-                    11f * BackgroundNpcCanvasHeight / RuntimeFrameSize,
-                    0f,
-                    0f));
             visual.PhoneSockets = sockets;
             ConfigurePhoneSprite(
                 visual,
@@ -1089,10 +1072,9 @@ namespace MineNow.Prototype
                 "npc-25-jacket",
                 visual.Sprites,
                 PocketPhoneHeight);
-            visual.ShoppingPhoneSockets = LoadRuntimePhoneSockets(
-                $"{BackgroundNpcResourceRoot}/npc-25-jacket/" +
-                "west/Shopping/phone-sockets",
-                "Loop",
+            visual.ShoppingPhoneSockets = LoadCatalogPhoneSockets(
+                "npc-25-jacket",
+                "action/shopping/west/Loop",
                 visual.ShoppingAction?.Length ?? 0,
                 PocketPhoneHeight,
                 out var shoppingPhoneVisible);
@@ -1145,28 +1127,27 @@ namespace MineNow.Prototype
             DirectionalNpcSpriteSet sprites,
             float phoneHeight)
         {
-            var root = $"{BackgroundNpcResourceRoot}/{npcId}";
-            var north = LoadRuntimePhoneSockets(
-                $"{root}/north/phone-sockets",
-                "Loop",
+            var north = LoadCatalogPhoneSockets(
+                npcId,
+                "walking/north/Loop",
                 sprites.NorthLoop?.Length ?? 0,
                 phoneHeight,
                 out var northVisible);
-            var south = LoadRuntimePhoneSockets(
-                $"{root}/south/phone-sockets",
-                "Loop",
+            var south = LoadCatalogPhoneSockets(
+                npcId,
+                "walking/south/Loop",
                 sprites.SouthLoop?.Length ?? 0,
                 phoneHeight,
                 out var southVisible);
-            var west = LoadRuntimePhoneSockets(
-                $"{root}/west/phone-sockets",
-                "Loop",
+            var west = LoadCatalogPhoneSockets(
+                npcId,
+                "walking/west/Loop",
                 sprites.WestLoop?.Length ?? 0,
                 phoneHeight,
                 out var westVisible);
-            var east = LoadRuntimePhoneSockets(
-                $"{root}/east/phone-sockets",
-                "Loop",
+            var east = LoadCatalogPhoneSockets(
+                npcId,
+                "walking/east/Loop",
                 sprites.EastLoop?.Length ?? 0,
                 phoneHeight,
                 out var eastVisible);
@@ -1184,97 +1165,28 @@ namespace MineNow.Prototype
             };
         }
 
-        private static Vector3[] LoadRuntimePhoneSockets(
-            string resourcePath,
-            string clipName,
+        private static Vector3[] LoadCatalogPhoneSockets(
+            string characterId,
+            string animationName,
             int frameCount,
             float phoneHeight,
             out bool visible)
         {
-            visible = false;
-            var socketAsset = Resources.Load<TextAsset>(resourcePath);
-            if (socketAsset == null)
+            var sockets = PrototypePhoneSocketCatalog.LocalPositions(
+                characterId,
+                animationName,
+                frameCount,
+                BackgroundNpcCanvasHeight,
+                phoneHeight,
+                out visible);
+            if (sockets.Length == 0)
             {
                 Debug.LogError(
-                    $"[Scene1] Missing phone sockets at Resources/{resourcePath}");
-                return Array.Empty<Vector3>();
-            }
-
-            var document =
-                JsonUtility.FromJson<RuntimePhoneSocketDocument>(socketAsset.text);
-            if (document?.placements == null ||
-                document.placements.Length == 0 ||
-                document.placements[0]?.frames == null)
-            {
-                Debug.LogError(
-                    $"[Scene1] Invalid phone sockets at Resources/{resourcePath}");
-                return Array.Empty<Vector3>();
-            }
-
-            var sockets = new Vector3[Mathf.Max(0, frameCount)];
-            var found = new bool[sockets.Length];
-            foreach (var frame in document.placements[0].frames)
-            {
-                if (frame == null ||
-                    frame.clip != clipName ||
-                    frame.clipIndex < 0 ||
-                    frame.clipIndex >= sockets.Length)
-                {
-                    continue;
-                }
-
-                sockets[frame.clipIndex] = RuntimeSocketToLocal(
-                    frame.x,
-                    frame.y,
-                    phoneHeight);
-                found[frame.clipIndex] = true;
-                visible |= frame.visible;
-            }
-
-            var fallback = Vector3.zero;
-            var hasFallback = false;
-            for (var index = 0; index < sockets.Length; index++)
-            {
-                if (found[index])
-                {
-                    fallback = sockets[index];
-                    hasFallback = true;
-                }
-                else if (hasFallback)
-                {
-                    sockets[index] = fallback;
-                }
-            }
-
-            if (!hasFallback && sockets.Length > 0)
-            {
-                Debug.LogError(
-                    $"[Scene1] No {clipName} phone sockets at Resources/{resourcePath}");
-                return Array.Empty<Vector3>();
-            }
-
-            for (var index = sockets.Length - 2; index >= 0; index--)
-            {
-                if (!found[index] && sockets[index] == Vector3.zero)
-                {
-                    sockets[index] = sockets[index + 1];
-                }
+                    $"[Scene1] Missing catalog phone sockets for " +
+                    $"{characterId} / {animationName}.");
             }
 
             return sockets;
-        }
-
-        private static Vector3 RuntimeSocketToLocal(
-            float x,
-            float y,
-            float phoneHeight)
-        {
-            var pixelToWorld = BackgroundNpcCanvasHeight / RuntimeFrameSize;
-            return new Vector3(
-                (x - RuntimeFrameCentreX) * pixelToWorld,
-                (BackgroundNpcAnchorYFromTop - y) * pixelToWorld +
-                phoneHeight * 0.5f,
-                0f);
         }
 
         private static Vector3[] RepeatSocket(Vector3 socket, int count)
@@ -1286,24 +1198,6 @@ namespace MineNow.Prototype
             }
 
             return sockets;
-        }
-
-        private static Vector3[] OffsetSockets(
-            Vector3[] sockets,
-            Vector3 offset)
-        {
-            if (sockets == null || sockets.Length == 0)
-            {
-                return Array.Empty<Vector3>();
-            }
-
-            var shifted = new Vector3[sockets.Length];
-            for (var index = 0; index < sockets.Length; index++)
-            {
-                shifted[index] = sockets[index] + offset;
-            }
-
-            return shifted;
         }
 
         private static Vector3 FirstSocketOrZero(Vector3[] sockets)
@@ -3096,7 +2990,7 @@ namespace MineNow.Prototype
             _selectedTarget = target;
             _selectedTarget.Person.SetSelected(true);
             _selectedTarget.Person.SetAwarenessVisible(true);
-            _hud.SetActionTarget(_selectedTarget.Person.transform);
+            _hud.SetActionTarget(_selectedTarget.Person);
             SetFlow(FlowState.Focus);
         }
 
@@ -3120,7 +3014,7 @@ namespace MineNow.Prototype
             _selectedCivilian = person;
             person.SetSelected(true);
             person.SetAwarenessVisible(true);
-            _hud.SetActionTarget(person.transform);
+            _hud.SetActionTarget(person);
             SetFlow(FlowState.Focus);
         }
 

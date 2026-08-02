@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MineNow.Navigation;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,15 +12,21 @@ namespace MineNow.NpcWander
         private const float MapPixelsPerUnit = 100f;
 
         private static readonly Rect WalkBounds = new(-5.15f, -4.25f, 12.9f, 6.6f);
-        private static readonly Rect[] Obstacles =
-        {
+        private static readonly NoGoMap MapNoGoZones = new(
             // Bus shelter, building frontage, planter and bench. Bounds include
             // a small character-width margin so feet never cross the artwork.
-            new(-5.6f, -2.65f, 2.55f, 5.05f),
-            new(1f, 2.45f, 7.5f, 2.3f),
-            new(5f, -0.35f, 2.1f, 2.25f),
-            new(1.5f, -3.75f, 2.8f, 1.55f)
-        };
+            new NoGoZone(
+                "BUS SHELTER",
+                new Rect(-5.6f, -2.65f, 2.55f, 5.05f)),
+            new NoGoZone(
+                "BUILDING FRONTAGE",
+                new Rect(1f, 2.45f, 7.5f, 2.3f)),
+            new NoGoZone(
+                "PLANTER",
+                new Rect(5f, -0.35f, 2.1f, 2.25f)),
+            new NoGoZone(
+                "BENCH",
+                new Rect(1.5f, -3.75f, 2.8f, 1.55f)));
 
         private static readonly Dictionary<string, Sprite> SpriteCache = new();
 
@@ -285,7 +292,7 @@ namespace MineNow.NpcWander
                 renderer,
                 animations,
                 WalkBounds,
-                Obstacles,
+                MapNoGoZones,
                 startPosition,
                 speed,
                 seed);

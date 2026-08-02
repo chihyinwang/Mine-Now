@@ -1,0 +1,5057 @@
+{
+  "schemaVersion": 1,
+  "coordinateSpace": {
+    "width": 160,
+    "height": 160,
+    "origin": "top-left",
+    "characterGroundAnchorY": 138
+  },
+  "characters": [
+    {
+      "characterId": "target-totebag-01",
+      "usedInScenes": [
+        "tutorial"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "idle/north/Idle",
+          "phonePositions": [
+            {
+              "x": 60.424,
+              "y": 93.469,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "tutorial"
+          ]
+        },
+        {
+          "animationName": "action/reading-bus-info/west/Loop",
+          "phonePositions": [
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            },
+            {
+              "x": 92.706,
+              "y": 76.448,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "tutorial"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "target-totebag-03",
+      "usedInScenes": [
+        "tutorial"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "idle/north/Idle",
+          "phonePositions": [
+            {
+              "x": 60.424,
+              "y": 72.448,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "tutorial"
+          ]
+        },
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 60.424,
+              "y": 72.559,
+              "visible": true
+            },
+            {
+              "x": 60.424,
+              "y": 73.688,
+              "visible": true
+            },
+            {
+              "x": 60.424,
+              "y": 73.688,
+              "visible": true
+            },
+            {
+              "x": 60.424,
+              "y": 73.688,
+              "visible": true
+            },
+            {
+              "x": 60.424,
+              "y": 73.688,
+              "visible": true
+            },
+            {
+              "x": 61.553,
+              "y": 72.559,
+              "visible": true
+            },
+            {
+              "x": 61.553,
+              "y": 72.559,
+              "visible": true
+            },
+            {
+              "x": 61.553,
+              "y": 73.688,
+              "visible": true
+            },
+            {
+              "x": 61.553,
+              "y": 72.559,
+              "visible": true
+            },
+            {
+              "x": 60.424,
+              "y": 72.559,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "tutorial"
+          ]
+        },
+        {
+          "animationName": "action/reading-bus-info/west/Loop",
+          "phonePositions": [
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            },
+            {
+              "x": 94.965,
+              "y": 75.225,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "tutorial"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "target-backpocket-01",
+      "usedInScenes": [
+        "tutorial"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 73,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 73,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 73,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 71,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 72,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 72,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 73,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 71,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 73,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 70,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "tutorial"
+          ]
+        },
+        {
+          "animationName": "action/greeting/east/Loop",
+          "phonePositions": [
+            {
+              "x": 73,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "tutorial"
+          ]
+        },
+        {
+          "animationName": "action/talking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 75,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 74,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "tutorial"
+          ]
+        },
+        {
+          "animationName": "action/angry/west/Action",
+          "phonePositions": [
+            {
+              "x": 86,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 83,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 88,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 90,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 90,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 90,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 88,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 88,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 88,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 88,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 88,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "tutorial"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "target-backpocket-03",
+      "usedInScenes": [
+        "scene1"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 92,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 92,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 93,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 93,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 93,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 93,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 92,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 92,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 92,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1"
+          ]
+        },
+        {
+          "animationName": "walking/south/Loop",
+          "phonePositions": [
+            {
+              "x": 67,
+              "y": 84,
+              "visible": false
+            },
+            {
+              "x": 67,
+              "y": 83,
+              "visible": false
+            },
+            {
+              "x": 66,
+              "y": 82,
+              "visible": false
+            },
+            {
+              "x": 66,
+              "y": 81,
+              "visible": false
+            },
+            {
+              "x": 66,
+              "y": 83,
+              "visible": false
+            },
+            {
+              "x": 66,
+              "y": 84,
+              "visible": false
+            },
+            {
+              "x": 66,
+              "y": 83,
+              "visible": false
+            },
+            {
+              "x": 67,
+              "y": 82,
+              "visible": false
+            },
+            {
+              "x": 67,
+              "y": 81,
+              "visible": false
+            },
+            {
+              "x": 67,
+              "y": 83,
+              "visible": false
+            }
+          ],
+          "usedInScenes": [
+            "scene1"
+          ]
+        },
+        {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 87,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 87,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 87,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 87,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 87,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 87,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1"
+          ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 72,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 73,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 72,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 73,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 73,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 72,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 72,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 72,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 73,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 72,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "target-backpack-01",
+      "usedInScenes": [
+        "scene1"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 64,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 82,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1"
+          ]
+        },
+        {
+          "animationName": "walking/south/Loop",
+          "phonePositions": [
+            {
+              "x": 102,
+              "y": 82,
+              "visible": false
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": false
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": false
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": false
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": false
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": false
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": false
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": false
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": false
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": false
+            }
+          ],
+          "usedInScenes": [
+            "scene1"
+          ]
+        },
+        {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1"
+          ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 102,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 102,
+              "y": 82,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1"
+          ]
+        },
+        {
+          "animationName": "action/looking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1"
+          ]
+        },
+        {
+          "animationName": "action/shopping/west/Loop",
+          "phonePositions": [
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 76,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "npc-28-coat",
+      "usedInScenes": [
+        "scene1",
+        "scene3"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 64,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 79,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1",
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/south/Loop",
+          "phonePositions": [
+            {
+              "x": 96,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 79,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1",
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 84,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 75,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 75,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 77,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1",
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 86,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 75,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 75,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 86,
+              "y": 77,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1",
+            "scene3"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "npc-25-jacket",
+      "usedInScenes": [
+        "scene1",
+        "scene3"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 64,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 75,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 64,
+              "y": 76,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1",
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/south/Loop",
+          "phonePositions": [
+            {
+              "x": 95,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 79,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1",
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 83,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 83,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 79,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1",
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 80,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 81,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 80,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 80,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 80,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 76,
+              "visible": true
+            },
+            {
+              "x": 77,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 77,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1",
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "action/shopping/west/Loop",
+          "phonePositions": [
+            {
+              "x": 84,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 77,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene1"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "npc-22",
+      "usedInScenes": [
+        "scene3"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 69,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 69,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 69,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 69,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 69,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 69,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 69,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 69,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 69,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 69,
+              "y": 79,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/south/Loop",
+          "phonePositions": [
+            {
+              "x": 91,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 91,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 91,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 91,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 91,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 91,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 91,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 91,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 91,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 91,
+              "y": 79,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/north/Idle",
+          "phonePositions": [
+            {
+              "x": 69,
+              "y": 79,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/south/Idle",
+          "phonePositions": [
+            {
+              "x": 91,
+              "y": 79,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/west/Idle",
+          "phonePositions": [
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/east/Idle",
+          "phonePositions": [
+            {
+              "x": 76,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "action/GreetingEast/Loop",
+          "phonePositions": [
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "action/TalkingEast/Loop",
+          "phonePositions": [
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "action/AngryWest/Action",
+          "phonePositions": [
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 84,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "npc-26-jacket",
+      "usedInScenes": [
+        "scene3"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/south/Loop",
+          "phonePositions": [
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 78,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 81,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 81,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/north/Idle",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/south/Idle",
+          "phonePositions": [
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/west/Idle",
+          "phonePositions": [
+            {
+              "x": 78,
+              "y": 81,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/east/Idle",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "npc-23-jacket",
+      "usedInScenes": [
+        "scene3"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/south/Loop",
+          "phonePositions": [
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/north/Idle",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/south/Idle",
+          "phonePositions": [
+            {
+              "x": 96,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/west/Idle",
+          "phonePositions": [
+            {
+              "x": 94,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/east/Idle",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "action/PhoneUseEast/Loop",
+          "phonePositions": [
+            {
+              "x": 107,
+              "y": 60,
+              "visible": true
+            },
+            {
+              "x": 107,
+              "y": 60,
+              "visible": true
+            },
+            {
+              "x": 107,
+              "y": 60,
+              "visible": true
+            },
+            {
+              "x": 107,
+              "y": 60,
+              "visible": true
+            },
+            {
+              "x": 107,
+              "y": 60,
+              "visible": true
+            },
+            {
+              "x": 107,
+              "y": 60,
+              "visible": true
+            },
+            {
+              "x": 107,
+              "y": 60,
+              "visible": true
+            },
+            {
+              "x": 107,
+              "y": 60,
+              "visible": true
+            },
+            {
+              "x": 107,
+              "y": 60,
+              "visible": true
+            },
+            {
+              "x": 107,
+              "y": 60,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "action/PhoneStowSoutheast/Action",
+          "phonePositions": [
+            {
+              "x": 102,
+              "y": 71,
+              "visible": true
+            },
+            {
+              "x": 102,
+              "y": 71,
+              "visible": true
+            },
+            {
+              "x": 100,
+              "y": 71,
+              "visible": true
+            },
+            {
+              "x": 98,
+              "y": 71,
+              "visible": true
+            },
+            {
+              "x": 93,
+              "y": 71,
+              "visible": true
+            },
+            {
+              "x": 88,
+              "y": 74,
+              "visible": true
+            },
+            {
+              "x": 85,
+              "y": 77,
+              "visible": true
+            },
+            {
+              "x": 83,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 79,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 77,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 75,
+              "y": 84,
+              "visible": true
+            },
+            {
+              "x": 73,
+              "y": 87,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": true
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            },
+            {
+              "x": 76,
+              "y": 86,
+              "visible": false
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "target-totebag-02",
+      "usedInScenes": [
+        "scene3"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/south/Loop",
+          "phonePositions": [
+            {
+              "x": 58,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 92,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 95,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 95,
+              "y": 92,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 65,
+              "y": 90,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 90,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 90,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 90,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 90,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 90,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 90,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 90,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 90,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 90,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/north/Idle",
+          "phonePositions": [
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/south/Idle",
+          "phonePositions": [
+            {
+              "x": 58,
+              "y": 92,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/west/Idle",
+          "phonePositions": [
+            {
+              "x": 95,
+              "y": 92,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/east/Idle",
+          "phonePositions": [
+            {
+              "x": 65,
+              "y": 90,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "action/LookingNorth/Loop",
+          "phonePositions": [
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "target-totebag-04",
+      "usedInScenes": [
+        "scene3"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 100,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 100,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 100,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 100,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 100,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 100,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 100,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 100,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 100,
+              "y": 80,
+              "visible": true
+            },
+            {
+              "x": 100,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/south/Loop",
+          "phonePositions": [
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 94,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 94,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 94,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 94,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 94,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 94,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 94,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 94,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 94,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 94,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/north/Idle",
+          "phonePositions": [
+            {
+              "x": 100,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/south/Idle",
+          "phonePositions": [
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/west/Idle",
+          "phonePositions": [
+            {
+              "x": 103,
+              "y": 82,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/east/Idle",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 94,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "target-totebag-05",
+      "usedInScenes": [
+        "scene3"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 82,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/south/Loop",
+          "phonePositions": [
+            {
+              "x": 108,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 108,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 108,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 108,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 108,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 108,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 108,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 108,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 108,
+              "y": 92,
+              "visible": true
+            },
+            {
+              "x": 108,
+              "y": 92,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 96,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 82,
+              "visible": true
+            },
+            {
+              "x": 96,
+              "y": 82,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/north/Idle",
+          "phonePositions": [
+            {
+              "x": 66,
+              "y": 82,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/south/Idle",
+          "phonePositions": [
+            {
+              "x": 108,
+              "y": 92,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/west/Idle",
+          "phonePositions": [
+            {
+              "x": 96,
+              "y": 82,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/east/Idle",
+          "phonePositions": [
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "target-totebag-06",
+      "usedInScenes": [
+        "scene3"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "walking/north/Loop",
+          "phonePositions": [
+            {
+              "x": 103,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 103,
+              "y": 91,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/south/Loop",
+          "phonePositions": [
+            {
+              "x": 58,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 58,
+              "y": 91,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            },
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            {
+              "x": 63,
+              "y": 83,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 83,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 83,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 83,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 83,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 83,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 83,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 83,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 83,
+              "visible": true
+            },
+            {
+              "x": 63,
+              "y": 83,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/north/Idle",
+          "phonePositions": [
+            {
+              "x": 103,
+              "y": 91,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/south/Idle",
+          "phonePositions": [
+            {
+              "x": 58,
+              "y": 91,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/west/Idle",
+          "phonePositions": [
+            {
+              "x": 105,
+              "y": 91,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "idle/east/Idle",
+          "phonePositions": [
+            {
+              "x": 63,
+              "y": 83,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "action/IdleNortheast/Idle",
+          "phonePositions": [
+            {
+              "x": 63,
+              "y": 83,
+              "visible": false
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Body sprites remain phone-free; every phone is a separate attachment.",
+    "phonePositions is ordered by animation frame. One entry is reused for a one-frame idle.",
+    "visible=false records an intentionally occluded or removed phone socket.",
+    "Generic in-hand and post-theft carried phones still use TutorialGeometryPerson local (-0.38, 0.55); this catalog covers exposed pocket/tote sprite attachments."
+  ]
+}

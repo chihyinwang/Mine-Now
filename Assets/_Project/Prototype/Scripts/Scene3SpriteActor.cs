@@ -37,7 +37,6 @@ namespace MineNow.Prototype
         private const float ThiefStealingCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 86f;
         private const float ThiefStealingFramesPerSecond = 12f;
-        private const float RuntimeFrameCentreX = 80f;
         private const float RuntimeAnchorYFromTop = 138f;
         private const float PocketPhoneHeight = 0.14f;
         private const float TotePhoneHeight = 0.16f;
@@ -215,7 +214,11 @@ namespace MineNow.Prototype
                 true);
             if (!_usesThief03 && _supportsPhone)
             {
-                UpdatePhoneSocket(resolved);
+                UpdatePhoneSockets(
+                    walking
+                        ? $"walking/{DirectionName(resolved)}/Loop"
+                        : $"idle/{DirectionName(resolved)}/Idle",
+                    frames.Length);
             }
         }
 
@@ -276,7 +279,9 @@ namespace MineNow.Prototype
                 loop);
             if (_supportsPhone)
             {
-                UpdatePhoneSocket(resolved);
+                UpdatePhoneSockets(
+                    $"action/{actionFolder}/{clipFolder}",
+                    frames.Length);
             }
             return true;
         }
@@ -322,23 +327,11 @@ namespace MineNow.Prototype
                 false);
             if (_supportsPhone)
             {
-                UpdatePhoneSocket(resolved);
+                UpdatePhoneSockets(
+                    $"action/{actionFolder}/{clipFolder}",
+                    frames.Length);
             }
             return true;
-        }
-
-        public void SetPhoneSocketPixels(float x, float y)
-        {
-            if (!_supportsPhone)
-            {
-                return;
-            }
-
-            var height = _totePhone ? TotePhoneHeight : PocketPhoneHeight;
-            _person.SetPhoneSpritePresentation(
-                height,
-                RuntimeSocketToLocal(x, y, height),
-                PhoneSortingOrder);
         }
 
         public static bool CanCarryPhone(string spriteId)
@@ -496,11 +489,13 @@ namespace MineNow.Prototype
                 phone,
                 highlight,
                 height,
-                PhoneSocket(_currentDirection, height),
+                Vector3.zero,
                 PhoneSortingOrder);
         }
 
-        private void UpdatePhoneSocket(CardinalDirection direction)
+        private void UpdatePhoneSockets(
+            string animationName,
+            int frameCount)
         {
             if (!_supportsPhone)
             {
@@ -508,120 +503,49 @@ namespace MineNow.Prototype
             }
 
             var height = _totePhone ? TotePhoneHeight : PocketPhoneHeight;
+            var sockets = PrototypePhoneSocketCatalog.LocalPositions(
+                _spriteId,
+                animationName,
+                frameCount,
+                CanvasHeight,
+                height,
+                out _);
+            if (sockets.Length == 0 &&
+                animationName.StartsWith("idle/", StringComparison.Ordinal))
+            {
+                var direction = animationName.Split('/')[1];
+                sockets = PrototypePhoneSocketCatalog.LocalPositions(
+                    _spriteId,
+                    $"walking/{direction}/Loop",
+                    frameCount,
+                    CanvasHeight,
+                    height,
+                    out _);
+            }
+            if (sockets.Length == 0)
+            {
+                Debug.LogError(
+                    $"[Scene3SpriteActor] Missing phone socket profile for " +
+                    $"{_spriteId} / {animationName}.");
+                return;
+            }
+
             _person.SetPhoneSpritePresentation(
                 height,
-                PhoneSocket(direction, height),
+                sockets[0],
                 PhoneSortingOrder);
+            _person.SetPhoneSpriteFrameSockets(sockets);
         }
 
-        private Vector3 PhoneSocket(
-            CardinalDirection direction,
-            float phoneHeight)
+        private static string DirectionName(CardinalDirection direction)
         {
-            if (_totePhone)
-            {
-                if (_spriteId == "target-totebag-05")
-                {
-                    return direction switch
-                    {
-                        CardinalDirection.North =>
-                            RuntimeSocketToLocal(66f, 82f, phoneHeight),
-                        CardinalDirection.South =>
-                            RuntimeSocketToLocal(108f, 92f, phoneHeight),
-                        CardinalDirection.West =>
-                            RuntimeSocketToLocal(96f, 82f, phoneHeight),
-                        _ => RuntimeSocketToLocal(105f, 91f, phoneHeight)
-                    };
-                }
-
-                if (_spriteId == "target-totebag-04")
-                {
-                    return direction switch
-                    {
-                        CardinalDirection.North =>
-                            RuntimeSocketToLocal(100f, 80f, phoneHeight),
-                        CardinalDirection.West =>
-                            RuntimeSocketToLocal(103f, 82f, phoneHeight),
-                        CardinalDirection.South =>
-                            RuntimeSocketToLocal(103f, 82f, phoneHeight),
-                        _ => RuntimeSocketToLocal(66f, 94f, phoneHeight)
-                    };
-                }
-
-                if (_spriteId == "target-totebag-06")
-                {
-                    return direction switch
-                    {
-                        CardinalDirection.North =>
-                            RuntimeSocketToLocal(103f, 91f, phoneHeight),
-                        CardinalDirection.East =>
-                            RuntimeSocketToLocal(63f, 83f, phoneHeight),
-                        CardinalDirection.West =>
-                            RuntimeSocketToLocal(105f, 91f, phoneHeight),
-                        _ => RuntimeSocketToLocal(58f, 91f, phoneHeight)
-                    };
-                }
-
-                if (_spriteId == "target-totebag-02")
-                {
-                    return direction switch
-                    {
-                        CardinalDirection.North =>
-                            RuntimeSocketToLocal(96f, 78f, phoneHeight),
-                        CardinalDirection.South =>
-                            RuntimeSocketToLocal(58f, 92f, phoneHeight),
-                        CardinalDirection.West =>
-                            RuntimeSocketToLocal(95f, 92f, phoneHeight),
-                        _ => RuntimeSocketToLocal(65f, 90f, phoneHeight)
-                    };
-                }
-
-                return direction switch
-                {
-                    CardinalDirection.North => RuntimeSocketToLocal(63f, 82f, phoneHeight),
-                    CardinalDirection.South => RuntimeSocketToLocal(103f, 82f, phoneHeight),
-                    CardinalDirection.West => RuntimeSocketToLocal(103f, 82f, phoneHeight),
-                    _ => RuntimeSocketToLocal(57f, 82f, phoneHeight)
-                };
-            }
-
-            if (_spriteId == "npc-22")
-            {
-                return direction switch
-                {
-                    CardinalDirection.North => RuntimeSocketToLocal(69f, 79f, phoneHeight),
-                    CardinalDirection.South => RuntimeSocketToLocal(91f, 79f, phoneHeight),
-                    CardinalDirection.West => RuntimeSocketToLocal(84f, 78f, phoneHeight),
-                    _ => RuntimeSocketToLocal(76f, 78f, phoneHeight)
-                };
-            }
-
-            if (_spriteId == "npc-26-jacket" &&
-                direction == CardinalDirection.West)
-            {
-                return RuntimeSocketToLocal(78f, 81f, phoneHeight);
-            }
-
             return direction switch
             {
-                CardinalDirection.North => RuntimeSocketToLocal(66f, 80f, phoneHeight),
-                CardinalDirection.South => RuntimeSocketToLocal(96f, 80f, phoneHeight),
-                CardinalDirection.West => RuntimeSocketToLocal(94f, 78f, phoneHeight),
-                _ => RuntimeSocketToLocal(66f, 78f, phoneHeight)
+                CardinalDirection.North => "north",
+                CardinalDirection.South => "south",
+                CardinalDirection.West => "west",
+                _ => "east"
             };
-        }
-
-        private static Vector3 RuntimeSocketToLocal(
-            float x,
-            float y,
-            float phoneHeight)
-        {
-            var pixelToWorld = CanvasHeight / RuntimeFrameSize;
-            return new Vector3(
-                (x - RuntimeFrameCentreX) * pixelToWorld,
-                (RuntimeAnchorYFromTop - y) * pixelToWorld +
-                phoneHeight * 0.5f,
-                0f);
         }
 
         private static Sprite LoadSingleSprite(

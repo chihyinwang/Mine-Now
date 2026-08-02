@@ -134,14 +134,9 @@ namespace MineNow.Prototype
             _contextFeedbackHideAt = 0f;
         }
 
-        public void SetActionTarget(Transform target)
+        public void SetActionTarget(IPrototypeFocusCardTarget target)
         {
             _focusActionCard?.SetTrackedTarget(target);
-        }
-
-        internal void SetActionPlacement(PrototypeFocusCardPlacement placement)
-        {
-            _focusActionCard?.SetPlacementPreference(placement);
         }
 
         public void SetFeedback(string feedback)

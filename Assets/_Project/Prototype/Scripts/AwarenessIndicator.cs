@@ -91,6 +91,21 @@ namespace MineNow.Prototype
             }
         }
 
+        public void SetSortingOrder(
+            int fillSortingOrder,
+            int outlineSortingOrder)
+        {
+            if (_meshRenderer != null)
+            {
+                _meshRenderer.sortingOrder = fillSortingOrder;
+            }
+
+            if (_outline != null)
+            {
+                _outline.sortingOrder = outlineSortingOrder;
+            }
+        }
+
         public void SetState(bool attentionNarrowed, Vector2 direction, bool immediate)
         {
             _targetAngle = attentionNarrowed ? NarrowAngle : AlertAngle;

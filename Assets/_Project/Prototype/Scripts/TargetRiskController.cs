@@ -3,7 +3,9 @@ using UnityEngine;
 
 namespace MineNow.Prototype
 {
-    public sealed class TargetRiskController : MonoBehaviour
+    public sealed class TargetRiskController :
+        MonoBehaviour,
+        IPrototypeFocusCardTarget
     {
         private Sprite _visibleSprite;
         private Sprite _emptySprite;
@@ -25,6 +27,9 @@ namespace MineNow.Prototype
         private float _idlePhase;
         private bool _hintsVisible;
         private bool _tutorialMarked;
+        [SerializeField]
+        private PrototypeFocusCardSide _preferredFocusCardSide =
+            PrototypeFocusCardSide.Auto;
 
         public RiskSnapshot Snapshot { get; private set; }
         public bool IsFullyAlert => _awarenessIndicator != null && _awarenessIndicator.IsFullyAlert;
@@ -32,6 +37,34 @@ namespace MineNow.Prototype
             ? _awarenessIndicator.AlertProgress
             : 0f;
         public bool HintsVisible => _hintsVisible;
+        public Transform FocusTransform => transform;
+        public PrototypeFocusCardSide PreferredFocusCardSide =>
+            _preferredFocusCardSide;
+
+        public void SetFocusCardSide(PrototypeFocusCardSide side)
+        {
+            _preferredFocusCardSide = side;
+        }
+
+        public bool TryGetFocusVisualBounds(out Bounds bounds)
+        {
+            if (_characterRenderer != null &&
+                _characterRenderer.gameObject.activeInHierarchy)
+            {
+                bounds = _characterRenderer.bounds;
+                return true;
+            }
+
+            var collider = GetComponent<Collider2D>();
+            if (collider != null && collider.enabled)
+            {
+                bounds = collider.bounds;
+                return true;
+            }
+
+            bounds = default;
+            return false;
+        }
 
         public void Initialize(Sprite visibleSprite, Sprite emptySprite)
         {

@@ -98,7 +98,7 @@ namespace MineNow.Prototype
             _selectedTarget = target;
             CurrentPhase = AttemptPhase.Focus;
             _selectedTarget.SetHintsVisible(true);
-            _hud.SetActionTarget(_selectedTarget.transform);
+            _hud.SetActionTarget(_selectedTarget);
             _hud.SetPhase(CurrentPhase, string.Empty);
             _debugPanel.Refresh();
         }

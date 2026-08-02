@@ -9,30 +9,6 @@ namespace MineNow.Prototype
 {
     public sealed class BusStopTutorialController : MonoBehaviour
     {
-        [Serializable]
-        private sealed class RuntimePhoneSocketDocument
-        {
-            public RuntimePhoneSocketPlacement[] placements =
-                Array.Empty<RuntimePhoneSocketPlacement>();
-        }
-
-        [Serializable]
-        private sealed class RuntimePhoneSocketPlacement
-        {
-            public RuntimePhoneSocketFrame[] frames =
-                Array.Empty<RuntimePhoneSocketFrame>();
-        }
-
-        [Serializable]
-        private sealed class RuntimePhoneSocketFrame
-        {
-            public string clip = string.Empty;
-            public int clipIndex = -1;
-            public int x = -1;
-            public int y = -1;
-            public bool visible = false;
-        }
-
         private const float ApproachSpeed = 1.4f;
         private const float ReturnSpeed = 2.15f;
         private const float StealDuration = ThiefController.StealDurationSeconds;
@@ -62,14 +38,6 @@ namespace MineNow.Prototype
             "Prototype/Art/TargetBackpocket01/TalkingEast/Loop";
         private const string ChatTargetAngryResourceRoot =
             "Prototype/Art/TargetBackpocket01/AngryWest/Action";
-        private const string ChatTargetWalkingSocketsResourcePath =
-            "Prototype/Art/TargetBackpocket01/WalkingEast/phone-sockets";
-        private const string ChatTargetGreetingSocketsResourcePath =
-            "Prototype/Art/TargetBackpocket01/GreetingEast/phone-sockets";
-        private const string ChatTargetTalkingSocketsResourcePath =
-            "Prototype/Art/TargetBackpocket01/TalkingEast/phone-sockets";
-        private const string ChatTargetAngrySocketsResourcePath =
-            "Prototype/Art/TargetBackpocket01/AngryWest/phone-sockets";
         private const string ChatFriendWalkingWestResourceRoot =
             "Prototype/Art/Npc08/WalkingWest/Loop";
         private const string ChatFriendWalkingEastResourceRoot =
@@ -158,11 +126,9 @@ namespace MineNow.Prototype
         private const float ThiefStealingCanvasHeight =
             TutorialCharacterVisibleHeight * 160f / 86f;
         private const float RuntimeCharacterAnchorYFromTop = 138f;
-        private const float OriginalTutorialCanvasHeight = 1.7f;
         private const float ThiefWalkingFramesPerSecond = 10f;
         private const float ThiefStealingFramesPerSecond = 12f;
         private const float RuntimeFrameSize = 160f;
-        private const float RuntimeFrameCentreX = 80f;
 
         private static readonly string[] TutorialTargetReadingFrameNames =
             BuildSequentialFrameNames(40);
@@ -198,55 +164,6 @@ namespace MineNow.Prototype
             BuildSequentialFrameNames(41);
 
         private static readonly Vector2 SignDirection = new(-1f, 0.15f);
-        private static readonly Vector3 TutorialTargetPhoneNorthSocket =
-            ScaleTutorialSocket(
-                new Vector3(-0.208f, 0.575f, 0f),
-                TutorialTargetBackCanvasHeight);
-        private static readonly Vector3 TutorialTargetPhoneWestSocket =
-            ScaleTutorialSocket(
-                new Vector3(0.135f, 0.770f, 0f),
-                TutorialTargetReadingCanvasHeight);
-        private static readonly Vector3 ReplacementPhoneWaitingNorthSocket =
-            ScaleTutorialSocket(
-                new Vector3(-0.208f, 0.807f, 0f),
-                ReplacementWaitingCanvasHeight);
-        private static readonly Vector3 ReplacementPhoneReadingWestSocket =
-            ScaleTutorialSocket(
-                new Vector3(0.159f, 0.783f, 0f),
-                ReplacementReadingCanvasHeight);
-        private static readonly Vector3[] ReplacementPhoneWalkingNorthSockets =
-        {
-            ScaleTutorialSocket(
-                new Vector3(-0.208f, 0.807f, 0f),
-                ReplacementWalkingCanvasHeight),
-            ScaleTutorialSocket(
-                new Vector3(-0.208f, 0.795f, 0f),
-                ReplacementWalkingCanvasHeight),
-            ScaleTutorialSocket(
-                new Vector3(-0.208f, 0.795f, 0f),
-                ReplacementWalkingCanvasHeight),
-            ScaleTutorialSocket(
-                new Vector3(-0.208f, 0.795f, 0f),
-                ReplacementWalkingCanvasHeight),
-            ScaleTutorialSocket(
-                new Vector3(-0.208f, 0.795f, 0f),
-                ReplacementWalkingCanvasHeight),
-            ScaleTutorialSocket(
-                new Vector3(-0.196f, 0.807f, 0f),
-                ReplacementWalkingCanvasHeight),
-            ScaleTutorialSocket(
-                new Vector3(-0.196f, 0.807f, 0f),
-                ReplacementWalkingCanvasHeight),
-            ScaleTutorialSocket(
-                new Vector3(-0.196f, 0.795f, 0f),
-                ReplacementWalkingCanvasHeight),
-            ScaleTutorialSocket(
-                new Vector3(-0.196f, 0.807f, 0f),
-                ReplacementWalkingCanvasHeight),
-            ScaleTutorialSocket(
-                new Vector3(-0.208f, 0.807f, 0f),
-                ReplacementWalkingCanvasHeight)
-        };
         private static readonly Vector3 SignTargetPosition = new(4.55f, 1.08f, 0f);
         private static readonly Vector3 SignTargetExitPosition = new(8.9f, 0.95f, 0f);
         private static readonly Vector3 ReplacementWaitingPosition = new(4.55f, -1.25f, 0f);
@@ -333,6 +250,11 @@ namespace MineNow.Prototype
         private Vector3[] _chatTargetGreetingPhoneSockets;
         private Vector3[] _chatTargetTalkingPhoneSockets;
         private Vector3[] _chatTargetAngryPhoneSockets;
+        private Vector3[] _signTargetBackPhoneSockets;
+        private Vector3[] _signTargetReadingPhoneSockets;
+        private Vector3[] _replacementWaitingPhoneSockets;
+        private Vector3[] _replacementWalkingPhoneSockets;
+        private Vector3[] _replacementReadingPhoneSockets;
         private Sprite _tutorialTargetExposedPhone;
         private Sprite _tutorialTargetExposedPhoneHighlight;
         private Sprite _backpocketPhone;
@@ -465,26 +387,60 @@ namespace MineNow.Prototype
                 ThiefStealingEastResourceRoot,
                 ThiefStealingFrameNames,
                 "thief-03-stealing-east");
-            _chatTargetWalkingPhoneSockets = LoadRuntimePhoneSockets(
-                ChatTargetWalkingSocketsResourcePath,
-                "Loop",
+            _signTargetBackPhoneSockets = LoadCatalogPhoneSockets(
+                "target-totebag-01",
+                "idle/north/Idle",
+                TutorialTargetBackFrameNames.Length,
+                TutorialTargetBackCanvasHeight,
+                TutorialTargetExposedPhoneHeight);
+            _signTargetReadingPhoneSockets = LoadCatalogPhoneSockets(
+                "target-totebag-01",
+                "action/reading-bus-info/west/Loop",
+                TutorialTargetReadingFrameNames.Length,
+                TutorialTargetReadingCanvasHeight,
+                TutorialTargetExposedPhoneHeight);
+            _replacementWaitingPhoneSockets = LoadCatalogPhoneSockets(
+                "target-totebag-03",
+                "idle/north/Idle",
+                ReplacementWaitingFrameNames.Length,
+                ReplacementWaitingCanvasHeight,
+                ReplacementExposedPhoneHeight);
+            _replacementWalkingPhoneSockets = LoadCatalogPhoneSockets(
+                "target-totebag-03",
+                "walking/north/Loop",
+                ReplacementNorthWalkFrameNames.Length,
+                ReplacementWalkingCanvasHeight,
+                ReplacementExposedPhoneHeight);
+            _replacementReadingPhoneSockets = LoadCatalogPhoneSockets(
+                "target-totebag-03",
+                "action/reading-bus-info/west/Loop",
+                ReplacementReadingFrameNames.Length,
+                ReplacementReadingCanvasHeight,
+                ReplacementExposedPhoneHeight);
+            _chatTargetWalkingPhoneSockets = LoadCatalogPhoneSockets(
+                "target-backpocket-01",
+                "walking/east/Loop",
                 ChatTargetWalkingFrameNames.Length,
-                ChatTargetWalkingCanvasHeight);
-            _chatTargetGreetingPhoneSockets = LoadRuntimePhoneSockets(
-                ChatTargetGreetingSocketsResourcePath,
-                "Loop",
+                ChatTargetWalkingCanvasHeight,
+                ChatTargetPhoneHeight);
+            _chatTargetGreetingPhoneSockets = LoadCatalogPhoneSockets(
+                "target-backpocket-01",
+                "action/greeting/east/Loop",
                 ChatTargetGreetingFrameNames.Length,
-                ChatTargetGreetingCanvasHeight);
-            _chatTargetTalkingPhoneSockets = LoadRuntimePhoneSockets(
-                ChatTargetTalkingSocketsResourcePath,
-                "Loop",
+                ChatTargetGreetingCanvasHeight,
+                ChatTargetPhoneHeight);
+            _chatTargetTalkingPhoneSockets = LoadCatalogPhoneSockets(
+                "target-backpocket-01",
+                "action/talking/east/Loop",
                 ChatTargetTalkingFrameNames.Length,
-                ChatTargetTalkingCanvasHeight);
-            _chatTargetAngryPhoneSockets = LoadRuntimePhoneSockets(
-                ChatTargetAngrySocketsResourcePath,
-                "Action",
+                ChatTargetTalkingCanvasHeight,
+                ChatTargetPhoneHeight);
+            _chatTargetAngryPhoneSockets = LoadCatalogPhoneSockets(
+                "target-backpocket-01",
+                "action/angry/west/Action",
                 ChatTargetAngryFrameNames.Length,
-                ChatTargetAngryCanvasHeight);
+                ChatTargetAngryCanvasHeight,
+                ChatTargetPhoneHeight);
             _tutorialTargetExposedPhone = LoadTutorialTargetSingleSprite(
                 TutorialTargetExposedPhoneResourcePath,
                 "phone-tote-b-half-exposed");
@@ -518,7 +474,7 @@ namespace MineNow.Prototype
                 _tutorialTargetExposedPhone,
                 _tutorialTargetExposedPhoneHighlight,
                 TutorialTargetExposedPhoneHeight,
-                TutorialTargetPhoneNorthSocket,
+                FirstSocketOrZero(_signTargetBackPhoneSockets),
                 TutorialTargetPhoneSortingOrder);
             _replacement = CreatePerson(
                 root,
@@ -540,7 +496,7 @@ namespace MineNow.Prototype
                 _tutorialTargetExposedPhone,
                 _tutorialTargetExposedPhoneHighlight,
                 ReplacementExposedPhoneHeight,
-                ReplacementPhoneWaitingNorthSocket,
+                FirstSocketOrZero(_replacementWaitingPhoneSockets),
                 ReplacementPhoneSortingOrder);
             _chatTarget = CreatePerson(
                 root,
@@ -558,6 +514,7 @@ namespace MineNow.Prototype
             _chatTarget.SetFocusVisualBounds(
                 new Vector2(0.08f, TutorialCharacterVisibleHeight * 0.5f),
                 new Vector2(0.72f, TutorialCharacterVisibleHeight));
+            _chatTarget.SetFocusCardSide(PrototypeFocusCardSide.North);
             _chatTarget.ConfigurePhoneSprite(
                 _backpocketPhone,
                 _backpocketPhoneHighlight,
@@ -659,8 +616,10 @@ namespace MineNow.Prototype
                 _tutorialTargetExposedPhoneHighlight);
             _signTarget.SetPhoneSpritePresentation(
                 TutorialTargetExposedPhoneHeight,
-                TutorialTargetPhoneNorthSocket,
+                FirstSocketOrZero(_signTargetBackPhoneSockets),
                 TutorialTargetPhoneSortingOrder);
+            _signTarget.SetPhoneSpriteFrameSockets(
+                _signTargetBackPhoneSockets);
             _signTarget.SetPhoneExposed(true);
             _signTarget.SetSpriteAnimationPlaying(false);
             _signTarget.SetPhoneHighlight(false);
@@ -686,8 +645,10 @@ namespace MineNow.Prototype
                 _tutorialTargetExposedPhoneHighlight);
             _replacement.SetPhoneSpritePresentation(
                 ReplacementExposedPhoneHeight,
-                ReplacementPhoneWaitingNorthSocket,
+                FirstSocketOrZero(_replacementWaitingPhoneSockets),
                 ReplacementPhoneSortingOrder);
+            _replacement.SetPhoneSpriteFrameSockets(
+                _replacementWaitingPhoneSockets);
             _replacement.SetPhoneExposed(true);
             _replacement.SetSpriteAnimationPlaying(false);
             _replacement.SetPhoneHighlight(false);
@@ -709,7 +670,6 @@ namespace MineNow.Prototype
             _selectionTarget = null;
             _selectedTarget = null;
             _hud.SetActionTarget(null);
-            _hud.SetActionPlacement(PrototypeFocusCardPlacement.Auto);
             SetPhase(AttemptPhase.Observe, string.Empty);
             _hud.SetRestartLabel("RESTART");
             _hud.SetContinueVisible(false);
@@ -843,8 +803,10 @@ namespace MineNow.Prototype
                 _tutorialTargetExposedPhoneHighlight);
             _signTarget.SetPhoneSpritePresentation(
                 TutorialTargetExposedPhoneHeight,
-                TutorialTargetPhoneWestSocket,
+                FirstSocketOrZero(_signTargetReadingPhoneSockets),
                 TutorialTargetPhoneSortingOrder);
+            _signTarget.SetPhoneSpriteFrameSockets(
+                _signTargetReadingPhoneSockets);
             _signTarget.SetTalking(false, Vector2.up);
             _signTarget.SetFacing(Vector2.up, true);
             _signTarget.SetAttention(false, Vector2.up, true);
@@ -921,10 +883,10 @@ namespace MineNow.Prototype
                 _tutorialTargetExposedPhoneHighlight);
             _replacement.SetPhoneSpritePresentation(
                 ReplacementExposedPhoneHeight,
-                ReplacementPhoneWalkingNorthSockets[0],
+                FirstSocketOrZero(_replacementWalkingPhoneSockets),
                 ReplacementPhoneSortingOrder);
             _replacement.SetPhoneSpriteFrameSockets(
-                ReplacementPhoneWalkingNorthSockets);
+                _replacementWalkingPhoneSockets);
             _replacement.SetPhoneExposed(true);
             _replacement.SetFacing(
                 (SignTargetPosition - ReplacementWaitingPosition).normalized);
@@ -962,8 +924,10 @@ namespace MineNow.Prototype
                 _tutorialTargetExposedPhoneHighlight);
             _replacement.SetPhoneSpritePresentation(
                 ReplacementExposedPhoneHeight,
-                ReplacementPhoneReadingWestSocket,
+                FirstSocketOrZero(_replacementReadingPhoneSockets),
                 ReplacementPhoneSortingOrder);
+            _replacement.SetPhoneSpriteFrameSockets(
+                _replacementReadingPhoneSockets);
             _replacement.SetPhoneExposed(true);
             _replacement.StartLookingAtSign(SignDirection);
             _replacement.SetAwarenessVisible(false);
@@ -982,8 +946,7 @@ namespace MineNow.Prototype
             _selectedTarget = _replacement;
             _replacement.SetSelected(true);
             _replacement.SetAwarenessVisible(true);
-            _hud.SetActionPlacement(PrototypeFocusCardPlacement.Auto);
-            _hud.SetActionTarget(_replacement.transform);
+            _hud.SetActionTarget(_replacement);
             SetPhase(AttemptPhase.Focus, string.Empty);
             _hud.SetTutorialMessage(
                 "The phone is exposed and their attention has narrowed. STEAL " +
@@ -1206,8 +1169,7 @@ namespace MineNow.Prototype
             _selectedTarget = _chatTarget;
             _chatTarget.SetSelected(true);
             _chatTarget.SetAwarenessVisible(true);
-            _hud.SetActionPlacement(PrototypeFocusCardPlacement.Above);
-            _hud.SetActionTarget(_chatTarget.transform);
+            _hud.SetActionTarget(_chatTarget);
             SetPhase(AttemptPhase.Focus, string.Empty);
             _hud.SetTutorialMessage(
                 "Her phone is exposed. Her narrowed attention shows that she's " +
@@ -1787,64 +1749,25 @@ namespace MineNow.Prototype
             return frames;
         }
 
-        private static Vector3[] LoadRuntimePhoneSockets(
-            string resourcePath,
-            string clipName,
+        private static Vector3[] LoadCatalogPhoneSockets(
+            string characterId,
+            string animationName,
             int frameCount,
-            float characterCanvasHeight)
+            float characterCanvasHeight,
+            float phoneHeight)
         {
-            var socketAsset = Resources.Load<TextAsset>(resourcePath);
-            if (socketAsset == null)
+            var sockets = PrototypePhoneSocketCatalog.LocalPositions(
+                characterId,
+                animationName,
+                frameCount,
+                characterCanvasHeight,
+                phoneHeight,
+                out _);
+            if (sockets.Length == 0)
             {
                 Debug.LogError(
-                    $"[BusStopTutorial] Missing phone socket data at Resources/{resourcePath}");
-                return Array.Empty<Vector3>();
-            }
-
-            var document =
-                JsonUtility.FromJson<RuntimePhoneSocketDocument>(socketAsset.text);
-            if (document?.placements == null ||
-                document.placements.Length == 0 ||
-                document.placements[0]?.frames == null)
-            {
-                Debug.LogError(
-                    $"[BusStopTutorial] Invalid phone socket data at Resources/{resourcePath}");
-                return Array.Empty<Vector3>();
-            }
-
-            var sockets = new Vector3[Mathf.Max(0, frameCount)];
-            var found = new bool[sockets.Length];
-            var pixelToWorld = characterCanvasHeight / RuntimeFrameSize;
-            foreach (var frame in document.placements[0].frames)
-            {
-                if (frame == null ||
-                    frame.clip != clipName ||
-                    frame.clipIndex < 0 ||
-                    frame.clipIndex >= sockets.Length ||
-                    !frame.visible)
-                {
-                    continue;
-                }
-
-                sockets[frame.clipIndex] = new Vector3(
-                    (frame.x - RuntimeFrameCentreX) * pixelToWorld,
-                    (RuntimeCharacterAnchorYFromTop - frame.y) * pixelToWorld +
-                    ChatTargetPhoneHeight * 0.5f,
-                    0f);
-                found[frame.clipIndex] = true;
-            }
-
-            for (var index = 0; index < found.Length; index++)
-            {
-                if (found[index])
-                {
-                    continue;
-                }
-
-                Debug.LogError(
-                    "[BusStopTutorial] Missing visible rear-pocket socket " +
-                    $"{clipName}[{index}] at Resources/{resourcePath}");
-                return Array.Empty<Vector3>();
+                    $"[BusStopTutorial] Missing catalog phone sockets for " +
+                    $"{characterId} / {animationName}.");
             }
 
             return sockets;
@@ -1855,21 +1778,6 @@ namespace MineNow.Prototype
             return sockets != null && sockets.Length > 0
                 ? sockets[0]
                 : Vector3.zero;
-        }
-
-        private static Vector3 ScaleTutorialSocket(
-            Vector3 originalSocket,
-            float normalizedCanvasHeight)
-        {
-            var scale = normalizedCanvasHeight / OriginalTutorialCanvasHeight;
-            var pivotShift =
-                (139f - RuntimeCharacterAnchorYFromTop) *
-                normalizedCanvasHeight /
-                139f;
-            return new Vector3(
-                originalSocket.x * scale,
-                originalSocket.y * scale - pivotShift,
-                originalSocket.z);
         }
 
         private void PlayChatTargetClip(

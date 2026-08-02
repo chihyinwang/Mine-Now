@@ -106,6 +106,7 @@ namespace MineNow.Prototype
         private readonly List<TutorialGeometryPerson> _civilianDecoys = new();
         private TargetSlot[] _targets;
         private HighStreetScene2HUD _hud;
+        private PrototypeTimelineDebugModule _timelineDebug;
         private TargetSlot _selectedTarget;
         private TutorialGeometryPerson _selectedCivilian;
         private TargetSlot _activeTarget;
@@ -127,7 +128,10 @@ namespace MineNow.Prototype
             var canvas = PrototypeUIFactory.CreateCanvas();
             canvas.transform.SetParent(root, false);
             _hud = canvas.gameObject.AddComponent<HighStreetScene2HUD>();
-            _hud.Initialize(canvas, Send, CancelSelection, Abort, Restart, SeekToTime);
+            _hud.Initialize(canvas, Send, CancelSelection, Abort, Restart);
+            _timelineDebug =
+                canvas.gameObject.AddComponent<PrototypeTimelineDebugModule>();
+            _timelineDebug.Initialize(canvas, SceneDuration, SeekToTime);
 
             Restart();
         }
@@ -481,7 +485,7 @@ namespace MineNow.Prototype
             _hud.SetStars(0);
             _hud.SetStealProgress(0f);
             _hud.SetFeedback(string.Empty, Color.white);
-            _hud.SetDebugTimelineTime(0f);
+            _timelineDebug.SetTime(0f);
             _hud.HideSummary();
             UpdateTimeline();
             UpdateBackgroundLife();
@@ -547,7 +551,7 @@ namespace MineNow.Prototype
             UpdateBackgroundLife();
             UpdateTracker();
             _hud.SetClock(SceneDuration - _sceneElapsed);
-            _hud.SetDebugTimelineTime(_sceneElapsed);
+            _timelineDebug.SetTime(_sceneElapsed);
             ShowFeedback(
                 $"DEBUG SEEK  {Mathf.FloorToInt(_sceneElapsed) / 60:00}:" +
                 $"{Mathf.FloorToInt(_sceneElapsed) % 60:00}",
@@ -574,7 +578,7 @@ namespace MineNow.Prototype
             UpdateAttempt();
             UpdateTracker();
             _hud.SetClock(SceneDuration - _sceneElapsed);
-            _hud.SetDebugTimelineTime(_sceneElapsed);
+            _timelineDebug.SetTime(_sceneElapsed);
 
             if (_feedbackUntil > 0f && _sceneElapsed >= _feedbackUntil)
             {
@@ -619,11 +623,6 @@ namespace MineNow.Prototype
             if (Keyboard.current.rKey.wasPressedThisFrame)
             {
                 Restart();
-            }
-
-            if (Keyboard.current.pKey.wasPressedThisFrame)
-            {
-                _hud.ToggleDebugTimeline();
             }
 
             var shiftHeld = Keyboard.current.leftShiftKey.isPressed ||
@@ -1447,7 +1446,7 @@ namespace MineNow.Prototype
             _selectedTarget = target;
             target.Person.SetSelected(true);
             target.Person.SetAwarenessVisible(true);
-            _hud.SetActionTarget(target.Person.transform);
+            _hud.SetActionTarget(target.Person);
             SetFlow(FlowState.Focus);
         }
 
@@ -1473,7 +1472,7 @@ namespace MineNow.Prototype
             _selectedCivilian = person;
             person.SetSelected(true);
             person.SetAwarenessVisible(true);
-            _hud.SetActionTarget(person.transform);
+            _hud.SetActionTarget(person);
             SetFlow(FlowState.Focus);
         }
 

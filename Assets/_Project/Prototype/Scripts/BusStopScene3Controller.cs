@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MineNow.Navigation;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -36,24 +37,24 @@ namespace MineNow.Prototype
         private static readonly Color StarColor = new(1f, 0.84f, 0.22f, 1f);
         private static readonly Color MissedColor = new(1f, 0.42f, 0.34f, 1f);
         private static readonly Color WarningColor = new(1f, 0.62f, 0.2f, 1f);
-        private static readonly float[] Npc23StowSocketX =
-        {
-            102f, 102f, 100f, 98f, 93f, 88f, 85f,
-            83f, 79f, 77f, 75f, 73f, 76f
-        };
-        private static readonly float[] Npc23StowSocketY =
-        {
-            71f, 71f, 71f, 71f, 71f, 74f, 77f,
-            79f, 80f, 82f, 84f, 87f, 86f
-        };
-        private static readonly (string Name, Rect Bounds)[] NoGoZones =
-        {
-            ("BUS STOP SHELTER", Rect.MinMaxRect(-1.75f, 0f, 3.05f, 2.15f)),
-            ("LOWER LEFT BUILDING", Rect.MinMaxRect(-9.5f, -5.2f, -3.2f, -3f)),
-            ("LOWER RIGHT BUILDING", Rect.MinMaxRect(3.2f, -5.2f, 9.5f, -3f)),
-            ("LEFT PLANTER", Rect.MinMaxRect(-8.85f, 0.5f, -7.65f, 1.8f)),
-            ("RIGHT PLANTER", Rect.MinMaxRect(7.65f, 0.5f, 8.85f, 1.8f))
-        };
+        private static readonly Vector2 ThiefFootprint =
+            new(FootAreaWidth, FootAreaDepth);
+        private static readonly NoGoMap SceneNoGoMap = new(
+            new NoGoZone(
+                "BUS STOP SHELTER",
+                Rect.MinMaxRect(-1.75f, 0f, 3.05f, 2.15f)),
+            new NoGoZone(
+                "LOWER LEFT BUILDING",
+                Rect.MinMaxRect(-9.5f, -5.2f, -3.2f, -3f)),
+            new NoGoZone(
+                "LOWER RIGHT BUILDING",
+                Rect.MinMaxRect(3.2f, -5.2f, 9.5f, -3f)),
+            new NoGoZone(
+                "LEFT PLANTER",
+                Rect.MinMaxRect(-8.85f, 0.5f, -7.65f, 1.8f)),
+            new NoGoZone(
+                "RIGHT PLANTER",
+                Rect.MinMaxRect(7.65f, 0.5f, 8.85f, 1.8f)));
         private static readonly float AccompliceClearsQueueTime = 92.3f;
         private static readonly float FirstQueueMoveTime =
             AccompliceClearsQueueTime + 2f;
@@ -1670,7 +1671,6 @@ namespace MineNow.Prototype
                             Vector2.right,
                             true))
                     {
-                        candidate.SpriteActor.SetPhoneSocketPixels(107f, 60f);
                         return;
                     }
                 }
@@ -1682,17 +1682,6 @@ namespace MineNow.Prototype
                         Vector2.right,
                         false))
                 {
-                    var frameIndex = Mathf.Clamp(
-                        Mathf.FloorToInt(
-                            (_sceneElapsed - FalseConversationStart) * 8f),
-                        0,
-                        25);
-                    if (frameIndex < Npc23StowSocketX.Length)
-                    {
-                        candidate.SpriteActor.SetPhoneSocketPixels(
-                            Npc23StowSocketX[frameIndex],
-                            Npc23StowSocketY[frameIndex]);
-                    }
                     return;
                 }
 
@@ -2258,7 +2247,7 @@ namespace MineNow.Prototype
             _selectedCandidate = candidate;
             candidate.Person.SetSelected(true);
             candidate.Person.SetAwarenessVisible(true);
-            _hud.SetActionTarget(candidate.Person.transform);
+            _hud.SetActionTarget(candidate.Person);
             SetFlow(FlowState.Focus);
         }
 
@@ -2496,16 +2485,22 @@ namespace MineNow.Prototype
         private void MoveThiefToward(Vector3 destination, float speed)
         {
             var current = _thief.transform.position;
-            var currentInsideNoGo = TryGetThiefNoGoZone(
+            var currentInsideNoGo = SceneNoGoMap.TryFindZone(
                 current,
-                out _,
+                ThiefFootprint,
+                ThiefNoGoClearance,
                 out _);
             var waypoint = SelectThiefWaypoint(current, destination);
             var next = MoveCardinalTowards(
                 current,
                 waypoint,
                 speed * Time.deltaTime);
-            if (TryGetThiefNoGoZone(next, out _) && !currentInsideNoGo)
+            if (SceneNoGoMap.TryFindZone(
+                    next,
+                    ThiefFootprint,
+                    ThiefNoGoClearance,
+                    out _) &&
+                !currentInsideNoGo)
             {
                 // This is a hard safety boundary, not merely a diagnostic.
                 // Authored targets may move, but the thief may never enter a
@@ -2530,12 +2525,14 @@ namespace MineNow.Prototype
             Vector3 current,
             Vector3 destination)
         {
-            if (TryGetThiefNoGoZone(
+            if (SceneNoGoMap.TryFindZone(
                     current,
-                    out _,
-                    out var occupiedBounds))
+                    ThiefFootprint,
+                    ThiefNoGoClearance,
+                    out var occupiedZone))
             {
-                return ClosestNoGoExit(current, occupiedBounds);
+                var exit = SceneNoGoMap.ClosestExit(current, occupiedZone);
+                return new Vector3(exit.x, exit.y, current.z);
             }
 
             var sameX = Mathf.Abs(current.x - destination.x) <= 0.0001f;
@@ -2599,121 +2596,13 @@ namespace MineNow.Prototype
             return current;
         }
 
-        private static Vector3 ClosestNoGoExit(Vector3 current, Rect bounds)
-        {
-            const float exitPadding = 0.02f;
-            var leftDistance = Mathf.Abs(current.x - bounds.xMin);
-            var rightDistance = Mathf.Abs(bounds.xMax - current.x);
-            var bottomDistance = Mathf.Abs(current.y - bounds.yMin);
-            var topDistance = Mathf.Abs(bounds.yMax - current.y);
-            var minimum = Mathf.Min(
-                Mathf.Min(leftDistance, rightDistance),
-                Mathf.Min(bottomDistance, topDistance));
-
-            if (minimum == leftDistance)
-            {
-                return new Vector3(
-                    bounds.xMin - exitPadding,
-                    current.y,
-                    current.z);
-            }
-            if (minimum == rightDistance)
-            {
-                return new Vector3(
-                    bounds.xMax + exitPadding,
-                    current.y,
-                    current.z);
-            }
-            if (minimum == bottomDistance)
-            {
-                return new Vector3(
-                    current.x,
-                    bounds.yMin - exitPadding,
-                    current.z);
-            }
-            return new Vector3(
-                current.x,
-                bounds.yMax + exitPadding,
-                current.z);
-        }
-
         private static bool IsThiefSegmentClear(Vector3 start, Vector3 end)
         {
-            foreach (var zone in NoGoZones)
-            {
-                if (CardinalSegmentIntersects(
-                        start,
-                        end,
-                        ExpandedThiefBounds(zone.Bounds)))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        private static bool CardinalSegmentIntersects(
-            Vector3 start,
-            Vector3 end,
-            Rect bounds)
-        {
-            if (Mathf.Abs(start.x - end.x) <= 0.0001f)
-            {
-                var minY = Mathf.Min(start.y, end.y);
-                var maxY = Mathf.Max(start.y, end.y);
-                return start.x >= bounds.xMin && start.x <= bounds.xMax &&
-                       maxY >= bounds.yMin && minY <= bounds.yMax;
-            }
-
-            if (Mathf.Abs(start.y - end.y) <= 0.0001f)
-            {
-                var minX = Mathf.Min(start.x, end.x);
-                var maxX = Mathf.Max(start.x, end.x);
-                return start.y >= bounds.yMin && start.y <= bounds.yMax &&
-                       maxX >= bounds.xMin && minX <= bounds.xMax;
-            }
-
-            return true;
-        }
-
-        private static Rect ExpandedThiefBounds(Rect bounds)
-        {
-            var horizontal = FootAreaWidth * 0.5f + ThiefNoGoClearance;
-            var vertical = FootAreaDepth * 0.5f + ThiefNoGoClearance;
-            return Rect.MinMaxRect(
-                bounds.xMin - horizontal,
-                bounds.yMin - vertical,
-                bounds.xMax + horizontal,
-                bounds.yMax + vertical);
-        }
-
-        private static bool TryGetThiefNoGoZone(
-            Vector3 position,
-            out string zoneName)
-        {
-            return TryGetThiefNoGoZone(position, out zoneName, out _);
-        }
-
-        private static bool TryGetThiefNoGoZone(
-            Vector3 position,
-            out string zoneName,
-            out Rect expandedBounds)
-        {
-            foreach (var zone in NoGoZones)
-            {
-                var bounds = ExpandedThiefBounds(zone.Bounds);
-                if (bounds.Contains(position))
-                {
-                    zoneName = zone.Name;
-                    expandedBounds = bounds;
-                    return true;
-                }
-            }
-
-            zoneName = string.Empty;
-            expandedBounds = default;
-            return false;
+            return SceneNoGoMap.IsSegmentClear(
+                start,
+                end,
+                ThiefFootprint,
+                ThiefNoGoClearance);
         }
 
         private static void ApplyWorldDepthSorting(
@@ -2766,7 +2655,11 @@ namespace MineNow.Prototype
 
         private bool IsReachableThiefContact(Vector3 contact)
         {
-            if (TryGetThiefNoGoZone(contact, out _))
+            if (SceneNoGoMap.TryFindZone(
+                    contact,
+                    ThiefFootprint,
+                    ThiefNoGoClearance,
+                    out _))
             {
                 return false;
             }
@@ -2943,7 +2836,11 @@ namespace MineNow.Prototype
             CandidateSlot walker,
             Vector3 proposedPosition)
         {
-            if (TryGetNoGoZone(proposedPosition, out _))
+            if (SceneNoGoMap.TryFindZone(
+                    proposedPosition,
+                    Vector2.zero,
+                    0f,
+                    out _))
             {
                 return true;
             }
@@ -3024,7 +2921,11 @@ namespace MineNow.Prototype
         private void ValidateNoGoPosition(TutorialGeometryPerson person)
         {
             if (person == null || !person.gameObject.activeInHierarchy ||
-                !TryGetNoGoZone(person.transform.position, out var zoneName))
+                !SceneNoGoMap.TryFindZone(
+                    person.transform.position,
+                    Vector2.zero,
+                    0f,
+                    out var hit))
             {
                 return;
             }
@@ -3036,25 +2937,8 @@ namespace MineNow.Prototype
 
             Debug.LogError(
                 $"[BusStopScene3] {person.name} entered no-go zone " +
-                $"{zoneName} at t={_sceneElapsed:0.0}s, " +
+                $"{hit.Zone.Name} at t={_sceneElapsed:0.0}s, " +
                 $"position={person.transform.position}.");
-        }
-
-        private static bool TryGetNoGoZone(
-            Vector3 position,
-            out string zoneName)
-        {
-            foreach (var zone in NoGoZones)
-            {
-                if (zone.Bounds.Contains(position))
-                {
-                    zoneName = zone.Name;
-                    return true;
-                }
-            }
-
-            zoneName = string.Empty;
-            return false;
         }
 
         private void ReportRuntimeOverlap(

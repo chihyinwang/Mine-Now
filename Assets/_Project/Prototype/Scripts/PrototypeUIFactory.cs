@@ -6,15 +6,6 @@ using UnityEngine.UI;
 
 namespace MineNow.Prototype
 {
-    internal enum PrototypeFocusCardPlacement
-    {
-        Auto,
-        Right,
-        Left,
-        Above,
-        Below
-    }
-
     internal static class PrototypeUIFactory
     {
         private static Font _font;
@@ -268,12 +259,11 @@ namespace MineNow.Prototype
         private const float TopInset = 128f;
         private const float BottomInset = 224f;
         private const float FollowSmoothTime = 0.075f;
-        private const float PlacementRefreshInterval = 0.18f;
 
         private RectTransform _canvasRect;
         private RectTransform _cardRect;
         private Camera _camera;
-        private Transform _trackedTarget;
+        private IPrototypeFocusCardTarget _trackedTarget;
         private Button _sendButton;
         private Button _cancelButton;
         private Button _abortButton;
@@ -284,12 +274,10 @@ namespace MineNow.Prototype
         private bool _abortVisible = true;
         private CardPlacement _placement = CardPlacement.Right;
         private bool _placementChosen;
-        private bool _placementLocked;
         private bool _positionInitialized;
         private Vector2 _positionVelocity;
-        private float _nextPlacementRefreshAt;
-        private PrototypeFocusCardPlacement _placementPreference =
-            PrototypeFocusCardPlacement.Auto;
+        private PrototypeFocusCardSide _placementPreference =
+            PrototypeFocusCardSide.Auto;
 
         public void Initialize(
             Canvas canvas,
@@ -358,42 +346,28 @@ namespace MineNow.Prototype
             RefreshVisibility();
         }
 
-        public void SetTrackedTarget(Transform target)
+        public void SetTrackedTarget(IPrototypeFocusCardTarget target)
         {
-            _trackedTarget = target;
-            _placementChosen = false;
-            _placementLocked = false;
-            _positionInitialized = false;
-            _positionVelocity = Vector2.zero;
-            _nextPlacementRefreshAt = 0f;
-            RefreshVisibility();
-            UpdatePosition();
-        }
+            if (ReferenceEquals(_trackedTarget, target))
+            {
+                RefreshVisibility();
+                return;
+            }
 
-        public void SetPlacementPreference(
-            PrototypeFocusCardPlacement placement)
-        {
-            _placementPreference = placement;
+            _trackedTarget = target;
+            _placementPreference = NormalizeSide(
+                target?.PreferredFocusCardSide ?? PrototypeFocusCardSide.Auto);
             _placementChosen = false;
             _positionInitialized = false;
             _positionVelocity = Vector2.zero;
-            _nextPlacementRefreshAt = 0f;
+            RefreshVisibility();
             UpdatePosition();
         }
 
         public void SetPhase(AttemptPhase phase)
         {
-            var previousPhase = _phase;
             _phase = phase;
             _abortVisible = true;
-            if (phase == AttemptPhase.Focus && previousPhase != AttemptPhase.Focus)
-            {
-                _placementLocked = false;
-            }
-            else if (phase == AttemptPhase.Approaching || phase == AttemptPhase.Stealing)
-            {
-                _placementLocked = true;
-            }
             RefreshVisibility();
         }
 
@@ -466,8 +440,9 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var hasTarget = _trackedTarget != null &&
-                            _trackedTarget.gameObject.activeInHierarchy;
+            var targetTransform = _trackedTarget?.FocusTransform;
+            var hasTarget = targetTransform != null &&
+                            targetTransform.gameObject.activeInHierarchy;
             var showFocus = _phase == AttemptPhase.Focus;
             var showAbort = (_phase == AttemptPhase.Approaching ||
                              _phase == AttemptPhase.Stealing) &&
@@ -515,23 +490,16 @@ namespace MineNow.Prototype
                 safeRight,
                 safeTop);
 
-            if (_placementPreference != PrototypeFocusCardPlacement.Auto)
+            if (!_placementChosen)
             {
-                _placement = PreferredPlacement(_placementPreference);
+                _placement = _placementPreference == PrototypeFocusCardSide.Auto
+                    ? ChoosePlacement(
+                        targetBounds,
+                        safeBounds,
+                        currentHeight,
+                        camera)
+                    : PreferredPlacement(_placementPreference);
                 _placementChosen = true;
-            }
-            else if (!_placementChosen ||
-                     !_placementLocked &&
-                     Time.unscaledTime >= _nextPlacementRefreshAt)
-            {
-                _placement = ChoosePlacement(
-                    targetBounds,
-                    safeBounds,
-                    currentHeight,
-                    camera);
-                _placementChosen = true;
-                _nextPlacementRefreshAt =
-                    Time.unscaledTime + PlacementRefreshInterval;
             }
 
             var desired = PlacementCenter(
@@ -578,7 +546,7 @@ namespace MineNow.Prototype
                 CardPlacement.Above,
                 CardPlacement.Below
             };
-            var people = FindObjectsByType<TutorialGeometryPerson>(
+            var focusTargets = FindObjectsByType<MonoBehaviour>(
                 FindObjectsInactive.Exclude,
                 FindObjectsSortMode.None);
             var bestPlacement = CardPlacement.Right;
@@ -595,10 +563,11 @@ namespace MineNow.Prototype
                     center.y + cardHeight * 0.5f);
                 var score = index * 2f + OverflowPenalty(cardBounds, safeBounds);
 
-                foreach (var person in people)
+                foreach (var behaviour in focusTargets)
                 {
-                    if (person == null || person.transform == _trackedTarget ||
-                        !person.TryGetFocusVisualBounds(out var worldBounds) ||
+                    if (behaviour is not IPrototypeFocusCardTarget focusTarget ||
+                        ReferenceEquals(focusTarget, _trackedTarget) ||
+                        !focusTarget.TryGetFocusVisualBounds(out var worldBounds) ||
                         !TryWorldBoundsToCanvasRect(camera, worldBounds, out var personBounds))
                     {
                         continue;
@@ -661,16 +630,21 @@ namespace MineNow.Prototype
 
         private bool TryGetTargetLocalBounds(Camera camera, out Rect bounds)
         {
-            var person = _trackedTarget != null
-                ? _trackedTarget.GetComponent<TutorialGeometryPerson>()
-                : null;
-            if (person != null && person.TryGetFocusVisualBounds(out var worldBounds))
+            if (_trackedTarget != null &&
+                _trackedTarget.TryGetFocusVisualBounds(out var worldBounds))
             {
                 return TryWorldBoundsToCanvasRect(camera, worldBounds, out bounds);
             }
 
+            var targetTransform = _trackedTarget?.FocusTransform;
+            if (targetTransform == null)
+            {
+                bounds = default;
+                return false;
+            }
+
             var fallback = new Bounds(
-                _trackedTarget.position + Vector3.up * 0.75f,
+                targetTransform.position + Vector3.up * 0.75f,
                 new Vector3(0.9f, 1.5f, 0.1f));
             return TryWorldBoundsToCanvasRect(camera, fallback, out bounds);
         }
@@ -737,15 +711,27 @@ namespace MineNow.Prototype
         }
 
         private static CardPlacement PreferredPlacement(
-            PrototypeFocusCardPlacement preference)
+            PrototypeFocusCardSide preference)
         {
             return preference switch
             {
-                PrototypeFocusCardPlacement.Left => CardPlacement.Left,
-                PrototypeFocusCardPlacement.Above => CardPlacement.Above,
-                PrototypeFocusCardPlacement.Below => CardPlacement.Below,
+                PrototypeFocusCardSide.West => CardPlacement.Left,
+                PrototypeFocusCardSide.North => CardPlacement.Above,
+                PrototypeFocusCardSide.South => CardPlacement.Below,
                 _ => CardPlacement.Right
             };
+        }
+
+        private static PrototypeFocusCardSide NormalizeSide(
+            PrototypeFocusCardSide side)
+        {
+            return side is PrototypeFocusCardSide.Auto or
+                PrototypeFocusCardSide.North or
+                PrototypeFocusCardSide.South or
+                PrototypeFocusCardSide.East or
+                PrototypeFocusCardSide.West
+                ? side
+                : PrototypeFocusCardSide.Auto;
         }
 
         private void UpdateHighlight()

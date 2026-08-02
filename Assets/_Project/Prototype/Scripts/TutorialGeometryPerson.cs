@@ -364,7 +364,9 @@ namespace MineNow.Prototype
         }
     }
 
-    public sealed class TutorialGeometryPerson : MonoBehaviour
+    public sealed class TutorialGeometryPerson :
+        MonoBehaviour,
+        IPrototypeFocusCardTarget
     {
         private static readonly Color NeutralPhoneColor =
             new(0.43f, 0.47f, 0.5f, 1f);
@@ -417,6 +419,9 @@ namespace MineNow.Prototype
         private float _spriteTargetHeight;
         private bool _hasFocusVisualBoundsOverride;
         private Rect _focusVisualLocalBounds;
+        [SerializeField]
+        private PrototypeFocusCardSide _preferredFocusCardSide =
+            PrototypeFocusCardSide.Auto;
         private TextMesh _roleLabel;
         private bool _roleLabelVisible = true;
         private PrototypeCrewMarker _crewMarker;
@@ -428,6 +433,14 @@ namespace MineNow.Prototype
         public bool IsAttentionNarrowed => _attentionNarrowed;
         public bool HasExposedPhone => _phoneExposed;
         public bool HasPhoneInHand => _phoneInHand;
+        public Transform FocusTransform => transform;
+        public PrototypeFocusCardSide PreferredFocusCardSide =>
+            _preferredFocusCardSide;
+
+        public void SetFocusCardSide(PrototypeFocusCardSide side)
+        {
+            _preferredFocusCardSide = side;
+        }
 
         public void Initialize(
             string roleLabel,
@@ -731,6 +744,10 @@ namespace MineNow.Prototype
 
         public void SetWorldSortingOrder(int bodySortingOrder)
         {
+            _awareness?.SetSortingOrder(
+                bodySortingOrder - 2,
+                bodySortingOrder - 1);
+
             if (_spriteRenderer != null)
             {
                 _spriteRenderer.sortingOrder = bodySortingOrder;
