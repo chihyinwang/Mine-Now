@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using AgentKind = MineNow.Prototype.PhoneSnatchScene4OperativeKind;
 using CandidateStage = MineNow.Prototype.PhoneSnatchScene4CandidateStage;
+using FinalResolution = MineNow.Prototype.PhoneSnatchScene4FinalResolution;
 using ReactionKind = MineNow.Prototype.PhoneSnatchScene4ReactionKind;
 using ScenarioCandidateId = MineNow.Prototype.PhoneSnatchScene4CandidateId;
 
@@ -16,21 +17,26 @@ namespace MineNow.Prototype
     /// </summary>
     public sealed class PhoneSnatchScene4Controller : MonoBehaviour
     {
-        private const float SceneDuration = PhoneSnatchScene4Scenario.Duration;
+        private static float DisplayDuration =>
+            PhoneSnatchScene4Scenario.AuthoredDuration;
         private const float PersonScale = 0.56f;
         private const float RiderRoadY = 0.62f;
-        private const float RiderPatrolSpeed = 1.8f;
-        private const float RunnerPatrolSpeed = 0.7f;
-        private const float RiderInterceptSpeed = 3.2f;
+        internal const float RiderPatrolSpeed = 2.25f;
+        internal const float RiderTransitionSpeed = RiderPatrolSpeed;
+        internal const float RiderInterceptSpeed = RiderPatrolSpeed * 1.5f;
+        internal const float RunnerPatrolSpeed =
+            PhoneSnatchScene4MovementTiming.PedestrianSpeed;
         private const float RunnerInterceptSpeed = 1.35f;
-        private const float RiderEscapeSpeed = 4.3f;
-        private const float RunnerEscapeSpeed = 3.45f;
+        internal const float RiderEscapeSpeed = RiderInterceptSpeed;
+        private const float RunnerEscapeSpeed = 3.8f;
         private const float ReturnSpeed = 3.1f;
         private const float VictimChaseSpeed = 1.2f;
-        private const float BlockerSpeed = 2.7f;
+        internal const float BlockerSpeed =
+            PhoneSnatchScene4MovementTiming.PedestrianSpeed;
         private const float RespawnDelay = 2.2f;
         private const float ReadableChaseDuration = 3.4f;
         private const float ForcedBlockTime = 5f;
+        private const float VictimExitX = 11.35f;
 
         private static readonly Color OpenColor = new(0.38f, 1f, 0.64f, 1f);
         private static readonly Color WaitingColor = new(0.78f, 0.84f, 0.86f, 1f);
@@ -38,8 +44,18 @@ namespace MineNow.Prototype
         private static readonly Color MissedColor = new(1f, 0.42f, 0.34f, 1f);
         private static readonly Color WarningColor = new(1f, 0.54f, 0.2f, 1f);
 
-        private static readonly Vector3 RiderLeft = new(-10.6f, RiderRoadY, 0f);
-        private static readonly Vector3 RiderRight = new(10.6f, RiderRoadY, 0f);
+        private static readonly Vector3 RiderLeft =
+            new(-PhoneSnatchScene4RiderGeometry.ExitX, RiderRoadY, 0f);
+        private static readonly Vector3 RiderRight =
+            new(PhoneSnatchScene4RiderGeometry.ExitX, RiderRoadY, 0f);
+        private static readonly Vector3 RiderPatrolLeft =
+            new(-PhoneSnatchScene4RiderGeometry.PatrolLimitX, RiderRoadY, 0f);
+        private static readonly Vector3 RiderPatrolRight =
+            new(PhoneSnatchScene4RiderGeometry.PatrolLimitX, RiderRoadY, 0f);
+        private static Vector3 IncidentRiderPatrolLeft =>
+            PhoneSnatchScene4TrafficGeometry.RiderPatrolLeft;
+        private static Vector3 IncidentRiderPatrolRight =>
+            PhoneSnatchScene4TrafficGeometry.RiderPatrolRight;
         private static readonly Vector3 RunnerHome = new(-0.2f, 2.55f, 0f);
         private static readonly Vector3 RunnerRespawn = new(-10.6f, 2.55f, 0f);
         private static readonly Vector3 RunnerPatrolEnd = new(1f, 2.55f, 0f);
@@ -52,7 +68,9 @@ namespace MineNow.Prototype
             Crying,
             Chasing,
             Blocked,
-            Tripped
+            Tripped,
+            Departing,
+            Complete
         }
 
         private enum FlowState
@@ -69,11 +87,9 @@ namespace MineNow.Prototype
         private sealed class CandidateSlot
         {
             public ScenarioCandidateId? ScenarioId;
-            public int EventIndex;
             public TutorialGeometryPerson Person;
             public GameObject Tears;
             public CandidateStage Stage;
-            public AgentKind Agent;
             public ReactionKind ReactionKind;
             public ReactionState Reaction;
             public bool IsTrueTarget;
@@ -81,8 +97,10 @@ namespace MineNow.Prototype
             public bool Active;
             public bool Secured;
             public bool Missed;
+            public bool AttentionInitialized;
             public float ReactionAt;
             public Vector3 ReactionPosition;
+            public Vector3 ReactionDestination;
         }
 
         private sealed class AmbientWalker
@@ -92,22 +110,18 @@ namespace MineNow.Prototype
             public Vector3 End;
             public float Speed;
             public float Offset;
-            public int CueIndex;
         }
 
         private readonly List<CandidateSlot> _candidates = new();
         private readonly List<AmbientWalker> _ambientWalkers = new();
         private readonly CandidateSlot[] _targets = new CandidateSlot[3];
+        private readonly PhoneSnatchScene4FlowOrchestrator _sceneFlow = new();
 
         private CandidateSlot _target1;
         private CandidateSlot _target2;
         private CandidateSlot _target3;
-        private CandidateSlot _topAlertWalker;
-        private CandidateSlot _topDistractedNoPhone;
-        private CandidateSlot _lowerAlertWalker;
-        private CandidateSlot _lowerDistractedNoPhone;
-        private CandidateSlot _innerAlertWalker;
-        private CandidateSlot _innerDistractedNoPhone;
+        private CandidateSlot _recurringPhoneAlert;
+        private CandidateSlot _recurringDistractedNoPhone;
 
         private GameObject _rider;
         private TutorialGeometryPerson _runner;
@@ -117,6 +131,10 @@ namespace MineNow.Prototype
         private TutorialGeometryPerson _roadBlocker;
         private TutorialGeometryPerson _tripBlocker;
         private TutorialGeometryPerson _activeBlocker;
+        private GameObject _trafficIncident;
+        private GameObject _incidentCarA;
+        private GameObject _incidentCarB;
+        private GameObject _incidentImpact;
         private PhoneSnatchScene4HUD _hud;
         private PrototypeTimelineDebugModule _timelineDebug;
 
@@ -132,26 +150,33 @@ namespace MineNow.Prototype
         private int _stars;
         private bool _riderMovingRight = true;
         private bool _runnerMovingRight = true;
+        private bool _roadBlockerLeaving;
+        private bool _roadBlockerRetired;
         private bool _introActive;
-        private bool _endAfterAgent;
         private Vector3 _returnDestination;
         private Vector3 _escapeDestination;
         private Vector3 _blockPoint;
 
         public void Initialize(Transform root)
         {
+            if (!PhoneSnatchScene4GeometryGateChecks.Validate(out var failure))
+            {
+                Debug.LogError($"[PhoneSnatchScene4] Geometry gate check failed: {failure}");
+            }
+
             BuildCandidates(root);
             BuildRider(root);
             BuildRunnerAndBlocker(root);
+            BuildTrafficIncident(root);
             BuildAmbientWalkers(root);
 
             var canvas = PrototypeUIFactory.CreateCanvas();
             canvas.transform.SetParent(root, false);
             _hud = canvas.gameObject.AddComponent<PhoneSnatchScene4HUD>();
-            _hud.Initialize(canvas, Send, CancelSelection, Abort, Restart, StartScene);
+            _hud.Initialize(canvas, Send, CancelSelection, Abort, Finish, StartScene);
             _timelineDebug =
                 canvas.gameObject.AddComponent<PrototypeTimelineDebugModule>();
-            _timelineDebug.Initialize(canvas, SceneDuration, SeekToTime);
+            _timelineDebug.Initialize(canvas, DisplayDuration, SeekToTime);
 
             Restart();
         }
@@ -161,24 +186,12 @@ namespace MineNow.Prototype
             _target1 = CreateScenarioCandidate(root, ScenarioCandidateId.Target1);
             _target2 = CreateScenarioCandidate(root, ScenarioCandidateId.Target2);
             _target3 = CreateScenarioCandidate(root, ScenarioCandidateId.Target3);
-            _topAlertWalker = CreateScenarioCandidate(
+            _recurringPhoneAlert = CreateScenarioCandidate(
                 root,
-                ScenarioCandidateId.TopAlertWalker);
-            _topDistractedNoPhone = CreateScenarioCandidate(
+                ScenarioCandidateId.RecurringPhoneAlert);
+            _recurringDistractedNoPhone = CreateScenarioCandidate(
                 root,
-                ScenarioCandidateId.TopDistractedNoPhone);
-            _lowerAlertWalker = CreateScenarioCandidate(
-                root,
-                ScenarioCandidateId.LowerAlertWalker);
-            _lowerDistractedNoPhone = CreateScenarioCandidate(
-                root,
-                ScenarioCandidateId.LowerDistractedNoPhone);
-            _innerAlertWalker = CreateScenarioCandidate(
-                root,
-                ScenarioCandidateId.InnerAlertWalker);
-            _innerDistractedNoPhone = CreateScenarioCandidate(
-                root,
-                ScenarioCandidateId.InnerDistractedNoPhone);
+                ScenarioCandidateId.RecurringDistractedNoPhone);
 
             _targets[0] = _target1;
             _targets[1] = _target2;
@@ -196,8 +209,6 @@ namespace MineNow.Prototype
                 definition.InitialPosition,
                 definition.Color,
                 definition.IsTrueTarget,
-                definition.EventIndex,
-                definition.Operative,
                 definition.Reaction);
             candidate.ScenarioId = scenarioId;
             return candidate;
@@ -209,8 +220,6 @@ namespace MineNow.Prototype
             Vector3 position,
             Color color,
             bool trueTarget,
-            int eventIndex,
-            AgentKind agent,
             ReactionKind reaction)
         {
             var personObject = new GameObject(name);
@@ -241,11 +250,9 @@ namespace MineNow.Prototype
 
             var candidate = new CandidateSlot
             {
-                EventIndex = eventIndex,
                 Person = person,
                 Tears = tears,
                 IsTrueTarget = trueTarget,
-                Agent = agent,
                 ReactionKind = reaction
             };
             _candidates.Add(candidate);
@@ -350,56 +357,97 @@ namespace MineNow.Prototype
             _tripBlocker.SetFacing(Vector2.left, true);
         }
 
+        private void BuildTrafficIncident(Transform root)
+        {
+            // Geometry-only pacing event for Gate 1. These are props, not new
+            // civilian identities, and can be replaced after the gameplay gate.
+            _trafficIncident = new GameObject("Segment 3 Traffic Incident");
+            _trafficIncident.transform.SetParent(root, false);
+            _incidentCarA = CreateIncidentCar(
+                _trafficIncident.transform,
+                "Incident Car A",
+                new Color(0.18f, 0.62f, 0.88f, 1f));
+            _incidentCarB = CreateIncidentCar(
+                _trafficIncident.transform,
+                "Incident Car B",
+                new Color(0.94f, 0.34f, 0.22f, 1f));
+
+            _incidentImpact = new GameObject("Impact Burst");
+            _incidentImpact.transform.SetParent(_trafficIncident.transform, false);
+            _incidentImpact.transform.localPosition =
+                PhoneSnatchScene4TrafficGeometry.ImpactPoint;
+            for (var index = 0; index < 4; index++)
+            {
+                var ray = TutorialGeometryFactory.Quad(
+                    $"Impact Ray {index + 1}",
+                    _incidentImpact.transform,
+                    Vector3.zero,
+                    new Vector2(0.12f, 0.82f),
+                    index % 2 == 0
+                        ? new Color(1f, 0.86f, 0.18f, 1f)
+                        : new Color(1f, 0.3f, 0.16f, 1f),
+                    55);
+                ray.transform.localRotation =
+                    Quaternion.Euler(0f, 0f, 45f + index * 45f);
+            }
+            _trafficIncident.SetActive(false);
+        }
+
+        private static GameObject CreateIncidentCar(
+            Transform parent,
+            string name,
+            Color bodyColor)
+        {
+            var car = new GameObject(name);
+            car.transform.SetParent(parent, false);
+            TutorialGeometryFactory.Quad(
+                "Body",
+                car.transform,
+                Vector3.zero,
+                new Vector2(1.75f, 0.68f),
+                bodyColor,
+                32);
+            TutorialGeometryFactory.Quad(
+                "Cabin",
+                car.transform,
+                new Vector3(0.08f, 0f, 0f),
+                new Vector2(0.74f, 0.48f),
+                new Color(0.08f, 0.14f, 0.18f, 1f),
+                33);
+            return car;
+        }
+
         private void BuildAmbientWalkers(Transform root)
         {
             AddAmbientWalker(
                 root,
                 "Upper Ambient A",
-                new Vector3(-8.2f, 2.15f, 0f),
-                new Vector3(-2f, 2.15f, 0f),
-                0.34f,
+                new Vector3(-12.2f, 2.15f, 0f),
+                new Vector3(12.2f, 2.15f, 0f),
+                PhoneSnatchScene4MovementTiming.PedestrianSpeed,
                 1.2f,
                 new Color(0.42f, 0.58f, 0.82f, 1f));
             AddAmbientWalker(
                 root,
                 "Upper Ambient B",
-                new Vector3(8.1f, 2.48f, 0f),
-                new Vector3(2f, 2.48f, 0f),
-                0.28f,
+                new Vector3(12.2f, 2.48f, 0f),
+                new Vector3(-12.2f, 2.48f, 0f),
+                PhoneSnatchScene4MovementTiming.PedestrianSpeed,
                 8.4f,
                 new Color(0.78f, 0.46f, 0.64f, 1f));
             AddAmbientWalker(
                 root,
-                "Upper Ambient C",
-                new Vector3(-7.5f, 2.78f, 0f),
-                new Vector3(-3f, 2.78f, 0f),
-                0.25f,
-                13.5f,
-                new Color(0.36f, 0.7f, 0.54f, 1f));
-            AddAmbientWalker(
-                root,
                 "Lower Ambient A",
-                new Vector3(8.2f, -2.22f, 0f),
-                new Vector3(-8.2f, -2.22f, 0f),
-                0.31f,
+                new Vector3(12.2f, -2.22f, 0f),
+                new Vector3(-12.2f, -2.22f, 0f),
+                PhoneSnatchScene4MovementTiming.PedestrianSpeed,
                 4.7f,
                 new Color(0.82f, 0.58f, 0.3f, 1f));
-            AddAmbientWalker(
-                root,
-                "Lower Ambient B",
-                new Vector3(8f, -2.5f, 0f),
-                new Vector3(5f, -2.5f, 0f),
-                0.27f,
-                10.8f,
-                new Color(0.56f, 0.5f, 0.82f, 1f));
-            AddAmbientWalker(
-                root,
-                "Lower Ambient C",
-                new Vector3(-8f, -2.88f, 0f),
-                new Vector3(-3f, -2.88f, 0f),
-                0.24f,
-                15.2f,
-                new Color(0.36f, 0.68f, 0.78f, 1f));
+
+            Debug.Assert(
+                _ambientWalkers.Count ==
+                PhoneSnatchScene4Scenario.AmbientIdentityCount,
+                "Scene 4 must reuse exactly three ambient identities.");
         }
 
         private static TutorialGeometryPerson CreateAgentPerson(
@@ -434,8 +482,6 @@ namespace MineNow.Prototype
                 start,
                 color,
                 false,
-                -2,
-                AgentKind.Runner,
                 ReactionKind.Cry);
             candidate.Person.ClearActionLabel();
             _ambientWalkers.Add(new AmbientWalker
@@ -444,8 +490,7 @@ namespace MineNow.Prototype
                 Start = start,
                 End = end,
                 Speed = speed,
-                Offset = offset,
-                CueIndex = _ambientWalkers.Count
+                Offset = offset
             });
         }
 
@@ -454,9 +499,17 @@ namespace MineNow.Prototype
             ResetState(true);
         }
 
+        private void Finish()
+        {
+            // The research flow continues outside Unity. FINISH deliberately
+            // holds this completion page; R remains the prototype debug restart.
+            Debug.Log("[PhoneSnatchScene4] FINISH held for researcher handoff.");
+        }
+
         private void ResetState(bool showIntro)
         {
             Time.timeScale = 1f;
+            _sceneFlow.Reset();
             _sceneElapsed = 0f;
             _feedbackUntil = 0f;
             _interceptStartDistance = 0f;
@@ -466,8 +519,6 @@ namespace MineNow.Prototype
             _activeTarget = null;
             _reactionTarget = null;
             _hud.SetActionTarget(null);
-            _endAfterAgent = false;
-
             foreach (var candidate in _candidates)
             {
                 candidate.Stage = CandidateStage.Hidden;
@@ -476,13 +527,16 @@ namespace MineNow.Prototype
                 candidate.Active = false;
                 candidate.Secured = false;
                 candidate.Missed = false;
+                candidate.AttentionInitialized = false;
                 candidate.ReactionAt = 0f;
+                candidate.ReactionDestination = Vector3.zero;
                 candidate.Person.gameObject.SetActive(false);
                 candidate.Person.transform.rotation = Quaternion.identity;
                 SetPersonLabelRotation(candidate.Person, Quaternion.identity);
                 candidate.Person.SetSelected(false);
                 candidate.Person.SetPhoneExposed(false);
                 candidate.Person.SetCarryingPhone(false);
+                candidate.Person.SetPhoneAttachmentVisible(true);
                 candidate.Person.SetAngry(false);
                 candidate.Person.SetAwarenessVisible(false);
                 candidate.Person.ClearActionLabel();
@@ -507,6 +561,8 @@ namespace MineNow.Prototype
             ResetBlocker(_roadBlocker, RoadBlockerStandby, "WAITING");
             ResetBlocker(_tripBlocker, TripBlockerStandby, "WAITING BY RUNNER ROUTE");
             _activeBlocker = null;
+            _roadBlockerLeaving = false;
+            _roadBlockerRetired = false;
 
             foreach (var walker in _ambientWalkers)
             {
@@ -514,13 +570,14 @@ namespace MineNow.Prototype
             }
 
             SetFlow(FlowState.Observe);
-            _hud.SetClock(SceneDuration);
+            _hud.SetClock(DisplayDuration);
             _hud.SetStars(0);
             _hud.SetInterceptProgress(0f);
             _hud.SetFeedback(string.Empty, Color.white);
             _hud.HideSummary();
             _timelineDebug.SetTime(0f);
             UpdateTimeline();
+            UpdateTrafficIncident();
             UpdateAmbientLife();
 
             _introActive = showIntro;
@@ -538,16 +595,65 @@ namespace MineNow.Prototype
             SetFlow(FlowState.Observe);
         }
 
+        private void HandlePassiveMiss()
+        {
+            if (_flow == FlowState.Focus || _flow == FlowState.Observe)
+            {
+                ClearSelection();
+                SetFlow(FlowState.Observe);
+            }
+        }
+
+        private void PrepareSegmentWorld()
+        {
+            ClearSelection();
+            _reactionTarget = null;
+            _activeBlocker = null;
+            if (_sceneFlow.SegmentIndex == 1)
+            {
+                if (!_roadBlockerRetired)
+                {
+                    ResetBlocker(_roadBlocker, RoadBlockerStandby, "WAITING");
+                }
+                ResetBlocker(
+                    _tripBlocker,
+                    TripBlockerStandby,
+                    "WAITING BY RUNNER ROUTE");
+                _riderOperative.Visible = true;
+                _riderOperative.SetAction("PATROLLING ROAD");
+            }
+            else if (_sceneFlow.SegmentIndex == 2)
+            {
+                ResetBlocker(
+                    _tripBlocker,
+                    TripBlockerStandby,
+                    "WAITING BY RUNNER ROUTE");
+                _riderOperative.Visible = true;
+                _riderOperative.SetAction("PATROLLING LOWER ROAD");
+            }
+            if (!IsAgentBusy())
+            {
+                SetFlow(FlowState.Observe);
+            }
+        }
+
         private void SeekToTime(float seconds)
         {
             ResetState(false);
-            _sceneElapsed = Mathf.Clamp(seconds, 0f, SceneDuration);
+            _sceneFlow.SeekAuthoredTime(seconds);
+            _sceneElapsed = _sceneFlow.SceneElapsed;
             PlaceAgentsForTime(_sceneElapsed);
             UpdateTimeline();
+            UpdateTrafficIncident();
             UpdateAmbientLife();
             UpdateReactions();
-            _hud.SetClock(SceneDuration - _sceneElapsed);
+            _hud.SetClock(Mathf.Max(0f, DisplayDuration - _sceneElapsed));
             _timelineDebug.SetTime(_sceneElapsed);
+            if (_sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Complete)
+            {
+                EndScene();
+                return;
+            }
             ShowFeedback(
                 $"DEBUG TIME  {Clock(_sceneElapsed)}",
                 new Color(0.45f, 0.9f, 0.84f, 1f),
@@ -562,12 +668,26 @@ namespace MineNow.Prototype
                 return;
             }
 
-            _sceneElapsed = Mathf.Min(SceneDuration, _sceneElapsed + Time.deltaTime);
+            var flowUpdate = _sceneFlow.Tick(
+                Time.deltaTime,
+                !IsAgentBusy(),
+                _flow == FlowState.Intercepting);
+            _sceneElapsed = _sceneFlow.SceneElapsed;
+            if (flowUpdate.PassiveMissed)
+            {
+                HandlePassiveMiss();
+            }
+            if (flowUpdate.SegmentStarted)
+            {
+                PrepareSegmentWorld();
+            }
+
             UpdateTimeline();
+            UpdateTrafficIncident();
             UpdateAmbientLife();
             UpdateAgents();
             UpdateReactions();
-            _hud.SetClock(SceneDuration - _sceneElapsed);
+            _hud.SetClock(Mathf.Max(0f, DisplayDuration - _sceneElapsed));
             _timelineDebug.SetTime(_sceneElapsed);
 
             if (_feedbackUntil > 0f && _sceneElapsed >= _feedbackUntil)
@@ -577,24 +697,18 @@ namespace MineNow.Prototype
             }
 
             if ((_flow == FlowState.Observe || _flow == FlowState.Focus) &&
+                _sceneFlow.CanAcceptAction &&
                 Mouse.current != null)
             {
                 UpdateSelectionInput();
             }
 
-            if (_sceneElapsed < SceneDuration)
+            if (!flowUpdate.Completed)
             {
                 return;
             }
 
-            if (IsAgentBusy())
-            {
-                _endAfterAgent = true;
-            }
-            else
-            {
-                EndScene();
-            }
+            EndScene();
         }
 
         private void UpdateKeyboardShortcuts()
@@ -647,10 +761,12 @@ namespace MineNow.Prototype
         {
             foreach (var candidate in _candidates)
             {
-                if (candidate.ScenarioId.HasValue)
+                if (!candidate.ScenarioId.HasValue)
                 {
-                    UpdateScenarioCandidate(candidate);
+                    continue;
                 }
+
+                UpdateScenarioCandidate(candidate);
                 ApplyCandidateVisuals(candidate);
             }
 
@@ -664,9 +780,59 @@ namespace MineNow.Prototype
             }
         }
 
+        private void UpdateTrafficIncident()
+        {
+            if (_trafficIncident == null)
+            {
+                return;
+            }
+
+            var active =
+                _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Segment &&
+                _sceneFlow.SegmentIndex == 2 &&
+                _sceneFlow.SegmentElapsed >=
+                    PhoneSnatchScene4Scenario.Segment3IncidentApproachStart;
+            _trafficIncident.SetActive(active);
+            if (!active)
+            {
+                return;
+            }
+
+            var localTime = _sceneFlow.SegmentElapsed;
+            var impactTime =
+                PhoneSnatchScene4Scenario.Segment3IncidentImpactTime;
+            var swerveProgress =
+                PhoneSnatchScene4TrafficGeometry.SwerveProgress(localTime);
+            _incidentCarA.transform.localPosition =
+                PhoneSnatchScene4TrafficGeometry.CarAPosition(localTime);
+            _incidentCarB.transform.localPosition =
+                PhoneSnatchScene4TrafficGeometry.CarBPosition(localTime);
+            _incidentCarA.transform.localRotation = Quaternion.Euler(
+                0f,
+                0f,
+                Mathf.Lerp(0f, -12f, swerveProgress));
+            _incidentCarB.transform.localRotation = localTime < impactTime
+                ? Quaternion.Euler(0f, 0f, 180f)
+                : Quaternion.Euler(0f, 0f, 168f);
+
+            var impactActive =
+                localTime >= impactTime && localTime < impactTime + 2.5f;
+            _incidentImpact.SetActive(impactActive);
+            if (impactActive)
+            {
+                var pulse = 0.9f + 0.16f *
+                    Mathf.Sin((localTime - impactTime) * 12f);
+                _incidentImpact.transform.localScale = Vector3.one * pulse;
+            }
+        }
+
         private void UpdateScenarioCandidate(CandidateSlot candidate)
         {
-            if (candidate.Secured)
+            var definition = PhoneSnatchScene4Scenario.Definition(
+                candidate.ScenarioId.Value);
+            if (candidate.Secured &&
+                definition.SegmentIndex == _sceneFlow.SegmentIndex &&
+                _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Segment)
             {
                 KeepReactionVisible(candidate);
                 return;
@@ -674,10 +840,13 @@ namespace MineNow.Prototype
 
             var frame = PhoneSnatchScene4Scenario.Evaluate(
                 candidate.ScenarioId.Value,
-                _sceneElapsed);
+                _sceneFlow.SegmentIndex,
+                _sceneFlow.SegmentElapsed,
+                _sceneFlow.Phase,
+                _sceneFlow.TransitionElapsed);
             if (!frame.Active)
             {
-                SetInactive(candidate, frame.MarkMissed);
+                SetInactive(candidate);
                 return;
             }
 
@@ -696,6 +865,16 @@ namespace MineNow.Prototype
             bool phoneInHand,
             string defaultAction)
         {
+            var wasActive = candidate.Active &&
+                candidate.Person.gameObject.activeSelf;
+            var previousPosition = candidate.Person.transform.position;
+            if (wasActive)
+            {
+                position = PhoneSnatchScene4CardinalMovement.Step(
+                    previousPosition,
+                    position,
+                    Vector3.Distance(previousPosition, position));
+            }
             candidate.Active = true;
             candidate.Stage = candidate.Missed ? CandidateStage.Departing : stage;
             candidate.PhoneInHand = !candidate.Secured && phoneInHand;
@@ -703,98 +882,144 @@ namespace MineNow.Prototype
             candidate.Person.transform.position = position;
             candidate.Person.transform.rotation = Quaternion.identity;
             SetPersonLabelRotation(candidate.Person, Quaternion.identity);
+            candidate.Person.SetPhoneAttachmentVisible(true);
 
-            var facing = candidate == _target2 ||
-                         candidate == _topAlertWalker ||
-                         candidate == _lowerAlertWalker ||
-                         candidate == _innerAlertWalker
-                ? Vector2.left
-                : Vector2.down;
+            var facing = Vector2.down;
+            if (candidate == _target2)
+            {
+                facing = Vector2.left;
+            }
+            else if (candidate == _recurringPhoneAlert)
+            {
+                facing = defaultAction.StartsWith("WATCHING CRASH")
+                    ? Vector2.down
+                    : defaultAction.StartsWith("LEAVING CRASH")
+                        ? Vector2.left
+                        : Vector2.right;
+            }
+            if (wasActive)
+            {
+                facing = CardinalDirection(
+                    position - previousPosition,
+                    facing);
+            }
             candidate.Person.SetFacing(facing);
             candidate.Person.SetActionLabel(
                 candidate.Missed
                     ? "ALERT / MISSED"
                     : candidate.Stage switch
                     {
-                        CandidateStage.Narrowing => "TAKING PHONE OUT",
-                        CandidateStage.Open =>
-                            candidate.PhoneInHand
+                        CandidateStage.Narrowing => candidate == _target3
+                            ? "WATCHING CRASH / PHONE POCKETED"
+                            : candidate == _recurringPhoneAlert &&
+                              _sceneFlow.SegmentIndex == 2
+                                ? "STEPPING TOWARD CRASH"
+                                : "TAKING PHONE OUT",
+                        CandidateStage.Open => candidate == _target3 &&
+                            _sceneFlow.SegmentIndex == 2 &&
+                            _sceneFlow.SegmentElapsed <
+                                PhoneSnatchScene4Scenario.Segment(2).FirstWindowEnd
+                                ? "WATCHING CRASH / PHONE IN HAND"
+                                : candidate.PhoneInHand
                                 ? "USING PHONE / DISTRACTED"
                                 : defaultAction,
-                        CandidateStage.Recovering => "PHONE GOING AWAY",
+                        CandidateStage.Recovering => candidate == _target3
+                            ? "CHECKING TRAFFIC / PHONE IN HAND"
+                            : candidate == _target2
+                                ? "LOOKING UP / PHONE IN HAND"
+                                : candidate == _recurringPhoneAlert &&
+                                  _sceneFlow.SegmentIndex == 2
+                                    ? "FILMING CRASH / LOOKING UP"
+                                    : "ATTENTION RETURNING",
                         CandidateStage.Departing => "LEAVING",
                         _ => defaultAction
                     });
         }
 
-        private void SetInactive(CandidateSlot candidate, bool markMissed)
+        private void SetInactive(CandidateSlot candidate)
         {
-            if (candidate.Secured)
-            {
-                KeepReactionVisible(candidate);
-                return;
-            }
-
             candidate.Active = false;
             candidate.Stage = CandidateStage.Hidden;
             candidate.PhoneInHand = false;
+            candidate.AttentionInitialized = false;
             candidate.Person.gameObject.SetActive(false);
-            if (markMissed && candidate.IsTrueTarget)
-            {
-                candidate.Missed = true;
-            }
         }
 
         private void KeepReactionVisible(CandidateSlot candidate)
         {
+            if (candidate.Reaction == ReactionState.Complete)
+            {
+                SuppressCandidatePhone(candidate);
+                SetInactive(candidate);
+                return;
+            }
+
             candidate.Active = true;
             candidate.Person.gameObject.SetActive(true);
-            candidate.PhoneInHand = false;
+            SuppressCandidatePhone(candidate);
         }
 
         private void ApplyCandidateVisuals(CandidateSlot candidate)
         {
-            if (!candidate.Active || candidate.Secured)
+            if (!candidate.Active)
             {
+                return;
+            }
+            if (candidate.Secured)
+            {
+                SuppressCandidatePhone(candidate);
                 return;
             }
 
             candidate.Person.SetPhoneExposed(false);
             candidate.Person.SetCarryingPhone(candidate.PhoneInHand);
             candidate.Person.SetAngry(candidate.Missed);
+            var attentionDirection = candidate == _target2
+                ? Vector2.left
+                : Vector2.down;
+            var immediate = !candidate.AttentionInitialized;
 
             switch (candidate.Stage)
             {
                 case CandidateStage.Narrowing:
                     candidate.Person.SetAttention(
                         true,
-                        candidate == _target2 ? Vector2.left : Vector2.down,
-                        false);
+                        attentionDirection,
+                        immediate);
                     break;
                 case CandidateStage.Open:
                     candidate.Person.SetAttention(
                         true,
-                        candidate == _target2 ? Vector2.left : Vector2.down,
-                        true);
+                        attentionDirection,
+                        immediate);
                     break;
                 case CandidateStage.Recovering:
                     candidate.Person.SetAttention(
                         false,
-                        candidate == _target2 ? Vector2.left : Vector2.down,
-                        false);
+                        attentionDirection,
+                        immediate);
                     break;
                 default:
                     candidate.Person.SetAttention(
                         false,
-                        candidate == _target2 ? Vector2.left : Vector2.down,
-                        true);
+                        attentionDirection,
+                        immediate);
                     break;
             }
+            candidate.AttentionInitialized = true;
 
             var inspected =
                 candidate == _selectedCandidate ||
                 candidate == _activeTarget && _flow == FlowState.Intercepting;
             candidate.Person.SetAwarenessVisible(inspected);
+        }
+
+        private static void SuppressCandidatePhone(CandidateSlot candidate)
+        {
+            candidate.PhoneInHand = false;
+            candidate.Person.SetCarryingPhone(false);
+            candidate.Person.SetPhoneExposed(false);
+            candidate.Person.SetPhoneAttachmentVisible(false);
         }
 
         private void UpdateAgents()
@@ -808,6 +1033,7 @@ namespace MineNow.Prototype
             {
                 UpdateRunnerPatrol();
             }
+            UpdateCrewStaging();
 
             switch (_flow)
             {
@@ -826,6 +1052,39 @@ namespace MineNow.Prototype
             }
         }
 
+        private void UpdateCrewStaging()
+        {
+            if (!_roadBlockerRetired &&
+                !_roadBlockerLeaving &&
+                _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Transition &&
+                _sceneFlow.SegmentIndex == 1)
+            {
+                BeginRoadBlockerDeparture();
+            }
+
+            if (!_roadBlockerLeaving)
+            {
+                return;
+            }
+            MovePersonCardinal(
+                _roadBlocker,
+                new Vector3(-9.2f, _roadBlocker.transform.position.y, 0f),
+                BlockerSpeed * Time.deltaTime);
+            _roadBlocker.SetActionLabel("LEAVING AFTER BLOCK");
+            if (_roadBlocker.transform.position.x > -8.6f)
+            {
+                return;
+            }
+
+            _roadBlocker.gameObject.SetActive(false);
+            _roadBlockerLeaving = false;
+            _roadBlockerRetired = true;
+            if (_activeBlocker == _roadBlocker)
+            {
+                _activeBlocker = null;
+            }
+        }
+
         private void UpdateRiderPatrol()
         {
             if (!_riderOperative.Visible)
@@ -833,7 +1092,19 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var destination = _riderMovingRight ? RiderRight : RiderLeft;
+            var usesIncidentPatrol =
+                _sceneFlow.SegmentIndex == 2 ||
+                _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Transition &&
+                _sceneFlow.SegmentIndex == 1;
+            if (usesIncidentPatrol)
+            {
+                UpdateIncidentRiderPatrol();
+                return;
+            }
+
+            var destination = _riderMovingRight
+                ? RiderPatrolRight
+                : RiderPatrolLeft;
             _riderOperative.MoveTowards(
                 destination,
                 RiderPatrolSpeed * Time.deltaTime);
@@ -842,6 +1113,38 @@ namespace MineNow.Prototype
             {
                 _riderMovingRight = !_riderMovingRight;
             }
+        }
+
+        private void UpdateIncidentRiderPatrol()
+        {
+            var position = _riderOperative.Position;
+            var aligned =
+                Mathf.Abs(position.y - IncidentRiderPatrolLeft.y) <= 0.02f &&
+                position.x >= IncidentRiderPatrolLeft.x - 0.02f &&
+                position.x <= IncidentRiderPatrolRight.x + 0.02f;
+            var destination = aligned
+                ? _riderMovingRight
+                    ? IncidentRiderPatrolRight
+                    : IncidentRiderPatrolLeft
+                : IncidentRiderPatrolLeft;
+            var delta = destination - position;
+            _riderOperative.MoveTowards(
+                destination,
+                RiderPatrolSpeed * Time.deltaTime);
+            _riderOperative.Face(
+                CardinalDirection(delta, _riderMovingRight ? Vector2.right : Vector2.left));
+            _riderOperative.SetAction("PATROLLING LOWER LEFT");
+            if (Vector3.Distance(_riderOperative.Position, destination) > 0.02f)
+            {
+                return;
+            }
+
+            if (!aligned)
+            {
+                _riderMovingRight = true;
+                return;
+            }
+            _riderMovingRight = !_riderMovingRight;
         }
 
         private void UpdateRunnerPatrol()
@@ -867,28 +1170,27 @@ namespace MineNow.Prototype
             foreach (var walker in _ambientWalkers)
             {
                 var distance = Vector3.Distance(walker.Start, walker.End);
-                var rawDistance = walker.Offset + _sceneElapsed * walker.Speed;
-                var travelled = Mathf.PingPong(rawDistance, distance);
-                var t = distance > 0.001f ? travelled / distance : 0f;
-                var movingForward = distance <= 0.001f ||
-                                    Mathf.Repeat(rawDistance, distance * 2f) < distance;
-                var cuePhase = Mathf.Repeat(
-                    _sceneElapsed + walker.CueIndex * 3.7f,
-                    18f);
-                var phoneOnly = cuePhase >= 3f && cuePhase < 8f;
-                var distractedOnly = cuePhase >= 10f && cuePhase < 15f;
+                var travelDuration = distance / Mathf.Max(0.01f, walker.Speed);
+                var routeTime = Mathf.Repeat(
+                    _sceneElapsed + walker.Offset,
+                    travelDuration + 4f);
+                if (routeTime >= travelDuration)
+                {
+                    SetInactive(walker.Candidate);
+                    continue;
+                }
+
                 SetCandidate(
                     walker.Candidate,
-                    Vector3.Lerp(walker.Start, walker.End, t),
-                    distractedOnly ? CandidateStage.Open : CandidateStage.Alert,
-                    phoneOnly,
-                    phoneOnly
-                        ? "PHONE AT SIDE / ALERT / NOT USING"
-                        : distractedOnly
-                            ? "DISTRACTED / NO PHONE"
-                            : "PASSING THROUGH");
+                    Vector3.Lerp(
+                        walker.Start,
+                        walker.End,
+                        Mathf.InverseLerp(0f, travelDuration, routeTime)),
+                    CandidateStage.Alert,
+                    false,
+                    "PASSING THROUGH");
                 walker.Candidate.Person.SetFacing(
-                    (walker.End - walker.Start) * (movingForward ? 1f : -1f),
+                    walker.End - walker.Start,
                     true);
                 ApplyCandidateVisuals(walker.Candidate);
             }
@@ -910,16 +1212,22 @@ namespace MineNow.Prototype
         {
             if (_activeTarget == null || !_activeTarget.Active)
             {
-                ResolveMiss("TARGET LEFT — snatcher returns.");
+                ResolveFailure(
+                    FinalResolution.Missed,
+                    "MISSED — the target left before contact.");
                 return;
             }
 
             var contact = ContactPoint(_activeTarget);
-            _activeOperative.MoveTowards(
-                contact,
-                (_activeAgent == AgentKind.Rider
-                    ? RiderInterceptSpeed
-                    : RunnerInterceptSpeed) * Time.deltaTime);
+            var interceptSpeed = _activeAgent == AgentKind.Rider
+                ? RiderInterceptSpeed
+                : RunnerInterceptSpeed;
+            var movement = interceptSpeed * Time.deltaTime;
+
+            if (movement > 0f)
+            {
+                MoveActiveOperativeTowards(contact, movement);
+            }
             var remaining = Vector3.Distance(_activeOperative.Position, contact);
             _hud.SetInterceptProgress(
                 1f - remaining / Mathf.Max(0.01f, _interceptStartDistance));
@@ -936,8 +1244,9 @@ namespace MineNow.Prototype
                         ResolveEmptyHanded();
                         break;
                     case TheftWindowResult.Caught:
-                        ResolveMiss(
-                            "CAUGHT — the target was not distracted when the snatcher reached for the phone.");
+                        ResolveFailure(
+                            FinalResolution.Caught,
+                            "CAUGHT — the target was alert at contact.");
                         break;
                 }
             }
@@ -945,9 +1254,12 @@ namespace MineNow.Prototype
 
         private void UpdateReturning()
         {
-            _activeOperative.MoveTowards(
+            var returnSpeed = _activeAgent == AgentKind.Rider
+                ? RiderPatrolSpeed
+                : ReturnSpeed;
+            MoveActiveOperativeTowards(
                 _returnDestination,
-                ReturnSpeed * Time.deltaTime);
+                returnSpeed * Time.deltaTime);
             if (Vector3.Distance(_activeOperative.Position, _returnDestination) > 0.04f)
             {
                 return;
@@ -960,19 +1272,13 @@ namespace MineNow.Prototype
                     ? "PATROLLING ROAD"
                     : "PACING PAVEMENT");
             _activeTarget = null;
-            if (_endAfterAgent)
-            {
-                EndScene();
-            }
-            else
-            {
-                SetFlow(FlowState.Observe);
-            }
+            SetFlow(FlowState.Observe);
+            ShowFeedback("RETURNING TO ROUTE", WaitingColor, 1.5f);
         }
 
         private void UpdateEscaping()
         {
-            _activeOperative.MoveTowards(
+            MoveActiveOperativeTowards(
                 _escapeDestination,
                 (_activeAgent == AgentKind.Rider
                     ? RiderEscapeSpeed
@@ -982,8 +1288,14 @@ namespace MineNow.Prototype
                 return;
             }
 
-            _activeOperative.Visible = false;
             _activeOperative.SetCarryingPhone(false);
+            if (_sceneFlow.SegmentIndex ==
+                PhoneSnatchScene4Scenario.SegmentCount - 1)
+            {
+                _activeOperative.Visible = false;
+                SetFlow(FlowState.Observe);
+                return;
+            }
             _respawnAt = _sceneElapsed + RespawnDelay;
             SetFlow(FlowState.Respawning);
         }
@@ -994,10 +1306,12 @@ namespace MineNow.Prototype
             {
                 return;
             }
-
-            if (_endAfterAgent)
+            if (_activeAgent == AgentKind.Rider &&
+                !PhoneSnatchScene4AftermathTiming.CanRiderReturn(
+                    _activeTarget?.Secured == true,
+                    _activeTarget == null ||
+                    _activeTarget.Reaction == ReactionState.Complete))
             {
-                EndScene();
                 return;
             }
 
@@ -1023,6 +1337,7 @@ namespace MineNow.Prototype
 
             _activeTarget = null;
             SetFlow(FlowState.Observe);
+            ShowFeedback("RETURNING TO ROUTE", WaitingColor, 1.5f);
         }
 
         private void UpdateReactions()
@@ -1034,88 +1349,179 @@ namespace MineNow.Prototype
                     continue;
                 }
 
-                var elapsed = _sceneElapsed - target.ReactionAt;
                 target.Person.SetAwarenessVisible(false);
-                target.Person.SetCarryingPhone(false);
-                target.Person.SetPhoneExposed(false);
+                SuppressCandidatePhone(target);
+                var stateElapsed = _sceneElapsed - target.ReactionAt;
+
+                if (target.Reaction == ReactionState.Complete)
+                {
+                    target.Active = false;
+                    target.Person.gameObject.SetActive(false);
+                    continue;
+                }
 
                 if (target.Reaction == ReactionState.Crying)
                 {
                     target.Person.transform.position = target.ReactionPosition;
                     target.Person.SetActionLabel("PHONE GONE / CRYING");
                     target.Tears.SetActive(true);
+                    if (stateElapsed >=
+                        PhoneSnatchScene4AftermathTiming.CryHoldDuration)
+                    {
+                        BeginVictimDeparture(target, -1f);
+                    }
                     continue;
                 }
 
-                if (target != _reactionTarget)
+                if (target.Reaction == ReactionState.Tripped)
+                {
+                    target.Person.transform.rotation =
+                        Quaternion.Euler(0f, 0f, 90f);
+                    SetPersonLabelRotation(
+                        target.Person,
+                        Quaternion.Euler(0f, 0f, -90f));
+                    target.Person.SetActionLabel("TRIPPED / GETTING UP IN 5s");
+                    if (stateElapsed >=
+                        PhoneSnatchScene4AftermathTiming.TrippedHoldDuration)
+                    {
+                        var exitDirection = Mathf.Sign(_escapeDestination.x);
+                        BeginVictimDeparture(
+                            target,
+                            Mathf.Abs(exitDirection) > 0.01f
+                                ? exitDirection
+                                : -1f);
+                    }
+                    continue;
+                }
+
+                if (target.Reaction == ReactionState.Blocked)
+                {
+                    target.Person.SetActionLabel("BLOCKED / CHASE STOPPED");
+                    continue;
+                }
+
+                if (target.Reaction == ReactionState.Departing)
+                {
+                    MovePersonCardinal(
+                        target.Person,
+                        target.ReactionDestination,
+                        PhoneSnatchScene4AftermathTiming.DepartureSpeed *
+                        Time.deltaTime);
+                    target.Person.SetActionLabel("PHONE GONE / WALKING AWAY");
+                    if (Vector3.Distance(
+                            target.Person.transform.position,
+                            target.ReactionDestination) <= 0.04f)
+                    {
+                        target.Reaction = ReactionState.Complete;
+                        target.Active = false;
+                        target.Person.gameObject.SetActive(false);
+                        if (_reactionTarget == target)
+                        {
+                            _reactionTarget = null;
+                        }
+                    }
+                    continue;
+                }
+
+                if (target.Reaction != ReactionState.Chasing ||
+                    target != _reactionTarget)
                 {
                     continue;
                 }
 
-                if (target.Reaction == ReactionState.Chasing)
+                target.Person.SetAngry(true);
+                target.Person.SetActionLabel("CHASING SNATCHER");
+                var chaseDestination = _activeOperative.Visible
+                    ? _activeOperative.Position
+                    : _escapeDestination;
+                MovePersonCardinal(
+                    target.Person,
+                    chaseDestination,
+                    VictimChaseSpeed * Time.deltaTime);
+
+                if (_activeBlocker == null)
                 {
-                    target.Person.SetAngry(true);
-                    target.Person.SetActionLabel("CHASING SNATCHER");
-                    var chaseDestination = _activeOperative.Visible
-                        ? _activeOperative.Position
-                        : _escapeDestination;
-                    var chaseDelta = chaseDestination - target.Person.transform.position;
-                    target.Person.SetFacing(chaseDelta);
-                    target.Person.transform.position = Vector3.MoveTowards(
-                        target.Person.transform.position,
-                        chaseDestination,
-                        VictimChaseSpeed * Time.deltaTime);
-
-                    if (_activeBlocker == null)
-                    {
-                        continue;
-                    }
-
-                    var blockDelta = _blockPoint - _activeBlocker.transform.position;
-                    _activeBlocker.SetFacing(blockDelta);
-                    _activeBlocker.transform.position = Vector3.MoveTowards(
-                        _activeBlocker.transform.position,
-                        _blockPoint,
-                        BlockerSpeed * Time.deltaTime);
-
-                    var reachedBlockPoint =
-                        Vector3.Distance(target.Person.transform.position, _blockPoint) <= 0.32f;
-                    if (elapsed >= ReadableChaseDuration && reachedBlockPoint ||
-                        elapsed >= ForcedBlockTime)
-                    {
-                        target.Person.transform.position = _blockPoint;
-                        var blockerSide =
-                            (_activeBlocker.transform.position - _blockPoint).normalized;
-                        if (blockerSide.sqrMagnitude <= 0.001f)
-                        {
-                            blockerSide = Vector3.up;
-                        }
-                        _activeBlocker.transform.position =
-                            _blockPoint + blockerSide * 0.38f;
-
-                        if (target.ReactionKind == ReactionKind.ChaseTripped)
-                        {
-                            target.Reaction = ReactionState.Tripped;
-                            target.Person.transform.rotation =
-                                Quaternion.Euler(0f, 0f, 90f);
-                            SetPersonLabelRotation(
-                                target.Person,
-                                Quaternion.Euler(0f, 0f, -90f));
-                            target.Person.SetActionLabel("TRIPPED / CHASE STOPPED");
-                            _activeBlocker.SetActionLabel("TRIPPED PURSUER");
-                        }
-                        else
-                        {
-                            target.Reaction = ReactionState.Blocked;
-                            target.Person.SetActionLabel("BLOCKED / CHASE STOPPED");
-                            _activeBlocker.SetActionLabel("BLOCKING PURSUIT");
-                        }
-                    }
+                    continue;
                 }
 
-                // Keep the outcome on screen. It remains readable and avoids an
-                // in-camera disappearance after the chase has resolved.
+                MovePersonCardinal(
+                    _activeBlocker,
+                    _blockPoint,
+                    BlockerSpeed * Time.deltaTime);
+
+                var reachedBlockPoint =
+                    Vector3.Distance(target.Person.transform.position, _blockPoint) <= 0.32f;
+                var readableChaseDuration = target == _target3
+                    ? 1.5f
+                    : ReadableChaseDuration;
+                var forcedBlockTime = target == _target3
+                    ? PhoneSnatchScene4AftermathTiming.BlockedChaseDuration
+                    : ForcedBlockTime;
+                if ((stateElapsed >= readableChaseDuration && reachedBlockPoint) ||
+                    stateElapsed >= forcedBlockTime)
+                {
+                    target.Person.transform.position = _blockPoint;
+                    var blockerSide =
+                        (_activeBlocker.transform.position - _blockPoint).normalized;
+                    if (blockerSide.sqrMagnitude <= 0.001f)
+                    {
+                        blockerSide = Vector3.up;
+                    }
+                    _activeBlocker.transform.position =
+                        _blockPoint + blockerSide * 0.38f;
+                    target.ReactionAt = _sceneElapsed;
+                    target.ReactionPosition = target.Person.transform.position;
+
+                    if (target.ReactionKind == ReactionKind.ChaseTripped)
+                    {
+                        target.Reaction = ReactionState.Tripped;
+                        target.Person.transform.rotation =
+                            Quaternion.Euler(0f, 0f, 90f);
+                        SetPersonLabelRotation(
+                            target.Person,
+                            Quaternion.Euler(0f, 0f, -90f));
+                        target.Person.SetActionLabel("TRIPPED / CHASE STOPPED");
+                        _activeBlocker.SetActionLabel("TRIPPED PURSUER");
+                        BeginRoadBlockerDeparture();
+                    }
+                    else
+                    {
+                        target.Reaction = ReactionState.Blocked;
+                        target.Person.SetActionLabel("BLOCKED / CHASE STOPPED");
+                        _activeBlocker.SetActionLabel("BLOCKING PURSUIT");
+                    }
+                }
             }
+        }
+
+        private void BeginVictimDeparture(CandidateSlot target, float xDirection)
+        {
+            var direction = xDirection < 0f ? -1f : 1f;
+            target.Reaction = ReactionState.Departing;
+            target.ReactionAt = _sceneElapsed;
+            target.ReactionDestination = new Vector3(
+                direction * VictimExitX,
+                target.Person.transform.position.y,
+                0f);
+            target.Tears.SetActive(false);
+            target.Person.SetAngry(false);
+            target.Person.transform.rotation = Quaternion.identity;
+            SetPersonLabelRotation(target.Person, Quaternion.identity);
+            target.Person.SetFacing(new Vector2(direction, 0f), true);
+            target.Person.SetActionLabel("PHONE GONE / WALKING AWAY");
+        }
+
+        private void BeginRoadBlockerDeparture()
+        {
+            if (_roadBlockerRetired || _roadBlockerLeaving)
+            {
+                return;
+            }
+
+            _roadBlockerLeaving = true;
+            _roadBlocker.gameObject.SetActive(true);
+            _roadBlocker.SetFacing(Vector2.left, true);
+            _roadBlocker.SetActionLabel("LEAVING AFTER BLOCK");
         }
 
         private void BeginVictimReaction(CandidateSlot target)
@@ -1123,8 +1529,8 @@ namespace MineNow.Prototype
             target.ReactionAt = _sceneElapsed;
             target.ReactionPosition = target.Person.transform.position;
             target.Person.SetSelected(false);
-            target.Person.SetCarryingPhone(false);
             target.Person.SetAwarenessVisible(false);
+            SuppressCandidatePhone(target);
 
             if (target.ReactionKind == ReactionKind.Cry)
             {
@@ -1136,15 +1542,17 @@ namespace MineNow.Prototype
 
             target.Reaction = ReactionState.Chasing;
             _reactionTarget = target;
-            _activeBlocker = target.ReactionKind == ReactionKind.ChaseTripped
-                ? _tripBlocker
-                : _roadBlocker;
-            var escapeDirection = (_escapeDestination - target.ReactionPosition).normalized;
-            if (escapeDirection.sqrMagnitude <= 0.001f)
+            _activeBlocker = target == _target2
+                ? _roadBlocker
+                : _tripBlocker;
+            var escapeDirection = Mathf.Sign(
+                _escapeDestination.x - target.ReactionPosition.x);
+            if (Mathf.Abs(escapeDirection) <= 0.001f)
             {
-                escapeDirection = Vector3.right;
+                escapeDirection = 1f;
             }
-            _blockPoint = target.ReactionPosition + escapeDirection * 4.25f;
+            _blockPoint = target.ReactionPosition +
+                new Vector3(escapeDirection * 4.25f, 0f, 0f);
             _activeBlocker.transform.rotation = Quaternion.identity;
             _activeBlocker.SetActionLabel(
                 target.ReactionKind == ReactionKind.ChaseTripped
@@ -1208,6 +1616,10 @@ namespace MineNow.Prototype
             {
                 return;
             }
+            if (!_sceneFlow.CanAcceptAction)
+            {
+                return;
+            }
 
             ClearSelection();
             _selectedCandidate = candidate;
@@ -1230,13 +1642,15 @@ namespace MineNow.Prototype
 
         private void Send()
         {
-            if (_flow != FlowState.Focus || _selectedCandidate == null)
+            if (_flow != FlowState.Focus ||
+                _selectedCandidate == null ||
+                !_sceneFlow.CanAcceptAction)
             {
                 return;
             }
 
             _activeTarget = _selectedCandidate;
-            _activeAgent = _activeTarget.Agent;
+            _activeAgent = _sceneFlow.CurrentSegment.Operative;
             _activeOperative = _activeAgent == AgentKind.Rider
                 ? _riderOperative
                 : _runnerOperative;
@@ -1251,7 +1665,7 @@ namespace MineNow.Prototype
             _activeOperative.PulseMarker();
             SetFlow(FlowState.Intercepting);
             ShowFeedback(
-                "Attempt in progress — keep watching the target.",
+                "Snatch in progress — keep watching the target.",
                 WaitingColor,
                 2f);
         }
@@ -1263,6 +1677,11 @@ namespace MineNow.Prototype
                 return;
             }
 
+            var correctAbort =
+                _activeTarget == _targets[_sceneFlow.SegmentIndex] &&
+                _activeTarget.PhoneInHand &&
+                !_activeTarget.Person.IsFullyNarrowed &&
+                _sceneFlow.TryRecordCorrectAbort();
             ClearSelection();
             _returnDestination = TheftAttemptPositioning.ShortAbortDestination(
                 _activeOperative.Position,
@@ -1272,42 +1691,56 @@ namespace MineNow.Prototype
             _activeOperative.SetCarryingPhone(false);
             _activeOperative.SetAction("ABORTING / STEPPING BACK");
             SetFlow(FlowState.Returning);
-            ShowFeedback("ABORTED — snatcher steps back, then resumes patrol.", WaitingColor, 2.5f);
+            ShowFeedback(
+                correctAbort
+                    ? "GOOD ABORT — attention returned before contact."
+                    : "ABORTED — the snatcher pulled back.",
+                correctAbort ? OpenColor : WaitingColor,
+                2.5f);
         }
 
         private void ResolveSuccess()
         {
-            if (_activeTarget == null || _activeTarget.Secured)
+            if (_activeTarget == null ||
+                _activeTarget.Secured ||
+                !_sceneFlow.TryRecordResolution(FinalResolution.Success))
             {
                 return;
             }
 
             _activeTarget.Secured = true;
-            _activeTarget.PhoneInHand = false;
-            _activeTarget.Person.SetCarryingPhone(false);
-            _stars++;
-            _hud.SetStars(_stars);
-            _endAfterAgent = _stars >= 3;
+            SuppressCandidatePhone(_activeTarget);
+            if (_activeTarget == _targets[_sceneFlow.SegmentIndex])
+            {
+                _stars++;
+                _hud.SetStars(_stars);
+            }
             _activeOperative.SetCarryingPhone(true);
             PrepareEscapeDestination();
-            BeginVictimReaction(_activeTarget);
+            if (_activeTarget.IsTrueTarget)
+            {
+                BeginVictimReaction(_activeTarget);
+            }
             ClearSelection();
             _activeOperative.SetAction("PHONE TAKEN / ESCAPING");
             SetFlow(FlowState.Escaping);
             ShowFeedback(
-                $"EVENT {_activeTarget.EventIndex + 1} SNATCHED  ★",
+                "PHONE SNATCHED  ★",
                 StarColor,
                 3f);
         }
 
-        private void ResolveMiss(string message)
+        private void ResolveFailure(FinalResolution resolution, string message)
         {
+            if (!_sceneFlow.TryRecordResolution(resolution))
+            {
+                return;
+            }
+
+            var mainTarget = _targets[_sceneFlow.SegmentIndex];
+            mainTarget.Missed = true;
             if (_activeTarget != null)
             {
-                if (_activeTarget.IsTrueTarget)
-                {
-                    _activeTarget.Missed = true;
-                }
                 _activeTarget.Person.SetAngry(true);
             }
 
@@ -1316,8 +1749,8 @@ namespace MineNow.Prototype
                 ? new Vector3(
                     Mathf.Clamp(
                         _activeOperative.Position.x,
-                        RiderLeft.x,
-                        RiderRight.x),
+                        RiderPatrolLeft.x,
+                        RiderPatrolRight.x),
                     RiderRoadY,
                     0f)
                 : RunnerHome;
@@ -1329,13 +1762,19 @@ namespace MineNow.Prototype
 
         private void ResolveEmptyHanded()
         {
+            if (!_sceneFlow.TryRecordResolution(FinalResolution.NoPhone))
+            {
+                return;
+            }
+
+            _targets[_sceneFlow.SegmentIndex].Missed = true;
             ClearSelection();
             _returnDestination = _activeAgent == AgentKind.Rider
                 ? new Vector3(
                     Mathf.Clamp(
                         _activeOperative.Position.x,
-                        RiderLeft.x,
-                        RiderRight.x),
+                        RiderPatrolLeft.x,
+                        RiderPatrolRight.x),
                     RiderRoadY,
                     0f)
                 : RunnerHome;
@@ -1343,7 +1782,7 @@ namespace MineNow.Prototype
             _activeOperative.SetAction("NO PHONE / RETURNING");
             SetFlow(FlowState.Returning);
             ShowFeedback(
-                "NO PHONE — the snatcher reached the person but returned empty-handed.",
+                "NO PHONE — no exposed phone at contact.",
                 WaitingColor,
                 3f);
         }
@@ -1374,43 +1813,79 @@ namespace MineNow.Prototype
 
         private void PlaceAgentsForTime(float time)
         {
-            var riderDistance = Vector3.Distance(RiderLeft, RiderRight);
-            var riderRaw = Mathf.Repeat(
-                2.35f + time * RiderPatrolSpeed,
-                riderDistance * 2f);
-            _riderMovingRight = riderRaw <= riderDistance;
-            var riderTravelled = _riderMovingRight
-                ? riderRaw
-                : riderDistance * 2f - riderRaw;
-            _riderOperative.Position = Vector3.Lerp(
-                RiderLeft,
-                RiderRight,
-                riderTravelled / riderDistance);
+            Vector3 riderPosition;
+            Vector2 riderFacing;
+            var incidentTransitionStart =
+                PhoneSnatchScene4Scenario.Segment(0).TotalDuration +
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration +
+                PhoneSnatchScene4Scenario.Segment(1).TotalDuration;
+            if (_sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Transition &&
+                _sceneFlow.SegmentIndex == 1)
+            {
+                var transitionStart = RiderPatrolPosition(
+                    -6.4f,
+                    incidentTransitionStart,
+                    out _);
+                riderPosition = IncidentRiderPosition(
+                    transitionStart,
+                    _sceneFlow.TransitionElapsed,
+                    out _riderMovingRight);
+                riderFacing = CardinalDirection(
+                    riderPosition - transitionStart,
+                    _riderMovingRight ? Vector2.right : Vector2.left);
+            }
+            else if (_sceneFlow.SegmentIndex == 2)
+            {
+                var transitionStart = RiderPatrolPosition(
+                    -6.4f,
+                    incidentTransitionStart,
+                    out _);
+                riderPosition = IncidentRiderPosition(
+                    transitionStart,
+                    PhoneSnatchScene4FlowOrchestrator.TransitionDuration +
+                    _sceneFlow.SegmentElapsed,
+                    out _riderMovingRight);
+                riderFacing = _riderMovingRight ? Vector2.right : Vector2.left;
+            }
+            else
+            {
+                riderPosition = RiderPatrolPosition(
+                    -6.4f,
+                    time,
+                    out _riderMovingRight);
+                riderFacing = _riderMovingRight ? Vector2.right : Vector2.left;
+            }
+
+            _riderOperative.Position = riderPosition;
             _riderOperative.Visible = true;
             _riderOperative.SetCarryingPhone(false);
-            _riderOperative.Face(
-                _riderMovingRight ? Vector2.right : Vector2.left,
-                true);
+            _riderOperative.Face(riderFacing, true);
 
-            var runnerDistance = Vector3.Distance(RunnerHome, RunnerPatrolEnd);
-            var runnerRaw = Mathf.Repeat(
-                time * RunnerPatrolSpeed,
-                runnerDistance * 2f);
-            _runnerMovingRight = runnerRaw <= runnerDistance;
-            var runnerTravelled = _runnerMovingRight
-                ? runnerRaw
-                : runnerDistance * 2f - runnerRaw;
-            _runnerOperative.Position = Vector3.Lerp(
-                RunnerHome,
-                RunnerPatrolEnd,
-                runnerTravelled / runnerDistance);
+            _runnerOperative.Position = RunnerPatrolPosition(
+                time,
+                out _runnerMovingRight);
             _runnerOperative.Visible = true;
             _runnerOperative.SetCarryingPhone(false);
             _runnerOperative.Face(
                 _runnerMovingRight ? Vector2.right : Vector2.left,
                 true);
 
-            ResetBlocker(_roadBlocker, RoadBlockerStandby, "WAITING");
+            var roadBlockerHasLeft =
+                _sceneFlow.SegmentIndex == 2 ||
+                _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Transition &&
+                _sceneFlow.SegmentIndex == 1;
+            if (roadBlockerHasLeft)
+            {
+                _roadBlocker.gameObject.SetActive(false);
+                _roadBlockerLeaving = false;
+                _roadBlockerRetired = true;
+            }
+            else
+            {
+                ResetBlocker(_roadBlocker, RoadBlockerStandby, "WAITING");
+                _roadBlockerLeaving = false;
+                _roadBlockerRetired = false;
+            }
             ResetBlocker(
                 _tripBlocker,
                 TripBlockerStandby,
@@ -1418,9 +1893,129 @@ namespace MineNow.Prototype
             _activeBlocker = null;
         }
 
+        internal static Vector3 RiderPatrolPosition(
+            float startX,
+            float elapsed,
+            out bool movingRight)
+        {
+            var distance = RiderPatrolRight.x - RiderPatrolLeft.x;
+            var raw = Mathf.Repeat(
+                startX - RiderPatrolLeft.x + elapsed * RiderPatrolSpeed,
+                distance * 2f);
+            movingRight = raw <= distance;
+            var travelled = movingRight ? raw : distance * 2f - raw;
+            return new Vector3(
+                RiderPatrolLeft.x + travelled,
+                RiderRoadY,
+                0f);
+        }
+
+        internal static Vector3 RunnerPatrolPosition(
+            float elapsed,
+            out bool movingRight)
+        {
+            var distance = Vector3.Distance(RunnerHome, RunnerPatrolEnd);
+            var raw = Mathf.Repeat(
+                Mathf.Max(0f, elapsed) * RunnerPatrolSpeed,
+                distance * 2f);
+            movingRight = raw <= distance;
+            var travelled = movingRight
+                ? raw
+                : distance * 2f - raw;
+            return Vector3.Lerp(
+                RunnerHome,
+                RunnerPatrolEnd,
+                travelled / distance);
+        }
+
+        private static Vector3 IncidentRiderPosition(
+            Vector3 routeStart,
+            float elapsed,
+            out bool movingRight)
+        {
+            var distanceRemaining =
+                Mathf.Max(0f, elapsed) * RiderPatrolSpeed;
+            var distanceToPatrol = Vector3.Distance(
+                routeStart,
+                IncidentRiderPatrolLeft);
+            if (distanceRemaining < distanceToPatrol)
+            {
+                movingRight = false;
+                return Vector3.MoveTowards(
+                    routeStart,
+                    IncidentRiderPatrolLeft,
+                    distanceRemaining);
+            }
+
+            distanceRemaining -= distanceToPatrol;
+            var patrolWidth =
+                IncidentRiderPatrolRight.x - IncidentRiderPatrolLeft.x;
+            var raw = Mathf.Repeat(distanceRemaining, patrolWidth * 2f);
+            movingRight = raw <= patrolWidth;
+            var travelled = movingRight
+                ? raw
+                : patrolWidth * 2f - raw;
+            return new Vector3(
+                IncidentRiderPatrolLeft.x + travelled,
+                IncidentRiderPatrolLeft.y,
+                0f);
+        }
+
+        private void MoveActiveOperativeTowards(
+            Vector3 destination,
+            float maxDistance)
+        {
+            if (_activeAgent == AgentKind.Rider)
+            {
+                _activeOperative.MoveTowards(destination, maxDistance);
+                return;
+            }
+
+            var previous = _activeOperative.Position;
+            var next = PhoneSnatchScene4CardinalMovement.Step(
+                previous,
+                destination,
+                maxDistance);
+            _activeOperative.Position = next;
+            _activeOperative.Face(
+                CardinalDirection(next - previous, Vector2.left));
+        }
+
+        private static void MovePersonCardinal(
+            TutorialGeometryPerson person,
+            Vector3 destination,
+            float maxDistance)
+        {
+            var previous = person.transform.position;
+            var next = PhoneSnatchScene4CardinalMovement.Step(
+                previous,
+                destination,
+                maxDistance);
+            person.transform.position = next;
+            person.SetFacing(
+                CardinalDirection(next - previous, Vector2.left));
+        }
+
+        private static Vector2 CardinalDirection(
+            Vector3 delta,
+            Vector2 fallback)
+        {
+            const float epsilon = 0.001f;
+            if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y) &&
+                Mathf.Abs(delta.x) > epsilon)
+            {
+                return delta.x > 0f ? Vector2.right : Vector2.left;
+            }
+            if (Mathf.Abs(delta.y) > epsilon)
+            {
+                return delta.y > 0f ? Vector2.up : Vector2.down;
+            }
+            return fallback;
+        }
+
         private Vector3 ContactPoint(CandidateSlot candidate)
         {
-            return candidate.Agent == AgentKind.Rider
+            return _activeAgent == AgentKind.Rider
                 ? candidate.Person.transform.position +
                   new Vector3(
                       0f,

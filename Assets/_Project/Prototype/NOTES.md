@@ -118,15 +118,67 @@ Question: Does one phone-in-hand + 45° rule remain coherent across a broad stre
 
 Verdict: _Not evaluated with players yet._
 
+Implementation smoke test (2026-08-02):
+
+- `Tools > Mine Now > Validate Scene 4 Geometry Gate` passed contact outcomes, scenario data, local flow, Abort eligibility, one-final-resolution, and 82-second early-completion checks.
+- The opening showed `RIDER & RUNNER`, the exact direct-snatch body copy, and `START`; no tutorial instruction bar remained after Start.
+- `F5`, `F6`, and `F7` reconstructed all three local segments. The inspected Segment 1 and Segment 2 checkpoints held their four- and six-civilian caps, and the focus card exposed only `SNATCH PHONE / CANCEL`, not operative type.
+- The retained `P` scrubber remained usable. The initial passive smoke exposed a display mismatch: authored completion occurred at 01:22 while the obsolete 120-second HUD still showed 00:38. `INTERVENTION COMPLETE / FINISH` opened and FINISH kept the page visible; the continuity refinement below corrects the displayed duration.
+- Runtime and editor assemblies compiled with zero warnings and zero errors. The timed `GOOD ABORT` visual journey still needs a hands-on Gate 1 pass because UI automation could not reliably fit multiple inputs inside the three-second recovery beat.
+
+Geometry pacing revision (2026-08-03, superseded by the natural-approach correction below):
+
+- The 82-second total now uses 18s / 29s / 27s local segments and two active four-second cast handoffs.
+- Only the three targets are unique. The same two single-cue decoys return in Segments 2 and 3, and four ambient pedestrians recur across the complete scene.
+- Both Segment 2 and Segment 3 now contain an apparent first window, attention return, staged pre-contact hold, 1.5-second Abort response beat, reset, and later valid window. Segment 2 uses self-recovery; Segment 3 aligns recovery with the alert-phone pedestrian passing close to the target.
+- Runtime and editor assemblies compile with zero warnings and zero errors after the revision. The revised pure Geometry Gate passes both Abort branches, recurring-cast/transition checks, Segment 3 passer alignment, and 82-second completion. Hands-on Play Mode remains pending because Unity opened a new Editor Software Terms dialog that requires the user to accept personally.
+
+Segment 3 continuity refinement (2026-08-03, superseded by the traffic-incident correction below):
+
+- The HUD and retained `P` scrubber now expose the authored 82-second duration rather than the internal 120-second safety ceiling, so the third opportunity no longer appears to leave forty unused seconds.
+- Segment 3 now hands the alert-phone passer interruption into a close conversation with the existing recurring no-phone pedestrian. The target pockets the phone while listening; the conversation partner then leaves and reveals the final eight-second window. No extra NPC identity was added.
+- Runtime and editor assemblies still compile with zero warnings and zero errors. The deterministic Geometry Gate now also validates the close no-phone conversation handoff and passes.
+
+Natural-approach and aftermath correction (2026-08-03):
+
+- Reproduced the reported Segment 2/3 stall in the deterministic gate: the first valid window armed a policy that deliberately held the operative short of contact. Removed that policy. Both first windows are now genuinely actionable; early contact may succeed, while late contact naturally crosses into a six-second attention-recovery event and requires Abort without pausing movement.
+- Segment 3 replaces the short passer/conversation beat with a geometry traffic collision synchronised to attention recovery. The existing two recurring decoys gather as witnesses and disperse before the later window. No new NPC identity or production art was added.
+- Secured targets now suppress carried, exposed, and attached-phone visuals every frame. Target 1 cries and exits left. Target 2 chases, is tripped, remains down for five seconds, gets up, and exits; the rider's return is gated on that completed aftermath. Target 3 is blocked on the upper route.
+- The authored display timeline is now 90 seconds: 19s / 38s / 25s plus two four-second transitions. Runtime and editor assemblies compile with zero warnings and zero errors, and the revised deterministic Geometry Gate passes first-window truth, six-second Abort recovery, incident synchronisation, five-second trip hold, rider-return ordering, one-final-resolution, and completion checks.
+- Hands-on Play Mode verification remains pending because Unity is showing the June 2026 Editor Software Terms dialog, which the user must accept personally.
+
+Traffic, continuity, and cardinal-route correction (2026-08-03):
+
+- Reproduced the Segment 3 semantic mismatch in the deterministic gate: the traffic impact had been authored at the end of the first window, so it restored attention instead of causing the promised distraction. The final correction moves impact to local 3s, gives the yellow area 2.4 seconds to narrow, then preserves a full five-second phone-in-hand window. Attention recovers for six seconds for the natural Abort test before the later window.
+- The two recurring witnesses approach and leave on cardinal route legs. At impact both watch without phones while Target 3 begins narrowing attention; after the delay, Target 3 exposes the valid phone and the phone-alert witness films while attention returns. All civilian, runner, blocker, and aftermath movement is constrained to four directions; only the stolen-phone chase, rider, and traffic props use their explicitly authored exceptions.
+- The rider's in-frame patrol limits remain separate from its off-screen escape endpoints. The final correction removes both rendezvous/standby waits: all ordinary rider movement uses patrol speed, intercept/escape uses exactly 1.5× patrol speed, and Segment 3 keeps a lower-left loop clear of traffic.
+- Three recurring ambient identities are fixed for the full scene. The previous live-cap eviction path was removed, so a newly active target or decoy cannot switch off an on-screen passer. Ambient walkers and outgoing scenario actors retire only beyond the map edge; the lower accomplice leaves after its trip/block role instead of returning to standby.
+- The collision uses UK left-side traffic geometry: an eastbound car enters from the left in the upper lane, a westbound car enters from the right in the lower lane, and the eastbound car swerves into the lower lane. A regression check samples the approach to ensure neither car overlaps either endpoint of the rider's lower-left patrol.
+- Corrected the runtime aftermath definitions to match the authored outcomes: Target 2 is tripped, remains down for five seconds, then exits before the rider returns; Target 3 is blocked. Runtime and editor assemblies compile with zero warnings and zero errors, and the deterministic Geometry Gate passes the added cardinal movement, crowd stability, off-screen retirement, traffic direction, rider-clearance, impact-distraction, and aftermath-alignment checks.
+- A targeted Play Mode regression using the existing `P` scrubber passed the reported remaining-time continuity checkpoints and opposing-car geometry. The later timing correction enlarged both first windows and added frame-stepped physical-reachability checks; a fresh hands-on F6/F7 contact pass remains part of the user playtest because computer-control capture latency is not a fair timing instrument. The full timed Abort, aftermath, completion, and first-human-learning walkthroughs also remain for Gate 1.
+
+Two-speed rider, gradual attention, and natural-witness correction (2026-08-03):
+
+- Removed the transition rendezvous that made the rider wait around 1:07 and the incident standby that made it run to a point around 0:30. Every non-snatch rider movement now uses the 2.25 patrol speed; intercept and phone-carrying escape use exactly 1.5× that speed. During the incident the rider continuously patrols a short lower-left loop clear of both traffic lanes.
+- The 1:07–1:03 gap now retains the outgoing/incoming segment cast plus recurring pedestrians. The lower accomplice walks off after tripping Target 2 (or during the outgoing Segment 2 handoff if unused) instead of returning to standby.
+- All ordinary pedestrians, scenario candidates, the runner's patrol, blockers, and aftermath departures share one normal walk speed. Only the stolen-phone target's readable chase is faster. The crash witnesses are present before impact, approach on cardinal one- to two-step legs, and delay phone use until after impact rather than rushing in from off-screen.
+- Yellow attention geometry now uses the existing 2.4-second expansion and contraction in both directions. Segment 2 and Segment 3 each preserve a full five seconds of valid phone-plus-narrowed overlap after contraction, followed by six seconds of natural attention recovery for Abort.
+- The deterministic gate now simulates operative movement in 1/120-second steps and proves that every authored first and second target window can reach physical contact before closing. It also locks the rider's two-speed ratio. Assembly-CSharp remains at zero warnings and zero errors, and the complete deterministic Geometry Gate passes.
+- A targeted `P` scrubber walkthrough visually passed the reported 1:07–1:03 and 0:29–0:25 continuity ranges plus the pre-positioned-witness, opposing-traffic, impact, and gradual-narrowing sequence. Hands-on timed contact/Abort, the three complete aftermaths, completion hold, and the first human learning playtest remain for Gate 1.
+
 Record observations about:
 
 - Whether the rider reads as patrolling the road rather than circling a target
 - Whether the runner is visually distinct from the rider without adding another decision rule
-- Whether the stationary 12–30 second window is understandable without an interactive tutorial
-- Whether targets, distracted-without-phone decoys, alert pedestrians, and ambient walkers are distributed widely enough across both pavements
+- Whether Segment 1's stationary eight-second window is understandable without an interactive tutorial or deliberate single-cue decoys
+- Whether the 4 / 6 / 7 civilian caps preserve target, decoy, and ambient-walker readability across both pavements
+- Whether reusing two decoys and three ambient pedestrians makes the street coherent without feeling repetitive
 - Whether the lower-edge rooftops now read as a true overhead view
-- Whether the moving 39–57 second window remains fair
+- Whether Segment 2's moving first window, self-recovery, Abort beat, reset, and second eight-second window remain fair
+- Whether Segment 3's approaching cars → impact → gathering witnesses → dispersal → later-window chain creates enough activity without obscuring the Abort beat
 - Whether immediate contact → snatch feels distinct from the 3.42-second pickpocket action
-- Whether Abort remains meaningful while the phone is being put away
-- Whether crying, blocked pursuit, and tripped pursuit communicate three understandable consequences
+- Whether `GOOD ABORT` is noticed and the preserved second window feels intentional rather than a retry
+- Whether Target 1's cry-and-left-exit, Target 2's chase → trip → five-second recovery → exit, and Target 3's blocked pursuit communicate three understandable consequences
 - Whether the always-visible trip accomplice reads as waiting in position rather than spawning only after the chase
+- Whether outgoing and incoming cast overlap makes the authored 90-second completion feel continuous rather than event-like
+- Whether `INTERVENTION COMPLETE / FINISH` clearly holds for researcher handoff

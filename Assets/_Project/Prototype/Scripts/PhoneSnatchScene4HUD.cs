@@ -12,7 +12,7 @@ namespace MineNow.Prototype
             Action send,
             Action cancel,
             Action abort,
-            Action restart,
+            Action finish,
             Action startScene)
         {
             _shared = canvas.gameObject.AddComponent<PrototypeGameplayHUD>();
@@ -38,8 +38,9 @@ namespace MineNow.Prototype
                 send,
                 cancel,
                 abort,
-                restart,
+                finish,
                 startScene);
+            _shared.SetSummaryAction("FINISH", finish);
         }
 
         public void SetIntroVisible(bool visible) =>
@@ -72,24 +73,9 @@ namespace MineNow.Prototype
 
         public void ShowSummary(int stars)
         {
-            if (stars <= 0)
-            {
-                _shared.ShowSummary(
-                    "TRY AGAIN",
-                    "0 / 3 phones\n\nCheck the whole street for phone-in-hand plus 45° distraction.");
-            }
-            else if (stars >= 3)
-            {
-                _shared.ShowSummary(
-                    "FULL MASTERY  ★★★",
-                    "3 / 3 phones\n\nYou found both kerbside rider windows and the inland runner window.");
-            }
-            else
-            {
-                _shared.ShowSummary(
-                    "SCENE CLEARED",
-                    $"{stars} / 3 phones\n\nReplay to compare rider and runner approaches.");
-            }
+            _shared.ShowSummary(
+                "INTERVENTION COMPLETE",
+                $"{stars} / 3 successful phone snatches\n\nThe session is ready for researcher handoff.");
         }
 
         public void HideSummary() => _shared.HideSummary();
