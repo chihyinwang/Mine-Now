@@ -5046,12 +5046,171 @@
           ]
         }
       ]
+    },
+    {
+      "characterId": "npc-32",
+      "usedInScenes": [
+        "scene4"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "action/PhoneUseSouth/Idle",
+          "phonePositions": [
+            { "x": 54, "y": 68, "visible": true }
+          ],
+          "usedInScenes": [
+            "scene4"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "npc-06",
+      "usedInScenes": [
+        "scene4"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "action/WalkingWithPhoneWest/Start",
+          "phonePositions": [
+            { "x": 55, "y": 58, "visible": false },
+            { "x": 55, "y": 58, "visible": false },
+            { "x": 55, "y": 58, "visible": false },
+            { "x": 55, "y": 58, "visible": false },
+            { "x": 55, "y": 58, "visible": true },
+            { "x": 55, "y": 56, "visible": true },
+            { "x": 55, "y": 56, "visible": true },
+            { "x": 55, "y": 57, "visible": true },
+            { "x": 55, "y": 57, "visible": true },
+            { "x": 55, "y": 56, "visible": true },
+            { "x": 55, "y": 57, "visible": true },
+            { "x": 55, "y": 57, "visible": true }
+          ],
+          "usedInScenes": [
+            "scene4"
+          ]
+        },
+        {
+          "animationName": "action/WalkingWithPhoneWest/Loop",
+          "phonePositions": [
+            { "x": 55, "y": 55, "visible": true },
+            { "x": 55, "y": 57, "visible": true },
+            { "x": 55, "y": 59, "visible": true },
+            { "x": 55, "y": 57, "visible": true },
+            { "x": 55, "y": 55, "visible": true },
+            { "x": 55, "y": 55, "visible": true },
+            { "x": 55, "y": 58, "visible": true },
+            { "x": 55, "y": 57, "visible": true },
+            { "x": 55, "y": 56, "visible": true },
+            { "x": 55, "y": 55, "visible": true },
+            { "x": 55, "y": 57, "visible": true },
+            { "x": 55, "y": 58, "visible": true },
+            { "x": 55, "y": 57, "visible": true },
+            { "x": 54, "y": 56, "visible": true },
+            { "x": 55, "y": 56, "visible": true },
+            { "x": 54, "y": 57, "visible": true },
+            { "x": 54, "y": 58, "visible": true },
+            { "x": 55, "y": 57, "visible": true }
+          ],
+          "usedInScenes": [
+            "scene4"
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "target-backpocket-05",
+      "usedInScenes": [
+        "scene4"
+      ],
+      "phoneAnimations": [
+        {
+          "animationName": "idle/north/Idle",
+          "phonePositions": [
+            { "x": 60, "y": 96, "visible": false }
+          ],
+          "usedInScenes": [ "scene4" ]
+        },
+        {
+          "animationName": "idle/south/Idle",
+          "phonePositions": [
+            { "x": 60, "y": 96, "visible": false }
+          ],
+          "usedInScenes": [ "scene4" ]
+        },
+        {
+          "animationName": "idle/west/Idle",
+          "phonePositions": [
+            { "x": 60, "y": 96, "visible": false }
+          ],
+          "usedInScenes": [ "scene4" ]
+        },
+        {
+          "animationName": "idle/east/Idle",
+          "phonePositions": [
+            { "x": 60, "y": 96, "visible": false }
+          ],
+          "usedInScenes": [ "scene4" ]
+        },
+        {
+          "animationName": "action/UsePhoneSouth/Action",
+          "phonePositions": [
+            { "x": 58, "y": 101, "visible": false },
+            { "x": 58, "y": 101, "visible": false },
+            { "x": 58, "y": 101, "visible": false },
+            { "x": 58, "y": 101, "visible": false },
+            { "x": 58, "y": 101, "visible": false },
+            { "x": 59, "y": 91, "visible": true },
+            { "x": 61, "y": 88, "visible": true },
+            { "x": 63, "y": 86, "visible": true },
+            { "x": 65, "y": 84, "visible": true },
+            { "x": 66, "y": 82, "visible": true },
+            { "x": 67, "y": 80, "visible": true },
+            { "x": 68, "y": 78, "visible": true },
+            { "x": 68, "y": 76, "visible": true },
+            { "x": 68, "y": 75, "visible": true },
+            { "x": 68, "y": 74, "visible": true },
+            { "x": 68, "y": 74, "visible": true },
+            { "x": 69, "y": 74, "visible": true },
+            { "x": 69, "y": 74, "visible": true },
+            { "x": 69, "y": 75, "visible": true },
+            { "x": 69, "y": 76, "visible": true },
+            { "x": 69, "y": 77, "visible": true },
+            { "x": 69, "y": 77, "visible": true },
+            { "x": 69, "y": 77, "visible": true },
+            { "x": 69, "y": 77, "visible": true }
+          ],
+          "usedInScenes": [ "scene4" ]
+        },
+        {
+          "animationName": "action/ShockFaceSouth/Reaction",
+          "phonePositions": [
+            { "x": 69, "y": 77, "visible": false }
+          ],
+          "usedInScenes": [ "scene4" ]
+        },
+        {
+          "animationName": "action/CryingSouth/Reaction",
+          "phonePositions": [
+            { "x": 69, "y": 77, "visible": false }
+          ],
+          "usedInScenes": [ "scene4" ]
+        },
+        {
+          "animationName": "action/RunningCryingWest/Loop",
+          "phonePositions": [
+            { "x": 69, "y": 77, "visible": false }
+          ],
+          "usedInScenes": [ "scene4" ]
+        }
+      ]
     }
   ],
   "notes": [
     "Body sprites remain phone-free; every phone is a separate attachment.",
     "phonePositions is ordered by animation frame. One entry is reused for a one-frame idle.",
     "visible=false records an intentionally occluded or removed phone socket.",
-    "Generic in-hand and post-theft carried phones still use TutorialGeometryPerson local (-0.38, 0.55); this catalog covers exposed pocket/tote sprite attachments."
+    "Scene 4 npc-06 uses per-frame in-hand sockets; generic post-theft carried phones still use TutorialGeometryPerson local (-0.38, 0.55).",
+    "Scene 4 target-backpocket-05 uses a separate handheld phone during use-phone; all reaction clips suppress the attachment."
   ]
 }

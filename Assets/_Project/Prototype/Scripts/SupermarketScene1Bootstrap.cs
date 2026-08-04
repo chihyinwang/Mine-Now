@@ -43,7 +43,11 @@ namespace MineNow.Prototype
             CreateBackground(root.transform);
             CreateCheckoutLayout(root.transform);
             CreateAnimatedGates(root.transform);
-            root.AddComponent<SupermarketScene1Controller>().Initialize(root.transform);
+            var audio = root.AddComponent<SupermarketScene1Audio>();
+            audio.Initialize();
+            root.AddComponent<SupermarketScene1Controller>().Initialize(
+                root.transform,
+                audio);
             Debug.Log("[SupermarketScene1] Runtime prototype built.");
         }
 

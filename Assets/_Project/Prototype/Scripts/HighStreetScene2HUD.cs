@@ -65,13 +65,13 @@ namespace MineNow.Prototype
             {
                 _shared.ShowSummary(
                     "TRY AGAIN",
-                    "0 / 3 phones\n\nRead all three conditions: phone exposed, distracted, and approachable from behind.");
+                    "0 / 3 phones\n\nRead both conditions: a takeable phone and fully narrowed attention.");
             }
             else if (stars >= 3)
             {
                 _shared.ShowSummary(
                     "FULL MASTERY  ★★★",
-                    "3 / 3 phones\n\nYou read the shop-window, performer, and food-queue opportunities.");
+                    "3 / 3 phones\n\nYou read the shop-window, performer, and cafe-table opportunities.");
             }
             else
             {
@@ -92,7 +92,7 @@ namespace MineNow.Prototype
                 AttemptPhase.Focus =>
                     "Compare phone exposure with a fully narrowed 45° attention cone.",
                 AttemptPhase.Approaching =>
-                    "Approaching from behind — ABORT if their attention starts returning.",
+                    "Approaching the phone — ABORT if their attention starts returning.",
                 AttemptPhase.Stealing =>
                     "Stealing — finish before attention reaches a full 360°.",
                 AttemptPhase.Resolved => "Returning to your last safe position…",

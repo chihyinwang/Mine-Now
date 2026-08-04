@@ -59,6 +59,7 @@ namespace MineNow.Prototype
         private const float PersonalSpaceDiameter = PersonalSpaceRadius * 2f;
         private const float AmbientBrowseSeconds = 2.6f;
         private const float MainAisleTolerance = 0.08f;
+        private const float LocalTheftAisleHorizontalSpan = 1.6f;
         private const int CharacterDepthBaseOrder = 20;
         private const float CharacterDepthOrdersPerWorldUnit = 5f;
         private const float PocketPhoneHeight = 0.14f;
@@ -138,6 +139,8 @@ namespace MineNow.Prototype
             new(QueueRightX, QueueTopY, 0f);
         private static readonly Vector3 QueueSpot4 =
             new(QueueRightX, QueueBottomY, 0f);
+        private static readonly Vector3 CheckoutQueueEntry =
+            new(QueueApproachX, MainAisleY, 0f);
         private static readonly Vector3 Target1StopA = new(5.85f, -0.55f, 0f);
         private static readonly Vector3 Target1StopB = new(5.85f, 0.65f, 0f);
         private static readonly Vector3 Target2Start = new(2.8f, -0.8f, 0f);
@@ -183,6 +186,16 @@ namespace MineNow.Prototype
             EntranceSliding,
             EntranceElectric,
             Exit
+        }
+
+        private enum CheckoutRouteStage
+        {
+            None,
+            Queue1,
+            Queue2,
+            Queue3,
+            Queue4,
+            Register
         }
 
         private sealed class GateTrigger
@@ -312,6 +325,7 @@ namespace MineNow.Prototype
         private TutorialGeometryPerson _queueShopper;
         private TargetSlot[] _targets;
         private SupermarketScene1HUD _hud;
+        private SupermarketScene1Audio _audio;
         private PrototypeTimelineDebugModule _timelineDebug;
         private readonly List<TutorialGeometryPerson> _ambientShoppers = new();
         private readonly List<TutorialGeometryPerson> _civilianDecoys = new();
@@ -332,6 +346,7 @@ namespace MineNow.Prototype
         private TutorialGeometryPerson _selectedCivilian;
         private TargetSlot _activeTarget;
         private TutorialGeometryPerson _activePerson;
+        private CheckoutRouteStage _activeCheckoutRouteStage;
         private FlowState _flow;
         private float _sceneElapsed;
         private float _arrivalElapsed;
@@ -358,13 +373,15 @@ namespace MineNow.Prototype
         private bool _debugVisible;
         private bool _backgroundNpcNamesVisible;
         private bool _endAfterRetreat;
+        private bool _isSeekingTimeline;
         private Vector3 _currentAnchor = ThiefStart;
         private Vector3 _returnAnchor;
         private string _returnAnchorName = "ENTRANCE";
         private string _currentAnchorName = "ENTRANCE";
 
-        public void Initialize(Transform root)
+        public void Initialize(Transform root, SupermarketScene1Audio audio)
         {
+            _audio = audio;
             _entranceSlidingGate = FindGate(
                 root,
                 SupermarketScene1Bootstrap.RightEntranceSlidingGateName);
@@ -379,7 +396,7 @@ namespace MineNow.Prototype
             var canvas = PrototypeUIFactory.CreateCanvas();
             canvas.transform.SetParent(root, false);
             _hud = canvas.gameObject.AddComponent<SupermarketScene1HUD>();
-            _hud.Initialize(canvas, Send, CancelSelection, Abort, Restart);
+            _hud.Initialize(canvas, Send, CancelSelection, Abort, RestartWithAudio);
             _timelineDebug =
                 canvas.gameObject.AddComponent<PrototypeTimelineDebugModule>();
             _timelineDebug.Initialize(canvas, SceneDuration, SeekToTime);
@@ -504,8 +521,8 @@ namespace MineNow.Prototype
                     Index = 2,
                     Person = target3,
                     AttentionDirection = Vector2.right,
-                    SafeAnchor = new Vector3(-0.15f, -1.8f, 0f),
-                    SafeAnchorName = "CHECKOUT PERIMETER"
+                    SafeAnchor = CheckoutQueueEntry,
+                    SafeAnchorName = "CHECKOUT QUEUE ENTRANCE"
                 }
             };
             _target1Mover.Person = target1;
@@ -1730,6 +1747,7 @@ namespace MineNow.Prototype
         private void Restart()
         {
             Time.timeScale = 1f;
+            _audio?.ResetForGameplay();
             ForceGatesClosed();
             _sceneElapsed = 0f;
             _arrivalElapsed = 0f;
@@ -1771,6 +1789,7 @@ namespace MineNow.Prototype
             _selectedCivilian = null;
             _activeTarget = null;
             _activePerson = null;
+            _activeCheckoutRouteStage = CheckoutRouteStage.None;
             _hud.SetActionTarget(null);
             _thief.transform.position = ThiefStart;
             _thief.SetFacing(Vector2.left, true);
@@ -1925,6 +1944,7 @@ namespace MineNow.Prototype
 
         private void SeekToTime(float seconds)
         {
+            _isSeekingTimeline = true;
             Restart();
             var destination = Mathf.Clamp(seconds, 0f, SceneDuration);
             const float simulationStep = 0.05f;
@@ -1946,6 +1966,8 @@ namespace MineNow.Prototype
                 }
                 UpdateAmbientPatrols(delta);
             }
+
+            _isSeekingTimeline = false;
 
             UpdateDecoyCues();
             UpdateCheckoutPhoneStates();
@@ -2056,8 +2078,14 @@ namespace MineNow.Prototype
 
             if (Keyboard.current.rKey.wasPressedThisFrame)
             {
-                Restart();
+                RestartWithAudio();
             }
+        }
+
+        private void RestartWithAudio()
+        {
+            _audio?.PlayRestart();
+            Restart();
         }
 
         private void UpdateTimeline()
@@ -2679,6 +2707,10 @@ namespace MineNow.Prototype
                 if (target.State == TargetState.Stolen)
                 {
                     target.Person.SetAngry(true);
+                    if (!_isSeekingTimeline)
+                    {
+                        _audio?.PlayMissingPhoneReaction();
+                    }
                 }
                 else
                 {
@@ -2992,6 +3024,7 @@ namespace MineNow.Prototype
             _selectedTarget.Person.SetAwarenessVisible(true);
             _hud.SetActionTarget(_selectedTarget.Person);
             SetFlow(FlowState.Focus);
+            _audio?.PlaySelection();
         }
 
         private void SelectCivilian(TutorialGeometryPerson person)
@@ -3016,6 +3049,7 @@ namespace MineNow.Prototype
             person.SetAwarenessVisible(true);
             _hud.SetActionTarget(person);
             SetFlow(FlowState.Focus);
+            _audio?.PlaySelection();
         }
 
         private void CancelSelection()
@@ -3033,6 +3067,10 @@ namespace MineNow.Prototype
             _selectedCivilian = null;
             _hud.SetActionTarget(null);
             SetFlow(FlowState.Observe);
+            if (!_isSeekingTimeline)
+            {
+                _audio?.PlayCancel();
+            }
         }
 
         private void Send()
@@ -3048,9 +3086,12 @@ namespace MineNow.Prototype
                 : _selectedCivilian;
             if (_activePerson == null)
             {
+                _audio?.PlayNoPhone();
                 ShowFeedback("Select a shopper before attempting the theft.", WaitingColor, 2.2f);
                 return;
             }
+
+            _audio?.PlayConfirm();
 
             _selectedTarget = null;
             _returnAnchor = _activeTarget != null
@@ -3065,7 +3106,11 @@ namespace MineNow.Prototype
             _thief.SetActionLabel("APPROACHING");
 
             var contact = ContactPoint(_activeTarget, _activePerson);
-            var route = BuildAisleRoute(_thief.transform.position, contact);
+            _activeCheckoutRouteStage = CheckoutStageFor(_activePerson);
+            var route = BuildTheftApproachRoute(
+                _thief.transform.position,
+                contact,
+                _activeCheckoutRouteStage);
             _plannedRouteLength = RouteLength(_thief.transform.position, route);
             StartMover(_thiefMover, route, ApproachSpeed);
             _thief.PulseCrewMarker();
@@ -3097,6 +3142,8 @@ namespace MineNow.Prototype
                     ? _activePerson.transform.position
                     : _thief.transform.position + Vector3.up);
             _returnAnchorName = "ABORT HOLD";
+            _audio?.StopInteraction();
+            _audio?.PlayCancel();
             ShowFeedback("Good abort — stepping back and holding position.", OpenColor, 3f);
             BeginRetreat(true);
         }
@@ -3160,6 +3207,7 @@ namespace MineNow.Prototype
                     ResolveSuccess();
                     break;
                 case TheftWindowResult.NoPhone:
+                    _audio?.PlayNoPhone();
                     _thief.SetReaching(false);
                     _thief.SetCarryingPhone(false);
                     _hud.SetStealProgress(0f);
@@ -3194,6 +3242,7 @@ namespace MineNow.Prototype
             _activePerson.SetCarryingPhone(false);
             _activePerson.SetAwarenessVisible(false);
             _activePerson.SetActionLabel("PHONE SECURED");
+            _audio?.PlayPhoneSecured();
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(true);
             _stars++;
@@ -3209,6 +3258,7 @@ namespace MineNow.Prototype
 
         private void ResolveCaught(string message)
         {
+            _audio?.PlayCaught();
             _activePerson?.SetAngry(true);
             _thief.SetReaching(false);
             _hud.SetStealProgress(0f);
@@ -3231,7 +3281,10 @@ namespace MineNow.Prototype
             _thief.SetActionLabel("RETURNING TO SAFE POSITION");
             var route = directShortRetreat
                 ? new List<Vector3> { _returnAnchor }
-                : BuildAisleRoute(_thief.transform.position, _returnAnchor);
+                : BuildTheftRetreatRoute(
+                    _thief.transform.position,
+                    _returnAnchor,
+                    _activeCheckoutRouteStage);
             StartMover(_thiefMover, route, RetreatSpeed);
             SetFlow(FlowState.Retreating);
             if (!_thiefMover.IsMoving)
@@ -3249,6 +3302,7 @@ namespace MineNow.Prototype
             _thief.SetActionLabel("SAFE POSITION");
             _activeTarget = null;
             _activePerson = null;
+            _activeCheckoutRouteStage = CheckoutRouteStage.None;
             _plannedRouteLength = 0f;
             _hud.SetStealProgress(0f);
 
@@ -3304,11 +3358,34 @@ namespace MineNow.Prototype
             SetFlow(FlowState.Ended);
             _hud.SetClock(Mathf.Max(0f, SceneDuration - _sceneElapsed));
             _hud.ShowSummary(_stars);
+            _audio?.EnterSummary(_stars);
             Time.timeScale = 0f;
         }
 
         private void SetFlow(FlowState state)
         {
+            if (_flow != state)
+            {
+                switch (state)
+                {
+                    case FlowState.Approaching:
+                    case FlowState.Retreating:
+                        _audio?.StartFootsteps();
+                        break;
+                    case FlowState.ArrivalPause:
+                        _audio?.StopFootsteps();
+                        break;
+                    case FlowState.Stealing:
+                        _audio?.StartTheft();
+                        break;
+                    case FlowState.Observe:
+                    case FlowState.Ended:
+                        _audio?.StopFootsteps();
+                        _audio?.StopInteraction();
+                        break;
+                }
+            }
+
             _flow = state;
             var hudPhase = state switch
             {
@@ -3595,6 +3672,317 @@ namespace MineNow.Prototype
             }
 
             return route;
+        }
+
+        private static List<Vector3> BuildTheftApproachRoute(
+            Vector3 start,
+            Vector3 destination,
+            CheckoutRouteStage checkoutStage)
+        {
+            if (checkoutStage == CheckoutRouteStage.None)
+            {
+                return BuildTheftFloorRoute(start, destination);
+            }
+
+            // Queue thefts call the same authored route builder as shoppers.
+            // This keeps the operative out of the barrier art and prevents
+            // the two route policies from drifting apart later.
+            List<Vector3> route;
+            switch (checkoutStage)
+            {
+                case CheckoutRouteStage.Queue3:
+                    route = BuildCheckoutQueueJoinRoute(start, QueueSpot3);
+                    break;
+                case CheckoutRouteStage.Queue4:
+                    route = BuildCheckoutQueueJoinRoute(start, QueueSpot4);
+                    break;
+                case CheckoutRouteStage.Queue2:
+                    route = BuildCheckoutQueueJoinRoute(start, QueueSpot2);
+                    break;
+                case CheckoutRouteStage.Queue1:
+                    route = BuildCheckoutQueueJoinRoute(start, QueueSpot1);
+                    break;
+                case CheckoutRouteStage.Register:
+                    route = BuildCheckoutQueueJoinRoute(start, QueueSpot1);
+                    AppendRoute(
+                        route,
+                        BuildQueueToCheckoutRoute(QueueSpot1));
+                    break;
+                default:
+                    route = BuildTheftFloorRoute(start, destination);
+                    break;
+            }
+
+            AppendRoutePoint(route, destination);
+            return route;
+        }
+
+        private static List<Vector3> BuildTheftRetreatRoute(
+            Vector3 start,
+            Vector3 destination,
+            CheckoutRouteStage checkoutStage)
+        {
+            if (checkoutStage == CheckoutRouteStage.None)
+            {
+                return BuildTheftFloorRoute(start, destination);
+            }
+
+            // Leave through the queue in reverse instead of taking a new
+            // generic path across the barrier after the theft resolves.
+            var route = new List<Vector3>();
+            switch (checkoutStage)
+            {
+                case CheckoutRouteStage.Queue1:
+                    AppendRoutePoint(route, QueueSpot1);
+                    AppendRoutePoint(route, QueueSpot2);
+                    break;
+                case CheckoutRouteStage.Queue2:
+                    AppendRoutePoint(route, QueueSpot2);
+                    break;
+                case CheckoutRouteStage.Queue3:
+                    break;
+                case CheckoutRouteStage.Queue4:
+                    AppendRoutePoint(route, QueueSpot4);
+                    break;
+                case CheckoutRouteStage.Register:
+                    AppendRoutePoint(route, CheckoutRegister);
+                    AppendRoutePoint(
+                        route,
+                        new Vector3(
+                            CheckoutRegister.x,
+                            CheckoutCorridorY,
+                            0f));
+                    AppendRoutePoint(
+                        route,
+                        new Vector3(
+                            QueueLeftX,
+                            CheckoutCorridorY,
+                            0f));
+                    AppendRoutePoint(route, QueueSpot1);
+                    AppendRoutePoint(route, QueueSpot2);
+                    break;
+            }
+
+            AppendRoutePoint(route, QueueSpot3);
+            AppendRoutePoint(route, CheckoutQueueEntry);
+            AppendRoute(
+                route,
+                BuildTheftFloorRoute(CheckoutQueueEntry, destination));
+            return route;
+        }
+
+        private static List<Vector3> BuildTheftFloorRoute(
+            Vector3 start,
+            Vector3 destination)
+        {
+            // Nearby contacts in the same vertical shopping aisle should not
+            // be forced down to the cross-store main aisle first. Cross-aisle
+            // travel still uses the main aisle so shelving remains avoided.
+            return Mathf.Abs(start.x - destination.x) <=
+                   LocalTheftAisleHorizontalSpan
+                ? BuildDirectCardinalRoute(start, destination)
+                : BuildAisleRoute(start, destination);
+        }
+
+        private static void AppendRoute(
+            List<Vector3> destination,
+            IReadOnlyList<Vector3> points)
+        {
+            for (var index = 0; index < points.Count; index++)
+            {
+                AppendRoutePoint(destination, points[index]);
+            }
+        }
+
+        private static void AppendRoutePoint(
+            List<Vector3> route,
+            Vector3 point)
+        {
+            if (route.Count == 0 ||
+                Vector3.Distance(route[^1], point) > 0.02f)
+            {
+                route.Add(point);
+            }
+        }
+
+        private static CheckoutRouteStage CheckoutStageFor(
+            TutorialGeometryPerson person)
+        {
+            if (person == null)
+            {
+                return CheckoutRouteStage.None;
+            }
+
+            var position = person.transform.position;
+            if (Vector3.Distance(position, CheckoutRegister) < 0.18f ||
+                Vector3.Distance(position, CheckoutRegister2) < 0.18f)
+            {
+                return CheckoutRouteStage.Register;
+            }
+            if (Vector3.Distance(position, QueueSpot1) < 0.18f)
+            {
+                return CheckoutRouteStage.Queue1;
+            }
+            if (Vector3.Distance(position, QueueSpot2) < 0.18f)
+            {
+                return CheckoutRouteStage.Queue2;
+            }
+            if (Vector3.Distance(position, QueueSpot3) < 0.18f)
+            {
+                return CheckoutRouteStage.Queue3;
+            }
+            return Vector3.Distance(position, QueueSpot4) < 0.18f
+                ? CheckoutRouteStage.Queue4
+                : CheckoutRouteStage.None;
+        }
+
+        public static bool ValidateTheftRoutePolicy(out string failure)
+        {
+            var nearbyStart = new Vector3(5.15f, -0.72f, 0f);
+            var nearbyContact = new Vector3(5.37f, -0.55f, 0f);
+            var nearbyRoute = BuildTheftApproachRoute(
+                nearbyStart,
+                nearbyContact,
+                CheckoutRouteStage.None);
+            if (nearbyRoute.Count == 0 ||
+                Mathf.Abs(nearbyRoute[0].y - MainAisleY) < 0.03f ||
+                RouteLength(nearbyStart, nearbyRoute) > 0.5f)
+            {
+                failure =
+                    "A nearby Target 1 approach still detours through the fixed main aisle.";
+                return false;
+            }
+
+            var queueStart = new Vector3(5.15f, -0.72f, 0f);
+            var queueContact = QueueSpot1 + new Vector3(-0.52f, 0f, 0f);
+            var queueRoute = BuildTheftApproachRoute(
+                queueStart,
+                queueContact,
+                CheckoutRouteStage.Queue1);
+            if (!RouteContains(queueRoute, QueueSpot3) ||
+                !RouteContains(queueRoute, QueueSpot2) ||
+                !RouteContains(queueRoute, QueueSpot1) ||
+                !RouteVisitsInOrder(
+                    queueRoute,
+                    QueueSpot3,
+                    QueueSpot2,
+                    QueueSpot1) ||
+                !RouteIsCardinal(queueStart, queueRoute))
+            {
+                failure =
+                    "A queue theft does not enter through the shoppers' Queue 3 -> Queue 2 -> Queue 1 route.";
+                return false;
+            }
+
+            var checkoutContact =
+                CheckoutRegister + new Vector3(-0.48f, 0f, 0f);
+            var checkoutRoute = BuildTheftApproachRoute(
+                queueStart,
+                checkoutContact,
+                CheckoutRouteStage.Register);
+            var corridorTurn =
+                new Vector3(QueueLeftX, CheckoutCorridorY, 0f);
+            if (!RouteVisitsInOrder(
+                    checkoutRoute,
+                    QueueSpot3,
+                    QueueSpot2,
+                    QueueSpot1,
+                    corridorTurn,
+                    CheckoutRegister,
+                    checkoutContact) ||
+                !RouteIsCardinal(queueStart, checkoutRoute))
+            {
+                failure =
+                    "A checkout theft does not continue from the queue through the authored checkout corridor.";
+                return false;
+            }
+
+            var retreatRoute = BuildTheftRetreatRoute(
+                checkoutContact,
+                nearbyStart,
+                CheckoutRouteStage.Register);
+            if (!RouteVisitsInOrder(
+                    retreatRoute,
+                    CheckoutRegister,
+                    corridorTurn,
+                    QueueSpot1,
+                    QueueSpot2,
+                    QueueSpot3,
+                    CheckoutQueueEntry) ||
+                !RouteIsCardinal(checkoutContact, retreatRoute))
+            {
+                failure =
+                    "A checkout retreat does not reverse through the queue exit.";
+                return false;
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        private static bool RouteContains(
+            IReadOnlyList<Vector3> route,
+            Vector3 expected)
+        {
+            for (var index = 0; index < route.Count; index++)
+            {
+                if (Vector3.Distance(route[index], expected) < 0.03f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool RouteVisitsInOrder(
+            IReadOnlyList<Vector3> route,
+            params Vector3[] expected)
+        {
+            var routeIndex = 0;
+            for (var expectedIndex = 0;
+                 expectedIndex < expected.Length;
+                 expectedIndex++)
+            {
+                var found = false;
+                while (routeIndex < route.Count)
+                {
+                    if (Vector3.Distance(
+                            route[routeIndex++],
+                            expected[expectedIndex]) < 0.03f)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool RouteIsCardinal(
+            Vector3 start,
+            IReadOnlyList<Vector3> route)
+        {
+            var current = start;
+            for (var index = 0; index < route.Count; index++)
+            {
+                var delta = route[index] - current;
+                if (Mathf.Abs(delta.x) > 0.03f &&
+                    Mathf.Abs(delta.y) > 0.03f)
+                {
+                    return false;
+                }
+
+                current = route[index];
+            }
+
+            return true;
         }
 
         private static List<Vector3> BuildStoreEntryRoute(Vector3 destination)

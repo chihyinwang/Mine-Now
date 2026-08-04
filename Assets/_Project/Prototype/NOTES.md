@@ -70,7 +70,7 @@ Record observations about:
 
 ## Scene 2 high-street verdict
 
-Question: Can players identify an exposed phone, fully narrowed attention, and a safe approach from behind while targets and unrelated pedestrians remain in motion?
+Question: Can players identify a takeable phone plus fully narrowed attention across moving targets and a seated cafe conversation?
 
 Verdict: _Not evaluated with players yet._
 
@@ -79,19 +79,21 @@ Implementation smoke test:
 - The full 120-second timeline ran in Play Mode with all three targets entering, changing phone/attention state, and leaving at their authored times.
 - Target 1 completed a live Send → moving approach → steal → retreat flow and awarded one star.
 - Selecting Target 2 while filming displayed the explicit `This is phone snatch, not a pickpocket opportunity.` warning and did not permit a valid Send.
-- Recovery and alert phases reject new Send attempts; committed attempts continue to use the expanding 45°→360° attention shape as their reaction clock.
-- The `P` debug scrubber can seek to arbitrary whole seconds or the 0:30 / 1:00 / 1:30 checkpoints. Background flow walkers were converted to absolute-time positioning so forward and backward seeks reconstruct the same crowd layout.
+- Send may be committed while inspecting any active person; the result is evaluated when the theft completes. Committed attempts use the expanding 45°→360° attention shape as their reaction clock and can still be aborted.
+- The `P` debug scrubber can seek to arbitrary whole seconds or the 0:30 / 1:00 / 1:30 checkpoints. `F5`, `F6`, and `F7` jump directly to the three opportunity starts at 15, 52, and 84 seconds. Background flow walkers use absolute-time positioning so forward and backward seeks reconstruct the same crowd layout.
 
 Record observations about:
 
 - Whether shop-window distraction is readable as the simplest moving opportunity
 - Whether the held-phone warning distinguishes phone snatch from pickpocketing without extra explanation
 - Whether Target 2's curved path remains trackable near the performer and audience
-- Whether the two food customers visibly block Target 3 while it is queued
-- Whether Target 3's receipt-reading transition is noticeable among lower-flow pedestrians
-- Whether nine unrelated NPCs make the street feel active without putting more than about six people in the centre at once
+- Whether Target 3 and the conversation partner read as seated once the table overlaps their lower bodies
+- Whether the tabletop phone remains visibly associated with Target 3 without becoming a separate click target
+- Whether the cafe conversation transfers the same two-cue rule without being mistaken for a third approach-direction rule
+- Whether the unrelated NPC cast makes the street feel active without putting more than about six people in the centre at once
 - Whether the exact start of 45°→360° recovery is enough to stop new Send decisions
-- Whether following a moving contact point from behind feels deliberate rather than homing unnaturally
+- Whether following a moving contact point for Targets 1 and 2 feels deliberate rather than homing unnaturally
+- Whether Target 3's thief route clearly terminates at the table edge and removes the phone from the tabletop
 
 ## Scene 3 bus-stop teamwork verdict
 

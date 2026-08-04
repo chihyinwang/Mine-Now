@@ -19,7 +19,7 @@ namespace MineNow.Prototype.Editor
                 "[PhoneSnatchScene4] Geometry Gameplay Gate 1 deterministic " +
                 "checks passed (contact outcomes, scenario data, local flow, " +
                 "two Abort branches, recurring NPC staging, cardinal routes, " +
-                "traffic clearance, one final resolution, 90s early finish).");
+                "traffic clearance, one final resolution, 105s completion).");
         }
     }
 }

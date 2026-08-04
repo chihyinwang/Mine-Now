@@ -17,13 +17,20 @@ namespace MineNow.Prototype
         private Text _value;
         private float _duration;
         private Action<float> _seek;
+        private Action<float> _playbackSpeed;
+        private Text _playbackValue;
 
         public bool IsVisible => _panel != null && _panel.activeSelf;
 
-        public void Initialize(Canvas canvas, float durationSeconds, Action<float> seek)
+        public void Initialize(
+            Canvas canvas,
+            float durationSeconds,
+            Action<float> seek,
+            Action<float> playbackSpeed = null)
         {
             _duration = Mathf.Max(1f, durationSeconds);
             _seek = seek;
+            _playbackSpeed = playbackSpeed;
             BuildPanel(canvas);
             SetTime(0f);
             SetVisible(false);
@@ -52,6 +59,18 @@ namespace MineNow.Prototype
             {
                 _panel.SetActive(visible);
             }
+        }
+
+        public void SetPlaybackSpeed(float speed)
+        {
+            if (_playbackValue == null)
+            {
+                return;
+            }
+
+            _playbackValue.text = speed <= 0f
+                ? "PAUSED"
+                : $"{speed:0.0}x";
         }
 
         private void Update()
@@ -146,9 +165,43 @@ namespace MineNow.Prototype
             _slider.targetGraphic = handleObject.GetComponent<Image>();
             _slider.onValueChanged.AddListener(value => _seek?.Invoke(value));
 
-            CreateJumpButton(-120f, 0.25f);
-            CreateJumpButton(0f, 0.5f);
-            CreateJumpButton(120f, 0.75f);
+            if (_playbackSpeed != null)
+            {
+                _playbackValue = PrototypeUIFactory.CreateText(
+                    _panel.transform,
+                    "Debug Playback Value",
+                    "1.0x",
+                    14,
+                    TextAnchor.MiddleCenter,
+                    new Vector2(0.5f, 0f),
+                    new Vector2(0.5f, 0f),
+                    new Vector2(0.5f, 0f),
+                    new Vector2(0f, 62f),
+                    new Vector2(100f, 20f),
+                    new Color(1f, 0.84f, 0.22f, 1f));
+                CreatePlaybackButton(-135f, "SLOW", 0.5f);
+                CreatePlaybackButton(-45f, "PLAY", 1f);
+                CreatePlaybackButton(45f, "PAUSE", 0f);
+                CreatePlaybackButton(135f, "FAST", 2f);
+            }
+            else
+            {
+                CreateJumpButton(-120f, 0.25f);
+                CreateJumpButton(0f, 0.5f);
+                CreateJumpButton(120f, 0.75f);
+            }
+        }
+
+        private void CreatePlaybackButton(float x, string label, float speed)
+        {
+            PrototypeUIFactory.CreateButton(
+                _panel.transform,
+                $"Debug Playback {label}",
+                label,
+                new Vector2(x, 21f),
+                new Vector2(82f, 44f),
+                new Color(0.12f, 0.38f, 0.46f, 1f),
+                () => _playbackSpeed?.Invoke(speed));
         }
 
         private void CreateJumpButton(float x, float normalizedTime)

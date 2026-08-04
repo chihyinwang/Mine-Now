@@ -87,7 +87,27 @@ namespace MineNow.Prototype
             float phoneHeight,
             out bool anyVisible)
         {
+            return LocalPositions(
+                characterId,
+                animationName,
+                frameCount,
+                characterCanvasHeight,
+                phoneHeight,
+                out anyVisible,
+                out _);
+        }
+
+        public static Vector3[] LocalPositions(
+            string characterId,
+            string animationName,
+            int frameCount,
+            float characterCanvasHeight,
+            float phoneHeight,
+            out bool anyVisible,
+            out bool[] frameVisibility)
+        {
             anyVisible = false;
+            frameVisibility = Array.Empty<bool>();
             if (frameCount <= 0 ||
                 !TryGetPositions(characterId, animationName, out var source))
             {
@@ -95,6 +115,7 @@ namespace MineNow.Prototype
             }
 
             var result = new Vector3[frameCount];
+            frameVisibility = new bool[frameCount];
             for (var index = 0; index < result.Length; index++)
             {
                 var position = source.Length == 1
@@ -105,6 +126,7 @@ namespace MineNow.Prototype
                     position.Y,
                     characterCanvasHeight,
                     phoneHeight);
+                frameVisibility[index] = position.Visible;
                 anyVisible |= position.Visible;
             }
 

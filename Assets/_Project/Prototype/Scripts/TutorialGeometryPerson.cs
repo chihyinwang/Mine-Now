@@ -386,6 +386,7 @@ namespace MineNow.Prototype
         private SpriteRenderer _phoneSpriteRenderer;
         private SpriteRenderer _phoneHighlightRenderer;
         private Vector3[] _phoneSpriteFrameSockets;
+        private bool[] _phoneSpriteFrameVisibility;
         private bool _phoneHighlightFlashing;
         private GameObject _angerMark;
         private readonly List<LineRenderer> _focusBrackets = new();
@@ -425,6 +426,7 @@ namespace MineNow.Prototype
         private TextMesh _roleLabel;
         private bool _roleLabelVisible = true;
         private PrototypeCrewMarker _crewMarker;
+        private float _crewMarkerHeightOverride = -1f;
 
         public bool IsFullyAlert => _awareness != null && _awareness.IsFullyAlert;
         public bool IsFullyNarrowed => _awareness != null && _awareness.IsFullyNarrowed;
@@ -869,6 +871,7 @@ namespace MineNow.Prototype
 
             _phoneSpriteVisual.transform.localPosition = localPosition;
             _phoneSpriteFrameSockets = null;
+            _phoneSpriteFrameVisibility = null;
             var spriteHeight =
                 Mathf.Max(0.01f, _phoneSpriteRenderer.sprite.bounds.size.y);
             var scale = Mathf.Max(0.01f, targetHeight) / spriteHeight;
@@ -882,13 +885,26 @@ namespace MineNow.Prototype
 
         public void SetPhoneSpriteFrameSockets(Vector3[] localPositions)
         {
+            SetPhoneSpriteFrameSockets(localPositions, null);
+        }
+
+        public void SetPhoneSpriteFrameSockets(
+            Vector3[] localPositions,
+            bool[] frameVisibility)
+        {
             if (localPositions == null || localPositions.Length == 0)
             {
                 _phoneSpriteFrameSockets = null;
+                _phoneSpriteFrameVisibility = null;
+                UpdateExposedPhoneVisibility();
                 return;
             }
 
             _phoneSpriteFrameSockets = (Vector3[])localPositions.Clone();
+            _phoneSpriteFrameVisibility =
+                frameVisibility != null && frameVisibility.Length > 0
+                    ? (bool[])frameVisibility.Clone()
+                    : null;
             ApplyPhoneSpriteFrameSocket();
         }
 
@@ -907,6 +923,7 @@ namespace MineNow.Prototype
                 _phoneSpriteFrameSockets.Length - 1);
             _phoneSpriteVisual.transform.localPosition =
                 _phoneSpriteFrameSockets[socketIndex];
+            UpdateExposedPhoneVisibility();
         }
 
         public void SetPhoneHighlight(bool highlighted)
@@ -1006,7 +1023,19 @@ namespace MineNow.Prototype
 
         private void UpdateExposedPhoneVisibility()
         {
-            var visible = _phoneExposed && _phoneAttachmentVisible;
+            var frameVisible = true;
+            if (_phoneSpriteFrameVisibility != null &&
+                _phoneSpriteFrameVisibility.Length > 0)
+            {
+                var visibilityIndex = Mathf.Clamp(
+                    _spriteFrameIndex,
+                    0,
+                    _phoneSpriteFrameVisibility.Length - 1);
+                frameVisible =
+                    _phoneSpriteFrameVisibility[visibilityIndex];
+            }
+            var visible =
+                _phoneExposed && _phoneAttachmentVisible && frameVisible;
             _phone.SetActive(
                 visible &&
                 _geometryPhoneVisualsVisible &&
@@ -1080,9 +1109,8 @@ namespace MineNow.Prototype
                 _crewMarker = gameObject.AddComponent<PrototypeCrewMarker>();
             }
 
-            _crewMarker.Initialize(
-                role,
-                markerHeight > 0f ? markerHeight : CrewMarkerHeight());
+            _crewMarkerHeightOverride = markerHeight;
+            _crewMarker.Initialize(role, CrewMarkerHeight());
         }
 
         public void PulseCrewMarker()
@@ -1333,6 +1361,11 @@ namespace MineNow.Prototype
 
         private float CrewMarkerHeight()
         {
+            if (_crewMarkerHeightOverride > 0f)
+            {
+                return _crewMarkerHeightOverride;
+            }
+
             if (!TryGetFocusVisualBounds(out var worldBounds))
             {
                 return 1.62f;

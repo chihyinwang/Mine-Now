@@ -60,21 +60,21 @@ Review question: does the opening queue read immediately, do entering and leavin
 
 ## Scene 2 — high street moving crowd
 
-> THROWAWAY PROTOTYPE: test whether exposed-phone, narrowed-attention, and behind-approach conditions remain readable while targets and surrounding pedestrians keep moving.
+> THROWAWAY PROTOTYPE: test whether the same two-cue rule—a takeable phone plus narrowed attention—remains readable across moving pedestrians and a stationary social setting.
 
 Run it with `Tools > Mine Now > Play Scene 2 High Street`, or open `Assets/_Project/Prototype/Scenes/Scene2HighStreet.unity` and enter Play Mode. The scene lasts 120 seconds. Each secured phone awards one star; one star clears the scene and all three stars represent full mastery.
 
 - The supplied 1672×941 high-street map is presented at 100 pixels per world unit without stretching.
-- The upper pedestrian flow travels right-to-left and the lower flow travels left-to-right. Four looping lane walkers, a continuous street performer, two changing audience members, and two cycling food-queue customers provide nine unrelated NPCs without filling the centre at once.
+- The upper pedestrian flow travels right-to-left and the lower flow travels left-to-right. Four looping lane walkers, a continuous street performer, two changing audience members, two cycling food-queue customers, and two shop visitors keep the street alive without filling the centre at once. Target 3 adds one recurring cafe conversation partner.
 - Target 1 enters the lower flow at 8 seconds with an exposed phone, narrows attention while looking at a shop window from 12–15 seconds, and provides the simplest moving opportunity from 15–35 seconds.
 - Target 2 enters the upper flow at 30 seconds with its phone hidden. From 40–47 seconds the phone is held for filming and selection explicitly warns that this is phone snatch, not pickpocketing. The phone moves to an outer pocket at 47 seconds, attention narrows from 49–52 seconds, and the curved-route opportunity remains open from 52–66 seconds.
-- Target 3 enters at 60 seconds, joins the active food queue from 68–82 seconds, exposes the phone after buying, leaves the queue while reading a receipt from 84–87 seconds, and provides the busiest lower-flow opportunity from 87–103 seconds.
-- A selected target reveals the same yellow awareness geometry as Scene 1. SEND is accepted only during an official 45° window. Once recovery begins, no new SEND is accepted; a committed attempt may finish or Abort until attention reaches a full 360°, when it is caught.
-- The thief continuously chases a moving contact point behind the target, then uses the existing 41-frame / 12 fps steal duration before returning to the last safe position.
+- Target 3's conversation partner arrives at the outdoor cafe table from 66–72 seconds. Target 3 enters at 72 seconds, sits at 80 seconds, places the phone visibly on the table, and becomes fully distracted by conversation at 84 seconds. The stationary tabletop opportunity remains open until 103 seconds; attention then recovers, and an unsuccessful target picks up the phone before leaving at 116 seconds.
+- A selected target reveals the same yellow awareness geometry as Scene 1. The player may commit SEND while inspecting any active person, but success is evaluated only when the theft completes: the phone must still be takeable and attention must still be fully narrowed. A committed attempt may finish or Abort while attention returns; finishing after it reaches 360° is caught.
+- For Targets 1 and 2, the thief continuously follows an approach point near the moving target. For Target 3, the approach resolves at the lower edge of the cafe table and the phone is removed from the tabletop at success. All three retain the existing 41-frame / 12 fps steal duration before the thief returns to the last safe position. Approach direction is staging, not a third success condition.
 - Mouse remains the primary input. Prototype keyboard shortcuts are `1`/`2`/`3` to focus a target, `S` to Send, `A` or `Esc` to Abort, `F1` for the state inspector, and `R` to restart.
-- `P` toggles a bottom-right debug time scrubber. Its 0:00–2:00 slider seeks to any whole second, while 0:30, 1:00, and 1:30 buttons provide exact checkpoints; `Shift+1` / `F5`, `Shift+2` / `F6`, and `Shift+3` / `F7` mirror those checkpoints from the keyboard. Seeking deterministically rebuilds every target, lane walker, audience member, and food customer at that second; it cancels the current attempt, clears stars, and returns the player to the fixed safe position.
+- `P` toggles a bottom-right debug time scrubber. Its 0:00–2:00 slider seeks to any whole second, while its buttons retain the generic 0:30, 1:00, and 1:30 checkpoints. For direct opportunity testing, `Shift+1` / `F5`, `Shift+2` / `F6`, and `Shift+3` / `F7` seek to the three window starts at 15, 52, and 84 seconds. Seeking deterministically rebuilds every target, lane walker, audience member, food customer, and cafe participant at that second; it cancels the current attempt, clears stars, and returns the player to the fixed safe position.
 
-Review question: can players distinguish an exposed pocket phone from a phone held for filming, keep tracking a moving target through a crowd, and notice the instant recovery starts before the awareness shape reaches 360°?
+Review question: can players distinguish a takeable pocket or tabletop phone from a phone held for filming, transfer the same two-cue rule from moving targets to a seated conversation, and notice recovery before the awareness shape reaches 360°?
 
 ## Scene 3 — bus stop teamwork
 

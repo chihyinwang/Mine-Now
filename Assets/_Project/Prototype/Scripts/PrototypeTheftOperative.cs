@@ -77,19 +77,22 @@ namespace MineNow.Prototype
         private readonly GameObject _phone;
         private readonly TextMesh _action;
         private readonly PrototypeCrewMarker _marker;
+        private readonly Scene4RiderSpriteActor _spriteActor;
 
         public PrototypeRiderTheftOperative(
             GameObject root,
             Transform directionPointer,
             GameObject phone,
             TextMesh action,
-            PrototypeCrewMarker marker)
+            PrototypeCrewMarker marker,
+            Scene4RiderSpriteActor spriteActor = null)
         {
             _root = root;
             _directionPointer = directionPointer;
             _phone = phone;
             _action = action;
             _marker = marker;
+            _spriteActor = spriteActor;
         }
 
         public Vector3 Position
@@ -106,6 +109,23 @@ namespace MineNow.Prototype
 
         public void Face(Vector2 direction, bool immediate = false)
         {
+            UpdateDirectionPointer(direction);
+            _spriteActor?.SetMotion(direction, false);
+        }
+
+        public void MoveTowards(Vector3 destination, float maxDistanceDelta)
+        {
+            var delta = destination - Position;
+            if (delta.sqrMagnitude > 0.000001f)
+            {
+                UpdateDirectionPointer(delta);
+            }
+            Position = Vector3.MoveTowards(Position, destination, maxDistanceDelta);
+            _spriteActor?.SetMotion(delta, delta.sqrMagnitude > 0.000001f);
+        }
+
+        private void UpdateDirectionPointer(Vector2 direction)
+        {
             if (Mathf.Abs(direction.x) <= 0.0001f)
             {
                 return;
@@ -116,16 +136,6 @@ namespace MineNow.Prototype
                 new Vector3(right ? 0.2f : -0.2f, 0.78f, 0f);
             _directionPointer.localRotation =
                 Quaternion.Euler(0f, 0f, right ? 0f : 180f);
-        }
-
-        public void MoveTowards(Vector3 destination, float maxDistanceDelta)
-        {
-            var delta = destination - Position;
-            if (delta.sqrMagnitude > 0.000001f)
-            {
-                Face(delta);
-            }
-            Position = Vector3.MoveTowards(Position, destination, maxDistanceDelta);
         }
 
         public void SetCarryingPhone(bool carrying)

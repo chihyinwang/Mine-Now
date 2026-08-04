@@ -171,7 +171,7 @@ namespace MineNow.Prototype
         }
 
         /// <summary>
-        /// Repositions the existing P scrubber on the authored 90-second path.
+        /// Repositions the existing P scrubber on the authored 105-second path.
         /// This is inspection state, not a second gameplay/scenario driver.
         /// </summary>
         public void SeekAuthoredTime(float seconds)

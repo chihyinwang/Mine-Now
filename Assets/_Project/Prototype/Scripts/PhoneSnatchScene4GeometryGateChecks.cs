@@ -6,9 +6,15 @@ namespace MineNow.Prototype
     /// </summary>
     public static class PhoneSnatchScene4GeometryGateChecks
     {
+        private static string _cueWindowDiagnostic = string.Empty;
+
         public static bool Validate(out string failure)
         {
             if (!PhoneSnatchScene4Scenario.Validate(out failure))
+            {
+                return false;
+            }
+            if (!ValidateCurrentRegressionContracts(out failure))
             {
                 return false;
             }
@@ -21,6 +27,695 @@ namespace MineNow.Prototype
                     TheftWindowResult.NoPhone)
             {
                 failure = "Scene 4 contact-result coverage failed.";
+                return false;
+            }
+
+            if (!PhoneSnatchScene4Controller.
+                    ShouldPreserveSelectionAtSegmentStart(
+                        1,
+                        1,
+                        true,
+                        false,
+                        false) ||
+                PhoneSnatchScene4Controller.
+                    ShouldPreserveSelectionAtSegmentStart(
+                        0,
+                        1,
+                        true,
+                        false,
+                        false) ||
+                PhoneSnatchScene4Controller.CanBeginTheft(
+                    PhoneSnatchScene4CandidateStage.Narrowing,
+                    true,
+                    false,
+                    false) ||
+                !PhoneSnatchScene4Controller.CanBeginTheft(
+                    PhoneSnatchScene4CandidateStage.Open,
+                    true,
+                    true,
+                    false) ||
+                !PhoneSnatchScene4Controller.CanBeginTheft(
+                    PhoneSnatchScene4CandidateStage.Recovering,
+                    true,
+                    false,
+                    false) ||
+                PhoneSnatchScene4Controller.CanBeginTheft(
+                    PhoneSnatchScene4CandidateStage.Recovering,
+                    true,
+                    false,
+                    true) ||
+                PhoneSnatchScene4Controller.CanBeginTheft(
+                    PhoneSnatchScene4CandidateStage.Open,
+                    false,
+                    true,
+                    false) ||
+                !PhoneSnatchScene4Controller.Target2TripContactReady(
+                    PhoneSnatchScene4Controller.
+                        Target2SurpriseLeadInDuration + 0.1f,
+                    UnityEngine.Vector3.zero,
+                    new UnityEngine.Vector3(1f, 0.38f, 0f)))
+            {
+                failure =
+                    "Scene 4 selection continuity, directional attention, " +
+                    "or touch-driven NPC06 trip contract failed.";
+                return false;
+            }
+
+            if (!Scene3SpriteActor.ShouldIgnoreTransientStop(
+                    true,
+                    1f / 60f,
+                    false) ||
+                Scene3SpriteActor.ShouldIgnoreTransientStop(
+                    true,
+                    0.2f,
+                    false) ||
+                PhoneSnatchScene4AftermathTiming.
+                    UsesTargetOneDistressedWalk(false, true) ||
+                PhoneSnatchScene4AftermathTiming.
+                    UsesTargetOneDistressedWalk(true, false) ||
+                !PhoneSnatchScene4AftermathTiming.
+                    UsesTargetOneDistressedWalk(true, true) ||
+                PhoneSnatchScene4AftermathTiming.CryLeadInDuration != 0.5f ||
+                PhoneSnatchScene4AftermathTiming.CryHoldDuration < 2f ||
+                !PhoneSnatchScene4Controller.
+                    ShouldUseSouthAnchorForAmbientPlacement(false) ||
+                PhoneSnatchScene4Controller.
+                    ShouldUseSouthAnchorForAmbientPlacement(true) ||
+                Scene4RiderSpriteActor.SnatchFrameForProgress(1f, 52) !=
+                    Scene4RiderSpriteActor.SnatchContactFrameIndex ||
+                Scene4RiderSpriteActor.SnatchFrameForProgress(0.999f, 52) >=
+                    Scene4RiderSpriteActor.SnatchContactFrameIndex ||
+                PhoneSnatchScene4Controller.InterceptProgressForDistance(
+                    2f,
+                    0.08f) != 1f ||
+                PhoneSnatchScene4Controller.InterceptProgressForDistance(
+                    2f,
+                    0.081f) >= 1f ||
+                Scene3SpriteActor.Npc32VisiblePixelHeight < 130f ||
+                Scene3SpriteActor.Npc32VisiblePixelHeight > 133f)
+            {
+                failure =
+                    "Scene 4 sprite scale, debounce, or rider contact-frame mapping failed.";
+                return false;
+            }
+
+            var targetOneSouthWalk =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/npc-32/south/Loop");
+            var targetOneNorthWalk =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/npc-32/north/Loop");
+            var targetOneWestWalk =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/npc-32/west/Loop");
+            var targetOneEastWalk =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/npc-32/east/Loop");
+            var targetOneDistressedWalk =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/npc-32/Actions/" +
+                    "WalkingCryingWest/Loop");
+            var targetOnePhonePose =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/npc-32/Actions/" +
+                    "PhoneUseSouth/Idle");
+            var targetThreeWestWalk =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/target-backpocket-05/west/Loop");
+            var targetThreeEastWalk =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/target-backpocket-05/east/Loop");
+            if (targetOneSouthWalk.Length != 10 ||
+                targetOneNorthWalk.Length != 10 ||
+                targetOneWestWalk.Length != 11 ||
+                targetOneEastWalk.Length != 11 ||
+                targetOneDistressedWalk.Length != 14 ||
+                targetOnePhonePose.Length != 1 ||
+                targetThreeWestWalk.Length != 11 ||
+                targetThreeEastWalk.Length != 11)
+            {
+                failure =
+                    "Scene 4 target 1 requires four complete normal walk loops " +
+                    "plus separate phone-hold/post-theft poses, and target 3 " +
+                    "requires its approved West/East walk runtime.";
+                return false;
+            }
+
+            var blueMove = UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                "Prototype/Art/Scene4Vehicles/scene4-car-a-blue/MoveEast/Loop");
+            var blueCrash = UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                "Prototype/Art/Scene4Vehicles/scene4-car-a-blue/CrashEast/Crash");
+            var redMove = UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                "Prototype/Art/Scene4Vehicles/scene4-car-b-red/MoveWest/Loop");
+            var redCrash = UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                "Prototype/Art/Scene4Vehicles/scene4-car-b-red/CrashWest/Crash");
+            if (blueMove.Length != 24 ||
+                blueCrash.Length != 72 ||
+                redMove.Length != 24 ||
+                redCrash.Length != 72 ||
+                Scene4VehicleSpriteActor.FrameForTime(1f, 24f, 24, true) != 0 ||
+                Scene4VehicleSpriteActor.FrameForTime(7f, 12f, 72, false) != 71 ||
+                Scene4VehicleSpriteActor.CrashFrameForTime(
+                    3f,
+                    3f,
+                    PhoneSnatchScene4Controller.BlueIncidentCrashContactFrame,
+                    blueCrash.Length) != 33 ||
+                Scene4VehicleSpriteActor.CrashFrameForTime(
+                    3f,
+                    3f,
+                    PhoneSnatchScene4Controller.RedIncidentCrashContactFrame,
+                    redCrash.Length) != 19 ||
+                UnityEngine.Mathf.Abs(
+                    Scene4VehicleSpriteActor.CrashStartTime(3f, 33) - 0.25f) >
+                    0.001f ||
+                UnityEngine.Mathf.Abs(
+                    Scene4VehicleSpriteActor.CrashStartTime(3f, 19) -
+                    1.4166666f) > 0.001f ||
+                UnityEngine.Mathf.Abs(
+                    PhoneSnatchScene4Controller.
+                        BlueIncidentCrashPresentationScale - 1.375f) > 0.001f ||
+                UnityEngine.Mathf.Abs(
+                    PhoneSnatchScene4Controller.
+                        RedIncidentCrashPresentationScale - 1.0357143f) >
+                    0.001f ||
+                PhoneSnatchScene4TrafficGeometry.RetreatProgress(
+                    PhoneSnatchScene4Scenario.Segment3IncidentImpactTime) !=
+                    0f ||
+                PhoneSnatchScene4TrafficGeometry.RetreatProgress(
+                    PhoneSnatchScene4Scenario.Segment3IncidentImpactTime +
+                    PhoneSnatchScene4TrafficGeometry.
+                        PostImpactRetreatDuration) != 1f ||
+                UnityEngine.Mathf.Abs(
+                    PhoneSnatchScene4TrafficGeometry.CarAPosition(
+                        PhoneSnatchScene4Scenario.Segment3IncidentImpactTime +
+                        PhoneSnatchScene4TrafficGeometry.
+                            PostImpactRetreatDuration).x - 1.4f) > 0.001f ||
+                UnityEngine.Mathf.Abs(
+                    PhoneSnatchScene4TrafficGeometry.CarBPosition(
+                        PhoneSnatchScene4Scenario.Segment3IncidentImpactTime +
+                        PhoneSnatchScene4TrafficGeometry.
+                            PostImpactRetreatDuration).x - 3.1f) > 0.001f)
+            {
+                failure =
+                    "Scene 4 vehicle clips must preserve apparent scale and " +
+                    "reach blue frame 33 / red frame 19 at physical contact.";
+                return false;
+            }
+
+            if (UnityEngine.Mathf.Abs(
+                    PhoneSnatchScene4Controller.AmbientRouteTime(
+                        12f,
+                        1f,
+                        2f,
+                        28f) -
+                    PhoneSnatchScene4Controller.AmbientRouteTime(
+                        10f,
+                        1f,
+                        0f,
+                        28f)) > 0.001f)
+            {
+                failure =
+                    "Scene 4 ambient route clock must pause while a walker yields.";
+                return false;
+            }
+
+            if (PhoneSnatchScene4Controller.Target2ChaseFrame(0f) != 0 ||
+                PhoneSnatchScene4Controller.Target2ChaseFrame(20f) != 54 ||
+                PhoneSnatchScene4Controller.Target2FallFrame(0f) != 55 ||
+                PhoneSnatchScene4Controller.Target2FallFrame(
+                    PhoneSnatchScene4Controller.
+                        Target2FallAnimationDuration) != 59 ||
+                UnityEngine.Mathf.Abs(
+                    PhoneSnatchScene4Controller.Target2FallInertiaDistance -
+                    0.1f) > 0.001f ||
+                PhoneSnatchScene4Controller.Target2UpsetStartDuration <= 3f)
+            {
+                failure =
+                    "Scene 4 target 2 authored surprise, fall, and upset timing failed.";
+                return false;
+            }
+
+            var earlyTargetTwoFallX =
+                PhoneSnatchScene4Controller.Target2FallPointX(6f);
+            var lateTargetTwoFallX =
+                PhoneSnatchScene4Controller.Target2FallPointX(-1f);
+            if (UnityEngine.Mathf.Abs(earlyTargetTwoFallX - -3.2f) > 0.001f ||
+                UnityEngine.Mathf.Abs(lateTargetTwoFallX - -5.2f) > 0.001f ||
+                !PhoneSnatchScene4Controller.Target2TripContactReady(
+                    PhoneSnatchScene4Controller.
+                        Target2SurpriseLeadInDuration,
+                    UnityEngine.Vector3.zero,
+                    new UnityEngine.Vector3(1f, 0.38f, 0f)) ||
+                PhoneSnatchScene4Controller.Target2TripContactReady(
+                    PhoneSnatchScene4Controller.
+                        Target2SurpriseLeadInDuration,
+                    UnityEngine.Vector3.zero,
+                    new UnityEngine.Vector3(1.06f, 0.38f, 0f)))
+            {
+                failure =
+                    "Scene 4 target 2 and the already-visible left-side " +
+                    "accomplice must reach an on-screen fall point without teleporting.";
+                return false;
+            }
+
+            var runnerPaused =
+                PhoneSnatchScene4Controller.RunnerPatrolPosition(0.05f, out _);
+            var runnerWalking =
+                PhoneSnatchScene4Controller.RunnerPatrolPosition(1f, out _);
+            if (!PhoneSnatchScene4Controller.RunnerPatrolIsPaused(0.05f) ||
+                PhoneSnatchScene4Controller.RunnerPatrolIsPaused(1f) ||
+                runnerPaused.y > 3f ||
+                runnerPaused.y < 1.5f ||
+                runnerWalking.x <= runnerPaused.x)
+            {
+                failure =
+                    "Scene 4 runner must patrol below the HUD with natural endpoint pauses.";
+                return false;
+            }
+
+            if (!PrototypePhoneSocketCatalog.TryGetPositions(
+                    "npc-32",
+                    "action/PhoneUseSouth/Idle",
+                    out var targetOnePhoneSockets) ||
+                targetOnePhoneSockets.Length != 1 ||
+                !targetOnePhoneSockets[0].Visible ||
+                UnityEngine.Mathf.Abs(targetOnePhoneSockets[0].X - 54f) >
+                    0.001f ||
+                UnityEngine.Mathf.Abs(targetOnePhoneSockets[0].Y - 68f) >
+                    0.001f)
+            {
+                failure =
+                    "Scene 4 approved npc-32 phone socket must live in the shared catalog.";
+                return false;
+            }
+
+            if (!PrototypePhoneSocketCatalog.TryGetPositions(
+                    "npc-06",
+                    "action/WalkingWithPhoneWest/Loop",
+                    out var targetTwoPhoneSockets) ||
+                targetTwoPhoneSockets.Length != 18)
+            {
+                failure =
+                    "Scene 4 target 2 walking-phone clip requires 18 in-hand sockets.";
+                return false;
+            }
+            for (var index = 0; index < targetTwoPhoneSockets.Length; index++)
+            {
+                var socket = targetTwoPhoneSockets[index];
+                if (!socket.Visible ||
+                    socket.X < 50f || socket.X > 60f ||
+                    socket.Y < 50f || socket.Y > 62f)
+                {
+                    failure =
+                        $"Scene 4 target 2 phone socket {index} left the authored hand region.";
+                    return false;
+                }
+            }
+
+            if (!PrototypePhoneSocketCatalog.TryGetPositions(
+                    "npc-06",
+                    "action/WalkingWithPhoneWest/Start",
+                    out var targetTwoPhoneRaiseSockets) ||
+                targetTwoPhoneRaiseSockets.Length != 12)
+            {
+                failure =
+                    "Scene 4 target 2 phone-raise clip requires 12 hand sockets.";
+                return false;
+            }
+            for (var index = 0; index < targetTwoPhoneRaiseSockets.Length; index++)
+            {
+                var socket = targetTwoPhoneRaiseSockets[index];
+                var shouldBeVisible =
+                    index >= PhoneSnatchScene4Scenario.Target2PhoneRevealFrame;
+                if (socket.Visible != shouldBeVisible ||
+                    socket.X < 50f || socket.X > 60f ||
+                    socket.Y < 50f || socket.Y > 62f)
+                {
+                    failure =
+                        $"Scene 4 target 2 phone-raise socket {index} left the authored hand sequence.";
+                    return false;
+                }
+            }
+
+            var shockFrames = UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                "Prototype/Art/Scene3Cast/npc-26-jacket/Actions/" +
+                "ShockFaceSouth/Action");
+            if (shockFrames.Length != 42)
+            {
+                failure =
+                    "Scene 4 npc-26-jacket shock-face action requires 42 runtime frames.";
+                return false;
+            }
+
+            var npc11ShockFrames =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/npc-11/Actions/" +
+                    "ShockFaceSouth/Loop");
+            if (npc11ShockFrames.Length != 42)
+            {
+                failure =
+                    "Scene 4 npc-11 shock-face loop requires 42 runtime frames.";
+                return false;
+            }
+
+            var targetThreeUsePhone =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/target-backpocket-05/Actions/" +
+                    "UsePhoneSouth/Action");
+            var targetThreeShock =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/target-backpocket-05/Actions/" +
+                    "ShockFaceSouth/Reaction");
+            var targetThreeCry =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/target-backpocket-05/Actions/" +
+                    "CryingSouth/Reaction");
+            var targetThreeRunCry =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene3Cast/target-backpocket-05/Actions/" +
+                    "RunningCryingWest/Loop");
+            if (targetThreeUsePhone.Length != 24 ||
+                targetThreeShock.Length != 19 ||
+                targetThreeCry.Length != 25 ||
+                targetThreeRunCry.Length != 14 ||
+                UnityEngine.Mathf.Abs(
+                    PhoneSnatchScene4Scenario.Segment3TargetShockDuration -
+                    3.8f) > 0.001f ||
+                UnityEngine.Mathf.Abs(
+                    PhoneSnatchScene4Scenario.Segment3TargetPhoneRaiseStart -
+                    (PhoneSnatchScene4Scenario.
+                        Segment3IncidentWitnessStopTime + 3.8f)) > 0.001f)
+            {
+                failure =
+                    "Scene 4 target-backpocket-05 requires two complete " +
+                    "shock loops before use-phone, plus its crying aftermath clips.";
+                return false;
+            }
+
+            if (!PrototypePhoneSocketCatalog.TryGetPositions(
+                    "target-backpocket-05",
+                    "action/UsePhoneSouth/Action",
+                    out var targetThreePhoneSockets) ||
+                targetThreePhoneSockets.Length != 24)
+            {
+                failure =
+                    "Scene 4 target-backpocket-05 use-phone action requires 24 phone sockets.";
+                return false;
+            }
+            for (var index = 0; index < targetThreePhoneSockets.Length; index++)
+            {
+                var socket = targetThreePhoneSockets[index];
+                if (socket.Visible != (index >= 5) ||
+                    socket.X < 55f || socket.X > 72f ||
+                    socket.Y < 70f || socket.Y > 104f)
+                {
+                    failure =
+                        $"Scene 4 target-backpocket-05 phone socket {index} left the authored hand sequence.";
+                    return false;
+                }
+            }
+
+            var targetTwoTransitionEnd = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                0,
+                0f,
+                PhoneSnatchScene4FlowPhase.Transition,
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration);
+            var targetTwoSegmentStart = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                0f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            if (UnityEngine.Vector3.Distance(
+                    targetTwoTransitionEnd.Position,
+                    targetTwoSegmentStart.Position) > 0.01f)
+            {
+                failure =
+                    "Scene 4 target 2 entry must remain continuous across the segment transition.";
+                return false;
+            }
+
+            if (!TransitionRemainsContinuous(
+                    PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
+                    0,
+                    1) ||
+                !TransitionRemainsContinuous(
+                    PhoneSnatchScene4CandidateId.Target3,
+                    1,
+                    2) ||
+                !TransitionRemainsContinuous(
+                    PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
+                    1,
+                    2) ||
+                !TransitionRemainsContinuous(
+                    PhoneSnatchScene4CandidateId.RecurringDistractedNoPhone,
+                    1,
+                    2))
+            {
+                failure =
+                    "Scene 4 incoming pedestrians must remain continuous across local-clock transitions.";
+                return false;
+            }
+
+            var npc26Entry = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
+                0,
+                PhoneSnatchScene4Scenario.Segment(0).TotalDuration,
+                PhoneSnatchScene4FlowPhase.Transition,
+                0f);
+            if (!npc26Entry.Active || npc26Entry.Position.x < 6.5f)
+            {
+                failure =
+                    "Scene 4 npc-26-jacket must enter naturally from the right edge instead of appearing in the middle of the pavement.";
+                return false;
+            }
+
+            var previousTargetTwoX = targetTwoSegmentStart.Position.x;
+            for (var time = 0.25f;
+                 time < PhoneSnatchScene4Scenario.Segment(1).TotalDuration;
+                 time += 0.25f)
+            {
+                var frame = PhoneSnatchScene4Scenario.Evaluate(
+                    PhoneSnatchScene4CandidateId.Target2,
+                    1,
+                    time,
+                    PhoneSnatchScene4FlowPhase.Segment,
+                    0f);
+                if (!frame.Active)
+                {
+                    if (time < PhoneSnatchScene4Scenario.Target2RetireTime)
+                    {
+                        failure =
+                            "Scene 4 target 2 retired before walking off-screen.";
+                        return false;
+                    }
+                    break;
+                }
+                if (frame.Position.x > previousTargetTwoX + 0.001f)
+                {
+                    failure =
+                        "Scene 4 target 2 must cross once from right to left without reversing.";
+                    return false;
+                }
+                previousTargetTwoX = frame.Position.x;
+            }
+
+            var targetTwoEarlyOpen = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                0.25f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetTwoFirstRecovery = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                PhoneSnatchScene4Scenario.Target2FirstRecoveryStart + 0.25f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetTwoBeforeFirstStop = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                PhoneSnatchScene4Scenario.Target2FirstStopTime - 0.01f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetTwoAtFirstStop = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                PhoneSnatchScene4Scenario.Target2FirstStopTime,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetTwoDuringFirstStop = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                PhoneSnatchScene4Scenario.Target2FirstStopTime + 1f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetTwoSecondWalk = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                PhoneSnatchScene4Scenario.Target2FirstResumeTime + 0.25f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetTwoBeforeSecondReveal = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                PhoneSnatchScene4Scenario.Segment(1).SecondWindowStart - 0.01f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetTwoSecondOpen = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                PhoneSnatchScene4Scenario.Segment(1).SecondWindowStart,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetTwoFinalRecovery = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                PhoneSnatchScene4Scenario.Target2FinalRecoveryStart + 0.25f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetTwoAtFinalStop = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                PhoneSnatchScene4Scenario.Target2FinalStopTime,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetTwoDuringFinalStop = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target2,
+                1,
+                PhoneSnatchScene4Scenario.Target2FinalStopTime + 1f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            if (targetTwoEarlyOpen.Stage !=
+                    PhoneSnatchScene4CandidateStage.Open ||
+                !targetTwoEarlyOpen.PhoneInHand ||
+                targetTwoFirstRecovery.Stage !=
+                    PhoneSnatchScene4CandidateStage.Recovering ||
+                !targetTwoFirstRecovery.PhoneInHand ||
+                targetTwoFirstRecovery.Position.x >=
+                    targetTwoEarlyOpen.Position.x ||
+                !targetTwoBeforeFirstStop.PhoneInHand ||
+                targetTwoAtFirstStop.PhoneInHand ||
+                targetTwoAtFirstStop.Position !=
+                    targetTwoDuringFirstStop.Position ||
+                targetTwoSecondWalk.Stage !=
+                    PhoneSnatchScene4CandidateStage.Narrowing ||
+                targetTwoSecondWalk.PhoneInHand ||
+                targetTwoSecondWalk.Position.x >=
+                    targetTwoDuringFirstStop.Position.x ||
+                targetTwoBeforeSecondReveal.PhoneInHand ||
+                targetTwoSecondOpen.Stage !=
+                    PhoneSnatchScene4CandidateStage.Open ||
+                !targetTwoSecondOpen.PhoneInHand ||
+                targetTwoFinalRecovery.Stage !=
+                    PhoneSnatchScene4CandidateStage.Recovering ||
+                !targetTwoFinalRecovery.PhoneInHand ||
+                targetTwoAtFinalStop.PhoneInHand ||
+                targetTwoAtFinalStop.Position !=
+                    targetTwoDuringFinalStop.Position ||
+                !PhoneSnatchScene4Scenario.Target2PhoneRaiseIsActive(-0.5f) ||
+                !PhoneSnatchScene4Scenario.Target2PhoneRaiseIsActive(
+                    PhoneSnatchScene4Scenario.Target2SecondRaiseStart + 0.5f) ||
+                !PhoneSnatchScene4Scenario.Target2PhoneStowIsActive(
+                    PhoneSnatchScene4Scenario.Target2FirstStopTime - 0.5f) ||
+                PhoneSnatchScene4Scenario.Target2PhoneStowFrame(
+                    PhoneSnatchScene4Scenario.Target2FirstStopTime - 0.99f) <=
+                PhoneSnatchScene4Scenario.Target2PhoneStowFrame(
+                    PhoneSnatchScene4Scenario.Target2FirstStopTime - 0.01f))
+            {
+                failure =
+                    "Scene 4 target 2 must walk continuously through two phone cycles, stop only after each phone is fully stowed at 360 degrees, and reveal the phone exactly at 45 degrees.";
+                return false;
+            }
+
+            var targetTwoStopRuns = 0;
+            var targetTwoWasStopped = false;
+            for (var time = 0.1f;
+                 time < PhoneSnatchScene4Scenario.Target2RetireTime;
+                 time += 0.1f)
+            {
+                var previous = PhoneSnatchScene4Scenario.Evaluate(
+                    PhoneSnatchScene4CandidateId.Target2,
+                    1,
+                    time - 0.1f,
+                    PhoneSnatchScene4FlowPhase.Segment,
+                    0f);
+                var current = PhoneSnatchScene4Scenario.Evaluate(
+                    PhoneSnatchScene4CandidateId.Target2,
+                    1,
+                    time,
+                    PhoneSnatchScene4FlowPhase.Segment,
+                    0f);
+                var stopped = previous.Active && current.Active &&
+                    UnityEngine.Vector3.Distance(
+                        previous.Position,
+                        current.Position) < 0.002f;
+                if (stopped && !targetTwoWasStopped)
+                {
+                    targetTwoStopRuns++;
+                }
+                targetTwoWasStopped = stopped;
+            }
+            if (targetTwoStopRuns != 2)
+            {
+                failure =
+                    $"Scene 4 target 2 has {targetTwoStopRuns} visible stop runs instead of exactly two.";
+                return false;
+            }
+
+            var targetOneEntry = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target1,
+                0,
+                0f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetOneArrived = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target1,
+                0,
+                3f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetOneRaisesPhone = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target1,
+                0,
+                4f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            if (targetOneEntry.PhoneInHand ||
+                targetOneArrived.PhoneInHand ||
+                targetOneEntry.Position.x >= targetOneArrived.Position.x ||
+                targetOneRaisesPhone.Stage !=
+                    PhoneSnatchScene4CandidateStage.Narrowing ||
+                !targetOneRaisesPhone.PhoneInHand ||
+                targetOneRaisesPhone.Position != targetOneArrived.Position)
+            {
+                failure =
+                    "Scene 4 target 1 must walk in phone-free, stop, then raise the phone at the kerb.";
+                return false;
+            }
+
+            var targetOneRecovery = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target1,
+                0,
+                14f + PhoneSnatchScene4Scenario.AttentionTransitionDuration * 0.5f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetOneDeparture = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target1,
+                0,
+                14f + PhoneSnatchScene4Scenario.AttentionTransitionDuration + 0.25f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            if (targetOneRecovery.Stage !=
+                    PhoneSnatchScene4CandidateStage.Recovering ||
+                targetOneRecovery.PhoneInHand ||
+                targetOneDeparture.Stage !=
+                    PhoneSnatchScene4CandidateStage.Departing ||
+                targetOneDeparture.Position.x >= targetOneRecovery.Position.x)
+            {
+                failure =
+                    "Scene 4 target 1 must stow the phone and recover attention before walking away.";
                 return false;
             }
 
@@ -51,9 +746,8 @@ namespace MineNow.Prototype
             if (PhoneSnatchScene4AftermathTiming.TrippedHoldDuration != 5f ||
                 PhoneSnatchScene4Scenario.Segment(1).Reaction !=
                     PhoneSnatchScene4ReactionKind.ChaseTripped ||
-                PhoneSnatchScene4AftermathTiming.BlockedChaseDuration >
-                    PhoneSnatchScene4Scenario.Segment(2).TotalDuration -
-                    PhoneSnatchScene4Scenario.Segment(2).FinalWindowEnd ||
+                PhoneSnatchScene4Scenario.Segment(2).Reaction !=
+                    PhoneSnatchScene4ReactionKind.ShockCryRun ||
                 PhoneSnatchScene4AftermathTiming.CanRiderReturn(true, false) ||
                 !PhoneSnatchScene4AftermathTiming.CanRiderReturn(true, true))
             {
@@ -62,7 +756,7 @@ namespace MineNow.Prototype
                 return false;
             }
 
-            if (PhoneSnatchScene4Scenario.AmbientIdentityCount != 3 ||
+            if (PhoneSnatchScene4Scenario.AmbientIdentityCount != 1 ||
                 PhoneSnatchScene4Scenario.AmbientIdentityCount + 1 >
                     PhoneSnatchScene4Scenario.Segment(0).PopulationCap ||
                 PhoneSnatchScene4Scenario.AmbientIdentityCount + 3 >
@@ -75,12 +769,151 @@ namespace MineNow.Prototype
                 return false;
             }
 
-            if (!PhoneSnatchScene4RiderGeometry.PatrolRigRemainsVisible ||
+            var firstUpperOutwardTime =
+                (PhoneSnatchScene4RiderGeometry.ExitX + 6.4f) /
+                PhoneSnatchScene4Controller.RiderPatrolSpeed;
+            var fullPatrolLegTime =
+                PhoneSnatchScene4RiderGeometry.ExitX * 2f /
+                PhoneSnatchScene4Controller.RiderPatrolSpeed;
+            var upperReturn = PhoneSnatchScene4Controller.
+                AlternatingRiderPatrolPosition(
+                -6.4f,
+                firstUpperOutwardTime + 0.1f,
+                out var upperReturningRight);
+            var lowerOutward = PhoneSnatchScene4Controller.
+                AlternatingRiderPatrolPosition(
+                -6.4f,
+                firstUpperOutwardTime + fullPatrolLegTime + 0.1f,
+                out var lowerMovingRight);
+            var lowerReturn = PhoneSnatchScene4Controller.
+                AlternatingRiderPatrolPosition(
+                -6.4f,
+                firstUpperOutwardTime + fullPatrolLegTime * 2f + 0.1f,
+                out var lowerReturningRight);
+            var nextUpper = PhoneSnatchScene4Controller.
+                AlternatingRiderPatrolPosition(
+                -6.4f,
+                firstUpperOutwardTime + fullPatrolLegTime * 3f + 0.1f,
+                out var nextUpperMovingRight);
+            if (upperReturn.y != PhoneSnatchScene4Controller.RiderRoadY ||
+                upperReturningRight ||
+                lowerOutward.y !=
+                    PhoneSnatchScene4Controller.RiderLowerRoadY ||
+                !lowerMovingRight ||
+                lowerReturn.y !=
+                    PhoneSnatchScene4Controller.RiderLowerRoadY ||
+                lowerReturningRight ||
+                nextUpper.y != PhoneSnatchScene4Controller.RiderRoadY ||
+                !nextUpperMovingRight ||
                 PhoneSnatchScene4RiderGeometry.ExitX <=
                     PhoneSnatchScene4RiderGeometry.CameraHalfWidth)
             {
                 failure =
-                    "Scene 4 rider patrol must remain in frame while escape endpoints remain off-screen.";
+                    "Scene 4 rider must alternate one upper return loop with one lower return loop.";
+                return false;
+            }
+
+            var segmentTwoSceneStart =
+                PhoneSnatchScene4Scenario.Segment(0).TotalDuration +
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration;
+            var guardStart = segmentTwoSceneStart +
+                PhoneSnatchScene4Scenario.Target2SecondNarrowingStart;
+            var guardEnd = segmentTwoSceneStart +
+                PhoneSnatchScene4Scenario.Segment(1).FinalWindowEnd;
+            var guardStartPosition =
+                PhoneSnatchScene4Controller.RiderPatrolPosition(
+                    -6.4f,
+                    guardStart,
+                    out _);
+            var beforeGuardPosition =
+                PhoneSnatchScene4Controller.RiderPatrolPosition(
+                    -6.4f,
+                    guardStart - 0.001f,
+                    out _);
+            var guardEndPosition =
+                PhoneSnatchScene4Controller.RiderPatrolPosition(
+                    -6.4f,
+                    guardEnd,
+                    out _);
+            var afterGuardPosition =
+                PhoneSnatchScene4Controller.RiderPatrolPosition(
+                    -6.4f,
+                    guardEnd + 0.001f,
+                    out _);
+            var guardRelease = PhoneSnatchScene4Controller.
+                Target2RiderGuardReleaseSceneTime();
+            var guardReleasePosition =
+                PhoneSnatchScene4Controller.RiderPatrolPosition(
+                    -6.4f,
+                    guardRelease,
+                    out _);
+            var afterGuardReleasePosition =
+                PhoneSnatchScene4Controller.RiderPatrolPosition(
+                    -6.4f,
+                    guardRelease + 0.001f,
+                    out _);
+            var guardEntryStep = UnityEngine.Vector3.Distance(
+                guardStartPosition,
+                beforeGuardPosition);
+            var guardWindowEndStep = UnityEngine.Vector3.Distance(
+                guardEndPosition,
+                afterGuardPosition);
+            var guardReleaseStep = UnityEngine.Vector3.Distance(
+                guardReleasePosition,
+                afterGuardReleasePosition);
+            if (guardEntryStep > 0.01f ||
+                guardWindowEndStep > 0.01f ||
+                guardReleaseStep > 0.01f)
+            {
+                failure =
+                    "Scene 4 target 2 rider guard must enter and leave its " +
+                    $"central fold-back without teleporting (entry " +
+                    $"{guardEntryStep:0.000}, window end " +
+                    $"{guardWindowEndStep:0.000}, release " +
+                    $"{guardReleaseStep:0.000}).";
+                return false;
+            }
+            for (var time = guardStart; time <= guardEnd; time += 0.05f)
+            {
+                var guardedRider =
+                    PhoneSnatchScene4Controller.RiderPatrolPosition(
+                        -6.4f,
+                        time,
+                        out _);
+                if (guardedRider.x <
+                        PhoneSnatchScene4Controller.Target2RiderGuardLeftX -
+                        0.01f ||
+                    guardedRider.x >
+                        PhoneSnatchScene4Controller.Target2RiderGuardRightX +
+                        0.01f ||
+                    guardedRider.y !=
+                        PhoneSnatchScene4Controller.RiderLowerRoadY)
+                {
+                    failure =
+                        "Scene 4 rider must remain visibly central throughout target 2's second narrowing/window loop.";
+                    return false;
+                }
+            }
+
+            if (PhoneSnatchScene4Controller.WorldSortingOrderForBottomY(-1.94f) <=
+                PhoneSnatchScene4Controller.WorldSortingOrderForBottomY(
+                    PhoneSnatchScene4Controller.RiderLowerRoadY))
+            {
+                failure =
+                    "Scene 4 foot-depth sorting must draw lower-pavement npc-06 in front of the rider.";
+                return false;
+            }
+
+            var expectedRiderMarkerHeight =
+                (138f - 9f + 10f) / 160f *
+                Scene4RiderSpriteActor.TargetCanvasHeight + 0.11f;
+            if (Scene4RiderSpriteActor.TargetCanvasHeight >= 2.05f ||
+                UnityEngine.Mathf.Abs(
+                    PhoneSnatchScene4Controller.RiderCrewMarkerHeight -
+                    expectedRiderMarkerHeight) > 0.02f)
+            {
+                failure =
+                    "Scene 4 rider size or ten-pixel head-to-marker clearance regressed.";
                 return false;
             }
 
@@ -117,6 +950,15 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            if (!ValidateScenarioFootSpacing(out failure))
+            {
+                return false;
+            }
+            if (!ValidateOperativePatrolFootSpacing(out failure))
+            {
+                return false;
+            }
+
             for (var segmentIndex = 0;
                  segmentIndex < PhoneSnatchScene4Scenario.SegmentCount;
                  segmentIndex++)
@@ -128,7 +970,8 @@ namespace MineNow.Prototype
                         segment.FirstWindowEnd))
                 {
                     failure =
-                        $"Scene 4 segment {segmentIndex + 1} first cue window closes before its operative can reach contact.";
+                        $"Scene 4 segment {segmentIndex + 1} first cue window closes before its operative can reach contact. " +
+                        _cueWindowDiagnostic;
                     return false;
                 }
                 if (segment.HasSecondWindow &&
@@ -138,7 +981,8 @@ namespace MineNow.Prototype
                         segment.FinalWindowEnd))
                 {
                     failure =
-                        $"Scene 4 segment {segmentIndex + 1} second cue window closes before its operative can reach contact.";
+                        $"Scene 4 segment {segmentIndex + 1} second cue window closes before its operative can reach contact. " +
+                        _cueWindowDiagnostic;
                     return false;
                 }
             }
@@ -181,25 +1025,25 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            var incidentSceneStart =
+                PhoneSnatchScene4Scenario.Segment(0).TotalDuration +
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration +
+                PhoneSnatchScene4Scenario.Segment(1).TotalDuration +
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration;
             for (var time = incidentStart; time <= incidentImpact; time += 0.05f)
             {
                 var carA = PhoneSnatchScene4TrafficGeometry.CarAPosition(time);
                 var carB = PhoneSnatchScene4TrafficGeometry.CarBPosition(time);
-                if (UnityEngine.Vector3.Distance(
-                        PhoneSnatchScene4TrafficGeometry.RiderPatrolLeft,
-                        carA) < 1.4f ||
-                    UnityEngine.Vector3.Distance(
-                        PhoneSnatchScene4TrafficGeometry.RiderPatrolLeft,
-                        carB) < 1.4f ||
-                    UnityEngine.Vector3.Distance(
-                        PhoneSnatchScene4TrafficGeometry.RiderPatrolRight,
-                        carA) < 1.4f ||
-                    UnityEngine.Vector3.Distance(
-                        PhoneSnatchScene4TrafficGeometry.RiderPatrolRight,
-                        carB) < 1.4f)
+                var rider = PhoneSnatchScene4Controller.RiderPatrolPosition(
+                    -6.4f,
+                    incidentSceneStart + time,
+                    out _);
+                if (UnityEngine.Vector3.Distance(rider, carA) < 1.4f ||
+                    UnityEngine.Vector3.Distance(rider, carB) < 1.4f)
                 {
                     failure =
-                        "Scene 4 traffic route overlaps the lower-left rider patrol.";
+                        $"Scene 4 traffic route overlaps the alternating rider patrol at incident time {time:0.00}s: " +
+                        $"rider {rider}, car A {carA}, car B {carB}.";
                     return false;
                 }
             }
@@ -247,13 +1091,140 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            var witnessStopTime =
+                PhoneSnatchScene4Scenario.Segment3IncidentWitnessStopTime;
+            var targetAtStop = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target3,
+                2,
+                witnessStopTime,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var jacketAtStop = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
+                2,
+                witnessStopTime,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var npc11AtStop = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.RecurringDistractedNoPhone,
+                2,
+                witnessStopTime,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetAfterStop = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target3,
+                2,
+                witnessStopTime + 0.25f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var jacketAfterStop = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
+                2,
+                witnessStopTime + 0.25f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var npc11AfterStop = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.RecurringDistractedNoPhone,
+                2,
+                witnessStopTime + 0.25f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var npc11AtImpact = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.RecurringDistractedNoPhone,
+                2,
+                incidentImpact,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetBeforePhoneRaise = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target3,
+                2,
+                PhoneSnatchScene4Scenario.Segment3TargetPhoneRaiseStart - 0.01f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetAtPhoneRaise = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target3,
+                2,
+                PhoneSnatchScene4Scenario.Segment3TargetPhoneRaiseStart,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var targetAtPhoneReveal = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target3,
+                2,
+                PhoneSnatchScene4Scenario.Segment3TargetPhoneRevealTime,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            if (witnessStopTime - incidentImpact != 1f ||
+                targetAtStop.Position != targetAfterStop.Position ||
+                jacketAtStop.Position != jacketAfterStop.Position ||
+                npc11AtStop.Position != npc11AfterStop.Position ||
+                PhoneSnatchScene4Controller.NpcFootAreasOverlap(
+                    targetAtStop.Position,
+                    jacketAtStop.Position) ||
+                PhoneSnatchScene4Controller.NpcFootAreasOverlap(
+                    targetAtStop.Position,
+                    npc11AtStop.Position) ||
+                PhoneSnatchScene4Controller.NpcFootAreasOverlap(
+                    jacketAtStop.Position,
+                    npc11AtStop.Position) ||
+                Scene3DepthSorting.FromBottomY(npc11AtStop.Position.y) <=
+                    Scene3DepthSorting.FromBottomY(targetAtStop.Position.y) ||
+                npc11AtImpact.Position.y < 2.31f ||
+                npc11AtStop.Position.y >= npc11AtImpact.Position.y ||
+                targetBeforePhoneRaise.Stage !=
+                    PhoneSnatchScene4CandidateStage.Alert ||
+                targetBeforePhoneRaise.PhoneInHand ||
+                targetAtPhoneRaise.Stage !=
+                    PhoneSnatchScene4CandidateStage.Narrowing ||
+                targetAtPhoneRaise.PhoneInHand ||
+                !targetAtPhoneReveal.PhoneInHand ||
+                PhoneSnatchScene4Controller.ScenarioDefaultFacing(
+                    PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
+                    jacketAtStop.DefaultAction) != UnityEngine.Vector2.down)
+            {
+                failure =
+                    "Scene 4 crash crowd must stop together one second after " +
+                    "impact; target 3 then completes two phone-free shock loops " +
+                    "before raising its phone.";
+                return false;
+            }
+
+            var filmingWitness = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
+                2,
+                PhoneSnatchScene4Scenario.Segment(2).FirstWindowStart + 0.25f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            if (filmingWitness.Stage != PhoneSnatchScene4CandidateStage.Open ||
+                filmingWitness.PhoneInHand ||
+                PhoneSnatchScene4Controller.ScenarioDefaultFacing(
+                    PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
+                    filmingWitness.DefaultAction) != UnityEngine.Vector2.down)
+            {
+                failure =
+                    "Scene 4 npc-26-jacket crash witness must be distracted without a phone while facing south.";
+                return false;
+            }
+
+            var jacketStroller = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
+                1,
+                1f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            if (jacketStroller.PhoneInHand)
+            {
+                failure =
+                    "Scene 4 npc-26-jacket must not display a phone while strolling.";
+                return false;
+            }
+
             var retiredTarget = PhoneSnatchScene4Scenario.Evaluate(
                 PhoneSnatchScene4CandidateId.Target1,
                 0,
                 PhoneSnatchScene4Scenario.Segment(0).TotalDuration,
                 PhoneSnatchScene4FlowPhase.Transition,
                 PhoneSnatchScene4FlowOrchestrator.TransitionDuration);
-            if (!retiredTarget.Active || retiredTarget.Position.x > -11.5f)
+            if (!retiredTarget.Active || retiredTarget.Position.x > -10.5f)
             {
                 failure =
                     "Scene 4 transition retired a civilian before reaching the off-screen edge.";
@@ -312,9 +1283,10 @@ namespace MineNow.Prototype
                 flow.SegmentElapsed,
                 PhoneSnatchScene4FlowPhase.Segment,
                 0f);
+            var recoveryCueMatches = recoveryFrame.PhoneInHand;
             if (!recoveryFrame.Active ||
                 recoveryFrame.Stage != PhoneSnatchScene4CandidateStage.Recovering ||
-                !recoveryFrame.PhoneInHand ||
+                !recoveryCueMatches ||
                 segment.RecoveryEnd - segment.FirstWindowEnd < 6f ||
                 !flow.TryRecordCorrectAbort() ||
                 flow.TryRecordCorrectAbort() ||
@@ -376,12 +1348,14 @@ namespace MineNow.Prototype
             }
             else
             {
-                operativePosition = PhoneSnatchScene4Controller.RunnerPatrolPosition(
+                operativePosition = PhoneSnatchScene4Controller.RunnerPatrolPositionForScenario(
                     firstContactSceneTime,
                     out _);
             }
 
             var available = windowEnd - windowStart;
+            var startingPosition = operativePosition;
+            var lastContact = operativePosition;
             for (var elapsed = 0f; elapsed <= available; elapsed += step)
             {
                 var target = PhoneSnatchScene4Scenario.Evaluate(
@@ -391,6 +1365,7 @@ namespace MineNow.Prototype
                     PhoneSnatchScene4FlowPhase.Segment,
                     0f);
                 var contact = target.Position;
+                lastContact = contact;
                 float speed;
                 if (segment.Operative == PhoneSnatchScene4OperativeKind.Rider)
                 {
@@ -414,11 +1389,324 @@ namespace MineNow.Prototype
                 if (UnityEngine.Vector3.Distance(operativePosition, contact) <=
                     contactDistance)
                 {
+                    _cueWindowDiagnostic = string.Empty;
                     return true;
                 }
             }
 
+            _cueWindowDiagnostic =
+                $"Operative {startingPosition} reached {operativePosition}; " +
+                $"contact was {lastContact}.";
             return false;
+        }
+
+        private static bool ValidateScenarioFootSpacing(out string failure)
+        {
+            var ids = new[]
+            {
+                PhoneSnatchScene4CandidateId.Target1,
+                PhoneSnatchScene4CandidateId.Target2,
+                PhoneSnatchScene4CandidateId.Target3,
+                PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
+                PhoneSnatchScene4CandidateId.RecurringDistractedNoPhone
+            };
+
+            for (var segmentIndex = 0;
+                 segmentIndex < PhoneSnatchScene4Scenario.SegmentCount;
+                 segmentIndex++)
+            {
+                var duration = PhoneSnatchScene4Scenario
+                    .Segment(segmentIndex)
+                    .TotalDuration;
+                for (var time = 0f; time <= duration; time += 0.1f)
+                {
+                    var frames = new PhoneSnatchScene4CandidateFrame[ids.Length];
+                    for (var index = 0; index < ids.Length; index++)
+                    {
+                        frames[index] = PhoneSnatchScene4Scenario.Evaluate(
+                            ids[index],
+                            segmentIndex,
+                            time,
+                            PhoneSnatchScene4FlowPhase.Segment,
+                            0f);
+                    }
+
+                    if (!FramesHaveFootSpacing(
+                            ids,
+                            frames,
+                            $"segment {segmentIndex + 1} at {time:0.0}s",
+                            out failure))
+                    {
+                        return false;
+                    }
+                }
+
+                if (segmentIndex >=
+                    PhoneSnatchScene4Scenario.SegmentCount - 1)
+                {
+                    continue;
+                }
+
+                for (var time = 0f;
+                     time <= PhoneSnatchScene4FlowOrchestrator.TransitionDuration;
+                     time += 0.1f)
+                {
+                    var frames = new PhoneSnatchScene4CandidateFrame[ids.Length];
+                    for (var index = 0; index < ids.Length; index++)
+                    {
+                        frames[index] = PhoneSnatchScene4Scenario.Evaluate(
+                            ids[index],
+                            segmentIndex,
+                            duration,
+                            PhoneSnatchScene4FlowPhase.Transition,
+                            time);
+                    }
+
+                    if (!FramesHaveFootSpacing(
+                            ids,
+                            frames,
+                            $"transition {segmentIndex + 1} at {time:0.0}s",
+                            out failure))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        private static bool ValidateOperativePatrolFootSpacing(
+            out string failure)
+        {
+            var ids = new[]
+            {
+                PhoneSnatchScene4CandidateId.Target1,
+                PhoneSnatchScene4CandidateId.Target2,
+                PhoneSnatchScene4CandidateId.Target3,
+                PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
+                PhoneSnatchScene4CandidateId.RecurringDistractedNoPhone
+            };
+            var flow = new PhoneSnatchScene4FlowOrchestrator();
+            for (var sceneTime = 0f;
+                 sceneTime < PhoneSnatchScene4Scenario.AuthoredDuration;
+                 sceneTime += 0.1f)
+            {
+                flow.SeekAuthoredTime(sceneTime);
+                var runner = PhoneSnatchScene4Controller.RunnerPatrolPositionForScenario(
+                    sceneTime,
+                    out _);
+                var rider = PhoneSnatchScene4Controller.RiderPatrolPosition(
+                    -6.4f,
+                    sceneTime,
+                    out _);
+                foreach (var id in ids)
+                {
+                    var frame = PhoneSnatchScene4Scenario.Evaluate(
+                        id,
+                        flow.SegmentIndex,
+                        flow.SegmentElapsed,
+                        flow.Phase,
+                        flow.TransitionElapsed);
+                    if (!frame.Active)
+                    {
+                        continue;
+                    }
+
+                    if (PhoneSnatchScene4Controller.NpcFootAreasOverlap(
+                            runner,
+                            frame.Position))
+                    {
+                        failure =
+                            $"Scene 4 runner patrol {runner} overlaps {id} " +
+                            $"at {frame.Position} at authored time {sceneTime:0.0}s.";
+                        return false;
+                    }
+                    if (PhoneSnatchScene4Controller.NpcFootAreasOverlap(
+                            rider,
+                            frame.Position))
+                    {
+                        failure =
+                            $"Scene 4 rider patrol {rider} overlaps {id} " +
+                            $"at {frame.Position} at authored time {sceneTime:0.0}s.";
+                        return false;
+                    }
+                }
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        private static bool ValidateCurrentRegressionContracts(
+            out string failure)
+        {
+            if (UnityEngine.Mathf.Abs(
+                    PhoneSnatchScene4Controller.AmbientRouteTime(
+                        12f,
+                        1f,
+                        2f,
+                        28f) -
+                    PhoneSnatchScene4Controller.AmbientRouteTime(
+                        10f,
+                        1f,
+                        0f,
+                        28f)) > 0.001f)
+            {
+                failure =
+                    "Scene 4 ambient route clock advanced while yielding.";
+                return false;
+            }
+
+            if (!Scene3SpriteActor.UsesHandheldPhonePresentation("npc-06") ||
+                !Scene3SpriteActor.UsesHandheldPhonePresentation("npc-32") ||
+                !Scene3SpriteActor.UsesHandheldPhonePresentation(
+                    "target-backpocket-05") ||
+                Scene3SpriteActor.UsesHandheldPhonePresentation("npc-11"))
+            {
+                failure =
+                    "Scene 4 handheld targets must use the full phone prop, not a pocket-exposure asset.";
+                return false;
+            }
+
+            if (!PhoneSnatchScene4Scenario.Segment(1).IsCorrectAbortMoment(
+                    PhoneSnatchScene4Scenario.Target2FirstRecoveryStart +
+                    0.25f) ||
+                !PhoneSnatchScene4Scenario.Segment(1).IsCorrectAbortMoment(
+                    PhoneSnatchScene4Scenario.Target2FinalRecoveryStart +
+                    0.25f) ||
+                PhoneSnatchScene4Scenario.Segment(1).IsCorrectAbortMoment(
+                    0.25f) ||
+                PhoneSnatchScene4Scenario.Segment(1).IsCorrectAbortMoment(
+                    PhoneSnatchScene4Scenario.Target2FirstStopTime + 0.25f) ||
+                !PhoneSnatchScene4Scenario.Target2IsWalking(
+                    PhoneSnatchScene4Scenario.Target2FirstRecoveryStart +
+                    0.25f) ||
+                PhoneSnatchScene4Scenario.Target2IsWalking(
+                    PhoneSnatchScene4Scenario.Target2FirstStopTime + 0.25f) ||
+                !PhoneSnatchScene4Scenario.Target2IsWalking(
+                    PhoneSnatchScene4Scenario.Target2FirstResumeTime + 0.25f) ||
+                PhoneSnatchScene4Scenario.Target2IsWalking(
+                    PhoneSnatchScene4Scenario.Target2FinalStopTime + 0.25f) ||
+                PhoneSnatchScene4Scenario.Target2PhoneReadyFrame != 11)
+            {
+                failure =
+                    "Scene 4 npc-06 must expose exactly two moving Abort intervals and stop only after each stow completes.";
+                return false;
+            }
+
+            if (!CueWindowIsPhysicallyReachable(
+                    1,
+                    PhoneSnatchScene4Scenario.Segment(1).FirstWindowStart,
+                    PhoneSnatchScene4Scenario.Segment(1).FirstWindowEnd) ||
+                !CueWindowIsPhysicallyReachable(
+                    1,
+                    PhoneSnatchScene4Scenario.Segment(1).SecondWindowStart,
+                    PhoneSnatchScene4Scenario.Segment(1).FinalWindowEnd))
+            {
+                failure =
+                    "Scene 4 npc-06 true windows became unreachable after the natural Abort cues.";
+                return false;
+            }
+
+            var segmentTwoSceneStart =
+                PhoneSnatchScene4Scenario.Segment(0).TotalDuration +
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration;
+            var guardStart = segmentTwoSceneStart +
+                PhoneSnatchScene4Scenario.Target2SecondNarrowingStart;
+            var guardEnd = segmentTwoSceneStart +
+                PhoneSnatchScene4Scenario.Segment(1).FinalWindowEnd;
+            for (var time = guardStart; time <= guardEnd; time += 0.05f)
+            {
+                var position = PhoneSnatchScene4Controller.RiderPatrolPosition(
+                    -6.4f,
+                    time,
+                    out _);
+                if (position.x <
+                        PhoneSnatchScene4Controller.Target2RiderGuardLeftX -
+                        0.01f ||
+                    position.x >
+                        PhoneSnatchScene4Controller.Target2RiderGuardRightX +
+                        0.01f)
+                {
+                    failure =
+                        "Scene 4 rider left the central fold-back during npc-06's second window.";
+                    return false;
+                }
+            }
+
+            if (PhoneSnatchScene4Controller.WorldSortingOrderForBottomY(-1.94f) <=
+                PhoneSnatchScene4Controller.WorldSortingOrderForBottomY(
+                    PhoneSnatchScene4Controller.RiderLowerRoadY))
+            {
+                failure =
+                    "Scene 4 rider depth order covers lower-pavement npc-06.";
+                return false;
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        private static bool TransitionRemainsContinuous(
+            PhoneSnatchScene4CandidateId id,
+            int outgoingSegment,
+            int incomingSegment)
+        {
+            var transitionEnd = PhoneSnatchScene4Scenario.Evaluate(
+                id,
+                outgoingSegment,
+                PhoneSnatchScene4Scenario.Segment(outgoingSegment).TotalDuration,
+                PhoneSnatchScene4FlowPhase.Transition,
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration);
+            var segmentStart = PhoneSnatchScene4Scenario.Evaluate(
+                id,
+                incomingSegment,
+                0f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            return transitionEnd.Active &&
+                   segmentStart.Active &&
+                   UnityEngine.Vector3.Distance(
+                       transitionEnd.Position,
+                       segmentStart.Position) <= 0.01f;
+        }
+
+        private static bool FramesHaveFootSpacing(
+            PhoneSnatchScene4CandidateId[] ids,
+            PhoneSnatchScene4CandidateFrame[] frames,
+            string checkpoint,
+            out string failure)
+        {
+            for (var first = 0; first < frames.Length; first++)
+            {
+                if (!frames[first].Active)
+                {
+                    continue;
+                }
+
+                for (var second = first + 1;
+                     second < frames.Length;
+                     second++)
+                {
+                    if (!frames[second].Active ||
+                        !PhoneSnatchScene4Controller.NpcFootAreasOverlap(
+                            frames[first].Position,
+                            frames[second].Position))
+                    {
+                        continue;
+                    }
+
+                    failure =
+                        $"Scene 4 NPC foot areas overlap during {checkpoint}: " +
+                        $"{ids[first]} and {ids[second]}.";
+                    return false;
+                }
+            }
+
+            failure = string.Empty;
+            return true;
         }
     }
 }

@@ -14,10 +14,12 @@ namespace MineNow.Prototype
         private const float CanvasHeight = 2.05f;
         private const float DefaultWalkFramesPerSecond = 10f;
         private const float AccompliceVerticalWalkFramesPerSecond = 12f;
+        private const float MotionStopGraceDuration = 0.12f;
         private const float DirectionSqrEpsilon = 0.0000000001f;
         private const float ActionFramesPerSecond = 10f;
         private const float RuntimeFrameSize = 160f;
         private const float SceneCharacterVisibleHeight = 1.67f;
+        internal const float Npc32VisiblePixelHeight = 131.4f;
         private const float ThiefIdleSouthCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 89f;
         private const float ThiefIdleNorthCanvasHeight =
@@ -40,6 +42,7 @@ namespace MineNow.Prototype
         private const float RuntimeAnchorYFromTop = 138f;
         private const float PocketPhoneHeight = 0.14f;
         private const float TotePhoneHeight = 0.16f;
+        private const float HandheldPhoneHeight = 0.19f;
         private const int PhoneSortingOrder = 36;
         private const string Scene1WalkingRoot =
             "Prototype/Art/Scene1Ambient";
@@ -65,15 +68,22 @@ namespace MineNow.Prototype
         private bool _totePhone;
         private bool _supportsPhone;
         private bool _usesThief03;
+        private bool _motionWalking;
+        private float _lastWalkingSignalTime = float.NegativeInfinity;
+        private Vector2 _phoneSocketPreviewPixelOffset;
 
         public string SpriteId => _spriteId;
+        public bool SupportsPhone => _supportsPhone;
 
         public void Initialize(
             TutorialGeometryPerson person,
             string spriteId,
             bool reuseScene1Walking,
             bool totePhone,
-            bool showWorldLabels)
+            bool showWorldLabels,
+            bool forcePhoneSupport = false,
+            bool disablePhoneSupport = false,
+            Vector2 phoneSocketPreviewPixelOffset = default)
         {
             _person = person;
             _spriteId = spriteId;
@@ -82,14 +92,21 @@ namespace MineNow.Prototype
                 : $"{Scene3CastRoot}/{spriteId}";
             _actionRoot = $"{Scene3CastRoot}/{spriteId}/Actions";
             _totePhone = totePhone;
-            _supportsPhone = CanCarryPhone(spriteId);
+            _supportsPhone = !disablePhoneSupport &&
+                (CanCarryPhone(spriteId) || forcePhoneSupport);
+            _phoneSocketPreviewPixelOffset =
+                phoneSocketPreviewPixelOffset;
 
             _person.SetWorldLabelsVisible(showWorldLabels);
             _person.SetGeometryPhoneVisualsVisible(false);
 
-            var initialFrames = LoadWalkingFrames(
-                CardinalDirection.South,
-                false);
+            var initialFrames = spriteId == "npc-06"
+                ? LoadFrames(
+                    $"{_actionRoot}/WalkingWithPhoneWest/Start",
+                    false)
+                : LoadWalkingFrames(
+                    CardinalDirection.South,
+                    false);
             if (initialFrames.Length == 0)
             {
                 initialFrames = LoadWalkingFrames(
@@ -160,12 +177,25 @@ namespace MineNow.Prototype
                 return;
             }
 
+            if (walking)
+            {
+                _lastWalkingSignalTime = Time.unscaledTime;
+            }
+            else if (ShouldIgnoreTransientStop(
+                         _motionWalking,
+                         Time.unscaledTime - _lastWalkingSignalTime,
+                         force))
+            {
+                return;
+            }
+
             var resolved = direction.sqrMagnitude > DirectionSqrEpsilon
                 ? ResolveCardinal(direction)
                 : _currentDirection;
             var derivedEastFromWest =
                 !_usesThief03 &&
-                _spriteId == "target-totebag-06" &&
+                (_spriteId == "target-totebag-06" ||
+                 _spriteId == "npc-06") &&
                 resolved == CardinalDirection.East;
             var authoredDirection = derivedEastFromWest
                 ? CardinalDirection.West
@@ -176,9 +206,20 @@ namespace MineNow.Prototype
                 return;
             }
 
+            var usesNpc06TransparentIdle =
+                !_usesThief03 &&
+                !walking &&
+                _spriteId == "npc-06";
             var frames = _usesThief03
                 ? LoadThiefFrames(resolved, walking)
-                : LoadWalkingFrames(authoredDirection, walking);
+                : usesNpc06TransparentIdle &&
+                      authoredDirection == CardinalDirection.West
+                        ? LoadFrames(
+                            $"{_actionRoot}/WalkingWithPhoneWest/Start",
+                            false)
+                    : LoadWalkingFrames(
+                        authoredDirection,
+                        usesNpc06TransparentIdle || walking);
             if (frames.Length == 0 && !walking &&
                 _spriteId == "target-totebag-06")
             {
@@ -201,6 +242,7 @@ namespace MineNow.Prototype
 
             _currentDirection = resolved;
             _currentClipKey = clipKey;
+            _motionWalking = walking;
             _person.SetFacing(CardinalVector(resolved), true);
             _person.SetSpriteFlipX(derivedEastFromWest);
             _person.SetSpriteClipAtHeight(
@@ -267,6 +309,7 @@ namespace MineNow.Prototype
 
             _currentDirection = resolved;
             _currentClipKey = clipKey;
+            _motionWalking = false;
             _person.SetFacing(CardinalVector(resolved), true);
             _person.SetSpriteFlipX(
                 ShouldMirrorAuthoredAction(actionFolder, resolved));
@@ -315,6 +358,7 @@ namespace MineNow.Prototype
 
             _currentDirection = resolved;
             _currentClipKey = clipKey;
+            _motionWalking = false;
             _person.SetFacing(CardinalVector(resolved), true);
             _person.SetSpriteFlipX(
                 ShouldMirrorAuthoredAction(actionFolder, resolved));
@@ -358,6 +402,17 @@ namespace MineNow.Prototype
                        StringComparison.OrdinalIgnoreCase);
         }
 
+        internal static bool ShouldIgnoreTransientStop(
+            bool currentlyWalking,
+            float secondsSinceWalking,
+            bool force)
+        {
+            return !force &&
+                   currentlyWalking &&
+                   secondsSinceWalking >= 0f &&
+                   secondsSinceWalking < MotionStopGraceDuration;
+        }
+
         public bool SetThiefStealProgress(
             Vector2 targetDirection,
             float normalizedProgress)
@@ -384,6 +439,7 @@ namespace MineNow.Prototype
                 frames.Length - 1);
             _currentDirection = resolved;
             _currentClipKey = $"thief-steal:{resolved}:{frameIndex}";
+            _motionWalking = false;
             _person.SetFacing(CardinalVector(resolved), true);
             _person.SetSpriteFlipX(false);
             _person.SetSpriteClipAtHeight(
@@ -469,12 +525,17 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var phoneRoot = _totePhone
-                ? "Prototype/Art/Phone/phone-tote-b-half-exposed"
-                : "Prototype/Art/Phone/phone-backpocket-half-exposed";
-            var highlightRoot = _totePhone
-                ? "Prototype/Art/Phone/phone-tote-b-half-exposed-highlight"
-                : "Prototype/Art/Phone/phone-backpocket-half-exposed-highlight";
+            var usesHandheldPhone = UsesHandheldPhonePresentation(_spriteId);
+            var phoneRoot = usesHandheldPhone
+                ? "Prototype/Art/Phone/phone-tote-b"
+                : _totePhone
+                    ? "Prototype/Art/Phone/phone-tote-b-half-exposed"
+                    : "Prototype/Art/Phone/phone-backpocket-half-exposed";
+            var highlightRoot = usesHandheldPhone
+                ? phoneRoot
+                : _totePhone
+                    ? "Prototype/Art/Phone/phone-tote-b-half-exposed-highlight"
+                    : "Prototype/Art/Phone/phone-backpocket-half-exposed-highlight";
             var phone = LoadSingleSprite(phoneRoot, $"{_spriteId}-phone");
             var highlight = LoadSingleSprite(
                 highlightRoot,
@@ -484,7 +545,7 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var height = _totePhone ? TotePhoneHeight : PocketPhoneHeight;
+            var height = PhoneHeight();
             _person.ConfigurePhoneSprite(
                 phone,
                 highlight,
@@ -502,14 +563,15 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var height = _totePhone ? TotePhoneHeight : PocketPhoneHeight;
+            var height = PhoneHeight();
             var sockets = PrototypePhoneSocketCatalog.LocalPositions(
                 _spriteId,
                 animationName,
                 frameCount,
                 CanvasHeight,
                 height,
-                out _);
+                out _,
+                out var visibility);
             if (sockets.Length == 0 &&
                 animationName.StartsWith("idle/", StringComparison.Ordinal))
             {
@@ -520,7 +582,21 @@ namespace MineNow.Prototype
                     frameCount,
                     CanvasHeight,
                     height,
-                    out _);
+                    out _,
+                    out visibility);
+            }
+            if (sockets.Length == 0)
+            {
+                sockets = FallbackPhoneSockets(
+                    animationName,
+                    frameCount,
+                    CanvasHeight,
+                    height);
+                visibility = new bool[sockets.Length];
+                for (var index = 0; index < visibility.Length; index++)
+                {
+                    visibility[index] = true;
+                }
             }
             if (sockets.Length == 0)
             {
@@ -530,11 +606,107 @@ namespace MineNow.Prototype
                 return;
             }
 
+            if (_phoneSocketPreviewPixelOffset.sqrMagnitude >
+                DirectionSqrEpsilon)
+            {
+                // Scene 4 approval preview only. Once the user approves the
+                // placement, move this offset into the shared socket catalog
+                // and stop supplying the preview value at the call site.
+                var pixelToWorld = CanvasHeight / RuntimeFrameSize;
+                var localOffset = new Vector3(
+                    _phoneSocketPreviewPixelOffset.x * pixelToWorld,
+                    -_phoneSocketPreviewPixelOffset.y * pixelToWorld,
+                    0f);
+                for (var index = 0; index < sockets.Length; index++)
+                {
+                    sockets[index] += localOffset;
+                }
+            }
+
             _person.SetPhoneSpritePresentation(
                 height,
                 sockets[0],
                 PhoneSortingOrder);
-            _person.SetPhoneSpriteFrameSockets(sockets);
+            _person.SetPhoneSpriteFrameSockets(sockets, visibility);
+        }
+
+        private float PhoneHeight()
+        {
+            return UsesHandheldPhonePresentation(_spriteId)
+                ? HandheldPhoneHeight
+                : _totePhone
+                    ? TotePhoneHeight
+                    : PocketPhoneHeight;
+        }
+
+        internal static bool UsesHandheldPhonePresentation(string spriteId) =>
+            spriteId == "npc-06" ||
+            spriteId == "npc-32" ||
+            spriteId == "target-backpocket-05";
+
+        private Vector3[] FallbackPhoneSockets(
+            string animationName,
+            int frameCount,
+            float canvasHeight,
+            float phoneHeight)
+        {
+            if ((_spriteId != "npc-06" && _spriteId != "npc-32") ||
+                frameCount <= 0)
+            {
+                return Array.Empty<Vector3>();
+            }
+
+            // npc-06 is the explicitly approved Scene 4 target exception. Its
+            // legacy 160 px clips predate the shared socket catalogue, so keep
+            // the separate phone prop aligned to the visible forward hand.
+            var direction = animationName.Contains(
+                    "/north/",
+                    StringComparison.OrdinalIgnoreCase) ||
+                animationName.Contains(
+                    "North",
+                    StringComparison.OrdinalIgnoreCase)
+                ? CardinalDirection.North
+                : animationName.Contains(
+                        "/south/",
+                        StringComparison.OrdinalIgnoreCase) ||
+                    animationName.Contains(
+                        "South",
+                        StringComparison.OrdinalIgnoreCase)
+                    ? CardinalDirection.South
+                    : animationName.Contains(
+                            "/west/",
+                            StringComparison.OrdinalIgnoreCase) ||
+                        animationName.Contains(
+                            "West",
+                            StringComparison.OrdinalIgnoreCase)
+                        ? CardinalDirection.West
+                        : CardinalDirection.East;
+            var runtimePosition = _spriteId == "npc-32"
+                ? direction switch
+                {
+                    CardinalDirection.North => new Vector2(106f, 88f),
+                    CardinalDirection.South => new Vector2(50f, 82f),
+                    CardinalDirection.West => new Vector2(49f, 91f),
+                    _ => new Vector2(111f, 91f)
+                }
+                : direction switch
+                {
+                    CardinalDirection.North => new Vector2(104f, 91f),
+                    CardinalDirection.South => new Vector2(56f, 92f),
+                    CardinalDirection.West => new Vector2(58f, 94f),
+                    _ => new Vector2(102f, 94f)
+                };
+            var localPosition = PrototypePhoneSocketCatalog.RuntimeToLocal(
+                runtimePosition.x,
+                runtimePosition.y,
+                canvasHeight,
+                phoneHeight);
+            var result = new Vector3[frameCount];
+            for (var index = 0; index < result.Length; index++)
+            {
+                result[index] = localPosition;
+            }
+            return result;
         }
 
         private static string DirectionName(CardinalDirection direction)
@@ -604,6 +776,11 @@ namespace MineNow.Prototype
 
         private float WalkFramesPerSecond(CardinalDirection direction)
         {
+            if (_spriteId == "npc-32")
+            {
+                return 12f;
+            }
+
             return _spriteId == "npc-15" &&
                    (direction == CardinalDirection.North ||
                     direction == CardinalDirection.South)
@@ -611,8 +788,25 @@ namespace MineNow.Prototype
                 : DefaultWalkFramesPerSecond;
         }
 
-        private static float ActionFramesPerSecondFor(string actionFolder)
+        private float ActionFramesPerSecondFor(string actionFolder)
         {
+            if (actionFolder.StartsWith(
+                    "WalkingWithPhoneWest",
+                    StringComparison.OrdinalIgnoreCase) ||
+                actionFolder.StartsWith(
+                    "WalkingUpsetWest",
+                    StringComparison.OrdinalIgnoreCase) ||
+                actionFolder.StartsWith(
+                    "SurprisedRunAndFallWest",
+                    StringComparison.OrdinalIgnoreCase) ||
+                actionFolder.StartsWith(
+                    "ShockFace",
+                    StringComparison.OrdinalIgnoreCase) &&
+                _spriteId != "target-backpocket-05")
+            {
+                return 12f;
+            }
+
             if (actionFolder.StartsWith(
                     "PhoneStow",
                     StringComparison.OrdinalIgnoreCase))
@@ -643,6 +837,7 @@ namespace MineNow.Prototype
                     CardinalDirection.West => walking ? 121f : 125f,
                     _ => walking ? 121f : 125f
                 },
+                "npc-06" => 132f,
                 "npc-09" => direction switch
                 {
                     CardinalDirection.South => walking ? 128f : 127f,
@@ -720,6 +915,11 @@ namespace MineNow.Prototype
                     CardinalDirection.West => walking ? 129f : 131f,
                     _ => walking ? 129f : 131f
                 },
+                // npc-32's imported Scene 4 clips have a median opaque
+                // head-to-foot height of 131.4 px. The previous 110 px value
+                // over-compensated transparent padding and enlarged the
+                // character by roughly 19 percent.
+                "npc-32" => Npc32VisiblePixelHeight,
                 "target-totebag-02" => direction switch
                 {
                     CardinalDirection.North => walking ? 117f : 116f,
