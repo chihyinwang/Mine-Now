@@ -18,6 +18,21 @@ Only Scene 1 loads the clips in this folder.
   https://freesound.org/people/khenshom/sounds/527698/
 - `gasp_CC0.wav` — Dvideoguy, sound 207779
   https://freesound.org/people/Dvideoguy/sounds/207779/
+- `scene_clear_two_note_CC0.mp3` — eqylizer, sound 624598
+  https://freesound.org/people/eqylizer/sounds/624598/
+
+## CC0 — Scene 1 Full Mastery mix
+
+`full_mastery_sting_CC0.wav` is the project-created B3 mix. It combines:
+
+- `scanner beep.wav` — kalisemorrison, Freesound sound 202530
+  https://freesound.org/people/kalisemorrison/sounds/202530/
+- `Menu FX 03 (ascending).wav` — Nightflame, Freesound sound 422516
+  https://freesound.org/people/Nightflame/sounds/422516/
+- Kenney Interface Sounds `bong_001`
+  https://www.kenney.nl/assets/interface-sounds
+
+All three source elements are CC0.
 
 ## CC0 — Kenney Interface Sounds
 

@@ -27,6 +27,7 @@ namespace MineNow.Prototype
         private AudioSource _interactionSource;
         private AudioSource _gameplaySource;
         private AudioSource _uiSource;
+        private AudioSource _summaryAccentSource;
 
         private AudioClip _music;
         private AudioClip _ambience;
@@ -40,7 +41,8 @@ namespace MineNow.Prototype
         private AudioClip _uiConfirm;
         private AudioClip _uiCancel;
         private AudioClip _uiError;
-        private AudioClip _uiComplete;
+        private AudioClip _fullMastery;
+        private AudioClip _sceneClear;
 
         private Coroutine _interactionStopRoutine;
         private float _cartElapsed;
@@ -62,6 +64,7 @@ namespace MineNow.Prototype
             _interactionSource = CreateSource("Scene 1 Theft Interaction", false, 0.3f);
             _gameplaySource = CreateSource("Scene 1 Gameplay SFX", false, 0.42f);
             _uiSource = CreateSource("Scene 1 UI SFX", false, 0.52f);
+            _summaryAccentSource = CreateSource("Scene 1 Summary Accent", false, 0.38f);
 
             _music = LoadClip("intervention_no_melody_CC_BY_4_0");
             _ambience = LoadClip("supermarket_ambience_CC0");
@@ -75,7 +78,8 @@ namespace MineNow.Prototype
             _uiConfirm = LoadClip("ui_confirm_CC0");
             _uiCancel = LoadClip("ui_cancel_CC0");
             _uiError = LoadClip("ui_error_CC0");
-            _uiComplete = LoadClip("ui_complete_CC0");
+            _fullMastery = LoadClip("full_mastery_sting_CC0");
+            _sceneClear = LoadClip("scene_clear_two_note_CC0");
 
             _musicSource.clip = _music;
             _ambienceSource.clip = _ambience;
@@ -92,6 +96,8 @@ namespace MineNow.Prototype
 
             StopFootsteps();
             StopInteraction();
+            _summaryAccentSource.Stop();
+            _summaryAccentSource.pitch = 1f;
             _musicSource.volume = MusicVolume;
             _ambienceSource.volume = AmbienceVolume;
             _checkoutSource.volume = CheckoutVolume;
@@ -182,10 +188,28 @@ namespace MineNow.Prototype
             _musicSource.volume = SummaryMusicVolume;
             _ambienceSource.volume = SummaryAmbienceVolume;
             _checkoutSource.volume = SummaryCheckoutVolume;
+            if (stars <= 0)
+            {
+                PlayOneShot(_uiSource, _uiError, 0.48f);
+                _summaryAccentSource.pitch = 0.62f;
+                PlayOneShot(_summaryAccentSource, _uiError, 0.42f);
+                return;
+            }
+
             PlayOneShot(
                 _uiSource,
-                stars > 0 ? _uiComplete : _uiError,
-                stars > 0 ? 0.9f : 0.75f);
+                stars >= 3 ? _fullMastery : _sceneClear,
+                stars >= 3 ? 0.85f : 0.82f);
+        }
+
+        public void EnterFailure()
+        {
+            StopFootsteps();
+            StopInteraction();
+            _musicSource.volume = SummaryMusicVolume;
+            _ambienceSource.volume = SummaryAmbienceVolume;
+            _checkoutSource.volume = SummaryCheckoutVolume;
+            PlayOneShot(_uiSource, _uiError, 0.9f);
         }
 
         private void Update()

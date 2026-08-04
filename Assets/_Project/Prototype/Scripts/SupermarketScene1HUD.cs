@@ -81,6 +81,15 @@ namespace MineNow.Prototype
             }
         }
 
+        public void ShowFailure(int securedPhones)
+        {
+            _shared.ShowSummary(
+                "GAME FAILED",
+                "You were caught.\n\n" +
+                $"Phones secured: {Mathf.Clamp(securedPhones, 0, 3)} / 3\n" +
+                "Getting caught ends the run.");
+        }
+
         public void HideSummary() => _shared.HideSummary();
 
         private static string InstructionFor(AttemptPhase phase)

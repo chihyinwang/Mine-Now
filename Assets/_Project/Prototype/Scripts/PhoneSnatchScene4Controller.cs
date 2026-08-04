@@ -30,16 +30,18 @@ namespace MineNow.Prototype
         internal const float RunnerPatrolSpeed =
             PhoneSnatchScene4MovementTiming.PedestrianSpeed;
         internal const float RunnerEndpointPauseDuration = 3.43f;
-        private const float RunnerPatrolPhaseOffset = 3.3f;
+        private const float RunnerPatrolPhaseOffset = 0f;
         private const float RunnerInterceptSpeed = 1.35f;
         internal const float RiderEscapeSpeed = RiderInterceptSpeed;
         internal const float Target2RiderGuardLeftX = -1.5f;
         internal const float Target2RiderGuardRightX = 4.55f;
         internal const float RiderCrewMarkerHeight = 1.69f;
         internal const float RunnerCrewMarkerHeight = 1.98f;
+        internal const float RiderInitialX =
+            -PhoneSnatchScene4RiderGeometry.ExitX;
         private const float RunnerEscapeSpeed = 3.8f;
         private const float ReturnSpeed = 3.1f;
-        private const float VictimChaseSpeed = 1.2f;
+        internal const float VictimChaseSpeed = 1.2f;
         internal const float BlockerSpeed =
             PhoneSnatchScene4MovementTiming.PedestrianSpeed;
         private const float RespawnDelay = 2.2f;
@@ -67,8 +69,6 @@ namespace MineNow.Prototype
         private const int Target3PhoneActionLastFrame = 23;
         private const float Target3ShockDuration = 1.9f;
         private const float Target3CryDuration = 2.5f;
-        private const float Target2FallMinX = -5.2f;
-        private const float Target2FallMaxX = -3.2f;
         private const float RoadBlockerPatrolPauseDuration = 0.75f;
         internal const int BlueIncidentCrashContactFrame = 33;
         internal const int RedIncidentCrashContactFrame = 19;
@@ -99,15 +99,24 @@ namespace MineNow.Prototype
             new(-PhoneSnatchScene4RiderGeometry.PatrolLimitX, RiderRoadY, 0f);
         private static readonly Vector3 RiderPatrolRight =
             new(PhoneSnatchScene4RiderGeometry.PatrolLimitX, RiderRoadY, 0f);
-        private static readonly Vector3 RunnerHome = new(-2.8f, 2.7f, 0f);
-        private static readonly Vector3 RunnerRespawn = new(-10.6f, 2.7f, 0f);
-        private static readonly Vector3 RunnerPatrolEnd = new(0.47f, 2.7f, 0f);
+        private static readonly Vector3 RunnerHome = new(-2.8f, 2.6f, 0f);
+        private static readonly Vector3 RunnerRespawn = new(-10.6f, 2.6f, 0f);
+        private static readonly Vector3 RunnerPatrolEnd = new(0.2f, 2.6f, 0f);
+        internal static float RunnerEntryDuration =>
+            Vector3.Distance(RunnerRespawn, RunnerHome) / RunnerPatrolSpeed;
         private static readonly Vector3 RoadBlockerPatrolLeft =
             new(-7.2f, -2.75f, 0f);
         private static readonly Vector3 RoadBlockerPatrolRight =
             new(-6.1f, -2.75f, 0f);
         private static readonly Vector3 RoadBlockerStandby =
             RoadBlockerPatrolLeft;
+        private static readonly Vector3 RoadBlockerEntry =
+            new(-PhoneSnatchScene4RiderGeometry.ExitX, -2.75f, 0f);
+        internal static readonly Vector3 AmbientRouteStart =
+            new(12.2f, -3.35f, 0f);
+        internal static readonly Vector3 AmbientRouteEnd =
+            new(-12.2f, -3.35f, 0f);
+        internal const float AmbientRouteInitialOffset = 0f;
         private static readonly Vector3 TripBlockerStandby = new(-2.6f, 2.92f, 0f);
         private static readonly Vector3 TripBlockerEntry = new(-10.6f, 2.92f, 0f);
 
@@ -213,6 +222,7 @@ namespace MineNow.Prototype
         private bool _riderPatrolUpper = true;
         private bool _riderCompletedOutwardLeg;
         private bool _runnerMovingRight = true;
+        private bool _runnerEntering = true;
         private float _runnerPauseUntil;
         private bool _roadBlockerLeaving;
         private bool _roadBlockerRetired;
@@ -375,7 +385,7 @@ namespace MineNow.Prototype
         {
             _rider = new GameObject("Player Road Rider");
             _rider.transform.SetParent(root, false);
-            _rider.transform.position = new Vector3(-6.4f, RiderRoadY, 0f);
+            _rider.transform.position = new Vector3(RiderInitialX, RiderRoadY, 0f);
             _rider.transform.localScale = Vector3.one * 0.72f;
 
             var dark = new Color(0.035f, 0.05f, 0.06f, 1f);
@@ -472,7 +482,7 @@ namespace MineNow.Prototype
                 root,
                 "Player Pavement Runner",
                 string.Empty,
-                RunnerHome,
+                RunnerRespawn,
                 new Color(1f, 0.42f, 0.18f, 1f));
             _runner.EnsureClickCollider();
             _runner.SetActionLabel("PACING PAVEMENT");
@@ -489,7 +499,7 @@ namespace MineNow.Prototype
                 root,
                 "Road Getaway Accomplice",
                 string.Empty,
-                RoadBlockerStandby,
+                RoadBlockerEntry,
                 new Color(1f, 0.72f, 0.18f, 1f));
             _roadBlocker.SetCrewRole(PrototypeCrewRole.Accomplice);
             _roadBlocker.EnsureClickCollider();
@@ -618,10 +628,10 @@ namespace MineNow.Prototype
             AddAmbientWalker(
                 root,
                 "Lower Ambient A",
-                new Vector3(12.2f, -2.92f, 0f),
-                new Vector3(-12.2f, -2.92f, 0f),
+                AmbientRouteStart,
+                AmbientRouteEnd,
                 PhoneSnatchScene4MovementTiming.PedestrianSpeed,
-                4.7f,
+                AmbientRouteInitialOffset,
                 new Color(0.82f, 0.58f, 0.3f, 1f),
                 "npc-10");
 
@@ -745,7 +755,7 @@ namespace MineNow.Prototype
             }
 
             _riderOperative.Visible = true;
-            _riderOperative.Position = new Vector3(-6.4f, RiderRoadY, 0f);
+            _riderOperative.Position = new Vector3(RiderInitialX, RiderRoadY, 0f);
             _riderMovingRight = true;
             _riderPatrolUpper = true;
             _riderCompletedOutwardLeg = false;
@@ -754,20 +764,21 @@ namespace MineNow.Prototype
             _riderOperative.Face(Vector2.right, true);
 
             _runnerOperative.Visible = true;
-            _runnerOperative.Position = RunnerHome;
+            _runnerOperative.Position = RunnerRespawn;
             _runner.transform.rotation = Quaternion.identity;
             _runnerMovingRight = true;
-            _runnerPauseUntil = RunnerEndpointPauseDuration;
+            _runnerEntering = true;
+            _runnerPauseUntil = 0f;
             _runnerOperative.SetCarryingPhone(false);
-            _runnerOperative.SetAction("WATCHING PAVEMENT");
-            _runnerOperative.Face(Vector2.down, true);
-            _runnerSpriteActor.SetMotion(Vector2.down, false, true);
+            _runnerOperative.SetAction("ENTERING FROM LEFT");
+            _runnerOperative.Face(Vector2.right, true);
+            _runnerSpriteActor.SetMotion(Vector2.right, true, true);
 
             ResetBlocker(
                 _roadBlocker,
                 _roadBlockerSpriteActor,
-                RoadBlockerStandby,
-                "WAITING");
+                RoadBlockerEntry,
+                "WAITING OFFSCREEN");
             ResetBlocker(
                 _tripBlocker,
                 _tripBlockerSpriteActor,
@@ -853,11 +864,7 @@ namespace MineNow.Prototype
             {
                 if (!_roadBlockerRetired)
                 {
-                    ResetBlocker(
-                        _roadBlocker,
-                        _roadBlockerSpriteActor,
-                        RoadBlockerStandby,
-                        "WAITING");
+                    _roadBlocker.gameObject.SetActive(true);
                     _roadBlockerPatrolMovingRight = true;
                     _roadBlockerPatrolPauseUntil =
                         _sceneElapsed + RoadBlockerPatrolPauseDuration;
@@ -921,7 +928,7 @@ namespace MineNow.Prototype
 
             var flowUpdate = _sceneFlow.Tick(
                 Time.deltaTime,
-                !IsAgentBusy(),
+                IsWorldReadyForFlowAdvance(),
                 _flow == FlowState.Intercepting);
             _sceneElapsed = _sceneFlow.SceneElapsed;
             if (flowUpdate.PassiveMissed)
@@ -960,6 +967,25 @@ namespace MineNow.Prototype
             }
 
             EndScene();
+        }
+
+        private bool IsWorldReadyForFlowAdvance()
+        {
+            if (IsAgentBusy())
+            {
+                return false;
+            }
+
+            foreach (var target in _targets)
+            {
+                if (target.Secured &&
+                    target.Reaction != ReactionState.Complete)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private void UpdateKeyboardShortcuts()
@@ -1559,6 +1585,21 @@ namespace MineNow.Prototype
             if (!_roadBlockerRetired &&
                 !_roadBlockerLeaving &&
                 _activeBlocker != _roadBlocker &&
+                _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Transition &&
+                _sceneFlow.SegmentIndex == 0)
+            {
+                MovePersonCardinalAvoidingNpc(
+                    _roadBlocker,
+                    RoadBlockerStandby,
+                    BlockerSpeed * Time.deltaTime,
+                    _roadBlockerSpriteActor);
+                _roadBlocker.SetActionLabel("ENTERING FROM LEFT");
+                return;
+            }
+
+            if (!_roadBlockerRetired &&
+                !_roadBlockerLeaving &&
+                _activeBlocker != _roadBlocker &&
                 _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Segment &&
                 _sceneFlow.SegmentIndex == 1)
             {
@@ -1723,7 +1764,7 @@ namespace MineNow.Prototype
             {
                 var previous = _riderOperative.Position;
                 var position = RiderPatrolPosition(
-                    -6.4f,
+                    RiderInitialX,
                     _sceneElapsed,
                     out var movingRight);
                 _riderOperative.Position = position;
@@ -1793,6 +1834,40 @@ namespace MineNow.Prototype
         {
             if (!_runnerOperative.Visible)
             {
+                return;
+            }
+
+            if (_runnerEntering)
+            {
+                var previousEntry = _runnerOperative.Position;
+                var proposedEntry = PhoneSnatchScene4CardinalMovement.Step(
+                    previousEntry,
+                    RunnerHome,
+                    RunnerPatrolSpeed * Time.deltaTime);
+                if (CanNpcOccupy(_runner, proposedEntry, null))
+                {
+                    _runnerOperative.Position = proposedEntry;
+                }
+                var entryMovement =
+                    _runnerOperative.Position - previousEntry;
+                _runnerOperative.Face(Vector2.right, true);
+                _runnerSpriteActor.SetMotion(
+                    Vector2.right,
+                    entryMovement.sqrMagnitude > 0.000001f);
+                _runnerOperative.SetAction("ENTERING FROM LEFT");
+                if (Vector3.Distance(
+                        _runnerOperative.Position,
+                        RunnerHome) <= 0.02f)
+                {
+                    _runnerOperative.Position = RunnerHome;
+                    _runnerEntering = false;
+                    _runnerMovingRight = true;
+                    _runnerPauseUntil =
+                        _sceneElapsed + RunnerEndpointPauseDuration;
+                    _runnerOperative.Face(Vector2.down, true);
+                    _runnerSpriteActor.SetMotion(Vector2.down, false, true);
+                    _runnerOperative.SetAction("WATCHING PAVEMENT");
+                }
                 return;
             }
 
@@ -2263,9 +2338,11 @@ namespace MineNow.Prototype
                 _runnerOperative.Visible = true;
                 _runnerOperative.Position = RunnerRespawn;
                 _runnerMovingRight = true;
+                _runnerEntering = true;
+                _runnerPauseUntil = 0f;
                 _runnerOperative.Face(Vector2.right, true);
-                _runnerSpriteActor.SetMotion(Vector2.right, false, true);
-                _runnerOperative.SetAction("PACING PAVEMENT");
+                _runnerSpriteActor.SetMotion(Vector2.right, true, true);
+                _runnerOperative.SetAction("ENTERING FROM LEFT");
             }
 
             _activeTarget = null;
@@ -2493,19 +2570,19 @@ namespace MineNow.Prototype
                 var usesNpc06Reaction = target == _target2 &&
                     target.SpriteActor != null;
                 var chaseDestination = usesNpc06Reaction
-                    ? _blockPoint
+                    ? Target2PursuitDestination(
+                        target.Person.transform.position,
+                        _activeOperative.Position,
+                        _escapeDestination,
+                        _activeOperative.Visible)
                     : _activeOperative.Visible
                         ? _activeOperative.Position
                         : _escapeDestination;
-                if (!usesNpc06Reaction ||
-                    stateElapsed >= Target2SurpriseLeadInDuration)
-                {
-                    MovePersonCardinal(
-                        target.Person,
-                        chaseDestination,
-                        VictimChaseSpeed * Time.deltaTime,
-                        usesNpc06Reaction ? null : target.SpriteActor);
-                }
+                MovePersonCardinal(
+                    target.Person,
+                    chaseDestination,
+                    VictimChaseSpeed * Time.deltaTime,
+                    usesNpc06Reaction ? null : target.SpriteActor);
                 if (usesNpc06Reaction)
                 {
                     target.SpriteActor.ShowActionFrame(
@@ -2537,27 +2614,28 @@ namespace MineNow.Prototype
                     continue;
                 }
 
+                var blockerDestination = target == _target2
+                    ? Target2BlockerDestination(
+                        _activeBlocker.transform.position,
+                        target.Person.transform.position,
+                        _blockerStandPoint.y)
+                    : _blockPoint;
                 MovePersonCardinalAvoidingNpc(
                     _activeBlocker,
-                    target == _target2
-                        ? _blockerStandPoint
-                        : _blockPoint,
+                    blockerDestination,
                     BlockerSpeed * Time.deltaTime,
                     _activeBlocker == _roadBlocker
                         ? _roadBlockerSpriteActor
                         : _tripBlockerSpriteActor,
                     target == _target2 ? target : null);
-                if (_activeBlocker == _roadBlocker &&
-                    Vector3.Distance(
-                        _activeBlocker.transform.position,
-                        _blockerStandPoint) <= 0.02f)
+                if (_activeBlocker == _roadBlocker)
                 {
-                    _activeBlocker.SetFacing(Vector2.right, true);
-                    _roadBlockerSpriteActor?.SetMotion(
-                        Vector2.right,
-                        false,
-                        true);
-                    _activeBlocker.SetActionLabel("LEG OUT / HOLDING");
+                    _activeBlocker.SetActionLabel(
+                        Mathf.Abs(
+                            _activeBlocker.transform.position.y -
+                            _blockerStandPoint.y) > 0.02f
+                            ? "MOVING INTO TRIP LANE"
+                            : "APPROACHING PURSUER");
                 }
 
                 if (target == _target2)
@@ -2600,7 +2678,7 @@ namespace MineNow.Prototype
         private void BeginTarget2Fall(CandidateSlot target)
         {
             var direction = Mathf.Sign(
-                _blockPoint.x - target.Person.transform.position.x);
+                _escapeDestination.x - target.Person.transform.position.x);
             if (Mathf.Abs(direction) <= 0.001f)
             {
                 direction = -1f;
@@ -2649,11 +2727,21 @@ namespace MineNow.Prototype
 
         internal static int Target2ChaseFrame(float stateElapsed)
         {
-            return Mathf.Clamp(
-                Mathf.FloorToInt(
-                    Mathf.Max(0f, stateElapsed) * 12f + 0.0001f),
-                0,
-                Target2FallStartFrame - 1);
+            var elapsed = Mathf.Max(0f, stateElapsed);
+            if (elapsed < Target2SurpriseLeadInDuration)
+            {
+                return Mathf.Clamp(
+                    Mathf.FloorToInt(elapsed * 12f + 0.0001f),
+                    0,
+                    Target2FallStartFrame - 1);
+            }
+
+            const int runStartFrame = 15;
+            var runFrameCount = Target2FallStartFrame - runStartFrame;
+            return runStartFrame +
+                   Mathf.FloorToInt(
+                       (elapsed - Target2SurpriseLeadInDuration) * 12f +
+                       0.0001f) % runFrameCount;
         }
 
         internal static int Target2FallFrame(float fallElapsed) =>
@@ -2663,6 +2751,34 @@ namespace MineNow.Prototype
                         Mathf.Max(0f, fallElapsed) * 12f + 0.0001f),
                 Target2FallStartFrame,
                 Target2ReactionLastFrame);
+
+        internal static Vector3 Target2PursuitDestination(
+            Vector3 targetPosition,
+            Vector3 operativePosition,
+            Vector3 escapeDestination,
+            bool operativeVisible)
+        {
+            var reference = operativeVisible
+                ? operativePosition
+                : escapeDestination;
+            return new Vector3(reference.x, targetPosition.y, 0f);
+        }
+
+        internal static Vector3 Target2BlockerDestination(
+            Vector3 blockerPosition,
+            Vector3 targetPosition,
+            float tripLaneY)
+        {
+            if (Mathf.Abs(blockerPosition.y - tripLaneY) > 0.02f)
+            {
+                return new Vector3(
+                    blockerPosition.x,
+                    tripLaneY,
+                    0f);
+            }
+
+            return new Vector3(targetPosition.x, tripLaneY, 0f);
+        }
 
         private Vector2 ReactionFacing(CandidateSlot target)
         {
@@ -2738,13 +2854,13 @@ namespace MineNow.Prototype
                 new Vector3(escapeDirection * 4.25f, 0f, 0f);
             if (target == _target2)
             {
-                // The accomplice is already pacing on the far-left pavement.
-                // Once the phone is stolen both characters walk to a shared,
-                // on-screen meeting point; no entrance teleport is needed.
-                _blockPoint.x = Target2FallPointX(
-                    target.ReactionPosition.x);
-                _blockerStandPoint = _blockPoint +
-                    new Vector3(0f, -0.38f, 0f);
+                // NPC06 keeps pursuing the rider. The accomplice steps onto
+                // the adjacent trip lane, then approaches NPC06's live x.
+                // Their first foot-area contact becomes the fall position.
+                _blockerStandPoint = new Vector3(
+                    _activeBlocker.transform.position.x,
+                    target.ReactionPosition.y - 0.38f,
+                    0f);
                 _activeBlocker.gameObject.SetActive(true);
                 _roadBlockerLeaving = false;
                 _roadBlockerRetired = false;
@@ -2761,7 +2877,8 @@ namespace MineNow.Prototype
                     ? "READY TO TRIP"
                     : "MOVING TO BLOCK");
             _activeBlocker.SetFacing(
-                _blockPoint - _activeBlocker.transform.position,
+                target.Person.transform.position -
+                _activeBlocker.transform.position,
                 true);
         }
 
@@ -3026,7 +3143,7 @@ namespace MineNow.Prototype
             }
 
             var riderPosition = RiderPatrolPosition(
-                -6.4f,
+                RiderInitialX,
                 time,
                 out _riderMovingRight);
             _riderPatrolUpper = riderPosition.y > 0f;
@@ -3043,6 +3160,7 @@ namespace MineNow.Prototype
             _runnerOperative.Position = RunnerPatrolPositionForScenario(
                 time,
                 out _runnerMovingRight);
+            _runnerEntering = time < RunnerEntryDuration;
             var runnerPaused = RunnerPatrolIsPaused(time);
             _runnerPauseUntil = time + RunnerPatrolPauseRemaining(time);
             _runnerOperative.Visible = true;
@@ -3063,6 +3181,8 @@ namespace MineNow.Prototype
                 !runnerPaused,
                 true);
 
+            var roadBlockerIsEntering =
+                _sceneFlow.SegmentIndex == 0;
             var roadBlockerHasLeft =
                 _sceneFlow.SegmentIndex == 2 ||
                 _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Transition &&
@@ -3073,6 +3193,25 @@ namespace MineNow.Prototype
                 _roadBlockerLeaving = false;
                 _roadBlockerRetired = true;
                 _roadBlockerLeavingRight = false;
+            }
+            else if (roadBlockerIsEntering)
+            {
+                var entryElapsed =
+                    _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Transition
+                        ? _sceneFlow.TransitionElapsed
+                        : 0f;
+                ResetBlocker(
+                    _roadBlocker,
+                    _roadBlockerSpriteActor,
+                    RoadBlockerEntryPosition(entryElapsed),
+                    entryElapsed > 0f
+                        ? "ENTERING FROM LEFT"
+                        : "WAITING OFFSCREEN");
+                _roadBlockerLeaving = false;
+                _roadBlockerRetired = false;
+                _roadBlockerLeavingRight = false;
+                _roadBlockerPatrolMovingRight = true;
+                _roadBlockerPatrolPauseUntil = 0f;
             }
             else
             {
@@ -3104,6 +3243,12 @@ namespace MineNow.Prototype
             Vector3.MoveTowards(
                 TripBlockerEntry,
                 TripBlockerStandby,
+                Mathf.Max(0f, elapsed) * BlockerSpeed);
+
+        internal static Vector3 RoadBlockerEntryPosition(float elapsed) =>
+            Vector3.MoveTowards(
+                RoadBlockerEntry,
+                RoadBlockerStandby,
                 Mathf.Max(0f, elapsed) * BlockerSpeed);
 
         internal static Vector3 RiderPatrolPosition(
@@ -3248,7 +3393,7 @@ namespace MineNow.Prototype
 
             var guardStartSceneTime = segmentTwoSceneStart + guardStartLocal;
             var start = AlternatingRiderPatrolPosition(
-                -6.4f,
+                RiderInitialX,
                 guardStartSceneTime,
                 out _);
             var distance = (localTime - guardStartLocal) * RiderPatrolSpeed;
@@ -3327,7 +3472,7 @@ namespace MineNow.Prototype
             var guardEndLocal =
                 PhoneSnatchScene4Scenario.Segment(1).FinalWindowEnd;
             var guardStart = AlternatingRiderPatrolPosition(
-                -6.4f,
+                RiderInitialX,
                 segmentTwoSceneStart + guardStartLocal,
                 out _);
             Target2RiderGuardFoldPosition(
@@ -3369,11 +3514,22 @@ namespace MineNow.Prototype
             float elapsed,
             out bool movingRight)
         {
+            var nonNegativeElapsed = Mathf.Max(0f, elapsed);
+            if (nonNegativeElapsed < RunnerEntryDuration)
+            {
+                movingRight = true;
+                return Vector3.MoveTowards(
+                    RunnerRespawn,
+                    RunnerHome,
+                    nonNegativeElapsed * RunnerPatrolSpeed);
+            }
+
             var travelDuration =
                 Vector3.Distance(RunnerHome, RunnerPatrolEnd) /
                 RunnerPatrolSpeed;
             var phase = Mathf.Repeat(
-                Mathf.Max(0f, elapsed) + RunnerPatrolPhaseOffset,
+                nonNegativeElapsed - RunnerEntryDuration +
+                RunnerPatrolPhaseOffset,
                 RunnerEndpointPauseDuration * 2f +
                 travelDuration * 2f);
             if (phase < RunnerEndpointPauseDuration)
@@ -3412,11 +3568,17 @@ namespace MineNow.Prototype
 
         internal static float RunnerPatrolPauseRemaining(float elapsed)
         {
+            if (elapsed < RunnerEntryDuration)
+            {
+                return 0f;
+            }
+
             var travelDuration =
                 Vector3.Distance(RunnerHome, RunnerPatrolEnd) /
                 RunnerPatrolSpeed;
             var phase = Mathf.Repeat(
-                Mathf.Max(0f, elapsed) + RunnerPatrolPhaseOffset,
+                Mathf.Max(0f, elapsed - RunnerEntryDuration) +
+                RunnerPatrolPhaseOffset,
                 RunnerEndpointPauseDuration * 2f +
                 travelDuration * 2f);
             if (phase < RunnerEndpointPauseDuration)
@@ -3433,60 +3595,8 @@ namespace MineNow.Prototype
 
         internal static Vector3 RunnerPatrolPositionForScenario(
             float elapsed,
-            out bool movingRight)
-        {
-            var authored = RunnerPatrolPosition(elapsed, out movingRight);
-            var flow = new PhoneSnatchScene4FlowOrchestrator();
-            flow.SeekAuthoredTime(elapsed);
-            var candidates = new[]
-            {
-                authored,
-                RunnerHome,
-                RunnerPatrolEnd,
-                new Vector3(-6.8f, RunnerHome.y, 0f),
-                new Vector3(6.8f, RunnerHome.y, 0f)
-            };
-            foreach (var candidatePosition in candidates)
-            {
-                if (!RunnerOverlapsScenarioCandidate(candidatePosition, flow))
-                {
-                    return candidatePosition;
-                }
-            }
-
-            return authored;
-        }
-
-        private static bool RunnerOverlapsScenarioCandidate(
-            Vector3 runnerPosition,
-            PhoneSnatchScene4FlowOrchestrator flow)
-        {
-            for (var index = 0;
-                 index < PhoneSnatchScene4Scenario.CandidateCount;
-                 index++)
-            {
-                var id = (ScenarioCandidateId)index;
-                var frame = PhoneSnatchScene4Scenario.Evaluate(
-                    id,
-                    flow.SegmentIndex,
-                    flow.SegmentElapsed,
-                    flow.Phase,
-                    flow.TransitionElapsed);
-                if (frame.Active &&
-                    NpcFootAreasOverlap(runnerPosition, frame.Position))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        internal static float Target2FallPointX(float reactionX) =>
-            Mathf.Clamp(
-                reactionX - 4.25f,
-                Target2FallMinX,
-                Target2FallMaxX);
+            out bool movingRight) =>
+            RunnerPatrolPosition(elapsed, out movingRight);
 
         private void MoveActiveOperativeTowards(
             Vector3 destination,

@@ -304,6 +304,8 @@ namespace MineNow.Prototype
         public const int CandidateCount = 5;
         public const int AmbientIdentityCount = 1;
         public const float AttentionTransitionDuration = 2.4f;
+        internal const float Target1ArrivalTime = 4.8f;
+        internal const float Target1PhoneRaiseStart = 5f;
         public const float Segment3IncidentApproachStart = 0f;
         public const float Segment3IncidentImpactTime = 3f;
         public const float Segment3IncidentWitnessStopTime =
@@ -363,8 +365,8 @@ namespace MineNow.Prototype
                 PhoneSnatchScene4OperativeKind.Rider,
                 PhoneSnatchScene4ReactionKind.Cry,
                 4,
-                4f,
-                6.4f,
+                Target1ArrivalTime,
+                7.4f,
                 14f,
                 14f,
                 -1f,
@@ -750,7 +752,7 @@ namespace MineNow.Prototype
                 return PhoneSnatchScene4CandidateFrame.Hidden();
             }
 
-            var stage = time < 4f
+            var stage = time < Target1PhoneRaiseStart
                 ? PhoneSnatchScene4CandidateStage.Alert
                 : time < Segment(0).FirstWindowStart
                     ? PhoneSnatchScene4CandidateStage.Narrowing
@@ -760,9 +762,9 @@ namespace MineNow.Prototype
                     ? PhoneSnatchScene4CandidateStage.Recovering
                     : PhoneSnatchScene4CandidateStage.Departing;
             var stop = new Vector3(-4.15f, 1.92f, 0f);
-            var position = time < 3f
+            var position = time < Target1ArrivalTime
                 ? WalkAtPedestrianSpeed(
-                    new Vector3(-7.15f, stop.y, 0f),
+                    new Vector3(-8.95f, stop.y, 0f),
                     stop,
                     time)
                 : time < 14f + AttentionTransitionDuration
@@ -776,9 +778,9 @@ namespace MineNow.Prototype
                 stage,
                 stage == PhoneSnatchScene4CandidateStage.Narrowing ||
                 stage == PhoneSnatchScene4CandidateStage.Open,
-                time < 3f
+                time < Target1ArrivalTime
                     ? "WALKING TO KERB"
-                    : time < 4f
+                    : time < Target1PhoneRaiseStart
                         ? "WAITING NEAR KERB"
                         : "USING PHONE NEAR KERB");
         }
@@ -1032,14 +1034,28 @@ namespace MineNow.Prototype
                 return PhoneSnatchScene4CandidateFrame.Hidden();
             }
 
-            return PhoneSnatchScene4CandidateFrame.Visible(
-                HorizontalPatrolPosition(
-                    3f,
-                    2.62f,
+            const float handoffStart = 30f;
+            var handoffPosition = HorizontalPatrolPosition(
+                6.8f,
+                1.82f,
+                false,
+                handoffStart,
+                -7.2f,
+                7.2f);
+            var position = time < handoffStart
+                ? HorizontalPatrolPosition(
+                    6.8f,
+                    1.82f,
                     false,
                     time,
                     -7.2f,
-                    7.2f),
+                    7.2f)
+                : WalkAtPedestrianSpeed(
+                    handoffPosition,
+                    new Vector3(-6.2f, 1.82f, 0f),
+                    time - handoffStart);
+            return PhoneSnatchScene4CandidateFrame.Visible(
+                position,
                 PhoneSnatchScene4CandidateStage.Alert,
                 false,
                 "STROLLING / NO PHONE VISIBLE");
@@ -1048,7 +1064,7 @@ namespace MineNow.Prototype
         private static PhoneSnatchScene4CandidateFrame EvaluateSegment3PhoneAlert(
             float time)
         {
-            const float exitTime = 25f;
+            var exitTime = Segment(2).TotalDuration;
             if (time < 0f || time >= exitTime)
             {
                 return PhoneSnatchScene4CandidateFrame.Hidden();
@@ -1120,14 +1136,28 @@ namespace MineNow.Prototype
                 return PhoneSnatchScene4CandidateFrame.Hidden();
             }
 
-            return PhoneSnatchScene4CandidateFrame.Visible(
-                HorizontalPatrolPosition(
+            const float handoffStart = 40f;
+            var handoffPosition = HorizontalPatrolPosition(
+                11.05f,
+                3.14f,
+                false,
+                handoffStart,
+                -7.2f,
+                7.2f);
+            var position = time < handoffStart
+                ? HorizontalPatrolPosition(
                     11.05f,
-                    1.82f,
+                    3.14f,
                     false,
                     time,
                     -7.2f,
-                    7.2f),
+                    7.2f)
+                : WalkAtPedestrianSpeed(
+                    handoffPosition,
+                    new Vector3(1.85f, 3.14f, 0f),
+                    time - handoffStart);
+            return PhoneSnatchScene4CandidateFrame.Visible(
+                position,
                 PhoneSnatchScene4CandidateStage.Open,
                 false,
                 "DISTRACTED / NO PHONE");
@@ -1136,7 +1166,7 @@ namespace MineNow.Prototype
         private static PhoneSnatchScene4CandidateFrame EvaluateSegment3DistractedNoPhone(
             float time)
         {
-            const float exitTime = 25f;
+            var exitTime = Segment(2).TotalDuration;
             if (time < 0f || time >= exitTime)
             {
                 return PhoneSnatchScene4CandidateFrame.Hidden();
@@ -1246,8 +1276,8 @@ namespace MineNow.Prototype
                     PhoneSnatchScene4CandidateId.RecurringPhoneAlert =>
                         PhoneSnatchScene4CandidateFrame.Visible(
                             WalkAtPedestrianSpeed(
-                                new Vector3(7f, 2.62f, 0f),
-                                new Vector3(-20f, 2.62f, 0f),
+                                new Vector3(10.8f, 1.82f, 0f),
+                                new Vector3(-20f, 1.82f, 0f),
                                 time),
                             PhoneSnatchScene4CandidateStage.Alert,
                             false,
@@ -1275,15 +1305,13 @@ namespace MineNow.Prototype
                 }
                 if (id == PhoneSnatchScene4CandidateId.RecurringPhoneAlert)
                 {
-                    var transitionPosition = time < 0.8f
-                        ? WalkAtPedestrianSpeed(
-                            new Vector3(-6.2f, 2.62f, 0f),
-                            new Vector3(-6.2f, 1.82f, 0f),
-                            time)
+                    const float lookBeforeCrossingDuration = 0.8f;
+                    var transitionPosition = time < lookBeforeCrossingDuration
+                        ? new Vector3(-6.2f, 1.82f, 0f)
                         : WalkAtPedestrianSpeed(
                             new Vector3(-6.2f, 1.82f, 0f),
                             new Vector3(20f, 1.82f, 0f),
-                            time - 0.8f);
+                            time - lookBeforeCrossingDuration);
                     return PhoneSnatchScene4CandidateFrame.Visible(
                         transitionPosition,
                         PhoneSnatchScene4CandidateStage.Alert,
@@ -1292,26 +1320,14 @@ namespace MineNow.Prototype
                 }
                 if (id == PhoneSnatchScene4CandidateId.RecurringDistractedNoPhone)
                 {
-                    const float inlandStepDuration = 1.32f;
                     const float horizontalApproachDuration = 1.3f;
                     Vector3 transitionPosition;
-                    if (time < inlandStepDuration)
+                    if (time < horizontalApproachDuration)
                     {
                         transitionPosition = WalkAtPedestrianSpeed(
-                            new Vector3(1.85f, 1.82f, 0f),
                             new Vector3(1.85f, 3.14f, 0f),
-                            time);
-                    }
-                    else if (time <
-                             inlandStepDuration + horizontalApproachDuration)
-                    {
-                        transitionPosition = WalkAtPedestrianSpeed(
-                            new Vector3(
-                                1.85f,
-                                3.14f,
-                                0f),
                             new Vector3(-20f, 3.14f, 0f),
-                            time - inlandStepDuration);
+                            time);
                     }
                     else
                     {

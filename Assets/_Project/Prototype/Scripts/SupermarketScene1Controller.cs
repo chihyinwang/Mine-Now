@@ -12,6 +12,7 @@ namespace MineNow.Prototype
         private const float ApproachSpeed = 1.4f;
         private const float RetreatSpeed = 2.15f;
         private const float ArrivalPause = 0.3f;
+        private const float CaughtReactionDuration = 1f;
         private const float StealDuration = ThiefController.StealDurationSeconds;
         private const float MainAisleY = -1.55f;
         private const float PersonScale = 0.58f;
@@ -176,6 +177,7 @@ namespace MineNow.Prototype
             Approaching,
             ArrivalPause,
             Stealing,
+            CaughtReaction,
             Retreating,
             Ended
         }
@@ -351,6 +353,7 @@ namespace MineNow.Prototype
         private float _sceneElapsed;
         private float _arrivalElapsed;
         private float _stealElapsed;
+        private float _caughtElapsed;
         private float _feedbackUntil;
         private float _plannedRouteLength;
         private int _stars;
@@ -1752,6 +1755,7 @@ namespace MineNow.Prototype
             _sceneElapsed = 0f;
             _arrivalElapsed = 0f;
             _stealElapsed = 0f;
+            _caughtElapsed = 0f;
             _feedbackUntil = 0f;
             _plannedRouteLength = 0f;
             _stars = 0;
@@ -1987,6 +1991,15 @@ namespace MineNow.Prototype
             UpdateKeyboardShortcuts();
             if (_flow == FlowState.Ended)
             {
+                return;
+            }
+
+            if (_flow == FlowState.CaughtReaction)
+            {
+                // Freeze the scene choreography while keeping one real-time
+                // second for the angry exclamation to read clearly.
+                UpdateAttempt();
+                UpdateWorldDepthSorting();
                 return;
             }
 
@@ -3183,6 +3196,14 @@ namespace MineNow.Prototype
                     }
                     break;
 
+                case FlowState.CaughtReaction:
+                    _caughtElapsed += Time.deltaTime;
+                    if (CaughtFailureReady(_caughtElapsed))
+                    {
+                        FailScene();
+                    }
+                    break;
+
                 case FlowState.Retreating:
                     if (TickMover(_thiefMover))
                     {
@@ -3258,12 +3279,26 @@ namespace MineNow.Prototype
 
         private void ResolveCaught(string message)
         {
+            if (_activePerson == null)
+            {
+                return;
+            }
+
             _audio?.PlayCaught();
-            _activePerson?.SetAngry(true);
+            _thiefMover.Stop();
+            SetThiefMotion(Vector2.zero, false, true);
+            _activePerson.SetAngry(true);
+            _activePerson.SetSelected(false);
+            _activePerson.SetAwarenessVisible(false);
             _thief.SetReaching(false);
+            _thief.SetCarryingPhone(false);
+            _thief.SetActionLabel("CAUGHT");
             _hud.SetStealProgress(0f);
-            ShowFeedback(message, MissedColor, 3.5f);
-            BeginRetreat();
+            _selectedCivilian = null;
+            _hud.SetActionTarget(null);
+            _caughtElapsed = 0f;
+            ShowFeedback(message, MissedColor, CaughtReactionDuration);
+            SetFlow(FlowState.CaughtReaction);
         }
 
         private void BeginRetreat(bool directShortRetreat = false)
@@ -3362,6 +3397,37 @@ namespace MineNow.Prototype
             Time.timeScale = 0f;
         }
 
+        private void FailScene()
+        {
+            if (_flow == FlowState.Ended)
+            {
+                return;
+            }
+
+            _thiefMover.Stop();
+            SetThiefMotion(Vector2.zero, false, true);
+            _thief.SetReaching(false);
+            _thief.SetCarryingPhone(false);
+            _selectedTarget?.Person.SetSelected(false);
+            _selectedTarget?.Person.SetAwarenessVisible(false);
+            _selectedCivilian?.SetSelected(false);
+            _selectedCivilian?.SetAwarenessVisible(false);
+            _selectedTarget = null;
+            _selectedCivilian = null;
+            _activeTarget = null;
+            _activePerson = null;
+            _activeCheckoutRouteStage = CheckoutRouteStage.None;
+            _hud.SetActionTarget(null);
+            _feedbackUntil = 0f;
+            _hud.SetFeedback(string.Empty, Color.white);
+            SetFlow(FlowState.Ended);
+            _hud.SetInstruction("Run failed — restart to try again.");
+            _hud.SetClock(Mathf.Max(0f, SceneDuration - _sceneElapsed));
+            _hud.ShowFailure(_stars);
+            _audio?.EnterFailure();
+            Time.timeScale = 0f;
+        }
+
         private void SetFlow(FlowState state)
         {
             if (_flow != state)
@@ -3377,6 +3443,10 @@ namespace MineNow.Prototype
                         break;
                     case FlowState.Stealing:
                         _audio?.StartTheft();
+                        break;
+                    case FlowState.CaughtReaction:
+                        _audio?.StopFootsteps();
+                        _audio?.StopInteraction();
                         break;
                     case FlowState.Observe:
                     case FlowState.Ended:
@@ -3394,6 +3464,7 @@ namespace MineNow.Prototype
                 FlowState.Approaching => AttemptPhase.Approaching,
                 FlowState.ArrivalPause => AttemptPhase.Approaching,
                 FlowState.Stealing => AttemptPhase.Stealing,
+                FlowState.CaughtReaction => AttemptPhase.Resolved,
                 FlowState.Retreating => AttemptPhase.Resolved,
                 FlowState.Ended => AttemptPhase.Resolved,
                 _ => AttemptPhase.Observe
@@ -3918,6 +3989,25 @@ namespace MineNow.Prototype
 
             failure = string.Empty;
             return true;
+        }
+
+        public static bool ValidateCaughtFailurePolicy(out string failure)
+        {
+            if (CaughtFailureReady(0.999f) ||
+                !CaughtFailureReady(1f))
+            {
+                failure =
+                    "Caught must preserve the angry reaction for one second, then fail the run.";
+                return false;
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        private static bool CaughtFailureReady(float elapsed)
+        {
+            return elapsed >= CaughtReactionDuration;
         }
 
         private static bool RouteContains(
