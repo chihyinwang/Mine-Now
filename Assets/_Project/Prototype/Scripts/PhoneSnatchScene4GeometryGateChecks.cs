@@ -373,18 +373,25 @@ namespace MineNow.Prototype
 
             if (!PrototypePhoneSocketCatalog.TryGetPositions(
                     "npc-32",
-                    "action/PhoneUseSouth/Idle",
+                    "action/PhoneUseSouth/Loop",
                     out var targetOnePhoneSockets) ||
-                targetOnePhoneSockets.Length != 1 ||
-                !targetOnePhoneSockets[0].Visible ||
-                UnityEngine.Mathf.Abs(targetOnePhoneSockets[0].X - 54f) >
-                    0.001f ||
-                UnityEngine.Mathf.Abs(targetOnePhoneSockets[0].Y - 68f) >
-                    0.001f)
+                targetOnePhoneSockets.Length != 17)
             {
                 failure =
-                    "Scene 4 approved npc-32 phone socket must live in the shared catalog.";
+                    "Scene 4 npc-32 phone-use loop requires 17 approved sockets in the shared catalog.";
                 return false;
+            }
+            for (var index = 0; index < targetOnePhoneSockets.Length; index++)
+            {
+                var socket = targetOnePhoneSockets[index];
+                if (!socket.Visible ||
+                    UnityEngine.Mathf.Abs(socket.X - 75f) > 0.001f ||
+                    UnityEngine.Mathf.Abs(socket.Y - 61f) > 0.001f)
+                {
+                    failure =
+                        $"Scene 4 npc-32 phone socket {index} left the approved hand position.";
+                    return false;
+                }
             }
 
             if (!PrototypePhoneSocketCatalog.TryGetPositions(

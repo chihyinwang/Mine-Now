@@ -1257,9 +1257,9 @@ namespace MineNow.Prototype
             {
                 candidate.SpriteActor.PlayAction(
                     Target1PhoneAction,
-                    "Idle",
+                    "Loop",
                     Vector2.down,
-                    false);
+                    true);
                 return;
             }
 

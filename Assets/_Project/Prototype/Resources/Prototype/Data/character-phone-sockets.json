@@ -3062,6 +3062,260 @@
           "usedInScenes": [
             "scene3"
           ]
+        },
+        {
+          "animationName": "action/UsingPhoneWest/Start",
+          "phonePositions": [
+            {
+              "x": 78,
+              "y": 88,
+              "visible": true
+            },
+            {
+              "x": 72,
+              "y": 86,
+              "visible": true
+            },
+            {
+              "x": 66,
+              "y": 83,
+              "visible": true
+            },
+            {
+              "x": 60,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 57,
+              "y": 74,
+              "visible": true
+            },
+            {
+              "x": 54,
+              "y": 69,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 66,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 64,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 63,
+              "visible": true
+            },
+            {
+              "x": 52,
+              "y": 63,
+              "visible": true
+            },
+            {
+              "x": 51,
+              "y": 63,
+              "visible": true
+            },
+            {
+              "x": 51,
+              "y": 63,
+              "visible": true
+            },
+            {
+              "x": 52,
+              "y": 63,
+              "visible": true
+            },
+            {
+              "x": 52,
+              "y": 63,
+              "visible": true
+            },
+            {
+              "x": 52,
+              "y": 63,
+              "visible": true
+            },
+            {
+              "x": 52,
+              "y": 62,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 62,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "action/UsingPhoneWest/Loop",
+          "phonePositions": [
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "action/UsingPhoneWest/Stop",
+          "phonePositions": [
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 61,
+              "visible": true
+            },
+            {
+              "x": 52,
+              "y": 63,
+              "visible": true
+            },
+            {
+              "x": 52,
+              "y": 65,
+              "visible": true
+            },
+            {
+              "x": 53,
+              "y": 69,
+              "visible": true
+            },
+            {
+              "x": 56,
+              "y": 74,
+              "visible": true
+            },
+            {
+              "x": 60,
+              "y": 79,
+              "visible": true
+            },
+            {
+              "x": 65,
+              "y": 84,
+              "visible": true
+            },
+            {
+              "x": 71,
+              "y": 86,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 88,
+              "visible": true
+            },
+            {
+              "x": 80,
+              "y": 88,
+              "visible": true
+            },
+            {
+              "x": 78,
+              "y": 88,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
         }
       ]
     },
@@ -5057,6 +5311,31 @@
           "animationName": "action/PhoneUseSouth/Idle",
           "phonePositions": [
             { "x": 54, "y": 68, "visible": true }
+          ],
+          "usedInScenes": [
+            "scene4"
+          ]
+        },
+        {
+          "animationName": "action/PhoneUseSouth/Loop",
+          "phonePositions": [
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true },
+            { "x": 75, "y": 61, "visible": true }
           ],
           "usedInScenes": [
             "scene4"

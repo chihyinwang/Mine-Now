@@ -1228,10 +1228,7 @@ namespace MineNow.Prototype
                     _event2Target.Secured
                         ? PhoneStage.Stolen
                         : PhoneStage.Exposed,
-                    targetStage == CandidateStage.Narrowing ||
-                    targetStage == CandidateStage.Open
-                        ? Vector2.up
-                        : Vector2.left,
+                    Vector2.left,
                     EventAction(targetStage));
             }
 
@@ -1674,6 +1671,28 @@ namespace MineNow.Prototype
             var facing = walking
                 ? ((Vector2)candidate.MotionDirection).normalized
                 : candidate.AttentionDirection;
+
+            if (!walking &&
+                candidate.SpriteId == "npc-26-jacket" &&
+                candidate.Phone == PhoneStage.Exposed)
+            {
+                var usingPhoneClip = candidate.Stage switch
+                {
+                    CandidateStage.Narrowing => "Start",
+                    CandidateStage.Open => "Loop",
+                    CandidateStage.Recovering => "Stop",
+                    _ => string.Empty
+                };
+                if (!string.IsNullOrEmpty(usingPhoneClip) &&
+                    candidate.SpriteActor.PlayAction(
+                        "UsingPhoneWest",
+                        usingPhoneClip,
+                        Vector2.left,
+                        candidate.Stage == CandidateStage.Open))
+                {
+                    return;
+                }
+            }
 
             if (!walking && candidate.SpriteId == "npc-23-jacket")
             {

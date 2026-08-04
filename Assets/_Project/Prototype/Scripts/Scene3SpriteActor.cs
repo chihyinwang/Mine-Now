@@ -67,6 +67,7 @@ namespace MineNow.Prototype
         private CardinalDirection _currentDirection = CardinalDirection.South;
         private bool _totePhone;
         private bool _supportsPhone;
+        private bool _phoneUsesHandheldPresentation;
         private bool _usesThief03;
         private bool _motionWalking;
         private float _lastWalkingSignalTime = float.NegativeInfinity;
@@ -177,6 +178,11 @@ namespace MineNow.Prototype
                 return;
             }
 
+            if (_supportsPhone)
+            {
+                _person.SetPhoneAttachmentVisible(true);
+            }
+
             if (walking)
             {
                 _lastWalkingSignalTime = Time.unscaledTime;
@@ -279,6 +285,10 @@ namespace MineNow.Prototype
 
             var resolved = ResolveCardinal(facing);
             repetitions = Mathf.Max(1, repetitions);
+            if (_supportsPhone)
+            {
+                _person.SetPhoneAttachmentVisible(true);
+            }
             var clipKey =
                 $"action:{actionFolder}:{clipFolder}:{resolved}:{loop}:{repetitions}";
             if (!force && clipKey == _currentClipKey)
@@ -345,6 +355,11 @@ namespace MineNow.Prototype
             if (frames.Length == 0)
             {
                 return false;
+            }
+
+            if (_supportsPhone)
+            {
+                _person.SetPhoneAttachmentVisible(true);
             }
 
             var resolved = ResolveCardinal(facing);
@@ -525,13 +540,14 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var usesHandheldPhone = UsesHandheldPhonePresentation(_spriteId);
-            var phoneRoot = usesHandheldPhone
+            _phoneUsesHandheldPresentation =
+                UsesHandheldPhonePresentation(_spriteId);
+            var phoneRoot = _phoneUsesHandheldPresentation
                 ? "Prototype/Art/Phone/phone-tote-b"
                 : _totePhone
                     ? "Prototype/Art/Phone/phone-tote-b-half-exposed"
                     : "Prototype/Art/Phone/phone-backpocket-half-exposed";
-            var highlightRoot = usesHandheldPhone
+            var highlightRoot = _phoneUsesHandheldPresentation
                 ? phoneRoot
                 : _totePhone
                     ? "Prototype/Art/Phone/phone-tote-b-half-exposed-highlight"
@@ -563,6 +579,7 @@ namespace MineNow.Prototype
                 return;
             }
 
+            UpdatePhonePresentation(animationName);
             var height = PhoneHeight();
             var sockets = PrototypePhoneSocketCatalog.LocalPositions(
                 _spriteId,
@@ -632,11 +649,47 @@ namespace MineNow.Prototype
 
         private float PhoneHeight()
         {
-            return UsesHandheldPhonePresentation(_spriteId)
+            return _phoneUsesHandheldPresentation
                 ? HandheldPhoneHeight
                 : _totePhone
                     ? TotePhoneHeight
                     : PocketPhoneHeight;
+        }
+
+        private void UpdatePhonePresentation(string animationName)
+        {
+            var usesHandheldPhone =
+                UsesHandheldPhonePresentation(_spriteId) ||
+                (_spriteId == "npc-26-jacket" &&
+                 animationName.StartsWith(
+                     "action/UsingPhoneWest/",
+                     StringComparison.OrdinalIgnoreCase));
+            if (usesHandheldPhone == _phoneUsesHandheldPresentation)
+            {
+                return;
+            }
+
+            var phoneRoot = usesHandheldPhone
+                ? "Prototype/Art/Phone/phone-tote-b"
+                : _totePhone
+                    ? "Prototype/Art/Phone/phone-tote-b-half-exposed"
+                    : "Prototype/Art/Phone/phone-backpocket-half-exposed";
+            var highlightRoot = usesHandheldPhone
+                ? phoneRoot
+                : _totePhone
+                    ? "Prototype/Art/Phone/phone-tote-b-half-exposed-highlight"
+                    : "Prototype/Art/Phone/phone-backpocket-half-exposed-highlight";
+            var phone = LoadSingleSprite(phoneRoot, $"{_spriteId}-phone");
+            var highlight = LoadSingleSprite(
+                highlightRoot,
+                $"{_spriteId}-phone-highlight");
+            if (phone == null)
+            {
+                return;
+            }
+
+            _person.SetPhoneSpriteAssets(phone, highlight);
+            _phoneUsesHandheldPresentation = usesHandheldPhone;
         }
 
         internal static bool UsesHandheldPhonePresentation(string spriteId) =>
@@ -791,6 +844,9 @@ namespace MineNow.Prototype
         private float ActionFramesPerSecondFor(string actionFolder)
         {
             if (actionFolder.StartsWith(
+                    "UsingPhoneWest",
+                    StringComparison.OrdinalIgnoreCase) ||
+                actionFolder.StartsWith(
                     "WalkingWithPhoneWest",
                     StringComparison.OrdinalIgnoreCase) ||
                 actionFolder.StartsWith(
