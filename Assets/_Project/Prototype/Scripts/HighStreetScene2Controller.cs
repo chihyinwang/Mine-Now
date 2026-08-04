@@ -145,7 +145,11 @@ namespace MineNow.Prototype
             _hud.Initialize(canvas, Send, CancelSelection, Abort, Restart);
             _timelineDebug =
                 canvas.gameObject.AddComponent<PrototypeTimelineDebugModule>();
-            _timelineDebug.Initialize(canvas, SceneDuration, SeekToTime);
+            _timelineDebug.Initialize(
+                canvas,
+                SceneDuration,
+                SeekToTime,
+                SetDebugPlaybackSpeed);
 
             Restart();
         }
@@ -496,7 +500,8 @@ namespace MineNow.Prototype
 
         private void Restart()
         {
-            Time.timeScale = 1f;
+            _timelineDebug?.SetPlaybackSpeed(1f);
+            Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
             _sceneElapsed = 0f;
             _arrivalElapsed = 0f;
             _stealElapsed = 0f;
@@ -581,7 +586,7 @@ namespace MineNow.Prototype
 
         private void SeekToTime(float seconds)
         {
-            Time.timeScale = 1f;
+            Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
             _sceneElapsed = Mathf.Clamp(seconds, 0f, SceneDuration);
             _arrivalElapsed = 0f;
             _stealElapsed = 0f;
@@ -719,6 +724,11 @@ namespace MineNow.Prototype
                 Restart();
             }
 
+            if (Keyboard.current.oKey.wasPressedThisFrame)
+            {
+                _timelineDebug.Toggle();
+            }
+
             var shiftHeld = Keyboard.current.leftShiftKey.isPressed ||
                             Keyboard.current.rightShiftKey.isPressed;
             if (shiftHeld && Keyboard.current.digit1Key.wasPressedThisFrame)
@@ -789,6 +799,11 @@ namespace MineNow.Prototype
                     CancelSelection();
                 }
             }
+        }
+
+        private void SetDebugPlaybackSpeed(float speed)
+        {
+            Time.timeScale = speed;
         }
 
         private void SelectTargetByIndex(int index)

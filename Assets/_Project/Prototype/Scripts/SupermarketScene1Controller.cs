@@ -402,7 +402,11 @@ namespace MineNow.Prototype
             _hud.Initialize(canvas, Send, CancelSelection, Abort, RestartWithAudio);
             _timelineDebug =
                 canvas.gameObject.AddComponent<PrototypeTimelineDebugModule>();
-            _timelineDebug.Initialize(canvas, SceneDuration, SeekToTime);
+            _timelineDebug.Initialize(
+                canvas,
+                SceneDuration,
+                SeekToTime,
+                SetDebugPlaybackSpeed);
 
             Restart();
         }
@@ -1749,7 +1753,8 @@ namespace MineNow.Prototype
 
         private void Restart()
         {
-            Time.timeScale = 1f;
+            _timelineDebug?.SetPlaybackSpeed(1f);
+            Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
             _audio?.ResetForGameplay();
             ForceGatesClosed();
             _sceneElapsed = 0f;
@@ -2087,6 +2092,7 @@ namespace MineNow.Prototype
             if (Keyboard.current.oKey.wasPressedThisFrame)
             {
                 SetBackgroundNpcNamesVisible(!_backgroundNpcNamesVisible);
+                _timelineDebug.Toggle();
             }
 
             if (Keyboard.current.rKey.wasPressedThisFrame)
@@ -2099,6 +2105,13 @@ namespace MineNow.Prototype
         {
             _audio?.PlayRestart();
             Restart();
+        }
+
+        private void SetDebugPlaybackSpeed(float speed)
+        {
+            Time.timeScale = _flow == FlowState.Ended
+                ? 0f
+                : speed;
         }
 
         private void UpdateTimeline()

@@ -22,6 +22,16 @@ _Avoid_: Character direction, facing direction
 The Scene 4-only authored definition of its cast and time-indexed candidate choreography: appearance windows, positions, two-cue stages, decoy cues, and departure times. The scene controller evaluates this definition and applies the resulting world state.
 _Avoid_: Generic timeline, cross-scene scenario framework
 
+## Prototype inspection
+
+**Timeline debug module**:
+The reusable prototype-only panel shared by Scenes 1–4. It owns the timeline
+slider, elapsed/duration display, requested playback speed, Slow / Play /
+Pause / Fast controls, and the `P` visibility shortcut. Each scene supplies a
+deterministic seek Adapter and a scene-aware playback Adapter; intro, summary,
+scenario reconstruction, and actor-label policy remain owned by that scene.
+_Avoid_: Debug scenario driver, generic scene timeline
+
 ## Map navigation
 
 **No-go map**:

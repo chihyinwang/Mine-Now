@@ -233,7 +233,6 @@ namespace MineNow.Prototype
         private bool _tripBlockerReady;
         private bool _introActive;
         private bool _spriteNamesVisible;
-        private float _debugPlaybackSpeed = 1f;
         private Vector3 _returnDestination;
         private Vector3 _escapeDestination;
         private Vector3 _blockPoint;
@@ -706,6 +705,7 @@ namespace MineNow.Prototype
 
         private void Restart()
         {
+            _timelineDebug?.SetPlaybackSpeed(1f);
             ResetState(true);
         }
 
@@ -718,8 +718,7 @@ namespace MineNow.Prototype
 
         private void ResetState(bool showIntro)
         {
-            _debugPlaybackSpeed = 1f;
-            Time.timeScale = 1f;
+            Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
             _sceneFlow.Reset();
             _sceneElapsed = 0f;
             _feedbackUntil = 0f;
@@ -809,7 +808,6 @@ namespace MineNow.Prototype
             _hud.SetFeedback(string.Empty, Color.white);
             _hud.HideSummary();
             _timelineDebug.SetTime(0f);
-            _timelineDebug.SetPlaybackSpeed(_debugPlaybackSpeed);
             UpdateTimeline();
             UpdateTrafficIncident();
             UpdateAmbientLife();
@@ -817,14 +815,16 @@ namespace MineNow.Prototype
 
             _introActive = showIntro;
             _hud.SetIntroVisible(showIntro);
-            Time.timeScale = showIntro ? 0f : _debugPlaybackSpeed;
+            Time.timeScale = showIntro
+                ? 0f
+                : _timelineDebug?.PlaybackSpeed ?? 1f;
         }
 
         private void StartScene()
         {
             _introActive = false;
             _hud.SetIntroVisible(false);
-            Time.timeScale = _debugPlaybackSpeed;
+            Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
             _riderOperative.PulseMarker();
             _runnerOperative.PulseMarker();
             SetFlow(FlowState.Observe);
@@ -832,9 +832,7 @@ namespace MineNow.Prototype
 
         private void SetDebugPlaybackSpeed(float speed)
         {
-            _debugPlaybackSpeed = Mathf.Clamp(speed, 0f, 2f);
-            Time.timeScale = _introActive ? 0f : _debugPlaybackSpeed;
-            _timelineDebug.SetPlaybackSpeed(_debugPlaybackSpeed);
+            Time.timeScale = _introActive ? 0f : speed;
         }
 
         private void HandlePassiveMiss()

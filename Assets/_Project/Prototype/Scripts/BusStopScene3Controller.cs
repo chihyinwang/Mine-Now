@@ -206,7 +206,11 @@ namespace MineNow.Prototype
             _hud.Initialize(canvas, Send, CancelSelection, Abort, Restart, StartScene);
             _timelineDebug =
                 canvas.gameObject.AddComponent<PrototypeTimelineDebugModule>();
-            _timelineDebug.Initialize(canvas, SceneDuration, SeekToTime);
+            _timelineDebug.Initialize(
+                canvas,
+                SceneDuration,
+                SeekToTime,
+                SetDebugPlaybackSpeed);
 
             Restart();
         }
@@ -775,12 +779,13 @@ namespace MineNow.Prototype
 
         private void Restart()
         {
+            _timelineDebug?.SetPlaybackSpeed(1f);
             ResetState(true);
         }
 
         private void ResetState(bool showIntro)
         {
-            Time.timeScale = 1f;
+            Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
             _sceneElapsed = 0f;
             _arrivalElapsed = 0f;
             _stealElapsed = 0f;
@@ -851,14 +856,16 @@ namespace MineNow.Prototype
 
             _introActive = showIntro;
             _hud.SetIntroVisible(showIntro);
-            Time.timeScale = showIntro ? 0f : 1f;
+            Time.timeScale = showIntro
+                ? 0f
+                : _timelineDebug?.PlaybackSpeed ?? 1f;
         }
 
         private void StartScene()
         {
             _introActive = false;
             _hud.SetIntroVisible(false);
-            Time.timeScale = 1f;
+            Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
             _accomplice.PulseCrewMarker();
             SetFlow(FlowState.Observe);
         }
@@ -949,6 +956,7 @@ namespace MineNow.Prototype
             if (Keyboard.current.oKey.wasPressedThisFrame)
             {
                 SetNpcNamesVisible(!_npcNamesVisible);
+                _timelineDebug.Toggle();
             }
 
             if (Keyboard.current.f5Key.wasPressedThisFrame)
@@ -994,6 +1002,13 @@ namespace MineNow.Prototype
                     CancelSelection();
                 }
             }
+        }
+
+        private void SetDebugPlaybackSpeed(float speed)
+        {
+            Time.timeScale = _introActive || _flow == FlowState.Ended
+                ? 0f
+                : speed;
         }
 
         private void UpdateTimeline()

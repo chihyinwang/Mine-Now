@@ -6,9 +6,11 @@ using UnityEngine.UI;
 namespace MineNow.Prototype
 {
     /// <summary>
-    /// PROTOTYPE-ONLY timeline scrubber. Add this component to any prototype Canvas,
-    /// call Initialize, and keep SetTime updated from the owning scene controller.
-    /// P toggles the panel without requiring scene-specific keyboard code.
+    /// PROTOTYPE-ONLY timeline and playback debug module. Scene controllers
+    /// provide two adapters: deterministic seeking and scene-aware playback
+    /// speed application. The module owns the reusable panel, labels, slider,
+    /// and Slow / Play / Pause / Fast controls. P toggles the panel without
+    /// requiring scene-specific keyboard code.
     /// </summary>
     public sealed class PrototypeTimelineDebugModule : MonoBehaviour
     {
@@ -17,22 +19,25 @@ namespace MineNow.Prototype
         private Text _value;
         private float _duration;
         private Action<float> _seek;
-        private Action<float> _playbackSpeed;
+        private Action<float> _applyPlaybackSpeed;
         private Text _playbackValue;
 
         public bool IsVisible => _panel != null && _panel.activeSelf;
+        public float PlaybackSpeed { get; private set; } = 1f;
 
         public void Initialize(
             Canvas canvas,
             float durationSeconds,
             Action<float> seek,
-            Action<float> playbackSpeed = null)
+            Action<float> applyPlaybackSpeed)
         {
             _duration = Mathf.Max(1f, durationSeconds);
-            _seek = seek;
-            _playbackSpeed = playbackSpeed;
+            _seek = seek ?? throw new ArgumentNullException(nameof(seek));
+            _applyPlaybackSpeed = applyPlaybackSpeed ??
+                throw new ArgumentNullException(nameof(applyPlaybackSpeed));
             BuildPanel(canvas);
             SetTime(0f);
+            SetPlaybackSpeed(1f);
             SetVisible(false);
         }
 
@@ -63,15 +68,39 @@ namespace MineNow.Prototype
 
         public void SetPlaybackSpeed(float speed)
         {
-            if (_playbackValue == null)
-            {
-                return;
-            }
+            var normalized = NormalizePlaybackSpeed(speed);
+            PlaybackSpeed = normalized;
 
-            _playbackValue.text = speed <= 0f
+            if (_playbackValue != null)
+            {
+                _playbackValue.text = PlaybackLabel(normalized);
+            }
+            _applyPlaybackSpeed?.Invoke(normalized);
+        }
+
+        private void Seek(float seconds)
+        {
+            var retainedPlaybackSpeed = PlaybackSpeed;
+            try
+            {
+                _seek(seconds);
+            }
+            finally
+            {
+                // Some scene seek adapters rebuild their scene through the
+                // same restart path used by R. A timeline seek must preserve
+                // the requested debug speed even when that reset selects 1x.
+                SetPlaybackSpeed(retainedPlaybackSpeed);
+            }
+        }
+
+        private static float NormalizePlaybackSpeed(float speed) =>
+            Mathf.Clamp(speed, 0f, 2f);
+
+        private static string PlaybackLabel(float speed) =>
+            speed <= 0f
                 ? "PAUSED"
                 : $"{speed:0.0}x";
-        }
 
         private void Update()
         {
@@ -97,7 +126,7 @@ namespace MineNow.Prototype
             PrototypeUIFactory.CreateText(
                 _panel.transform,
                 "Debug Timeline Title",
-                "DEBUG TIME  •  P: HIDE",
+                "DEBUG TIME  •  O / P: HIDE",
                 18,
                 TextAnchor.MiddleLeft,
                 new Vector2(0f, 1f),
@@ -163,33 +192,24 @@ namespace MineNow.Prototype
             _slider.fillRect = fillRect;
             _slider.handleRect = handleRect;
             _slider.targetGraphic = handleObject.GetComponent<Image>();
-            _slider.onValueChanged.AddListener(value => _seek?.Invoke(value));
+            _slider.onValueChanged.AddListener(Seek);
 
-            if (_playbackSpeed != null)
-            {
-                _playbackValue = PrototypeUIFactory.CreateText(
-                    _panel.transform,
-                    "Debug Playback Value",
-                    "1.0x",
-                    14,
-                    TextAnchor.MiddleCenter,
-                    new Vector2(0.5f, 0f),
-                    new Vector2(0.5f, 0f),
-                    new Vector2(0.5f, 0f),
-                    new Vector2(0f, 62f),
-                    new Vector2(100f, 20f),
-                    new Color(1f, 0.84f, 0.22f, 1f));
-                CreatePlaybackButton(-135f, "SLOW", 0.5f);
-                CreatePlaybackButton(-45f, "PLAY", 1f);
-                CreatePlaybackButton(45f, "PAUSE", 0f);
-                CreatePlaybackButton(135f, "FAST", 2f);
-            }
-            else
-            {
-                CreateJumpButton(-120f, 0.25f);
-                CreateJumpButton(0f, 0.5f);
-                CreateJumpButton(120f, 0.75f);
-            }
+            _playbackValue = PrototypeUIFactory.CreateText(
+                _panel.transform,
+                "Debug Playback Value",
+                "1.0x",
+                14,
+                TextAnchor.MiddleCenter,
+                new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f),
+                new Vector2(0f, 62f),
+                new Vector2(100f, 20f),
+                new Color(1f, 0.84f, 0.22f, 1f));
+            CreatePlaybackButton(-135f, "SLOW", 0.5f);
+            CreatePlaybackButton(-45f, "PLAY", 1f);
+            CreatePlaybackButton(45f, "PAUSE", 0f);
+            CreatePlaybackButton(135f, "FAST", 2f);
         }
 
         private void CreatePlaybackButton(float x, string label, float speed)
@@ -201,20 +221,7 @@ namespace MineNow.Prototype
                 new Vector2(x, 21f),
                 new Vector2(82f, 44f),
                 new Color(0.12f, 0.38f, 0.46f, 1f),
-                () => _playbackSpeed?.Invoke(speed));
-        }
-
-        private void CreateJumpButton(float x, float normalizedTime)
-        {
-            var seconds = Mathf.Round(_duration * normalizedTime);
-            PrototypeUIFactory.CreateButton(
-                _panel.transform,
-                $"Debug Jump {seconds:0} Seconds",
-                Clock(seconds),
-                new Vector2(x, 21f),
-                new Vector2(104f, 44f),
-                new Color(0.12f, 0.38f, 0.46f, 1f),
-                () => _seek?.Invoke(seconds));
+                () => SetPlaybackSpeed(speed));
         }
 
         private static string Clock(float seconds)
