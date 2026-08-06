@@ -1106,6 +1106,15 @@ namespace MineNow.Prototype
             }
         }
 
+        public void SetRoleLabelLocalHeight(float localHeight)
+        {
+            if (_roleLabel != null)
+            {
+                _roleLabel.transform.localPosition =
+                    new Vector3(0f, localHeight, 0f);
+            }
+        }
+
         public void SetRoleLabelVisible(bool visible)
         {
             _roleLabelVisible = visible;

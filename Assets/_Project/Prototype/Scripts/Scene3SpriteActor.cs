@@ -36,9 +36,14 @@ namespace MineNow.Prototype
             SceneCharacterVisibleHeight * RuntimeFrameSize / 83f;
         private const float ThiefWalkingEastCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 83f;
-        private const float ThiefStealingCanvasHeight =
+        private const float ThiefStandingStealCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 86f;
+        private const float ThiefWalkingStealCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 132f;
-        private const float ThiefStealingFramesPerSecond = 10f;
+        private const float ThiefStandingStealFramesPerSecond = 12f;
+        private const float ThiefWalkingStealFramesPerSecond = 10f;
+        private const int ThiefStandingStealFrameCount = 41;
+        private const int ThiefWalkingStealFrameCount = 50;
         private const float RuntimeAnchorYFromTop = 138f;
         private const float PocketPhoneHeight = 0.14f;
         private const float TotePhoneHeight = 0.16f;
@@ -444,6 +449,27 @@ namespace MineNow.Prototype
             Vector2 targetDirection,
             float normalizedProgress)
         {
+            return SetThiefStealProgress(
+                targetDirection,
+                normalizedProgress,
+                false);
+        }
+
+        public bool SetThiefWalkingStealProgress(
+            Vector2 targetDirection,
+            float normalizedProgress)
+        {
+            return SetThiefStealProgress(
+                targetDirection,
+                normalizedProgress,
+                true);
+        }
+
+        private bool SetThiefStealProgress(
+            Vector2 targetDirection,
+            float normalizedProgress,
+            bool walkingSteal)
+        {
             if (_person == null || !_usesThief03)
             {
                 return false;
@@ -452,11 +478,23 @@ namespace MineNow.Prototype
             var resolved = targetDirection.x >= 0f
                 ? CardinalDirection.East
                 : CardinalDirection.West;
+            var resourceRoot = walkingSteal
+                ? Thief03Scene134Root
+                : Thief03Root;
             var frames = LoadFrames(
-                $"{Thief03Scene134Root}/Stealing{resolved}/Action",
+                $"{resourceRoot}/Stealing{resolved}/Action",
                 true);
-            if (frames.Length == 0)
+            if (!IsThiefStealClip(frames, walkingSteal))
             {
+                var expectedCount = walkingSteal
+                    ? ThiefWalkingStealFrameCount
+                    : ThiefStandingStealFrameCount;
+                var actionName = walkingSteal
+                    ? "stealing-walking"
+                    : "standing-steal";
+                Debug.LogError(
+                    $"[Scene3SpriteActor] Stealing{resolved} must use the " +
+                    $"{expectedCount}-frame {actionName} clip.");
                 return false;
             }
 
@@ -471,10 +509,45 @@ namespace MineNow.Prototype
             _person.SetSpriteFlipX(false);
             _person.SetSpriteClipAtHeight(
                 frames,
-                ThiefStealingFramesPerSecond,
-                ThiefStealingCanvasHeight,
+                walkingSteal
+                    ? ThiefWalkingStealFramesPerSecond
+                    : ThiefStandingStealFramesPerSecond,
+                walkingSteal
+                    ? ThiefWalkingStealCanvasHeight
+                    : ThiefStandingStealCanvasHeight,
                 false,
                 frameIndex);
+            return true;
+        }
+
+        private static bool IsThiefStealClip(
+            Sprite[] frames,
+            bool walkingSteal)
+        {
+            var expectedCount = walkingSteal
+                ? ThiefWalkingStealFrameCount
+                : ThiefStandingStealFrameCount;
+            if (frames == null || frames.Length != expectedCount)
+            {
+                return false;
+            }
+
+            for (var index = 0; index < frames.Length; index++)
+            {
+                if (frames[index] == null)
+                {
+                    return false;
+                }
+
+                var expectedSuffix = walkingSteal
+                    ? $"steal_walk_{index:00}"
+                    : $"{index + 1:0000}";
+                if (!frames[index].name.EndsWith(expectedSuffix))
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
 
@@ -559,29 +632,21 @@ namespace MineNow.Prototype
 
             _phoneUsesHandheldPresentation =
                 UsesHandheldPhonePresentation(_spriteId);
-            var phoneRoot = _phoneUsesHandheldPresentation
-                ? "Prototype/Art/Phone/phone-tote-b"
+            var phoneContext = _phoneUsesHandheldPresentation
+                ? PrototypePhoneContext.HandheldBack
                 : _totePhone
-                    ? "Prototype/Art/Phone/phone-tote-b-half-exposed"
-                    : "Prototype/Art/Phone/phone-backpocket-half-exposed";
-            var highlightRoot = _phoneUsesHandheldPresentation
-                ? phoneRoot
-                : _totePhone
-                    ? "Prototype/Art/Phone/phone-tote-b-half-exposed-highlight"
-                    : "Prototype/Art/Phone/phone-backpocket-half-exposed-highlight";
-            var phone = LoadSingleSprite(phoneRoot, $"{_spriteId}-phone");
-            var highlight = LoadSingleSprite(
-                highlightRoot,
-                $"{_spriteId}-phone-highlight");
-            if (phone == null)
+                    ? PrototypePhoneContext.ToteHalfExposed
+                    : PrototypePhoneContext.PocketHalfExposed;
+            var phoneAssets = PrototypePhoneAssetCatalog.Load(phoneContext);
+            if (!phoneAssets.IsValid)
             {
                 return;
             }
 
             var height = PhoneHeight();
             _person.ConfigurePhoneSprite(
-                phone,
-                highlight,
+                phoneAssets.Phone,
+                phoneAssets.Highlight,
                 height,
                 Vector3.zero,
                 PhoneSortingOrder);
@@ -686,26 +751,20 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var phoneRoot = usesHandheldPhone
-                ? "Prototype/Art/Phone/phone-tote-b"
+            var phoneContext = usesHandheldPhone
+                ? PrototypePhoneContext.HandheldBack
                 : _totePhone
-                    ? "Prototype/Art/Phone/phone-tote-b-half-exposed"
-                    : "Prototype/Art/Phone/phone-backpocket-half-exposed";
-            var highlightRoot = usesHandheldPhone
-                ? phoneRoot
-                : _totePhone
-                    ? "Prototype/Art/Phone/phone-tote-b-half-exposed-highlight"
-                    : "Prototype/Art/Phone/phone-backpocket-half-exposed-highlight";
-            var phone = LoadSingleSprite(phoneRoot, $"{_spriteId}-phone");
-            var highlight = LoadSingleSprite(
-                highlightRoot,
-                $"{_spriteId}-phone-highlight");
-            if (phone == null)
+                    ? PrototypePhoneContext.ToteHalfExposed
+                    : PrototypePhoneContext.PocketHalfExposed;
+            var phoneAssets = PrototypePhoneAssetCatalog.Load(phoneContext);
+            if (!phoneAssets.IsValid)
             {
                 return;
             }
 
-            _person.SetPhoneSpriteAssets(phone, highlight);
+            _person.SetPhoneSpriteAssets(
+                phoneAssets.Phone,
+                phoneAssets.Highlight);
             _phoneUsesHandheldPresentation = usesHandheldPhone;
         }
 
@@ -788,29 +847,6 @@ namespace MineNow.Prototype
                 CardinalDirection.West => "west",
                 _ => "east"
             };
-        }
-
-        private static Sprite LoadSingleSprite(
-            string resourcePath,
-            string spriteName)
-        {
-            var texture = Resources.Load<Texture2D>(resourcePath);
-            if (texture == null)
-            {
-                Debug.LogError(
-                    $"[Scene3SpriteActor] Missing Resources/{resourcePath}.png");
-                return null;
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.wrapMode = TextureWrapMode.Clamp;
-            var sprite = Sprite.Create(
-                texture,
-                new Rect(0f, 0f, texture.width, texture.height),
-                new Vector2(0.5f, 0.5f),
-                100f);
-            sprite.name = spriteName;
-            return sprite;
         }
 
         private static CardinalDirection ResolveCardinal(Vector2 direction)

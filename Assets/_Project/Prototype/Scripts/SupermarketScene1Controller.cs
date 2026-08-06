@@ -40,9 +40,9 @@ namespace MineNow.Prototype
         private const float ThiefWalkingEastCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 83f;
         private const float ThiefStealingCanvasHeight =
-            SceneCharacterVisibleHeight * RuntimeFrameSize / 132f;
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 86f;
         private const float ThiefWalkingFramesPerSecond = 10f;
-        private const float ThiefStealingFramesPerSecond = 10f;
+        private const float ThiefStealingFramesPerSecond = 12f;
         private const float EntranceSlidingGateHoldSeconds = 4.5f;
         private const float EntranceElectricGateHoldSeconds = 3.5f;
         private const float ExitSlidingGateHoldSeconds = 4.5f;
@@ -70,6 +70,23 @@ namespace MineNow.Prototype
         private const float BackgroundNpcNameLabelY = 2.12f;
         private const string BackgroundNpcResourceRoot =
             "Prototype/Art/Scene1Ambient";
+        private const string Target1FindingPhoneResourceRoot =
+            "Prototype/Art/Scene1Ambient/target-backpocket-03/east/" +
+            "FindingPhone/Action";
+        private const string Target1WalkingUnhappyStartResourceRoot =
+            "Prototype/Art/Scene1Ambient/target-backpocket-03/east/" +
+            "WalkingUnhappy/Start";
+        private const string Target1WalkingUnhappyLoopResourceRoot =
+            "Prototype/Art/Scene1Ambient/target-backpocket-03/east/" +
+            "WalkingUnhappy/Loop";
+        private const int Target1FindingPhoneFrameCount = 35;
+        private const int Target1WalkingUnhappyStartFrameCount = 5;
+        private const int Target1WalkingUnhappyLoopFrameCount = 12;
+        private const float Target1FindingPhoneDuration =
+            Target1FindingPhoneFrameCount / BackgroundNpcFramesPerSecond;
+        private const float Target1WalkingUnhappyStartDuration =
+            Target1WalkingUnhappyStartFrameCount /
+            BackgroundNpcFramesPerSecond;
         private const string PocketPhoneResourcePath =
             "Prototype/Art/Phone/phone-backpocket-half-exposed";
         private const string PocketPhoneHighlightResourcePath =
@@ -95,9 +112,9 @@ namespace MineNow.Prototype
         private const string ThiefWalkingEastResourceRoot =
             "Prototype/Art/Thief03/WalkingEast/Loop";
         private const string ThiefStealingWestResourceRoot =
-            "Prototype/Art/Thief03Scene134/StealingWest/Action";
+            "Prototype/Art/Thief03/StealingWest/Action";
         private const string ThiefStealingEastResourceRoot =
-            "Prototype/Art/Thief03Scene134/StealingEast/Action";
+            "Prototype/Art/Thief03/StealingEast/Action";
         private const float SettleDuration = 2.4f;
         private const float Target1OpportunityDuration = 14f;
         private const float Target1MoveDuration = 6f;
@@ -339,6 +356,9 @@ namespace MineNow.Prototype
         private Sprite[] _thiefWalkingEastFrames;
         private Sprite[] _thiefStealingWestFrames;
         private Sprite[] _thiefStealingEastFrames;
+        private Sprite[] _target1FindingPhoneFrames;
+        private Sprite[] _target1WalkingUnhappyStartFrames;
+        private Sprite[] _target1WalkingUnhappyLoopFrames;
         private CardinalDirection _thiefDirection = CardinalDirection.West;
         private bool _thiefDirectionInitialized;
         private bool _thiefWalking;
@@ -392,6 +412,10 @@ namespace MineNow.Prototype
         private bool _target1CheckoutAdvanced;
         private bool _target1ReactionShown;
         private bool _target1ExitStarted;
+        private float _target1ReactionStartedAt = -1f;
+        private float _target1UnhappyExitStartedAt = -1f;
+        private bool _target1UsesUnhappyExitAnimation;
+        private bool _target1UnhappyLoopStarted;
         private int _target1MoveCycle = -1;
         private int _target2MoveCycle = -1;
         private bool _debugVisible;
@@ -569,6 +593,7 @@ namespace MineNow.Prototype
                 target1,
                 "target-backpocket-03",
                 Vector2.right);
+            ConfigureTarget1CheckoutAnimations();
             ConfigureBackpackTarget(target2);
             ConfigureBackgroundNpc(
                 target3,
@@ -969,6 +994,23 @@ namespace MineNow.Prototype
                 Vector2.left,
                 false,
                 true);
+        }
+
+        private void ConfigureTarget1CheckoutAnimations()
+        {
+            const string npcId = "target-backpocket-03";
+            _target1FindingPhoneFrames = LoadBackgroundNpcFrames(
+                Target1FindingPhoneResourceRoot,
+                npcId,
+                "finding-phone-east");
+            _target1WalkingUnhappyStartFrames = LoadBackgroundNpcFrames(
+                Target1WalkingUnhappyStartResourceRoot,
+                npcId,
+                "walking-unhappy-east-start");
+            _target1WalkingUnhappyLoopFrames = LoadBackgroundNpcFrames(
+                Target1WalkingUnhappyLoopResourceRoot,
+                npcId,
+                "walking-unhappy-east-loop");
         }
 
         private void ApplyBackpackTargetStateAnimation(TargetSlot target)
@@ -1404,6 +1446,25 @@ namespace MineNow.Prototype
                 return;
             }
 
+            if (_target1UsesUnhappyExitAnimation &&
+                _targets != null &&
+                _targets.Length > 0 &&
+                person == _targets[0].Person)
+            {
+                // The authored unhappy walk is currently side-facing only.
+                // Mirror it while travelling west, and retain the last side
+                // facing on vertical route segments.
+                if (direction.x < -0.1f)
+                {
+                    person.SetSpriteFlipX(true);
+                }
+                else if (direction.x > 0.1f)
+                {
+                    person.SetSpriteFlipX(false);
+                }
+                return;
+            }
+
             var resolvedDirection = direction.sqrMagnitude > 0.0001f
                 ? ResolveCardinalDirection(direction)
                 : visual.Direction;
@@ -1437,6 +1498,41 @@ namespace MineNow.Prototype
                 visual,
                 resolvedDirection,
                 walking);
+        }
+
+        private bool PlayTarget1CheckoutClip(
+            Sprite[] frames,
+            bool walking,
+            bool loop)
+        {
+            if (_targets == null ||
+                _targets.Length == 0 ||
+                frames == null ||
+                frames.Length == 0)
+            {
+                return false;
+            }
+
+            var person = _targets[0].Person;
+            if (person == null ||
+                !_backgroundNpcVisuals.TryGetValue(person, out var visual))
+            {
+                return false;
+            }
+
+            visual.Direction = CardinalDirection.East;
+            visual.Walking = walking;
+            person.SetFacing(Vector2.right, true);
+            person.SetSpriteFlipX(false);
+            person.SetPhoneAttachmentVisible(false);
+            person.SetSpriteClipAtHeight(
+                frames,
+                BackgroundNpcFramesPerSecond,
+                BackgroundNpcCanvasHeight,
+                true,
+                0,
+                loop);
+            return true;
         }
 
         private void ApplyBackgroundNpcPhoneAttachment(
@@ -1811,6 +1907,10 @@ namespace MineNow.Prototype
             _target1CheckoutAdvanced = false;
             _target1ReactionShown = false;
             _target1ExitStarted = false;
+            _target1ReactionStartedAt = -1f;
+            _target1UnhappyExitStartedAt = -1f;
+            _target1UsesUnhappyExitAnimation = false;
+            _target1UnhappyLoopStarted = false;
             _target1MoveCycle = -1;
             _target2MoveCycle = -1;
             _endAfterRetreat = false;
@@ -1930,6 +2030,7 @@ namespace MineNow.Prototype
 
             _targets[0].Person.gameObject.SetActive(true);
             _targets[0].Person.transform.position = Target1StopA;
+            _targets[0].Person.SetSpriteFlipX(false);
             SetBackgroundNpcMotion(
                 _targets[0].Person,
                 _targets[0].AttentionDirection,
@@ -2794,6 +2895,7 @@ namespace MineNow.Prototype
                 IsAtCheckout(target.Person))
             {
                 _target1ReactionShown = true;
+                _target1ReactionStartedAt = _sceneElapsed;
                 target.Person.SetFacing(Vector2.right, false);
                 SetBackgroundNpcMotion(
                     target.Person,
@@ -2805,7 +2907,21 @@ namespace MineNow.Prototype
                 target.Person.SetPhoneExposed(false);
                 if (target.State == TargetState.Stolen)
                 {
-                    target.Person.SetAngry(true);
+                    target.Person.SetAngry(false);
+                    if (PlayTarget1CheckoutClip(
+                            _target1FindingPhoneFrames,
+                            false,
+                            false))
+                    {
+                        target.Person.SetActionLabel(
+                            "PHONE MISSING / SEARCHING");
+                    }
+                    else
+                    {
+                        // Preserve the old readable reaction if the authored
+                        // action cannot be loaded for any reason.
+                        target.Person.SetAngry(true);
+                    }
                     if (!_isSeekingTimeline)
                     {
                         _audio?.PlayMissingPhoneReaction();
@@ -2817,14 +2933,45 @@ namespace MineNow.Prototype
                 }
             }
 
-            if (!_target1ExitStarted && _sceneElapsed >= Target1CheckoutExit)
+            var stolenExitReady =
+                target.State == TargetState.Stolen &&
+                Target1FindingPhoneComplete(
+                    _sceneElapsed,
+                    _target1ReactionStartedAt);
+            var safeExitReady =
+                target.State != TargetState.Stolen &&
+                _sceneElapsed >= Target1CheckoutExit;
+            if (!_target1ExitStarted && (stolenExitReady || safeExitReady))
             {
                 _target1ExitStarted = true;
+                if (target.State == TargetState.Stolen &&
+                    _target1WalkingUnhappyStartFrames?.Length > 0 &&
+                    _target1WalkingUnhappyLoopFrames?.Length > 0 &&
+                    PlayTarget1CheckoutClip(
+                        _target1WalkingUnhappyStartFrames,
+                        true,
+                        false))
+                {
+                    _target1UsesUnhappyExitAnimation = true;
+                    _target1UnhappyExitStartedAt = _sceneElapsed;
+                }
                 target.Person.SetActionLabel(
                     target.State == TargetState.Stolen
                         ? "LEAVING STORE / UPSET"
                         : "CHECKOUT COMPLETE / LEAVING");
                 StartStoreExitMover(_target1Mover, 1.35f);
+            }
+
+            if (_target1UsesUnhappyExitAnimation &&
+                !_target1UnhappyLoopStarted &&
+                Target1WalkingUnhappyStartComplete(
+                    _sceneElapsed,
+                    _target1UnhappyExitStartedAt))
+            {
+                _target1UnhappyLoopStarted = PlayTarget1CheckoutClip(
+                    _target1WalkingUnhappyLoopFrames,
+                    true,
+                    true);
             }
         }
 
@@ -3657,7 +3804,9 @@ namespace MineNow.Prototype
                 {
                     _hud.SetTargetStatus(
                         0,
-                        "T1 • CHECKOUT  •  PHONE MISSING / ANGRY",
+                        _target1ExitStarted
+                            ? "T1 • CHECKOUT  •  PHONE MISSING / LEAVING UPSET"
+                            : "T1 • CHECKOUT  •  PHONE MISSING / SEARCHING",
                         MissedColor);
                 }
                 else if (_targets[0].State == TargetState.Stolen)
@@ -4178,11 +4327,120 @@ namespace MineNow.Prototype
             return true;
         }
 
+        public static bool ValidateTarget1MissingPhoneExitSequencePolicy(
+            out string failure)
+        {
+            if (!ValidateTarget1CheckoutFrames(
+                    Target1FindingPhoneResourceRoot,
+                    "finding_phone_action",
+                    Target1FindingPhoneFrameCount,
+                    out failure) ||
+                !ValidateTarget1CheckoutFrames(
+                    Target1WalkingUnhappyStartResourceRoot,
+                    "walk_unhappy_start",
+                    Target1WalkingUnhappyStartFrameCount,
+                    out failure) ||
+                !ValidateTarget1CheckoutFrames(
+                    Target1WalkingUnhappyLoopResourceRoot,
+                    "walk_unhappy_loop",
+                    Target1WalkingUnhappyLoopFrameCount,
+                    out failure))
+            {
+                return false;
+            }
+
+            const float testStart = 10f;
+            if (Target1FindingPhoneComplete(
+                    testStart + Target1FindingPhoneDuration - 0.001f,
+                    testStart) ||
+                !Target1FindingPhoneComplete(
+                    testStart + Target1FindingPhoneDuration,
+                    testStart))
+            {
+                failure =
+                    "Target 1 must finish all finding-phone frames before leaving.";
+                return false;
+            }
+
+            if (Target1WalkingUnhappyStartComplete(
+                    testStart + Target1WalkingUnhappyStartDuration - 0.001f,
+                    testStart) ||
+                !Target1WalkingUnhappyStartComplete(
+                    testStart + Target1WalkingUnhappyStartDuration,
+                    testStart))
+            {
+                failure =
+                    "Target 1's unhappy Start phase does not hand off to Loop at its exact boundary.";
+                return false;
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        private static bool ValidateTarget1CheckoutFrames(
+            string resourcePath,
+            string expectedPrefix,
+            int expectedCount,
+            out string failure)
+        {
+            var textures = Resources.LoadAll<Texture2D>(resourcePath);
+            Array.Sort(
+                textures,
+                (left, right) =>
+                    string.CompareOrdinal(left.name, right.name));
+            if (textures.Length != expectedCount)
+            {
+                failure =
+                    $"Resources/{resourcePath} has {textures.Length} frames; " +
+                    $"expected {expectedCount}.";
+                return false;
+            }
+
+            for (var index = 0; index < textures.Length; index++)
+            {
+                var texture = textures[index];
+                var expectedName = $"{expectedPrefix}_{index:00}";
+                if (texture.name != expectedName ||
+                    texture.width != (int)RuntimeFrameSize ||
+                    texture.height != (int)RuntimeFrameSize)
+                {
+                    failure =
+                        $"Resources/{resourcePath} frame {index} is " +
+                        $"{texture.name} ({texture.width}x{texture.height}); " +
+                        $"expected {expectedName} (160x160).";
+                    return false;
+                }
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
         private static PostTheftTargetContinuation
             ResolvePostTheftTargetContinuation(int _) =>
             new(
                 stopCurrentMover: false,
                 replaceCurrentAnimation: false);
+
+        private static bool Target1FindingPhoneComplete(
+            float sceneElapsed,
+            float reactionStartedAt)
+        {
+            return reactionStartedAt >= 0f &&
+                   sceneElapsed >=
+                   reactionStartedAt + Target1FindingPhoneDuration;
+        }
+
+        private static bool Target1WalkingUnhappyStartComplete(
+            float sceneElapsed,
+            float unhappyExitStartedAt)
+        {
+            return unhappyExitStartedAt >= 0f &&
+                   sceneElapsed >=
+                   unhappyExitStartedAt +
+                   Target1WalkingUnhappyStartDuration;
+        }
 
         private static bool CaughtRetryReady(float elapsed)
         {

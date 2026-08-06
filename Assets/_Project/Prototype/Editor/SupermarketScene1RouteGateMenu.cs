@@ -33,6 +33,12 @@ namespace MineNow.Prototype.Editor
                 throw new InvalidOperationException(
                     $"Scene 1 post-theft continuation validation failed: {failure}");
             }
+            if (!SupermarketScene1Controller.
+                    ValidateTarget1MissingPhoneExitSequencePolicy(out failure))
+            {
+                throw new InvalidOperationException(
+                    $"Scene 1 Target 1 checkout animation validation failed: {failure}");
+            }
             if (!AttentionTransitionPolicy.ValidateBehaviour(out failure))
             {
                 throw new InvalidOperationException(
@@ -57,7 +63,7 @@ namespace MineNow.Prototype.Editor
 
             Debug.Log(
                 "[SupermarketScene1] Deterministic route, Caught retry, early completion, " +
-                "and intervention-session checks passed.");
+                "Target 1 checkout animation, and intervention-session checks passed.");
         }
 
     }

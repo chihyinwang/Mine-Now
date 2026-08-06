@@ -12,7 +12,10 @@ namespace MineNow.Prototype
         private const float ApproachSpeed = 1.4f;
         private const float RetreatSpeed = 2.15f;
         private const float ArrivalPause = 0.3f;
-        private const float StealDuration = ThiefController.StealDurationSeconds;
+        private const int ThiefWalkingStealFrameCount = 50;
+        private const float ThiefWalkingStealFramesPerSecond = 10f;
+        private const float StealDuration =
+            ThiefWalkingStealFrameCount / ThiefWalkingStealFramesPerSecond;
         private const float Target3SpawnTime = 72f;
         private const float Target3SitTime = 80f;
         private const float Target3OpenTime = 84f;
@@ -21,6 +24,8 @@ namespace MineNow.Prototype
         private const float Target3StandTime = 108f;
         private const float Target3ExitTime = 116f;
         private const float SeatedPersonScale = 0.46f;
+        private const float PocketPhoneHeight = 0.32f;
+        private const float TabletopPhoneHeight = 0.52f;
         private const float Target1AppearTime = 8f;
         private const float Target1WindowArrivalTime = 12f;
         private const float Target1DepartureTime = 38f;
@@ -49,6 +54,7 @@ namespace MineNow.Prototype
         private static readonly Vector3 CafeFriendSeat = new(3.95f, 1.45f, 0f);
         private static readonly Vector3 CafeTableContact = new(3.35f, 0.98f, 0f);
         private static readonly Vector3 CafeTablePhoneLocal = new(0.94f, 0.37f, 0f);
+        private static readonly Vector3 PocketPhoneLocal = new(0.39f, 0.46f, 0f);
 
         private enum TargetStage
         {
@@ -117,6 +123,7 @@ namespace MineNow.Prototype
         }
 
         private TutorialGeometryPerson _thief;
+        private Scene3SpriteActor _thiefSpriteActor;
         private TutorialGeometryPerson _performer;
         private TutorialGeometryPerson _audienceA;
         private TutorialGeometryPerson _audienceB;
@@ -179,6 +186,18 @@ namespace MineNow.Prototype
                 new Color(0.72f, 0.42f, 0.94f, 1f),
                 true,
                 true);
+            ConfigurePhoneSprite(
+                target1,
+                PrototypePhoneContext.PocketHalfExposed,
+                PocketPhoneHeight,
+                PocketPhoneLocal,
+                36);
+            ConfigurePhoneSprite(
+                target2,
+                PrototypePhoneContext.PocketHalfExposed,
+                PocketPhoneHeight,
+                PocketPhoneLocal,
+                36);
             var target3 = CreatePerson(
                 root,
                 "Target 3 — Cafe Table",
@@ -187,9 +206,11 @@ namespace MineNow.Prototype
                 new Color(0.96f, 0.55f, 0.2f, 1f),
                 true,
                 true);
-            target3.SetPhonePresentation(
+            ConfigurePhoneSprite(
+                target3,
+                PrototypePhoneContext.Tabletop,
+                TabletopPhoneHeight,
                 CafeTablePhoneLocal,
-                new Vector2(0.46f, 0.26f),
                 44);
 
             _targets = new[]
@@ -227,6 +248,9 @@ namespace MineNow.Prototype
                 false);
             _thief.SetCrewRole(PrototypeCrewRole.Operative);
             _thief.EnsureClickCollider();
+            _thiefSpriteActor =
+                _thief.gameObject.AddComponent<Scene3SpriteActor>();
+            _thiefSpriteActor.InitializeThief03(_thief, false);
 
             _performer = CreatePerson(
                 root,
@@ -432,6 +456,27 @@ namespace MineNow.Prototype
             return person;
         }
 
+        private static void ConfigurePhoneSprite(
+            TutorialGeometryPerson person,
+            PrototypePhoneContext context,
+            float height,
+            Vector3 localPosition,
+            int sortingOrder)
+        {
+            var assets = PrototypePhoneAssetCatalog.Load(context);
+            if (!assets.IsValid)
+            {
+                return;
+            }
+
+            person.ConfigurePhoneSprite(
+                assets.Phone,
+                assets.Highlight,
+                height,
+                localPosition,
+                sortingOrder);
+        }
+
         private static void CreateGuitar(Transform performer)
         {
             TutorialGeometryFactory.Disc(
@@ -469,6 +514,12 @@ namespace MineNow.Prototype
                 color,
                 false,
                 true);
+            ConfigurePhoneSprite(
+                person,
+                PrototypePhoneContext.PocketHalfExposed,
+                PocketPhoneHeight,
+                PocketPhoneLocal,
+                36);
             person.ClearActionLabel();
             person.SetFacing(new Vector2(Mathf.Sign(endX - startX), 0f), true);
             _laneWalkers.Add(new LaneWalker
@@ -551,6 +602,7 @@ namespace MineNow.Prototype
             _thief.gameObject.SetActive(true);
             _thief.transform.position = ThiefStart;
             _thief.SetFacing(Vector2.up, true);
+            _thiefSpriteActor?.SetMotion(Vector2.up, false, true);
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
             _thief.SetAngry(false);
@@ -647,6 +699,7 @@ namespace MineNow.Prototype
             _thief.gameObject.SetActive(true);
             _thief.transform.position = ThiefStart;
             _thief.SetFacing(Vector2.up, true);
+            _thiefSpriteActor?.SetMotion(Vector2.up, false, true);
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
             _thief.SetAngry(false);
@@ -1879,6 +1932,10 @@ namespace MineNow.Prototype
                         _stealElapsed = 0f;
                         _thief.SetReaching(true);
                         _thief.SetActionLabel("REACHING");
+                        _thiefSpriteActor?.SetThiefWalkingStealProgress(
+                            _activePerson.transform.position -
+                            _thief.transform.position,
+                            0f);
                         SetFlow(FlowState.Stealing);
                         ResolveActiveTheft(false);
                     }
@@ -1893,6 +1950,10 @@ namespace MineNow.Prototype
                     MoveThiefToward(contact, ApproachSpeed);
                     _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
                     _hud.SetStealProgress(_stealElapsed / StealDuration);
+                    _thiefSpriteActor?.SetThiefWalkingStealProgress(
+                        _activePerson.transform.position -
+                        _thief.transform.position,
+                        _stealElapsed / StealDuration);
                     if (_stealElapsed >= StealDuration)
                     {
                         ResolveActiveTheft(true);
@@ -1914,6 +1975,11 @@ namespace MineNow.Prototype
             if (delta.sqrMagnitude > 0.0001f)
             {
                 _thief.SetFacing(delta);
+                _thiefSpriteActor?.SetMotion(delta, true);
+            }
+            else if (_flow != FlowState.Stealing)
+            {
+                _thiefSpriteActor?.SetMotion(Vector2.zero, false);
             }
             _thief.transform.position = Vector3.MoveTowards(
                 _thief.transform.position,

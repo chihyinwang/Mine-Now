@@ -215,4 +215,136 @@ namespace MineNow.Prototype
             }
         }
     }
+
+    public enum PrototypePhoneContext
+    {
+        PocketHalfExposed,
+        ToteHalfExposed,
+        HandheldBack,
+        HandheldBackHighContrast,
+        PocketHalfExposedV2,
+        BagHalfExposedV2,
+        HalfExposedHighContrastV3,
+        HandheldBackHighContrastV2,
+        HandheldSideHighContrastV2,
+        Tabletop
+    }
+
+    public readonly struct PrototypePhoneSpriteSet
+    {
+        public PrototypePhoneSpriteSet(Sprite phone, Sprite highlight)
+        {
+            Phone = phone;
+            Highlight = highlight;
+        }
+
+        public Sprite Phone { get; }
+        public Sprite Highlight { get; }
+        public bool IsValid => Phone != null;
+    }
+
+    public static class PrototypePhoneAssetCatalog
+    {
+        private readonly struct ResourcePair
+        {
+            public ResourcePair(string phone, string highlight)
+            {
+                Phone = phone;
+                Highlight = highlight;
+            }
+
+            public string Phone { get; }
+            public string Highlight { get; }
+        }
+
+        private static readonly Dictionary<PrototypePhoneContext, PrototypePhoneSpriteSet>
+            Cache = new();
+
+        public static PrototypePhoneSpriteSet Load(PrototypePhoneContext context)
+        {
+            if (Cache.TryGetValue(context, out var cached))
+            {
+                return cached;
+            }
+
+            var resources = ResourcesFor(context);
+            var phone = LoadSprite(resources.Phone, $"{context}-phone");
+            var highlight = LoadSprite(
+                resources.Highlight,
+                $"{context}-phone-highlight");
+            if (phone == null)
+            {
+                Debug.LogError(
+                    $"[PhoneAssetCatalog] Missing Resources/{resources.Phone}.png");
+            }
+
+            var loaded = new PrototypePhoneSpriteSet(
+                phone,
+                highlight != null ? highlight : phone);
+            Cache[context] = loaded;
+            return loaded;
+        }
+
+        private static ResourcePair ResourcesFor(PrototypePhoneContext context)
+        {
+            return context switch
+            {
+                PrototypePhoneContext.PocketHalfExposed => new ResourcePair(
+                    "Prototype/Art/Phone/phone-backpocket-half-exposed",
+                    "Prototype/Art/Phone/phone-backpocket-half-exposed-highlight"),
+                PrototypePhoneContext.ToteHalfExposed => new ResourcePair(
+                    "Prototype/Art/Phone/phone-tote-b-half-exposed",
+                    "Prototype/Art/Phone/phone-tote-b-half-exposed-highlight"),
+                PrototypePhoneContext.HandheldBack => new ResourcePair(
+                    "Prototype/Art/Phone/phone-handheld-back",
+                    "Prototype/Art/Phone/phone-handheld-back-highlight"),
+                PrototypePhoneContext.HandheldBackHighContrast => new ResourcePair(
+                    "Prototype/Art/Phone/phone-handheld-back-contrast",
+                    "Prototype/Art/Phone/phone-handheld-back-contrast-highlight"),
+                PrototypePhoneContext.PocketHalfExposedV2 => new ResourcePair(
+                    "Prototype/Art/Phone/phone-pocket-half-case-v2",
+                    "Prototype/Art/Phone/phone-pocket-half-case-v2-highlight"),
+                PrototypePhoneContext.BagHalfExposedV2 => new ResourcePair(
+                    "Prototype/Art/Phone/phone-bag-half-case-v2",
+                    "Prototype/Art/Phone/phone-bag-half-case-v2-highlight"),
+                PrototypePhoneContext.HalfExposedHighContrastV3 => new ResourcePair(
+                    "Prototype/Art/Phone/phone-half-case-v3",
+                    "Prototype/Art/Phone/phone-half-case-v3-highlight"),
+                PrototypePhoneContext.HandheldBackHighContrastV2 => new ResourcePair(
+                    "Prototype/Art/Phone/phone-handheld-back-case-v2",
+                    "Prototype/Art/Phone/phone-handheld-back-case-v2-highlight"),
+                PrototypePhoneContext.HandheldSideHighContrastV2 => new ResourcePair(
+                    "Prototype/Art/Phone/phone-handheld-side-case-v2",
+                    "Prototype/Art/Phone/phone-handheld-side-case-v2-highlight"),
+                PrototypePhoneContext.Tabletop => new ResourcePair(
+                    "Prototype/Art/Phone/phone-tabletop",
+                    "Prototype/Art/Phone/phone-tabletop-highlight"),
+                _ => new ResourcePair(string.Empty, string.Empty)
+            };
+        }
+
+        private static Sprite LoadSprite(string resourcePath, string spriteName)
+        {
+            if (string.IsNullOrWhiteSpace(resourcePath))
+            {
+                return null;
+            }
+
+            var texture = Resources.Load<Texture2D>(resourcePath);
+            if (texture == null)
+            {
+                return null;
+            }
+
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            var sprite = Sprite.Create(
+                texture,
+                new Rect(0f, 0f, texture.width, texture.height),
+                new Vector2(0.5f, 0.5f),
+                100f);
+            sprite.name = spriteName;
+            return sprite;
+        }
+    }
 }
