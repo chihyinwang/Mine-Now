@@ -219,6 +219,7 @@ namespace MineNow.Prototype
         private TutorialGeometryPerson _chatFriend;
         private TutorialGeometryPerson _thief;
         private PrototypeHUD _hud;
+        private BusStopTutorialAudio _audio;
         private TutorialGeometryPerson _selectionTarget;
         private TutorialGeometryPerson _selectedTarget;
         private TutorialBeat _beat;
@@ -274,8 +275,9 @@ namespace MineNow.Prototype
         private bool _thiefDirectionInitialized;
         private bool _thiefWalking;
 
-        public void Initialize(Transform root)
+        public void Initialize(Transform root, BusStopTutorialAudio audio)
         {
+            _audio = audio;
             if (!ValidateFinalTestRules(out var ruleFailure))
             {
                 Debug.LogError($"[BusStopTutorial] {ruleFailure}");
@@ -291,7 +293,7 @@ namespace MineNow.Prototype
                 Send,
                 CancelSelection,
                 Abort,
-                Restart,
+                RestartWithAudio,
                 ContinueTutorial);
             _hud.SetInstructionVisible(false);
             var momentDebug =
@@ -633,6 +635,7 @@ namespace MineNow.Prototype
             }
 
             Time.timeScale = 1f;
+            _audio?.ResetForTutorial();
             _continueAction = null;
             _beatElapsed = 0f;
             _stealElapsed = 0f;
@@ -726,6 +729,12 @@ namespace MineNow.Prototype
                 "an exposed phone and a distracted person. You'll learn how to " +
                 "recognise both.",
                 BeginSignSelection);
+        }
+
+        private void RestartWithAudio()
+        {
+            _audio?.PlayRestart();
+            Restart();
         }
 
         private void Update()
@@ -827,6 +836,7 @@ namespace MineNow.Prototype
         {
             _selectedTarget = _signTarget;
             _signTarget.SetSelected(true);
+            _audio?.PlaySelection();
             _signTarget.SetAwarenessVisible(false);
             SetPhase(AttemptPhase.Observe, string.Empty);
             _hud.SetInstruction("Notice the phone sticking out of their tote bag.");
@@ -943,6 +953,7 @@ namespace MineNow.Prototype
             _selectionTarget = null;
             _selectedTarget = null;
             SetPhase(AttemptPhase.Observe, string.Empty);
+            _audio?.StartMovement();
             SetDebugMoment("06  QUEUE MOVES FORWARD");
             ChangeBeat(TutorialBeat.SwapAtBusStop);
         }
@@ -961,6 +972,7 @@ namespace MineNow.Prototype
 
         private void CompleteBusStopSwap()
         {
+            _audio?.StopMovement();
             _signTarget.gameObject.SetActive(false);
             _replacement.transform.position = SignTargetPosition;
             _replacement.SetSpriteClipAtHeight(
@@ -994,6 +1006,7 @@ namespace MineNow.Prototype
         {
             _selectedTarget = _replacement;
             _replacement.SetSelected(true);
+            _audio?.PlaySelection();
             _replacement.SetAwarenessVisible(true);
             _hud.SetActionTarget(_replacement);
             SetPhase(AttemptPhase.Focus, string.Empty);
@@ -1009,6 +1022,7 @@ namespace MineNow.Prototype
         {
             if (_phase != AttemptPhase.Focus || _selectedTarget == null)
             {
+                _audio?.PlayInvalid();
                 _hud.SetFeedback(
                     "STEAL PHONE is available after you Focus the person named in the instruction.");
                 return;
@@ -1021,6 +1035,7 @@ namespace MineNow.Prototype
             }
 
             _attemptIsChat = _selectedTarget == _chatTarget;
+            _audio?.PlaySend();
             _stealElapsed = 0f;
             _chatAttemptElapsed = 0f;
             _hud.SetActionHighlight(TutorialActionHighlight.None);
@@ -1038,6 +1053,7 @@ namespace MineNow.Prototype
             }
             else
             {
+                _audio?.StartMovement();
                 SetDebugMoment("09  SUCCESSFUL ATTEMPT");
                 ChangeBeat(TutorialBeat.ReplacementApproach);
             }
@@ -1054,6 +1070,8 @@ namespace MineNow.Prototype
             }
 
             _thief.transform.position = contactPoint;
+            _audio?.StopMovement();
+            _audio?.StartTheft();
             SetThiefMotion(
                 (target.transform.position - _thief.transform.position).normalized,
                 false,
@@ -1085,6 +1103,7 @@ namespace MineNow.Prototype
             _replacement.SetPhoneExposed(false);
             _replacement.SetSelected(false);
             _replacement.SetAwarenessVisible(false);
+            _audio?.PlayPhoneSecured();
             _hud.HideWorldPrompt();
             SetPhase(AttemptPhase.Resolved, "SUCCESS");
             SetDebugMoment("10  SUCCESS");
@@ -1154,6 +1173,7 @@ namespace MineNow.Prototype
         private void StartChatEntrance()
         {
             _hud.HideTutorialMessage();
+            _audio?.StartMovement();
             SetDebugMoment("11  WATCH THE GREETING");
             ChangeBeat(TutorialBeat.ChatEntrance);
         }
@@ -1168,6 +1188,7 @@ namespace MineNow.Prototype
                 return;
             }
 
+            _audio?.StopMovement();
             PlayChatTargetClip(
                 _chatTargetGreetingFrames,
                 _chatTargetGreetingPhoneSockets,
@@ -1224,6 +1245,7 @@ namespace MineNow.Prototype
         {
             _selectedTarget = _chatTarget;
             _chatTarget.SetSelected(true);
+            _audio?.PlaySelection();
             _chatTarget.SetAwarenessVisible(true);
             _hud.SetActionTarget(_chatTarget);
             SetPhase(AttemptPhase.Focus, string.Empty);
@@ -1238,6 +1260,7 @@ namespace MineNow.Prototype
 
         private void BeginChatApproach()
         {
+            _audio?.StartMovement();
             SetDebugMoment("13  ATTEMPT IN PROGRESS");
             ChangeBeat(TutorialBeat.ChatApproach);
         }
@@ -1312,6 +1335,7 @@ namespace MineNow.Prototype
         {
             if (!_attemptIsChat)
             {
+                _audio?.PlayInvalid();
                 _hud.SetFeedback(
                     "No need to ABORT here — the phone is still exposed and the target is still distracted.");
                 return;
@@ -1320,6 +1344,7 @@ namespace MineNow.Prototype
             if (_phase != AttemptPhase.Approaching &&
                 _phase != AttemptPhase.Stealing)
             {
+                _audio?.PlayInvalid();
                 _hud.SetFeedback(
                     "ABORT is only available after the thief has started approaching.");
                 return;
@@ -1327,12 +1352,15 @@ namespace MineNow.Prototype
 
             if (!_chatEnding)
             {
+                _audio?.PlayInvalid();
                 _hud.SetFeedback(
                     "Not yet — she is still distracted. ABORT when the yellow area starts opening.");
                 return;
             }
 
             _hud.SetActionHighlight(TutorialActionHighlight.None);
+            _audio?.PlayAbort();
+            _audio?.StartMovement();
             _thief.SetReaching(false);
             SetThiefMotion(CurrentThiefDirection(), false, true);
             _selectedTarget?.SetSelected(false);
@@ -1360,6 +1388,7 @@ namespace MineNow.Prototype
             _chatTarget.SetAwarenessDanger(true);
             _hud.SetActionHighlight(TutorialActionHighlight.None);
             _hud.HideWorldPrompt();
+            _audio?.PlayCaught();
             SetPhase(AttemptPhase.Resolved, "CAUGHT!");
             _hud.SetRestartLabel("RETRY");
             _hud.SetTutorialMessage(
@@ -1383,6 +1412,7 @@ namespace MineNow.Prototype
             }
 
             _thief.transform.position = ThiefStartPosition;
+            _audio?.StopMovement();
             SetThiefMotion(CurrentThiefDirection(), false, true);
             _thief.SetCarryingPhone(false);
             _chatTarget.SetGreeting(false);
@@ -1403,6 +1433,7 @@ namespace MineNow.Prototype
 
         private void PrepareFinalTestIntro()
         {
+            _audio?.EnterFinalTest();
             _signTarget.gameObject.SetActive(false);
             _replacement.gameObject.SetActive(false);
             _chatTarget.gameObject.SetActive(false);
@@ -1571,6 +1602,7 @@ namespace MineNow.Prototype
 
             _selectedTarget = target;
             target.SetSelected(true);
+            _audio?.PlaySelection();
             target.SetAwarenessVisible(true);
             _hud.SetActionTarget(target);
             SetPhase(AttemptPhase.Focus, string.Empty);
@@ -1587,6 +1619,8 @@ namespace MineNow.Prototype
         private void BeginFinalTestAttempt()
         {
             _finalTestTarget = _selectedTarget;
+            _audio?.PlaySend();
+            _audio?.StartMovement();
             _stealElapsed = 0f;
             _hud.SetActionHighlight(TutorialActionHighlight.None);
             _hud.HideTutorialMessage();
@@ -1612,6 +1646,7 @@ namespace MineNow.Prototype
             }
 
             _thief.transform.position = contactPoint;
+            _audio?.StopMovement();
             SetThiefMotion(
                 (_finalTestTarget.transform.position - _thief.transform.position).normalized,
                 false,
@@ -1631,6 +1666,7 @@ namespace MineNow.Prototype
                 return;
             }
 
+            _audio?.StartTheft();
             SetPhase(AttemptPhase.Stealing, string.Empty);
             _hud.SetAbortVisible(false);
             SetDebugMoment("18  FINAL TEST — CHECKING BOTH CONDITIONS");
@@ -1672,6 +1708,7 @@ namespace MineNow.Prototype
 
         private void ResolveFinalTestCaught()
         {
+            _audio?.PlayCaught();
             _thief.SetReaching(false);
             SetThiefMotion(CurrentThiefDirection(), false, true);
             _finalTestTarget.SetAwarenessDanger(true);
@@ -1686,6 +1723,7 @@ namespace MineNow.Prototype
 
         private void ResolveFinalTestNoPhone()
         {
+            _audio?.PlayNoPhone();
             _thief.SetReaching(false);
             SetThiefMotion(CurrentThiefDirection(), false, true);
             SetPhase(AttemptPhase.Resolved, "NO PHONE");
@@ -1699,6 +1737,7 @@ namespace MineNow.Prototype
 
         private void ResolveFinalTestSuccess()
         {
+            _audio?.PlayFinalSuccess();
             _thief.SetReaching(false);
             SetThiefMotion(CurrentThiefDirection(), false, true);
             _thief.SetCarryingPhone(true);
@@ -1750,9 +1789,10 @@ namespace MineNow.Prototype
         private void FinishTutorial()
         {
             Time.timeScale = 1f;
-            if (Application.CanStreamedLevelBeLoaded("Scene1Supermarket"))
+            if (Application.CanStreamedLevelBeLoaded(
+                    SupermarketScene1Bootstrap.SceneName))
             {
-                SceneManager.LoadScene("Scene1Supermarket");
+                SceneManager.LoadScene(SupermarketScene1Bootstrap.SceneName);
                 return;
             }
 
@@ -1790,6 +1830,7 @@ namespace MineNow.Prototype
                 }
                 else
                 {
+                    _audio?.PlayInvalid();
                     var feedback = clicked == _chatFriend
                         ? "Select one of the three candidates, not the person they're talking to."
                         : clicked == _thief
@@ -1818,6 +1859,7 @@ namespace MineNow.Prototype
             }
             else if (_phase == AttemptPhase.Focus)
             {
+                _audio?.PlayInvalid();
                 var feedback = clicked == _thief
                     ? "Crew member — select a civilian to inspect."
                     : clicked == null
@@ -1827,10 +1869,12 @@ namespace MineNow.Prototype
             }
             else if (clicked == null)
             {
+                _audio?.PlayInvalid();
                 _hud.SetContextFeedback("Select a person, not the background.", pointer);
             }
             else
             {
+                _audio?.PlayInvalid();
                 var feedback = clicked == _thief
                     ? "Crew member — select a civilian to inspect."
                     : WrongTutorialSelectionMessage();
@@ -1860,6 +1904,7 @@ namespace MineNow.Prototype
             }
 
             var cancelledTarget = _selectedTarget;
+            _audio?.PlayCancel();
             cancelledTarget?.SetSelected(false);
             cancelledTarget?.SetAwarenessVisible(false);
             _selectedTarget = null;
@@ -2041,6 +2086,7 @@ namespace MineNow.Prototype
                 return;
             }
 
+            _audio?.PlayContinue();
             Time.timeScale = 1f;
             _hud.SetContinueVisible(false);
             _hud.HideTutorialMessage();

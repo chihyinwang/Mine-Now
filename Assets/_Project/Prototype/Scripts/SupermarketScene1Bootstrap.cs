@@ -13,7 +13,7 @@ namespace MineNow.Prototype
         public const string RightEntranceElectricGateName =
             "Right Entrance Electric Gate";
 
-        private const string SceneName = "Scene1Supermarket";
+        public const string SceneName = "Scene1Supermarket";
         private const string RuntimeRootName = "[PROTOTYPE] Scene 1 Supermarket";
         private const float ReferenceLayoutWidth = 3344f;
         private const float ReferenceLayoutHeight = 1888f;
@@ -22,10 +22,21 @@ namespace MineNow.Prototype
         private const float WorldUnitsPerReferencePixel =
             MapWorldWidth / ReferenceLayoutWidth;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BuildScene()
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void RegisterSceneLoadHandler()
         {
-            if (SceneManager.GetActiveScene().name != SceneName ||
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode loadMode)
+        {
+            BuildScene(scene);
+        }
+
+        private static void BuildScene(Scene scene)
+        {
+            if (scene.name != SceneName ||
                 GameObject.Find(RuntimeRootName) != null)
             {
                 return;
