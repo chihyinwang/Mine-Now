@@ -225,6 +225,7 @@ namespace MineNow.Prototype
         PocketHalfExposedV2,
         BagHalfExposedV2,
         HalfExposedHighContrastV3,
+        PocketSideHighContrastV4,
         HandheldBackHighContrastV2,
         HandheldSideHighContrastV2,
         Tabletop
@@ -310,6 +311,9 @@ namespace MineNow.Prototype
                 PrototypePhoneContext.HalfExposedHighContrastV3 => new ResourcePair(
                     "Prototype/Art/Phone/phone-half-case-v3",
                     "Prototype/Art/Phone/phone-half-case-v3-highlight"),
+                PrototypePhoneContext.PocketSideHighContrastV4 => new ResourcePair(
+                    "Prototype/Art/Phone/phone-pocket-side-case-v4",
+                    "Prototype/Art/Phone/phone-pocket-side-case-v4-highlight"),
                 PrototypePhoneContext.HandheldBackHighContrastV2 => new ResourcePair(
                     "Prototype/Art/Phone/phone-handheld-back-case-v2",
                     "Prototype/Art/Phone/phone-handheld-back-case-v2-highlight"),

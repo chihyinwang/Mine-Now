@@ -65,6 +65,8 @@ namespace MineNow.Prototype
         private const int CharacterDepthBaseOrder = 20;
         private const float CharacterDepthOrdersPerWorldUnit = 5f;
         private const float PocketPhoneHeight = 0.14f;
+        private const float PocketSidePhoneHeight = 0.22f;
+        private const float PocketSidePhoneOutwardOffset = 0.055f;
         private const float BackpackPhoneHeight = 0.16f;
         private const int PocketPhoneSortingOrder = 36;
         private const float BackgroundNpcNameLabelY = 2.12f;
@@ -79,22 +81,22 @@ namespace MineNow.Prototype
         private const string Target1WalkingUnhappyLoopResourceRoot =
             "Prototype/Art/Scene1Ambient/target-backpocket-03/east/" +
             "WalkingUnhappy/Loop";
+        private const string Target1WalkingUnhappySouthLoopResourceRoot =
+            "Prototype/Art/Scene1Ambient/target-backpocket-03/south/" +
+            "WalkingUnhappy/Loop";
+        private const string Target1WalkingUnhappySouthHoldResourceRoot =
+            "Prototype/Art/Scene1Ambient/target-backpocket-03/south/" +
+            "WalkingUnhappy/Hold";
         private const int Target1FindingPhoneFrameCount = 35;
         private const int Target1WalkingUnhappyStartFrameCount = 5;
         private const int Target1WalkingUnhappyLoopFrameCount = 12;
+        private const int Target1WalkingUnhappySouthLoopFrameCount = 12;
+        private const int Target1WalkingUnhappySouthHoldFrameCount = 1;
         private const float Target1FindingPhoneDuration =
             Target1FindingPhoneFrameCount / BackgroundNpcFramesPerSecond;
         private const float Target1WalkingUnhappyStartDuration =
             Target1WalkingUnhappyStartFrameCount /
             BackgroundNpcFramesPerSecond;
-        private const string PocketPhoneResourcePath =
-            "Prototype/Art/Phone/phone-backpocket-half-exposed";
-        private const string PocketPhoneHighlightResourcePath =
-            "Prototype/Art/Phone/phone-backpocket-half-exposed-highlight";
-        private const string BackpackPhoneResourcePath =
-            "Prototype/Art/Phone/phone-tote-b-half-exposed";
-        private const string BackpackPhoneHighlightResourcePath =
-            "Prototype/Art/Phone/phone-tote-b-half-exposed-highlight";
         private const string ThiefIdleSouthResourceRoot =
             "Prototype/Art/Thief03/IdleSouth";
         private const string ThiefIdleNorthResourceRoot =
@@ -280,6 +282,7 @@ namespace MineNow.Prototype
         {
             public TutorialGeometryPerson Person;
             public Vector3[] Waypoints;
+            public Vector2 PauseFacingOverride;
             public int WaypointIndex = 1;
             public int LastReachedWaypointIndex;
             public int ShoppingWaypointIndex = -1;
@@ -328,6 +331,10 @@ namespace MineNow.Prototype
             public Vector3[] ShoppingPhoneSockets;
             public bool ShoppingPhoneVisible;
             public DirectionalNpcPhoneSet PhoneSockets;
+            public PrototypePhoneSpriteSet PhoneAssets;
+            public PrototypePhoneSpriteSet SidePhoneAssets;
+            public float SidePhoneHeight;
+            public float SidePhoneOutwardOffset;
             public TextMesh NameLabel;
             public CardinalDirection Direction;
             public bool Walking;
@@ -359,6 +366,8 @@ namespace MineNow.Prototype
         private Sprite[] _target1FindingPhoneFrames;
         private Sprite[] _target1WalkingUnhappyStartFrames;
         private Sprite[] _target1WalkingUnhappyLoopFrames;
+        private Sprite[] _target1WalkingUnhappySouthLoopFrames;
+        private Sprite[] _target1WalkingUnhappySouthHoldFrames;
         private CardinalDirection _thiefDirection = CardinalDirection.West;
         private bool _thiefDirectionInitialized;
         private bool _thiefWalking;
@@ -733,14 +742,15 @@ namespace MineNow.Prototype
                 "npc-15",
                 new[]
                 {
-                    new Vector3(1.55f, -0.25f, 0f),
-                    new Vector3(1.55f, 0.95f, 0f),
-                    new Vector3(1.55f, 2.15f, 0f)
+                    new Vector3(2.35f, -0.25f, 0f),
+                    new Vector3(2.35f, 0.95f, 0f),
+                    new Vector3(2.35f, 2.15f, 0f)
                 },
                 new Color(0.88f, 0.62f, 0.28f, 1f),
                 0.4f,
                 1.8f,
-                entranceTime: 40f);
+                entranceTime: 40f,
+                pauseFacingOverride: Vector2.right);
             AddPatrol(
                 root,
                 "Ambient Fridge And Centre-Aisle Shopper",
@@ -781,7 +791,8 @@ namespace MineNow.Prototype
             float speed,
             float initialDelay,
             int shoppingWaypointIndex = -1,
-            float entranceTime = -1f)
+            float entranceTime = -1f,
+            Vector2? pauseFacingOverride = null)
         {
             if (waypoints == null || waypoints.Length < 2)
             {
@@ -825,6 +836,7 @@ namespace MineNow.Prototype
             {
                 Person = person,
                 Waypoints = (Vector3[])waypoints.Clone(),
+                PauseFacingOverride = pauseFacingOverride ?? Vector2.zero,
                 ShoppingWaypointIndex = shoppingWaypointIndex,
                 Speed = speed,
                 InitialDelay = initialDelay,
@@ -1011,6 +1023,14 @@ namespace MineNow.Prototype
                 Target1WalkingUnhappyLoopResourceRoot,
                 npcId,
                 "walking-unhappy-east-loop");
+            _target1WalkingUnhappySouthLoopFrames = LoadBackgroundNpcFrames(
+                Target1WalkingUnhappySouthLoopResourceRoot,
+                npcId,
+                "walking-unhappy-south-loop");
+            _target1WalkingUnhappySouthHoldFrames = LoadBackgroundNpcFrames(
+                Target1WalkingUnhappySouthHoldResourceRoot,
+                npcId,
+                "walking-unhappy-south-hold");
         }
 
         private void ApplyBackpackTargetStateAnimation(TargetSlot target)
@@ -1071,8 +1091,7 @@ namespace MineNow.Prototype
                 PocketPhoneHeight);
             ConfigurePhoneSprite(
                 visual,
-                PocketPhoneResourcePath,
-                PocketPhoneHighlightResourcePath,
+                PrototypePhoneContext.HalfExposedHighContrastV3,
                 CardinalDirection.East);
         }
 
@@ -1133,8 +1152,7 @@ namespace MineNow.Prototype
                 out _);
             ConfigurePhoneSprite(
                 visual,
-                BackpackPhoneResourcePath,
-                BackpackPhoneHighlightResourcePath,
+                PrototypePhoneContext.HalfExposedHighContrastV3,
                 CardinalDirection.West);
         }
 
@@ -1150,10 +1168,13 @@ namespace MineNow.Prototype
                 visual.Sprites,
                 PocketPhoneHeight);
             visual.PhoneSockets = sockets;
+            visual.SidePhoneAssets = PrototypePhoneAssetCatalog.Load(
+                PrototypePhoneContext.PocketSideHighContrastV4);
+            visual.SidePhoneHeight = PocketSidePhoneHeight;
+            visual.SidePhoneOutwardOffset = PocketSidePhoneOutwardOffset;
             ConfigurePhoneSprite(
                 visual,
-                PocketPhoneResourcePath,
-                PocketPhoneHighlightResourcePath,
+                PrototypePhoneContext.HalfExposedHighContrastV3,
                 CardinalDirection.East);
         }
 
@@ -1178,15 +1199,13 @@ namespace MineNow.Prototype
             visual.PersistentPhoneOnlyCue = true;
             ConfigurePhoneSprite(
                 visual,
-                PocketPhoneResourcePath,
-                PocketPhoneHighlightResourcePath,
+                PrototypePhoneContext.HalfExposedHighContrastV3,
                 CardinalDirection.South);
         }
 
         private void ConfigurePhoneSprite(
             BackgroundNpcVisual visual,
-            string phoneResourcePath,
-            string highlightResourcePath,
+            PrototypePhoneContext phoneContext,
             CardinalDirection initialDirection)
         {
             if (visual?.PhoneSockets == null)
@@ -1194,21 +1213,19 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var phone = LoadScene1Sprite(phoneResourcePath, "phone");
-            var highlight = LoadScene1Sprite(
-                highlightResourcePath,
-                "phone-highlight");
-            if (phone == null)
+            var phoneAssets = PrototypePhoneAssetCatalog.Load(phoneContext);
+            if (!phoneAssets.IsValid)
             {
                 return;
             }
+            visual.PhoneAssets = phoneAssets;
 
             var initialSockets = DirectionalPhoneSocketsFor(
                 visual.PhoneSockets,
                 initialDirection);
             visual.Person.ConfigurePhoneSprite(
-                phone,
-                highlight,
+                phoneAssets.Phone,
+                phoneAssets.Highlight,
                 visual.PhoneSockets.Height,
                 FirstSocketOrZero(initialSockets),
                 PocketPhoneSortingOrder);
@@ -1294,6 +1311,24 @@ namespace MineNow.Prototype
             }
 
             return sockets;
+        }
+
+        private static Vector3[] OffsetSockets(
+            Vector3[] sockets,
+            Vector3 offset)
+        {
+            if (sockets == null || sockets.Length == 0)
+            {
+                return Array.Empty<Vector3>();
+            }
+
+            var offsetSockets = new Vector3[sockets.Length];
+            for (var index = 0; index < sockets.Length; index++)
+            {
+                offsetSockets[index] = sockets[index] + offset;
+            }
+
+            return offsetSockets;
         }
 
         private static Vector3 FirstSocketOrZero(Vector3[] sockets)
@@ -1451,17 +1486,12 @@ namespace MineNow.Prototype
                 _targets.Length > 0 &&
                 person == _targets[0].Person)
             {
-                // The authored unhappy walk is currently side-facing only.
-                // Mirror it while travelling west, and retain the last side
-                // facing on vertical route segments.
-                if (direction.x < -0.1f)
-                {
-                    person.SetSpriteFlipX(true);
-                }
-                else if (direction.x > 0.1f)
-                {
-                    person.SetSpriteFlipX(false);
-                }
+                SetTarget1UnhappyExitMotion(
+                    person,
+                    visual,
+                    direction,
+                    walking,
+                    force);
                 return;
             }
 
@@ -1500,10 +1530,82 @@ namespace MineNow.Prototype
                 walking);
         }
 
+        private void SetTarget1UnhappyExitMotion(
+            TutorialGeometryPerson person,
+            BackgroundNpcVisual visual,
+            Vector2 direction,
+            bool walking,
+            bool force)
+        {
+            var resolvedDirection = direction.sqrMagnitude > 0.0001f
+                ? ResolveCardinalDirection(direction)
+                : visual.Direction;
+            if (resolvedDirection == CardinalDirection.South)
+            {
+                if (!walking &&
+                    force &&
+                    _target1WalkingUnhappySouthHoldFrames?.Length > 0)
+                {
+                    if (visual.Direction != CardinalDirection.South ||
+                        visual.Walking)
+                    {
+                        PlayTarget1CheckoutClip(
+                            _target1WalkingUnhappySouthHoldFrames,
+                            false,
+                            false,
+                            CardinalDirection.South);
+                    }
+                    return;
+                }
+
+                if (walking &&
+                    _target1WalkingUnhappySouthLoopFrames?.Length > 0)
+                {
+                    if (force ||
+                        visual.Direction != CardinalDirection.South ||
+                        !visual.Walking)
+                    {
+                        PlayTarget1CheckoutClip(
+                            _target1WalkingUnhappySouthLoopFrames,
+                            true,
+                            true,
+                            CardinalDirection.South);
+                    }
+                    return;
+                }
+            }
+
+            // The East-authored side walk is mirrored while travelling west.
+            // Reapply it after a South segment so the turn reads immediately.
+            if (walking &&
+                (resolvedDirection == CardinalDirection.West ||
+                 resolvedDirection == CardinalDirection.East) &&
+                _target1WalkingUnhappyLoopFrames?.Length > 0 &&
+                (force ||
+                 visual.Direction != CardinalDirection.East ||
+                 !visual.Walking))
+            {
+                PlayTarget1CheckoutClip(
+                    _target1WalkingUnhappyLoopFrames,
+                    true,
+                    true);
+            }
+
+            if (resolvedDirection == CardinalDirection.West)
+            {
+                person.SetSpriteFlipX(true);
+            }
+            else if (resolvedDirection == CardinalDirection.East)
+            {
+                person.SetSpriteFlipX(false);
+            }
+        }
+
         private bool PlayTarget1CheckoutClip(
             Sprite[] frames,
             bool walking,
-            bool loop)
+            bool loop,
+            CardinalDirection direction = CardinalDirection.East)
         {
             if (_targets == null ||
                 _targets.Length == 0 ||
@@ -1520,9 +1622,17 @@ namespace MineNow.Prototype
                 return false;
             }
 
-            visual.Direction = CardinalDirection.East;
+            visual.Direction = direction;
             visual.Walking = walking;
-            person.SetFacing(Vector2.right, true);
+            person.SetFacing(
+                direction switch
+                {
+                    CardinalDirection.North => Vector2.up,
+                    CardinalDirection.South => Vector2.down,
+                    CardinalDirection.West => Vector2.left,
+                    _ => Vector2.right
+                },
+                true);
             person.SetSpriteFlipX(false);
             person.SetPhoneAttachmentVisible(false);
             person.SetSpriteClipAtHeight(
@@ -1554,6 +1664,31 @@ namespace MineNow.Prototype
             var visible = DirectionalPhoneVisibleFor(
                 visual.PhoneSockets,
                 direction);
+            var isSideFacing = direction == CardinalDirection.West ||
+                               direction == CardinalDirection.East;
+            if (isSideFacing && visual.SidePhoneOutwardOffset > 0f)
+            {
+                var outwardDirection = direction == CardinalDirection.East
+                    ? Vector3.left
+                    : Vector3.right;
+                sockets = OffsetSockets(
+                    sockets,
+                    outwardDirection * visual.SidePhoneOutwardOffset);
+            }
+            var phoneAssets = isSideFacing && visual.SidePhoneAssets.IsValid
+                ? visual.SidePhoneAssets
+                : visual.PhoneAssets;
+            var phoneHeight = isSideFacing &&
+                              visual.SidePhoneAssets.IsValid &&
+                              visual.SidePhoneHeight > 0f
+                ? visual.SidePhoneHeight
+                : visual.PhoneSockets.Height;
+            if (phoneAssets.IsValid)
+            {
+                visual.Person.SetPhoneSpriteAssets(
+                    phoneAssets.Phone,
+                    phoneAssets.Highlight);
+            }
             if (_targets != null &&
                 _targets.Length > 2 &&
                 visual.Person == _targets[2].Person)
@@ -1566,13 +1701,15 @@ namespace MineNow.Prototype
             ApplyPhoneSockets(
                 visual,
                 sockets,
-                visible);
+                visible,
+                phoneHeight);
         }
 
         private static void ApplyPhoneSockets(
             BackgroundNpcVisual visual,
             Vector3[] sockets,
-            bool visible)
+            bool visible,
+            float targetHeight = -1f)
         {
             if (visual?.PhoneSockets == null ||
                 visual.Person == null ||
@@ -1583,7 +1720,9 @@ namespace MineNow.Prototype
             }
 
             visual.Person.SetPhoneSpritePresentation(
-                visual.PhoneSockets.Height,
+                targetHeight > 0f
+                    ? targetHeight
+                    : visual.PhoneSockets.Height,
                 sockets[0],
                 PocketPhoneSortingOrder);
             visual.Person.SetPhoneSpriteFrameSockets(sockets);
@@ -1831,29 +1970,6 @@ namespace MineNow.Prototype
             }
 
             return sprites;
-        }
-
-        private static Sprite LoadScene1Sprite(
-            string resourcePath,
-            string spriteName)
-        {
-            var texture = Resources.Load<Texture2D>(resourcePath);
-            if (texture == null)
-            {
-                Debug.LogError(
-                    $"[Scene1] Missing sprite at Resources/{resourcePath}");
-                return null;
-            }
-
-            texture.filterMode = FilterMode.Point;
-            texture.wrapMode = TextureWrapMode.Clamp;
-            var sprite = Sprite.Create(
-                texture,
-                new Rect(0f, 0f, texture.width, texture.height),
-                new Vector2(0.5f, 0.5f),
-                100f);
-            sprite.name = spriteName;
-            return sprite;
         }
 
         private static TutorialGeometryPerson CreatePerson(
@@ -2261,6 +2377,7 @@ namespace MineNow.Prototype
             {
                 RestartWithAudio();
             }
+
         }
 
         private void RestartWithAudio()
@@ -2469,9 +2586,11 @@ namespace MineNow.Prototype
             float additionalDelay = 0f)
         {
             var waypoint = patrol.Waypoints[waypointIndex];
-            var facing = waypointIndex == patrol.ShoppingWaypointIndex
-                ? Vector2.left
-                : AmbientBrowseFacing(waypoint);
+            var facing = patrol.PauseFacingOverride.sqrMagnitude > 0.001f
+                ? patrol.PauseFacingOverride.normalized
+                : waypointIndex == patrol.ShoppingWaypointIndex
+                    ? Vector2.left
+                    : AmbientBrowseFacing(waypoint);
             patrol.Person.SetFacing(facing, true);
             if (waypointIndex == patrol.ShoppingWaypointIndex)
             {
@@ -2575,30 +2694,11 @@ namespace MineNow.Prototype
                 var persistentPhoneOnly =
                     _backgroundNpcVisuals.TryGetValue(person, out var visual) &&
                     visual.PersistentPhoneOnlyCue;
-                var attention = (index % 4) switch
-                {
-                    0 => Vector2.up,
-                    1 => Vector2.left,
-                    2 => Vector2.right,
-                    _ => Vector2.down
-                };
-
                 person.SetPhoneExposed(persistentPhoneOnly || phoneOnly);
                 person.SetCarryingPhone(false);
-                var walking = _backgroundNpcVisuals.TryGetValue(
-                                  person,
-                                  out var cueVisual) &&
-                              cueVisual.Walking;
-                person.SetFacing(NpcOrientationPolicy.ResolveFacing(
-                    walking
-                        ? DistractionMovementPolicy.ContinueAndFaceTravel
-                        : DistractionMovementPolicy.StopAndFaceFocus,
-                    person.Facing,
-                    attention,
-                    person.Facing));
                 person.SetAttention(
                     !persistentPhoneOnly && distractedOnly,
-                    attention,
+                    person.Facing,
                     false);
                 person.SetAwarenessVisible(person == _selectedCivilian);
             }
@@ -4344,6 +4444,16 @@ namespace MineNow.Prototype
                     Target1WalkingUnhappyLoopResourceRoot,
                     "walk_unhappy_loop",
                     Target1WalkingUnhappyLoopFrameCount,
+                    out failure) ||
+                !ValidateTarget1CheckoutFrames(
+                    Target1WalkingUnhappySouthLoopResourceRoot,
+                    "walk_unhappy_loop",
+                    Target1WalkingUnhappySouthLoopFrameCount,
+                    out failure) ||
+                !ValidateTarget1CheckoutFrames(
+                    Target1WalkingUnhappySouthHoldResourceRoot,
+                    "walk_unhappy_hold",
+                    Target1WalkingUnhappySouthHoldFrameCount,
                     out failure))
             {
                 return false;
