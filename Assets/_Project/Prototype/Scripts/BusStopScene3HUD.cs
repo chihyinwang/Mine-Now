@@ -43,6 +43,7 @@ namespace MineNow.Prototype
                 abort,
                 restart,
                 startScene);
+            _shared.SetSummaryAction("RETRY LEVEL", restart);
         }
 
         public void SetIntroVisible(bool visible) =>
@@ -99,6 +100,9 @@ namespace MineNow.Prototype
                     $"{stars} / 3 phones\n\nReplay to practise the remaining teamwork events.");
             }
         }
+
+        public void ShowCaught(bool phoneExposed) =>
+            _shared.ShowCaught(phoneExposed, "target");
 
         public void HideSummary() => _shared.HideSummary();
 

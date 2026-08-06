@@ -33,6 +33,15 @@ namespace MineNow.Prototype
 
         public RiskSnapshot Snapshot { get; private set; }
         public bool IsFullyAlert => _awarenessIndicator != null && _awarenessIndicator.IsFullyAlert;
+        public AttentionPhase CurrentAttentionPhase => _awarenessIndicator != null
+            ? _awarenessIndicator.Phase
+            : AttentionPhase.Alert;
+        public AttentionSnapshot CurrentAttention => _awarenessIndicator != null
+            ? _awarenessIndicator.Snapshot
+            : new AttentionSnapshot(
+                AttentionPhase.Alert,
+                360f,
+                Snapshot.AttentionDirection);
         public float AlertProgress => _awarenessIndicator != null
             ? _awarenessIndicator.AlertProgress
             : 0f;

@@ -302,7 +302,7 @@ namespace MineNow.Prototype
     {
         public const int SegmentCount = 3;
         public const int CandidateCount = 5;
-        public const int AmbientIdentityCount = 1;
+        public const int AmbientIdentityCount = 0;
         public const float AttentionTransitionDuration = 2.4f;
         internal const float Target1ArrivalTime = 4.8f;
         internal const float Target1PhoneRaiseStart = 5f;

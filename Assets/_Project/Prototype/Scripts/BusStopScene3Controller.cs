@@ -179,6 +179,7 @@ namespace MineNow.Prototype
         private Scene3SpriteActor _accompliceSpriteActor;
         private GameObject _bus;
         private BusStopScene3HUD _hud;
+        private BusStopScene3Audio _audio;
         private PrototypeTimelineDebugModule _timelineDebug;
         private CandidateSlot _selectedCandidate;
         private CandidateSlot _activeTarget;
@@ -194,8 +195,9 @@ namespace MineNow.Prototype
         private Vector3 _accompliceMotionDirection;
         private Vector3 _returnAnchor = ThiefStart;
 
-        public void Initialize(Transform root)
+        public void Initialize(Transform root, BusStopScene3Audio audio)
         {
+            _audio = audio;
             ValidateAuthoredNpcSpacing();
             BuildPeople(root);
             BuildBus(root);
@@ -203,7 +205,13 @@ namespace MineNow.Prototype
             var canvas = PrototypeUIFactory.CreateCanvas();
             canvas.transform.SetParent(root, false);
             _hud = canvas.gameObject.AddComponent<BusStopScene3HUD>();
-            _hud.Initialize(canvas, Send, CancelSelection, Abort, Restart, StartScene);
+            _hud.Initialize(
+                canvas,
+                Send,
+                CancelSelection,
+                Abort,
+                RestartWithAudio,
+                StartScene);
             _timelineDebug =
                 canvas.gameObject.AddComponent<PrototypeTimelineDebugModule>();
             _timelineDebug.Initialize(
@@ -783,9 +791,16 @@ namespace MineNow.Prototype
             ResetState(true);
         }
 
+        private void RestartWithAudio()
+        {
+            _audio?.PlayRestart();
+            Restart();
+        }
+
         private void ResetState(bool showIntro)
         {
             Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
+            _audio?.ResetForGameplay();
             _sceneElapsed = 0f;
             _arrivalElapsed = 0f;
             _stealElapsed = 0f;
@@ -813,6 +828,10 @@ namespace MineNow.Prototype
                 candidate.Person.SetCarryingPhone(false);
                 candidate.Person.SetReaching(false);
                 candidate.Person.SetAngry(false);
+                candidate.Person.SetAttention(
+                    false,
+                    candidate.AttentionDirection,
+                    true);
                 candidate.Person.SetAwarenessVisible(false);
                 candidate.Person.ClearActionLabel();
             }
@@ -866,6 +885,7 @@ namespace MineNow.Prototype
             _introActive = false;
             _hud.SetIntroVisible(false);
             Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
+            _audio?.PlayStart();
             _accomplice.PulseCrewMarker();
             SetFlow(FlowState.Observe);
         }
@@ -907,6 +927,7 @@ namespace MineNow.Prototype
             _sceneElapsed = Mathf.Min(SceneDuration, _sceneElapsed + Time.deltaTime);
             UpdateTimeline();
             UpdateBackgroundLife();
+            _audio?.UpdateWorld(_sceneElapsed, _bus.activeSelf);
             UpdateAttempt();
             ValidateRuntimeNpcSpacing();
             UpdateTracker();
@@ -949,7 +970,7 @@ namespace MineNow.Prototype
 
             if (Keyboard.current.rKey.wasPressedThisFrame)
             {
-                Restart();
+                RestartWithAudio();
                 return;
             }
 
@@ -1563,7 +1584,15 @@ namespace MineNow.Prototype
             candidate.Action = action ?? string.Empty;
             candidate.Person.gameObject.SetActive(true);
             candidate.Person.transform.position = position;
-            candidate.Person.SetFacing(candidate.AttentionDirection);
+            var movementPolicy = candidate.MotionDirection.sqrMagnitude >
+                                 MotionSqrEpsilon
+                ? DistractionMovementPolicy.ContinueAndFaceTravel
+                : DistractionMovementPolicy.StopAndFaceFocus;
+            candidate.Person.SetFacing(NpcOrientationPolicy.ResolveFacing(
+                movementPolicy,
+                candidate.MotionDirection,
+                candidate.AttentionDirection,
+                candidate.Person.Facing));
             candidate.Person.SetActionLabel(
                 candidate.Secured ? "PHONE SECURED  ★" :
                 candidate.Missed ? "MISSED / ALERT" : action);
@@ -1609,6 +1638,10 @@ namespace MineNow.Prototype
         {
             candidate.Active = false;
             candidate.Stage = CandidateStage.Hidden;
+            candidate.Person.SetAttention(
+                false,
+                candidate.AttentionDirection,
+                true);
             candidate.Person.gameObject.SetActive(false);
             if (markMissed && candidate.IsTrueTarget && !candidate.Secured)
             {
@@ -1641,7 +1674,7 @@ namespace MineNow.Prototype
                     candidate.Person.SetAttention(false, candidate.AttentionDirection, false);
                     break;
                 default:
-                    candidate.Person.SetAttention(false, candidate.AttentionDirection, true);
+                    candidate.Person.SetAttention(false, candidate.AttentionDirection, false);
                     break;
             }
 
@@ -2250,7 +2283,7 @@ namespace MineNow.Prototype
                 _hud.SetContextFeedback(
                     person == _accomplice
                         ? "Crew accomplice — select a civilian to inspect."
-                        : "Crew operative — select a civilian to inspect.",
+                        : "Your thief — select a civilian to inspect.",
                     screen);
                 return;
             }
@@ -2282,6 +2315,7 @@ namespace MineNow.Prototype
             candidate.Person.SetSelected(true);
             candidate.Person.SetAwarenessVisible(true);
             _hud.SetActionTarget(candidate.Person);
+            _audio?.PlaySelection();
             SetFlow(FlowState.Focus);
         }
 
@@ -2292,13 +2326,18 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (_selectedCandidate != null)
+            var hadSelection = _selectedCandidate != null;
+            if (hadSelection)
             {
                 _selectedCandidate.Person.SetSelected(false);
                 _selectedCandidate.Person.SetAwarenessVisible(false);
             }
             _selectedCandidate = null;
             _hud.SetActionTarget(null);
+            if (hadSelection)
+            {
+                _audio?.PlayCancel();
+            }
             SetFlow(FlowState.Observe);
         }
 
@@ -2317,6 +2356,8 @@ namespace MineNow.Prototype
             _thief.SetCarryingPhone(false);
             _thief.SetActionLabel("APPROACHING FROM BEHIND");
             _thief.PulseCrewMarker();
+            _audio?.PlayConfirm();
+            _audio?.StartFootsteps();
             SetFlow(FlowState.Approaching);
             ShowFeedback(
                 "Attempt in progress — keep watching the target.",
@@ -2333,6 +2374,8 @@ namespace MineNow.Prototype
 
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
+            _audio?.StopInteraction();
+            _audio?.PlayCancel();
             _returnAnchor = TheftAttemptPositioning.ShortAbortDestination(
                 _thief.transform.position,
                 _activeTarget != null
@@ -2358,6 +2401,8 @@ namespace MineNow.Prototype
             {
                 _thief.SetReaching(false);
                 _thief.SetCarryingPhone(false);
+                _audio?.StopInteraction();
+                _audio?.PlayCancel();
                 BeginRetreat(
                     "TARGET LEFT — the thief returned empty-handed.",
                     WaitingColor);
@@ -2373,6 +2418,8 @@ namespace MineNow.Prototype
                     {
                         _arrivalElapsed = 0f;
                         _thief.SetActionLabel("BEHIND TARGET / HOLD");
+                        _audio?.StopFootsteps();
+                        _thiefSpriteActor?.SetIdleAnchor();
                         SetFlow(FlowState.ArrivalPause);
                     }
                     break;
@@ -2385,11 +2432,18 @@ namespace MineNow.Prototype
                         _stealElapsed = 0f;
                         _thief.SetReaching(true);
                         _thief.SetActionLabel("REACHING");
+                        _audio?.StartTheft();
                         SetFlow(FlowState.Stealing);
+                        ResolveActiveTheft(false);
                     }
                     break;
 
                 case FlowState.Stealing:
+                    if (ResolveActiveTheft(false))
+                    {
+                        break;
+                    }
+
                     MoveThiefToward(contact, ApproachSpeed);
                     _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
                     _hud.SetStealProgress(_stealElapsed / StealDuration);
@@ -2399,36 +2453,41 @@ namespace MineNow.Prototype
                         _stealElapsed / StealDuration);
                     if (_stealElapsed >= StealDuration)
                     {
-                        ResolveAttemptCompletion();
+                        ResolveActiveTheft(true);
                     }
                     break;
             }
         }
 
-        private void ResolveAttemptCompletion()
+        private bool ResolveActiveTheft(bool progressComplete)
         {
             if (_activeTarget == null)
             {
-                return;
+                return false;
             }
 
-            switch (TheftWindowEvaluator.EvaluateAtTheft(
+            switch (TheftWindowEvaluator.Evaluate(
                         _activeTarget.Phone == PhoneStage.Exposed,
-                        _activeTarget.Person.IsFullyNarrowed))
+                        _activeTarget.Person.CurrentAttentionPhase,
+                        true,
+                        progressComplete))
             {
                 case TheftWindowResult.Success:
                     ResolveSuccess();
-                    break;
+                    return true;
                 case TheftWindowResult.NoPhone:
                     _thief.SetReaching(false);
                     _thief.SetCarryingPhone(false);
+                    _audio?.PlayNoPhone();
                     BeginRetreat(
                         "NO PHONE — the thief reached the target but found nothing to take.",
                         WaitingColor);
-                    break;
+                    return true;
                 case TheftWindowResult.Caught:
                     ResolveCaught();
-                    break;
+                    return true;
+                default:
+                    return false;
             }
         }
 
@@ -2447,6 +2506,7 @@ namespace MineNow.Prototype
             _hud.SetStars(_stars);
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(true);
+            _audio?.PlayPhoneSecured();
             _endAfterRetreat = _stars >= 3;
             _returnAnchor = TheftAttemptPositioning.ShortAbortDestination(
                 _thief.transform.position,
@@ -2461,16 +2521,21 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (_activeTarget.IsTrueTarget)
-            {
-                _activeTarget.Missed = true;
-            }
+            var phoneExposed = _activeTarget.Phone == PhoneStage.Exposed;
             _activeTarget.Person.SetAngry(true);
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
-            BeginRetreat(
-                $"CAUGHT — EVENT {_activeTarget.EventIndex + 1} was not distracted.",
-                MissedColor);
+            _audio?.PlayCaught();
+            _selectedCandidate?.Person.SetSelected(false);
+            _selectedCandidate?.Person.SetAwarenessVisible(false);
+            _selectedCandidate = null;
+            _hud.SetActionTarget(null);
+            _hud.SetStealProgress(0f);
+            _hud.SetFeedback(string.Empty, Color.white);
+            _audio?.StopInteraction();
+            SetFlow(FlowState.Ended);
+            _hud.ShowCaught(phoneExposed);
+            Time.timeScale = 0f;
         }
 
         private void BeginRetreat(string feedback, Color color)
@@ -2483,6 +2548,7 @@ namespace MineNow.Prototype
             _selectedCandidate = null;
             _hud.SetActionTarget(null);
             _thief.SetActionLabel("RETREATING TO SAFETY");
+            _audio?.StartFootsteps();
             SetFlow(FlowState.Retreating);
             ShowFeedback(feedback, color, 3f);
         }
@@ -2496,7 +2562,8 @@ namespace MineNow.Prototype
             }
 
             _thief.transform.position = _returnAnchor;
-            _thiefSpriteActor?.SetMotion(Vector2.zero, false);
+            _audio?.StopFootsteps();
+            _thiefSpriteActor?.SetIdleAnchor();
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
             _thief.SetActionLabel("SAFE POSITION");
@@ -2740,6 +2807,7 @@ namespace MineNow.Prototype
             }
             _hud.SetFeedback(string.Empty, Color.white);
             _hud.ShowSummary(_stars);
+            _audio?.EnterSummary(_stars);
             Time.timeScale = 0f;
         }
 

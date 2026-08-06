@@ -380,7 +380,7 @@ namespace MineNow.Prototype
 
             var hasOperative = !string.IsNullOrWhiteSpace(operative);
             _operativeLabel.text = hasOperative
-                ? $"OPERATIVE: {operative.Trim().ToUpperInvariant()}"
+                ? $"YOUR THIEF: {operative.Trim().ToUpperInvariant()}"
                 : string.Empty;
             _operativeLabel.gameObject.SetActive(hasOperative);
             var height = hasOperative ? CardHeightWithOperative : CardHeight;

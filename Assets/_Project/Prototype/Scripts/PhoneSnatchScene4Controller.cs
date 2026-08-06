@@ -206,6 +206,7 @@ namespace MineNow.Prototype
         private Scene4VehicleSpriteActor _incidentCarASprite;
         private Scene4VehicleSpriteActor _incidentCarBSprite;
         private PhoneSnatchScene4HUD _hud;
+        private PhoneSnatchScene4Audio _audio;
         private PrototypeTimelineDebugModule _timelineDebug;
 
         private CandidateSlot _selectedCandidate;
@@ -238,8 +239,9 @@ namespace MineNow.Prototype
         private Vector3 _blockPoint;
         private Vector3 _blockerStandPoint;
 
-        public void Initialize(Transform root)
+        public void Initialize(Transform root, PhoneSnatchScene4Audio audio)
         {
+            _audio = audio;
             if (!PhoneSnatchScene4GeometryGateChecks.Validate(out var failure))
             {
                 Debug.LogError($"[PhoneSnatchScene4] Geometry gate check failed: {failure}");
@@ -249,12 +251,19 @@ namespace MineNow.Prototype
             BuildRider(root);
             BuildRunnerAndBlocker(root);
             BuildTrafficIncident(root);
-            BuildAmbientWalkers(root);
+            BuildAmbientWalkers();
 
             var canvas = PrototypeUIFactory.CreateCanvas();
             canvas.transform.SetParent(root, false);
             _hud = canvas.gameObject.AddComponent<PhoneSnatchScene4HUD>();
-            _hud.Initialize(canvas, Send, CancelSelection, Abort, Finish, StartScene);
+            _hud.Initialize(
+                canvas,
+                Send,
+                CancelSelection,
+                Abort,
+                RestartWithAudio,
+                Finish,
+                StartScene);
             _timelineDebug =
                 canvas.gameObject.AddComponent<PrototypeTimelineDebugModule>();
             _timelineDebug.Initialize(
@@ -622,22 +631,12 @@ namespace MineNow.Prototype
             return car;
         }
 
-        private void BuildAmbientWalkers(Transform root)
+        private void BuildAmbientWalkers()
         {
-            AddAmbientWalker(
-                root,
-                "Lower Ambient A",
-                AmbientRouteStart,
-                AmbientRouteEnd,
-                PhoneSnatchScene4MovementTiming.PedestrianSpeed,
-                AmbientRouteInitialOffset,
-                new Color(0.82f, 0.58f, 0.3f, 1f),
-                "npc-10");
-
             Debug.Assert(
                 _ambientWalkers.Count ==
                 PhoneSnatchScene4Scenario.AmbientIdentityCount,
-                "Scene 4 must reuse exactly one ambient identity.");
+                "Scene 4 must not create ambient walkers.");
         }
 
         private static TutorialGeometryPerson CreateAgentPerson(
@@ -709,16 +708,24 @@ namespace MineNow.Prototype
             ResetState(true);
         }
 
+        private void RestartWithAudio()
+        {
+            _audio?.PlayRestart();
+            Restart();
+        }
+
         private void Finish()
         {
             // The research flow continues outside Unity. FINISH deliberately
             // holds this completion page; R remains the prototype debug restart.
+            _audio?.PlayConfirm();
             Debug.Log("[PhoneSnatchScene4] FINISH held for researcher handoff.");
         }
 
         private void ResetState(bool showIntro)
         {
             Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
+            _audio?.ResetForGameplay();
             _sceneFlow.Reset();
             _sceneElapsed = 0f;
             _feedbackUntil = 0f;
@@ -825,6 +832,7 @@ namespace MineNow.Prototype
             _introActive = false;
             _hud.SetIntroVisible(false);
             Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
+            _audio?.PlayStart();
             _riderOperative.PulseMarker();
             _runnerOperative.PulseMarker();
             SetFlow(FlowState.Observe);
@@ -995,7 +1003,7 @@ namespace MineNow.Prototype
 
             if (Keyboard.current.rKey.wasPressedThisFrame)
             {
-                Restart();
+                RestartWithAudio();
                 return;
             }
 
@@ -1062,12 +1070,7 @@ namespace MineNow.Prototype
 
             _hud.SetSendInteractable(
                 _selectedCandidate != null &&
-                _sceneFlow.CanAcceptAction &&
-                CanBeginTheft(
-                    _selectedCandidate.Stage,
-                    _selectedCandidate.PhoneInHand,
-                    _selectedCandidate.Person.IsFullyNarrowed,
-                    _selectedCandidate.Person.IsFullyAlert));
+                _sceneFlow.CanAcceptAction);
         }
 
         private void UpdateTrafficIncident()
@@ -1101,6 +1104,7 @@ namespace MineNow.Prototype
             _incidentCarB.transform.localRotation = Quaternion.identity;
             _incidentCarASprite.SetPresentation(localTime, impactTime);
             _incidentCarBSprite.SetPresentation(localTime, impactTime);
+            _audio?.UpdateTrafficIncident(active, localTime, impactTime);
         }
 
         private void UpdateScenarioCandidate(CandidateSlot candidate)
@@ -1165,18 +1169,22 @@ namespace MineNow.Prototype
             SetPersonLabelRotation(candidate.Person, Quaternion.identity);
             candidate.Person.SetPhoneAttachmentVisible(true);
 
-            var facing = ScenarioDefaultFacing(
+            var focusDirection = ScenarioDefaultFacing(
                 candidate.ScenarioId,
                 defaultAction);
-            if (wasActive)
-            {
-                facing = CardinalDirection(
-                    position - previousPosition,
-                    facing);
-            }
-            candidate.Person.SetFacing(facing);
             var walking = wasActive &&
                 Vector3.Distance(position, previousPosition) > 0.001f;
+            var travelDirection = CardinalDirection(
+                position - previousPosition,
+                focusDirection);
+            var facing = NpcOrientationPolicy.ResolveFacing(
+                walking
+                    ? DistractionMovementPolicy.ContinueAndFaceTravel
+                    : DistractionMovementPolicy.StopAndFaceFocus,
+                travelDirection,
+                focusDirection,
+                candidate.Person.Facing);
+            candidate.Person.SetFacing(facing);
             var incidentCrowdStopped = IsIncidentCrowdStopped(candidate);
             if (incidentCrowdStopped)
             {
@@ -1603,12 +1611,7 @@ namespace MineNow.Prototype
             {
                 if (_sceneElapsed < _roadBlockerPatrolPauseUntil)
                 {
-                    _roadBlocker.SetFacing(Vector2.down, true);
-                    _roadBlockerSpriteActor?.SetMotion(
-                        Vector2.down,
-                        false,
-                        true);
-                    _roadBlocker.SetActionLabel("WAITING AT LEFT EDGE");
+                    HoldRoadBlockerPatrolSouthAnchor();
                     return;
                 }
 
@@ -1630,6 +1633,11 @@ namespace MineNow.Prototype
                         !_roadBlockerPatrolMovingRight;
                     _roadBlockerPatrolPauseUntil =
                         _sceneElapsed + RoadBlockerPatrolPauseDuration;
+                    // The endpoint is already stationary in this Update.
+                    // Switch to the canonical South idle immediately instead
+                    // of leaving one horizontal walk frame frozen until the
+                    // next Update.
+                    HoldRoadBlockerPatrolSouthAnchor();
                 }
                 return;
             }
@@ -1676,6 +1684,16 @@ namespace MineNow.Prototype
             {
                 _activeBlocker = null;
             }
+        }
+
+        private void HoldRoadBlockerPatrolSouthAnchor()
+        {
+            _roadBlocker.SetFacing(Vector2.down, true);
+            _roadBlockerSpriteActor?.SetMotion(
+                Vector2.down,
+                false,
+                true);
+            _roadBlocker.SetActionLabel("WAITING AT LEFT EDGE");
         }
 
         private void UpdateTripBlockerStaging()
@@ -2170,13 +2188,11 @@ namespace MineNow.Prototype
             }
             if (remaining <= ContactResolutionDistance)
             {
-                var attentionPermissive = IsTheftAttentionPermissive(
-                    _activeTarget.Stage,
-                    _activeTarget.Person.IsFullyNarrowed,
-                    _activeTarget.Person.IsFullyAlert);
-                switch (TheftWindowEvaluator.EvaluateAtTheft(
+                switch (TheftWindowEvaluator.Evaluate(
                             _activeTarget.PhoneInHand,
-                            attentionPermissive))
+                            _activeTarget.Person.CurrentAttentionPhase,
+                            true,
+                            true))
                 {
                     case TheftWindowResult.Success:
                         ResolveSuccess();
@@ -2217,20 +2233,29 @@ namespace MineNow.Prototype
         internal static bool IsTheftAttentionPermissive(
             CandidateStage stage,
             bool fullyNarrowed,
-            bool fullyAlert) =>
-            (stage == CandidateStage.Narrowing ||
-             stage == CandidateStage.Open) &&
-            fullyNarrowed ||
-            stage == CandidateStage.Recovering &&
-            !fullyAlert;
+            bool fullyAlert)
+        {
+            var phase = stage switch
+            {
+                CandidateStage.Narrowing or CandidateStage.Open =>
+                    AttentionTransitionPolicy.ResolvePhase(
+                        true,
+                        fullyNarrowed,
+                        fullyAlert),
+                CandidateStage.Recovering =>
+                    AttentionTransitionPolicy.ResolvePhase(
+                        false,
+                        fullyNarrowed,
+                        fullyAlert),
+                _ => AttentionPhase.Alert
+            };
+            return AttentionTransitionPolicy.IsTheftPermissive(phase);
+        }
 
         internal static bool CanBeginTheft(
-            CandidateStage stage,
-            bool phoneInHand,
-            bool fullyNarrowed,
-            bool fullyAlert) =>
-            phoneInHand &&
-            IsTheftAttentionPermissive(stage, fullyNarrowed, fullyAlert);
+            bool hasSelectedCandidate,
+            bool canAcceptAction) =>
+            hasSelectedCandidate && canAcceptAction;
 
         internal static bool Target2TripContactReady(
             float reactionElapsed,
@@ -2253,6 +2278,7 @@ namespace MineNow.Prototype
             }
 
             _activeOperative.Position = _returnDestination;
+            _audio?.StopOperativeMovement();
             _activeOperative.SetCarryingPhone(false);
             _activeOperative.SetAction(
                 _activeAgent == AgentKind.Rider
@@ -2276,6 +2302,7 @@ namespace MineNow.Prototype
             }
 
             _activeOperative.SetCarryingPhone(false);
+            _audio?.StopOperativeMovement();
             if (_sceneFlow.SegmentIndex ==
                 PhoneSnatchScene4Scenario.SegmentCount - 1)
             {
@@ -2576,11 +2603,6 @@ namespace MineNow.Prototype
                     : _activeOperative.Visible
                         ? _activeOperative.Position
                         : _escapeDestination;
-                MovePersonCardinal(
-                    target.Person,
-                    chaseDestination,
-                    VictimChaseSpeed * Time.deltaTime,
-                    usesNpc06Reaction ? null : target.SpriteActor);
                 if (usesNpc06Reaction)
                 {
                     target.SpriteActor.ShowActionFrame(
@@ -2588,6 +2610,15 @@ namespace MineNow.Prototype
                         "Action",
                         ReactionFacing(target),
                         Target2ChaseFrame(stateElapsed));
+                }
+                if (!usesNpc06Reaction ||
+                    Target2ChaseMovementActive(stateElapsed))
+                {
+                    MovePersonCardinal(
+                        target.Person,
+                        chaseDestination,
+                        VictimChaseSpeed * Time.deltaTime,
+                        usesNpc06Reaction ? null : target.SpriteActor);
                 }
 
                 if (_activeBlocker == null)
@@ -2694,6 +2725,7 @@ namespace MineNow.Prototype
                 Target2FallStartFrame);
             target.Person.SetActionLabel("TRIPPED / FALLING");
             _activeBlocker?.SetActionLabel("TRIPPED PURSUER");
+            _audio?.PlayBodyFall();
             BeginRoadBlockerDeparture();
         }
 
@@ -2741,6 +2773,9 @@ namespace MineNow.Prototype
                        (elapsed - Target2SurpriseLeadInDuration) * 12f +
                        0.0001f) % runFrameCount;
         }
+
+        internal static bool Target2ChaseMovementActive(float stateElapsed) =>
+            stateElapsed >= Target2SurpriseLeadInDuration;
 
         internal static int Target2FallFrame(float fallElapsed) =>
             Mathf.Clamp(
@@ -2906,7 +2941,7 @@ namespace MineNow.Prototype
                 _hud.SetContextFeedback(
                     crewMarker.Role == PrototypeCrewRole.Accomplice
                         ? "Crew accomplice — select a civilian to inspect."
-                        : "Crew operative — select a civilian to inspect.",
+                        : "Your thief — select a civilian to inspect.",
                     screen);
                 return;
             }
@@ -2939,6 +2974,7 @@ namespace MineNow.Prototype
             candidate.Person.SetSelected(true);
             candidate.Person.SetAwarenessVisible(true);
             _hud.SetActionTarget(candidate.Person);
+            _audio?.PlaySelection();
             SetFlow(FlowState.Focus);
         }
 
@@ -2949,7 +2985,12 @@ namespace MineNow.Prototype
                 return;
             }
 
+            var hadSelection = _selectedCandidate != null;
             ClearSelection();
+            if (hadSelection)
+            {
+                _audio?.PlayCancel();
+            }
             SetFlow(FlowState.Observe);
         }
 
@@ -2957,12 +2998,7 @@ namespace MineNow.Prototype
         {
             if (_flow != FlowState.Focus ||
                 _selectedCandidate == null ||
-                !_sceneFlow.CanAcceptAction ||
-                !CanBeginTheft(
-                    _selectedCandidate.Stage,
-                    _selectedCandidate.PhoneInHand,
-                    _selectedCandidate.Person.IsFullyNarrowed,
-                    _selectedCandidate.Person.IsFullyAlert))
+                !_sceneFlow.CanAcceptAction)
             {
                 return;
             }
@@ -2981,6 +3017,7 @@ namespace MineNow.Prototype
                     ? "WALKING TO TARGET"
                     : "INTERCEPTING");
             _activeOperative.PulseMarker();
+            _audio?.StartIntercept(_activeAgent == AgentKind.Rider);
             SetFlow(FlowState.Intercepting);
             ShowFeedback(
                 "Snatch in progress — keep watching the target.",
@@ -3008,6 +3045,7 @@ namespace MineNow.Prototype
                     : _activeOperative.Position + Vector3.up);
             _activeOperative.SetCarryingPhone(false);
             _activeOperative.SetAction("ABORTING / STEPPING BACK");
+            _audio?.PlayAbort();
             SetFlow(FlowState.Returning);
             ShowFeedback(
                 correctAbort
@@ -3041,6 +3079,7 @@ namespace MineNow.Prototype
             }
             ClearSelection();
             _activeOperative.SetAction("PHONE TAKEN / ESCAPING");
+            _audio?.PlaySuccess();
             SetFlow(FlowState.Escaping);
             ShowFeedback(
                 "PHONE SNATCHED  ★",
@@ -3050,6 +3089,12 @@ namespace MineNow.Prototype
 
         private void ResolveFailure(FinalResolution resolution, string message)
         {
+            if (resolution == FinalResolution.Caught)
+            {
+                FailLevelCaught();
+                return;
+            }
+
             if (!_sceneFlow.TryRecordResolution(resolution))
             {
                 return;
@@ -3074,8 +3119,30 @@ namespace MineNow.Prototype
                 : RunnerHome;
             _activeOperative.SetCarryingPhone(false);
             _activeOperative.SetAction("RETURNING");
+            _audio?.PlayMissed();
             SetFlow(FlowState.Returning);
             ShowFeedback(message, MissedColor, 3f);
+        }
+
+        private void FailLevelCaught()
+        {
+            if (_activeTarget == null)
+            {
+                return;
+            }
+
+            var phoneExposed = _activeTarget.PhoneInHand;
+            _activeTarget.Person.SetAngry(true);
+            _activeOperative.SetCarryingPhone(false);
+            _activeOperative.SetAction("CAUGHT");
+            _audio?.StopOperativeMovement();
+            _audio?.PlayCaught();
+            ClearSelection();
+            _hud.SetInterceptProgress(0f);
+            _hud.SetFeedback(string.Empty, Color.white);
+            SetFlow(FlowState.Ended);
+            _hud.ShowCaught(phoneExposed);
+            Time.timeScale = 0f;
         }
 
         private void ResolveEmptyHanded()
@@ -3098,6 +3165,7 @@ namespace MineNow.Prototype
                 : RunnerHome;
             _activeOperative.SetCarryingPhone(false);
             _activeOperative.SetAction("NO PHONE / RETURNING");
+            _audio?.PlayNoPhone();
             SetFlow(FlowState.Returning);
             ShowFeedback(
                 "NO PHONE — no exposed phone at contact.",
@@ -3750,6 +3818,7 @@ namespace MineNow.Prototype
             }
             _hud.SetFeedback(string.Empty, Color.white);
             _hud.ShowSummary(_stars);
+            _audio?.EnterSummary(_stars);
             Time.timeScale = 0f;
         }
 

@@ -29,6 +29,7 @@ namespace MineNow.Prototype
                 cancel,
                 abort,
                 restart);
+            _shared.SetSummaryAction("RETRY LEVEL", restart);
         }
 
         public void SetClock(float secondsRemaining) =>
@@ -80,6 +81,9 @@ namespace MineNow.Prototype
                     $"{stars} / 3 phones\n\nOne star clears the scene. Replay to master the remaining moving targets.");
             }
         }
+
+        public void ShowCaught(bool phoneExposed) =>
+            _shared.ShowCaught(phoneExposed, "pedestrian");
 
         public void HideSummary() => _shared.HideSummary();
 

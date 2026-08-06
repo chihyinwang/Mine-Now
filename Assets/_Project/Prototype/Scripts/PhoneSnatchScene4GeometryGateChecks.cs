@@ -34,6 +34,31 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            if (!AttentionTransitionPolicy.ValidateBehaviour(out failure) ||
+                !NpcOrientationPolicy.ValidateBehaviour(out failure) ||
+                !TheftWindowEvaluator.ValidateBehaviour(out failure) ||
+                TheftWindowEvaluator.Evaluate(
+                    true,
+                    AttentionPhase.Alert,
+                    true,
+                    false) != TheftWindowResult.Caught ||
+                TheftWindowEvaluator.Evaluate(
+                    true,
+                    AttentionPhase.BecomingDistracted,
+                    true,
+                    false) != TheftWindowResult.Caught ||
+                TheftWindowEvaluator.Evaluate(
+                    true,
+                    AttentionPhase.BecomingAlert,
+                    true,
+                    false) != TheftWindowResult.Stealing)
+            {
+                failure = string.IsNullOrEmpty(failure)
+                    ? "Scene 4 continuous contact timing coverage failed."
+                    : failure;
+                return false;
+            }
+
             if (!PhoneSnatchScene4Controller.
                     ShouldPreserveSelectionAtSegmentStart(
                         1,
@@ -48,31 +73,9 @@ namespace MineNow.Prototype
                         true,
                         false,
                         false) ||
-                PhoneSnatchScene4Controller.CanBeginTheft(
-                    PhoneSnatchScene4CandidateStage.Narrowing,
-                    true,
-                    false,
-                    false) ||
-                !PhoneSnatchScene4Controller.CanBeginTheft(
-                    PhoneSnatchScene4CandidateStage.Open,
-                    true,
-                    true,
-                    false) ||
-                !PhoneSnatchScene4Controller.CanBeginTheft(
-                    PhoneSnatchScene4CandidateStage.Recovering,
-                    true,
-                    false,
-                    false) ||
-                PhoneSnatchScene4Controller.CanBeginTheft(
-                    PhoneSnatchScene4CandidateStage.Recovering,
-                    true,
-                    false,
-                    true) ||
-                PhoneSnatchScene4Controller.CanBeginTheft(
-                    PhoneSnatchScene4CandidateStage.Open,
-                    false,
-                    true,
-                    false) ||
+                !PhoneSnatchScene4Controller.CanBeginTheft(true, true) ||
+                PhoneSnatchScene4Controller.CanBeginTheft(false, true) ||
+                PhoneSnatchScene4Controller.CanBeginTheft(true, false) ||
                 !PhoneSnatchScene4Controller.Target2TripContactReady(
                     PhoneSnatchScene4Controller.
                         Target2SurpriseLeadInDuration + 0.1f,
@@ -244,6 +247,12 @@ namespace MineNow.Prototype
             }
 
             if (PhoneSnatchScene4Controller.Target2ChaseFrame(0f) != 0 ||
+                PhoneSnatchScene4Controller.Target2ChaseMovementActive(
+                    PhoneSnatchScene4Controller.
+                        Target2SurpriseLeadInDuration - 0.001f) ||
+                !PhoneSnatchScene4Controller.Target2ChaseMovementActive(
+                    PhoneSnatchScene4Controller.
+                        Target2SurpriseLeadInDuration) ||
                 PhoneSnatchScene4Controller.Target2ChaseFrame(5f) ==
                     PhoneSnatchScene4Controller.Target2ChaseFrame(5.1f) ||
                 PhoneSnatchScene4Controller.Target2FallFrame(0f) != 55 ||
@@ -841,7 +850,7 @@ namespace MineNow.Prototype
                 return false;
             }
 
-            if (PhoneSnatchScene4Scenario.AmbientIdentityCount != 1 ||
+            if (PhoneSnatchScene4Scenario.AmbientIdentityCount != 0 ||
                 PhoneSnatchScene4Scenario.AmbientIdentityCount + 1 >
                     PhoneSnatchScene4Scenario.Segment(0).PopulationCap ||
                 PhoneSnatchScene4Scenario.AmbientIdentityCount + 3 >

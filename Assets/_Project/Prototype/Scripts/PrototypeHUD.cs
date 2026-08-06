@@ -30,6 +30,7 @@ namespace MineNow.Prototype
         private GameObject _tutorialPanel;
         private RectTransform _tutorialPanelRect;
         private RectTransform _tutorialAccentRect;
+        private Text _tutorialLabel;
         private Text _tutorialText;
         private Button _continueButton;
         private float _contextFeedbackHideAt;
@@ -227,6 +228,16 @@ namespace MineNow.Prototype
                 requiredHeight - TutorialAccentInset);
         }
 
+        public void SetTutorialHeading(string heading)
+        {
+            if (_tutorialLabel != null)
+            {
+                _tutorialLabel.text = string.IsNullOrWhiteSpace(heading)
+                    ? "TUTORIAL"
+                    : heading.Trim().ToUpperInvariant();
+            }
+        }
+
         public void HideTutorialMessage()
         {
             _tutorialPanel.SetActive(false);
@@ -244,6 +255,22 @@ namespace MineNow.Prototype
             if (visible && _restartButton != null)
             {
                 _restartButton.gameObject.SetActive(false);
+            }
+        }
+
+        public void SetContinueLabel(string label)
+        {
+            if (_continueButton == null)
+            {
+                return;
+            }
+
+            var labelText = _continueButton.GetComponentInChildren<Text>(true);
+            if (labelText != null)
+            {
+                labelText.text = string.IsNullOrWhiteSpace(label)
+                    ? "CONTINUE"
+                    : label.Trim().ToUpperInvariant();
             }
         }
 
@@ -360,7 +387,7 @@ namespace MineNow.Prototype
             _tutorialAccentRect = accent.GetComponent<RectTransform>();
             accent.GetComponent<Image>().raycastTarget = false;
 
-            PrototypeUIFactory.CreateText(
+            _tutorialLabel = PrototypeUIFactory.CreateText(
                 _tutorialPanel.transform,
                 "Tutorial Label",
                 "TUTORIAL",
@@ -386,18 +413,19 @@ namespace MineNow.Prototype
                 Vector2.zero,
                 new Color(1f, 0.96f, 0.77f, 1f));
             _tutorialText.rectTransform.offsetMin = new Vector2(28f, 14f);
-            _tutorialText.rectTransform.offsetMax = new Vector2(-245f, -48f);
+            _tutorialText.rectTransform.offsetMax = new Vector2(-275f, -48f);
 
             _continueButton = PrototypeUIFactory.CreateButton(
                 _tutorialPanel.transform,
                 "Tutorial Continue Button",
                 "CONTINUE",
-                new Vector2(405f, 20f),
-                new Vector2(190f, 52f),
+                new Vector2(380f, 20f),
+                new Vector2(240f, 52f),
                 new Color(0.12f, 0.48f, 0.58f, 1f),
                 continueTutorial);
             _continueButton.gameObject.SetActive(false);
             _tutorialPanel.SetActive(false);
         }
+
     }
 }

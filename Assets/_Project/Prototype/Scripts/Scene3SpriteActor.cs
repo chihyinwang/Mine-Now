@@ -29,16 +29,16 @@ namespace MineNow.Prototype
         private const float ThiefIdleEastCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 87f;
         private const float ThiefWalkingSouthCanvasHeight =
-            SceneCharacterVisibleHeight * RuntimeFrameSize / 92f;
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 132f;
         private const float ThiefWalkingNorthCanvasHeight =
-            SceneCharacterVisibleHeight * RuntimeFrameSize / 90f;
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 132f;
         private const float ThiefWalkingWestCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 83f;
         private const float ThiefWalkingEastCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 83f;
         private const float ThiefStealingCanvasHeight =
-            SceneCharacterVisibleHeight * RuntimeFrameSize / 86f;
-        private const float ThiefStealingFramesPerSecond = 12f;
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 132f;
+        private const float ThiefStealingFramesPerSecond = 10f;
         private const float RuntimeAnchorYFromTop = 138f;
         private const float PocketPhoneHeight = 0.14f;
         private const float TotePhoneHeight = 0.16f;
@@ -49,6 +49,8 @@ namespace MineNow.Prototype
         private const string Scene3CastRoot =
             "Prototype/Art/Scene3Cast";
         private const string Thief03Root = "Prototype/Art/Thief03";
+        private const string Thief03Scene134Root =
+            "Prototype/Art/Thief03Scene134";
 
         private enum CardinalDirection
         {
@@ -270,6 +272,16 @@ namespace MineNow.Prototype
             }
         }
 
+        /// <summary>
+        /// Ends a completed movement on the matching single-frame anchor.
+        /// This deliberately bypasses the transient-stop grace period because
+        /// state transitions may report their terminal stop only once.
+        /// </summary>
+        public void SetIdleAnchor(Vector2 direction = default)
+        {
+            SetMotion(direction, false, true);
+        }
+
         public bool PlayAction(
             string actionFolder,
             string clipFolder,
@@ -441,7 +453,7 @@ namespace MineNow.Prototype
                 ? CardinalDirection.East
                 : CardinalDirection.West;
             var frames = LoadFrames(
-                $"{Thief03Root}/Stealing{resolved}/Action",
+                $"{Thief03Scene134Root}/Stealing{resolved}/Action",
                 true);
             if (frames.Length == 0)
             {
@@ -484,7 +496,12 @@ namespace MineNow.Prototype
             var clip = walking
                 ? $"Walking{direction}/Loop"
                 : $"Idle{direction}";
-            return LoadFrames($"{Thief03Root}/{clip}", true);
+            var root = walking &&
+                (direction == CardinalDirection.North ||
+                 direction == CardinalDirection.South)
+                ? Thief03Scene134Root
+                : Thief03Root;
+            return LoadFrames($"{root}/{clip}", true);
         }
 
         private Sprite[] LoadFrames(string resourcePath, bool reportMissing)

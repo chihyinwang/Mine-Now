@@ -21,7 +21,11 @@ namespace MineNow.Prototype
 
             var root = new GameObject(RuntimeRootName);
             CreateBackground(root.transform);
-            root.AddComponent<PhoneSnatchScene4Controller>().Initialize(root.transform);
+            var audio = root.AddComponent<PhoneSnatchScene4Audio>();
+            audio.Initialize();
+            root.AddComponent<PhoneSnatchScene4Controller>().Initialize(
+                root.transform,
+                audio);
             Debug.Log("[PhoneSnatchScene4] Runtime prototype built.");
         }
 

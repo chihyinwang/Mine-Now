@@ -28,7 +28,11 @@ namespace MineNow.Prototype
             var root = new GameObject(RuntimeRootName);
             CreateBackground(root.transform);
             CreateStreetFurniture(root.transform);
-            root.AddComponent<BusStopScene3Controller>().Initialize(root.transform);
+            var audio = root.AddComponent<BusStopScene3Audio>();
+            audio.Initialize();
+            root.AddComponent<BusStopScene3Controller>().Initialize(
+                root.transform,
+                audio);
             Debug.Log("[BusStopScene3] Runtime prototype built.");
         }
 

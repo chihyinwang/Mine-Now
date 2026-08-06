@@ -173,6 +173,10 @@ namespace MineNow.Prototype
         private static readonly Vector3 ChatTargetPosition = new(1.65f, -1.05f, 0f);
         private static readonly Vector3 ChatFriendPosition = new(2.78f, -1.05f, 0f);
         private static readonly Vector3 ChatFriendExit = new(6.5f, -1.05f, 0f);
+        private static readonly Vector3 FinalAlertPosition = new(-3.65f, 0.35f, 0f);
+        private static readonly Vector3 FinalNoPhonePosition = new(-0.75f, 0.35f, 0f);
+        private static readonly Vector3 FinalSuccessPosition = new(2.35f, 0.35f, 0f);
+        private static readonly Vector3 FinalConversationPartnerPosition = new(3.55f, 0.35f, 0f);
 
         private enum TutorialBeat
         {
@@ -193,6 +197,9 @@ namespace MineNow.Prototype
             ChatSteal,
             ChatWithdrawal,
             AbortFailed,
+            FinalTestSelection,
+            FinalTestApproach,
+            FinalTestSteal,
             AwaitContinue
         }
 
@@ -221,6 +228,7 @@ namespace MineNow.Prototype
         private bool _attemptIsChat;
         private bool _chatEnding;
         private bool _chatFriendLeaving;
+        private TutorialGeometryPerson _finalTestTarget;
         private string _debugMomentLabel;
         private Sprite[] _tutorialTargetBackFrames;
         private Sprite[] _tutorialTargetReadingFrames;
@@ -265,6 +273,11 @@ namespace MineNow.Prototype
 
         public void Initialize(Transform root)
         {
+            if (!ValidateFinalTestRules(out var ruleFailure))
+            {
+                Debug.LogError($"[BusStopTutorial] {ruleFailure}");
+            }
+
             BuildPeople(root);
 
             var canvas = PrototypeUIFactory.CreateCanvas();
@@ -603,6 +616,8 @@ namespace MineNow.Prototype
             _attemptIsChat = false;
             _chatEnding = false;
             _chatFriendLeaving = false;
+            _finalTestTarget = null;
+            _hud.SetTutorialHeading("TUTORIAL");
 
             _signTarget.gameObject.SetActive(true);
             _signTarget.transform.position = SignTargetPosition;
@@ -684,7 +699,7 @@ namespace MineNow.Prototype
                 "You're calling the shots for a theft crew at a busy bus stop. " +
                 "Watch the people around you, choose a target, and decide when " +
                 "your thief should act.\n\nA good opportunity needs two things: " +
-                "an exposed phone and a distracted target. You'll learn how to " +
+                "an exposed phone and a distracted person. You'll learn how to " +
                 "recognise both.",
                 BeginSignSelection);
         }
@@ -706,6 +721,7 @@ namespace MineNow.Prototype
                 case TutorialBeat.AwaitReplacementSend:
                 case TutorialBeat.AwaitChatSelection:
                 case TutorialBeat.AwaitChatSend:
+                case TutorialBeat.FinalTestSelection:
                     UpdateSelectionInput();
                     break;
 
@@ -760,6 +776,14 @@ namespace MineNow.Prototype
                 case TutorialBeat.ChatWithdrawal:
                     UpdateChatWithdrawal();
                     break;
+
+                case TutorialBeat.FinalTestApproach:
+                    UpdateFinalTestApproach();
+                    break;
+
+                case TutorialBeat.FinalTestSteal:
+                    UpdateFinalTestSteal();
+                    break;
             }
         }
 
@@ -785,8 +809,9 @@ namespace MineNow.Prototype
             SetDebugMoment("03  PHONE OUT IN THE OPEN");
             PauseForContinue(
                 "Good eye. Now that you've selected them, their exposed phone flashes " +
-                "bright pink as a visual hint. An exposed phone is the first part of " +
-                "a good opportunity.",
+                "bright pink as a visual hint. An exposed phone is one you can see " +
+                "and reach — for example, sticking out of a pocket or left on a " +
+                "table. It's the first part of a good opportunity.",
                 ExplainAttentionDemo);
         }
 
@@ -965,6 +990,12 @@ namespace MineNow.Prototype
                 return;
             }
 
+            if (_beat == TutorialBeat.FinalTestSelection)
+            {
+                BeginFinalTestAttempt();
+                return;
+            }
+
             _attemptIsChat = _selectedTarget == _chatTarget;
             _stealElapsed = 0f;
             _chatAttemptElapsed = 0f;
@@ -1046,6 +1077,7 @@ namespace MineNow.Prototype
             _hud.SetContinueVisible(false);
             _hud.SetActionHighlight(TutorialActionHighlight.None);
             _hud.SetRestartLabel("RESTART");
+            _hud.SetTutorialHeading("TUTORIAL");
 
             _signTarget.gameObject.SetActive(false);
             _replacement.gameObject.SetActive(false);
@@ -1335,11 +1367,350 @@ namespace MineNow.Prototype
             _hud.SetActionTarget(null);
             _hud.HideWorldPrompt();
             SetPhase(AttemptPhase.Resolved, string.Empty);
-            SetDebugMoment("16  TUTORIAL COMPLETE");
+            _hud.SetTutorialHeading("TUTORIAL");
+            SetDebugMoment("16  ABORT LESSON COMPLETE");
             PauseForContinue(
-                "Perfect. You backed out before she noticed. That's the whole loop: " +
-                "spot the opening, choose STEAL PHONE, and ABORT when it disappears. You're ready.",
-                FinishTutorial);
+                "Great job. You pulled your thief back before the person became " +
+                "fully alert. Now you know how to keep your thief from getting caught.",
+                PrepareFinalTestIntro);
+        }
+
+        private void PrepareFinalTestIntro()
+        {
+            _signTarget.gameObject.SetActive(false);
+            _replacement.gameObject.SetActive(false);
+            _chatTarget.gameObject.SetActive(false);
+            _chatFriend.gameObject.SetActive(false);
+            _thief.gameObject.SetActive(false);
+            _hud.SetActionTarget(null);
+            _hud.SetTutorialHeading("ONE FINAL TEST");
+            SetDebugMoment("16  ONE FINAL TEST");
+            PauseForContinue(
+                "Let's see if you're ready for your first job. Watch the three people, " +
+                "spot the best opportunity, and tell your thief when to move.",
+                StartFinalTest);
+        }
+
+        private void StartFinalTest()
+        {
+            Time.timeScale = 1f;
+            _finalTestTarget = null;
+            _attemptIsChat = false;
+            _chatEnding = false;
+            _chatFriendLeaving = false;
+            _selectionTarget = null;
+            _selectedTarget = null;
+            _hud.SetActionTarget(null);
+            _hud.SetActionHighlight(TutorialActionHighlight.None);
+            _hud.SetAbortVisible(false);
+            _hud.SetSendEnabled(true);
+            _hud.SetTutorialHeading("ONE FINAL TEST");
+
+            ConfigureFinalAlertCandidate();
+            ConfigureFinalNoPhoneCandidate();
+            ConfigureFinalSuccessCandidate();
+            ConfigureFinalConversationPartner();
+            ResetThief();
+
+            SetPhase(AttemptPhase.Observe, string.Empty);
+            _hud.SetTutorialMessage(
+                "Select any of the three people to inspect their phone and yellow " +
+                "attention area. Choose carefully, then press STEAL PHONE.");
+            _hud.SetContinueVisible(false);
+            SetDebugMoment("17  FINAL TEST — CHOOSE A TARGET");
+            ChangeBeat(TutorialBeat.FinalTestSelection);
+        }
+
+        private void ConfigureFinalAlertCandidate()
+        {
+            _signTarget.gameObject.SetActive(true);
+            _signTarget.transform.position = FinalAlertPosition;
+            _signTarget.SetSpriteClipAtHeight(
+                _tutorialTargetBackFrames,
+                1f,
+                TutorialTargetBackCanvasHeight,
+                false);
+            _signTarget.SetPhoneSpriteAssets(
+                _tutorialTargetExposedPhone,
+                _tutorialTargetExposedPhoneHighlight);
+            _signTarget.SetPhoneSpritePresentation(
+                TutorialTargetExposedPhoneHeight,
+                FirstSocketOrZero(_signTargetBackPhoneSockets),
+                TutorialTargetPhoneSortingOrder);
+            _signTarget.SetPhoneSpriteFrameSockets(_signTargetBackPhoneSockets);
+            _signTarget.SetPhoneExposed(true);
+            _signTarget.SetPhoneHighlight(false);
+            _signTarget.SetCarryingPhone(false);
+            _signTarget.SetSelected(false);
+            _signTarget.SetAngry(false);
+            _signTarget.SetAwarenessDanger(false);
+            _signTarget.SetGreeting(false);
+            _signTarget.SetTalking(false, Vector2.up);
+            _signTarget.SetFacing(Vector2.up, true);
+            _signTarget.SetAttention(false, Vector2.up, true);
+            _signTarget.SetAwarenessVisible(false);
+            _signTarget.ClearActionLabel();
+        }
+
+        private void ConfigureFinalNoPhoneCandidate()
+        {
+            _replacement.gameObject.SetActive(true);
+            _replacement.transform.position = FinalNoPhonePosition;
+            _replacement.SetSpriteClipAtHeight(
+                _replacementReadingFrames,
+                10f,
+                ReplacementReadingCanvasHeight,
+                true);
+            _replacement.SetPhoneSpriteAssets(
+                _tutorialTargetExposedPhone,
+                _tutorialTargetExposedPhoneHighlight);
+            _replacement.SetPhoneSpritePresentation(
+                ReplacementExposedPhoneHeight,
+                FirstSocketOrZero(_replacementReadingPhoneSockets),
+                ReplacementPhoneSortingOrder);
+            _replacement.SetPhoneSpriteFrameSockets(_replacementReadingPhoneSockets);
+            _replacement.SetPhoneExposed(false);
+            _replacement.SetPhoneHighlight(false);
+            _replacement.SetCarryingPhone(false);
+            _replacement.SetSelected(false);
+            _replacement.SetAngry(false);
+            _replacement.SetAwarenessDanger(false);
+            _replacement.SetGreeting(false);
+            _replacement.SetTalking(false, Vector2.left);
+            _replacement.SetFacing(Vector2.left, true);
+            _replacement.StartLookingAtSign(Vector2.left);
+            _replacement.SetAwarenessVisible(false);
+            _replacement.ClearActionLabel();
+        }
+
+        private void ConfigureFinalSuccessCandidate()
+        {
+            _chatTarget.gameObject.SetActive(true);
+            _chatTarget.transform.position = FinalSuccessPosition;
+            PlayChatTargetClip(
+                _chatTargetTalkingFrames,
+                _chatTargetTalkingPhoneSockets,
+                ChatTargetTalkingCanvasHeight);
+            _chatTarget.SetPhoneExposed(true);
+            _chatTarget.SetPhoneHighlight(false);
+            _chatTarget.SetCarryingPhone(false);
+            _chatTarget.SetSelected(false);
+            _chatTarget.SetAngry(false);
+            _chatTarget.SetAwarenessDanger(false);
+            _chatTarget.SetGreeting(false);
+            var toConversationPartner =
+                (Vector2)(FinalConversationPartnerPosition - FinalSuccessPosition);
+            _chatTarget.SetFacing(toConversationPartner, true);
+            _chatTarget.SetTalking(true, toConversationPartner);
+            _chatTarget.SetAttention(true, toConversationPartner, true);
+            _chatTarget.SetAwarenessVisible(false);
+            _chatTarget.ClearActionLabel();
+        }
+
+        private void ConfigureFinalConversationPartner()
+        {
+            _chatFriend.gameObject.SetActive(true);
+            _chatFriend.transform.position = FinalConversationPartnerPosition;
+            PlayChatFriendClip(
+                _chatFriendTalkingFrames,
+                ChatFriendTalkingCanvasHeight);
+            var toTarget =
+                (Vector2)(FinalSuccessPosition - FinalConversationPartnerPosition);
+            _chatFriend.SetGreeting(false);
+            _chatFriend.SetFacing(toTarget, true);
+            _chatFriend.SetTalking(true, toTarget);
+            _chatFriend.ClearActionLabel();
+        }
+
+        private void SelectFinalTestTarget(TutorialGeometryPerson target)
+        {
+            if (!IsFinalTestCandidate(target))
+            {
+                return;
+            }
+
+            foreach (var candidate in FinalTestCandidates())
+            {
+                candidate.SetSelected(false);
+                candidate.SetAwarenessVisible(false);
+            }
+
+            _selectedTarget = target;
+            target.SetSelected(true);
+            target.SetAwarenessVisible(true);
+            _hud.SetActionTarget(target);
+            SetPhase(AttemptPhase.Focus, string.Empty);
+            _hud.SetTutorialHeading("ONE FINAL TEST");
+            _hud.SetTutorialMessage(
+                "Check both clues. Is there an exposed phone? Is this person " +
+                "distracted? Press STEAL PHONE when you've made your decision, " +
+                "or select someone else.");
+            _hud.SetActionHighlight(TutorialActionHighlight.None);
+            SetDebugMoment("17  FINAL TEST — INSPECTING");
+            ChangeBeat(TutorialBeat.FinalTestSelection);
+        }
+
+        private void BeginFinalTestAttempt()
+        {
+            _finalTestTarget = _selectedTarget;
+            _stealElapsed = 0f;
+            _hud.SetActionHighlight(TutorialActionHighlight.None);
+            _hud.HideTutorialMessage();
+            SetPhase(AttemptPhase.Approaching, string.Empty);
+            _hud.SetAbortVisible(false);
+            SetDebugMoment("18  FINAL TEST — THIEF APPROACHING");
+            ChangeBeat(TutorialBeat.FinalTestApproach);
+        }
+
+        private void UpdateFinalTestApproach()
+        {
+            if (_finalTestTarget == null)
+            {
+                StartFinalTest();
+                return;
+            }
+
+            var contactPoint = FinalTestContactPoint(_finalTestTarget);
+            MovePerson(_thief, contactPoint, ApproachSpeed);
+            if (Vector3.Distance(_thief.transform.position, contactPoint) > 0.035f)
+            {
+                return;
+            }
+
+            _thief.transform.position = contactPoint;
+            SetThiefMotion(
+                (_finalTestTarget.transform.position - _thief.transform.position).normalized,
+                false,
+                true);
+            _stealElapsed = 0f;
+            SetThiefStealProgress(0f);
+            _hud.SetStealProgress(0f);
+
+            var result = TheftWindowEvaluator.Evaluate(
+                _finalTestTarget.HasExposedPhone,
+                _finalTestTarget.CurrentAttentionPhase,
+                true,
+                false);
+            if (result == TheftWindowResult.Caught)
+            {
+                ResolveFinalTestCaught();
+                return;
+            }
+
+            SetPhase(AttemptPhase.Stealing, string.Empty);
+            _hud.SetAbortVisible(false);
+            SetDebugMoment("18  FINAL TEST — CHECKING BOTH CONDITIONS");
+            ChangeBeat(TutorialBeat.FinalTestSteal);
+        }
+
+        private void UpdateFinalTestSteal()
+        {
+            if (_finalTestTarget == null)
+            {
+                StartFinalTest();
+                return;
+            }
+
+            _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
+            var progress = _stealElapsed / StealDuration;
+            SetThiefStealProgress(progress);
+            _hud.SetStealProgress(progress);
+            var result = TheftWindowEvaluator.Evaluate(
+                _finalTestTarget.HasExposedPhone,
+                _finalTestTarget.CurrentAttentionPhase,
+                true,
+                _stealElapsed >= StealDuration);
+            switch (result)
+            {
+                case TheftWindowResult.Caught:
+                    ResolveFinalTestCaught();
+                    break;
+
+                case TheftWindowResult.NoPhone:
+                    ResolveFinalTestNoPhone();
+                    break;
+
+                case TheftWindowResult.Success:
+                    ResolveFinalTestSuccess();
+                    break;
+            }
+        }
+
+        private void ResolveFinalTestCaught()
+        {
+            _thief.SetReaching(false);
+            SetThiefMotion(CurrentThiefDirection(), false, true);
+            _finalTestTarget.SetAwarenessDanger(true);
+            SetPhase(AttemptPhase.Resolved, "CAUGHT!");
+            _hud.SetTutorialHeading("TRY AGAIN");
+            SetDebugMoment("18  FINAL TEST — ALERT TARGET");
+            PauseForContinue(
+                "The phone was exposed, but this person was alert and spotted your " +
+                "thief. Wait until the person is distracted, then try again.",
+                StartFinalTest);
+        }
+
+        private void ResolveFinalTestNoPhone()
+        {
+            _thief.SetReaching(false);
+            SetThiefMotion(CurrentThiefDirection(), false, true);
+            SetPhase(AttemptPhase.Resolved, "NO PHONE");
+            _hud.SetTutorialHeading("TRY AGAIN");
+            SetDebugMoment("18  FINAL TEST — NO EXPOSED PHONE");
+            PauseForContinue(
+                "They were distracted, but there was no exposed phone to steal. " +
+                "Look for a phone you can see and reach, then try again.",
+                StartFinalTest);
+        }
+
+        private void ResolveFinalTestSuccess()
+        {
+            _thief.SetReaching(false);
+            SetThiefMotion(CurrentThiefDirection(), false, true);
+            _thief.SetCarryingPhone(true);
+            _finalTestTarget.SetPhoneExposed(false);
+            _finalTestTarget.SetSelected(false);
+            _finalTestTarget.SetAwarenessVisible(false);
+            SetPhase(AttemptPhase.Resolved, "SUCCESS");
+            _hud.SetTutorialHeading("YOU'RE READY");
+            SetDebugMoment("19  FINAL TEST COMPLETE");
+            PauseForContinue(
+                "You got it. You spotted an exposed phone and a distracted person, " +
+                "then sent your thief at the right moment. You're ready for your first job.",
+                FinishTutorial,
+                "LET'S DO IT");
+        }
+
+        private bool IsFinalTestCandidate(TutorialGeometryPerson person)
+        {
+            return person == _signTarget ||
+                   person == _replacement ||
+                   person == _chatTarget;
+        }
+
+        private TutorialGeometryPerson[] FinalTestCandidates()
+        {
+            return new[] { _signTarget, _replacement, _chatTarget };
+        }
+
+        private static bool ValidateFinalTestRules(out string failure)
+        {
+            if (TheftWindowEvaluator.EvaluateAtTheft(true, false) !=
+                    TheftWindowResult.Caught ||
+                TheftWindowEvaluator.EvaluateAtTheft(false, true) !=
+                    TheftWindowResult.NoPhone ||
+                TheftWindowEvaluator.EvaluateAtTheft(true, true) !=
+                    TheftWindowResult.Success)
+            {
+                failure =
+                    "Final test must resolve exposed+alert as Caught, " +
+                    "distracted+no-phone as No Phone, and " +
+                    "exposed+distracted as Success.";
+                return false;
+            }
+
+            failure = string.Empty;
+            return true;
         }
 
         private void FinishTutorial()
@@ -1376,6 +1747,25 @@ namespace MineNow.Prototype
             var clicked = hit != null
                 ? hit.GetComponentInParent<TutorialGeometryPerson>()
                 : null;
+
+            if (_beat == TutorialBeat.FinalTestSelection)
+            {
+                if (IsFinalTestCandidate(clicked))
+                {
+                    SelectFinalTestTarget(clicked);
+                }
+                else
+                {
+                    var feedback = clicked == _chatFriend
+                        ? "Select one of the three candidates, not the person they're talking to."
+                        : clicked == _thief
+                            ? "That's your thief. Select one of the three civilians."
+                            : "Select one of the three civilians to inspect.";
+                    _hud.SetContextFeedback(feedback, pointer);
+                }
+
+                return;
+            }
 
             if (clicked == _selectionTarget)
             {
@@ -1442,6 +1832,16 @@ namespace MineNow.Prototype
             _hud.SetActionTarget(null);
             SetPhase(AttemptPhase.Observe, string.Empty);
             _hud.SetActionHighlight(TutorialActionHighlight.None);
+
+            if (_beat == TutorialBeat.FinalTestSelection)
+            {
+                _hud.SetTutorialHeading("ONE FINAL TEST");
+                _hud.SetTutorialMessage(
+                    "Select any of the three people to inspect their phone and yellow " +
+                    "attention area. Choose carefully, then press STEAL PHONE.");
+                ChangeBeat(TutorialBeat.FinalTestSelection);
+                return;
+            }
 
             if (cancelledTarget == _replacement)
             {
@@ -1531,9 +1931,12 @@ namespace MineNow.Prototype
                     break;
 
                 case TutorialBeat.ChatEntrance:
-                case TutorialBeat.ChatGreeting:
                     _chatTarget.transform.position = ChatTargetPosition;
                     _chatFriend.transform.position = ChatFriendPosition;
+                    UpdateChatEntrance();
+                    break;
+
+                case TutorialBeat.ChatGreeting:
                     PrepareChatSelection();
                     break;
 
@@ -1566,6 +1969,27 @@ namespace MineNow.Prototype
                     BeginChatSection();
                     break;
 
+                case TutorialBeat.FinalTestSelection:
+                    if (_selectedTarget == null)
+                    {
+                        SelectFinalTestTarget(_chatTarget);
+                    }
+                    else
+                    {
+                        Send();
+                    }
+                    break;
+
+                case TutorialBeat.FinalTestApproach:
+                    _thief.transform.position = FinalTestContactPoint(_finalTestTarget);
+                    UpdateFinalTestApproach();
+                    break;
+
+                case TutorialBeat.FinalTestSteal:
+                    _stealElapsed = StealDuration;
+                    UpdateFinalTestSteal();
+                    break;
+
                 case TutorialBeat.AwaitContinue:
                     ContinueTutorial();
                     break;
@@ -1591,13 +2015,17 @@ namespace MineNow.Prototype
             continuation?.Invoke();
         }
 
-        private void PauseForContinue(string message, Action continuation)
+        private void PauseForContinue(
+            string message,
+            Action continuation,
+            string continueLabel = "CONTINUE")
         {
             _beat = TutorialBeat.AwaitContinue;
             _beatElapsed = 0f;
             _continueAction = continuation;
             _hud.HideWorldPrompt();
             _hud.SetTutorialMessage(message);
+            _hud.SetContinueLabel(continueLabel);
             _hud.SetContinueVisible(true);
             _hud.SetActionHighlight(TutorialActionHighlight.None);
             Time.timeScale = 0f;
@@ -1983,6 +2411,14 @@ namespace MineNow.Prototype
         private Vector3 ChatContactPoint()
         {
             return _chatTarget.transform.position + Vector3.left * 0.62f;
+        }
+
+        private static Vector3 FinalTestContactPoint(TutorialGeometryPerson target)
+        {
+            var approachSide = target.transform.position.x >= ThiefStartPosition.x
+                ? Vector3.left
+                : Vector3.right;
+            return target.transform.position + approachSide * 0.62f;
         }
 
         private void OnDisable()

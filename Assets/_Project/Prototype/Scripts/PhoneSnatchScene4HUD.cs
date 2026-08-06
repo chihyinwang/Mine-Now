@@ -6,15 +6,20 @@ namespace MineNow.Prototype
     public sealed class PhoneSnatchScene4HUD : MonoBehaviour
     {
         private PrototypeGameplayHUD _shared;
+        private Action _finish;
+        private Action _retryLevel;
 
         public void Initialize(
             Canvas canvas,
             Action send,
             Action cancel,
             Action abort,
+            Action retryLevel,
             Action finish,
             Action startScene)
         {
+            _finish = finish;
+            _retryLevel = retryLevel;
             _shared = canvas.gameObject.AddComponent<PrototypeGameplayHUD>();
             _shared.Initialize(
                 canvas,
@@ -76,9 +81,16 @@ namespace MineNow.Prototype
 
         public void ShowSummary(int stars)
         {
+            _shared.SetSummaryAction("FINISH", _finish);
             _shared.ShowSummary(
                 "INTERVENTION COMPLETE",
                 $"{stars} / 3 successful phone snatches\n\nThe session is ready for researcher handoff.");
+        }
+
+        public void ShowCaught(bool phoneExposed)
+        {
+            _shared.SetSummaryAction("RETRY LEVEL", _retryLevel);
+            _shared.ShowCaught(phoneExposed, "target");
         }
 
         public void HideSummary() => _shared.HideSummary();

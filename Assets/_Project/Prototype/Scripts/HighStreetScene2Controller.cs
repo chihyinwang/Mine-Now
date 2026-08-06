@@ -21,6 +21,10 @@ namespace MineNow.Prototype
         private const float Target3StandTime = 108f;
         private const float Target3ExitTime = 116f;
         private const float SeatedPersonScale = 0.46f;
+        private const float Target1AppearTime = 8f;
+        private const float Target1WindowArrivalTime = 12f;
+        private const float Target1DepartureTime = 38f;
+        private const float Target1ExitTime = 47f;
 
         private static readonly Color OpenColor = new(0.38f, 1f, 0.64f, 1f);
         private static readonly Color WaitingColor = new(0.78f, 0.84f, 0.86f, 1f);
@@ -29,6 +33,9 @@ namespace MineNow.Prototype
         private static readonly Color PhoneWarningColor = new(1f, 0.54f, 0.2f, 1f);
 
         private static readonly Vector3 ThiefStart = new(0f, -2.15f, 0f);
+        private static readonly Vector3 Target1Entry = new(-10.6f, 1.75f, 0f);
+        private static readonly Vector3 Target1Window = new(-5.2f, 1.75f, 0f);
+        private static readonly Vector3 Target1Exit = new(10.6f, 1.75f, 0f);
         private static readonly Vector3 PerformerPosition = new(-0.35f, 0.05f, 0f);
         private static readonly Vector3 FoodQueueBack = new(4.85f, -0.65f, 0f);
         private static readonly Vector3 FoodCounter = new(5.05f, 0.2f, 0f);
@@ -287,10 +294,10 @@ namespace MineNow.Prototype
                 new Color(0.34f, 0.7f, 0.54f, 1f));
             AddLaneWalker(
                 root,
-                "Lower Flow Walker B",
+                "Cafe Flow Walker — Phone / Alert Decoy",
                 -6.8f,
                 6.8f,
-                -1.9f,
+                0.72f,
                 0.35f,
                 2.8f,
                 new Color(0.88f, 0.64f, 0.3f, 1f));
@@ -298,12 +305,12 @@ namespace MineNow.Prototype
             AddFoodCustomer(
                 root,
                 "Food Queue Customer A",
-                4f,
+                0f,
                 new Color(0.42f, 0.48f, 0.86f, 1f));
             AddFoodCustomer(
                 root,
                 "Food Queue Customer B",
-                12f,
+                14f,
                 new Color(0.3f, 0.7f, 0.68f, 1f));
             AddCafeCustomer(
                 root,
@@ -313,10 +320,11 @@ namespace MineNow.Prototype
             AddCafeCustomer(
                 root,
                 "Shop Customer B — Entering / Leaving",
-                16f,
+                18f,
                 new Color(0.32f, 0.68f, 0.76f, 1f));
 
             CreateCafeTable(root);
+            CreateAmbientCafeTable(root);
             _target3CafeFriend = CreatePerson(
                 root,
                 "Target 3 Cafe Conversation Partner",
@@ -332,9 +340,31 @@ namespace MineNow.Prototype
 
         private static void CreateCafeTable(Transform root)
         {
-            var setting = new GameObject("Target 3 Outdoor Cafe Table");
+            CreateCafeTableSetting(
+                root,
+                "Target 3 Outdoor Cafe Table",
+                CafeTableCenter,
+                true);
+        }
+
+        private static void CreateAmbientCafeTable(Transform root)
+        {
+            CreateCafeTableSetting(
+                root,
+                "Empty Outdoor Cafe Table",
+                new Vector3(6.15f, 1.62f, 0f),
+                false);
+        }
+
+        private static void CreateCafeTableSetting(
+            Transform root,
+            string name,
+            Vector3 center,
+            bool addCups)
+        {
+            var setting = new GameObject(name);
             setting.transform.SetParent(root, false);
-            setting.transform.position = CafeTableCenter;
+            setting.transform.position = center;
 
             TutorialGeometryFactory.Quad(
                 "Target Chair",
@@ -364,20 +394,23 @@ namespace MineNow.Prototype
                 0.68f,
                 new Color(0.42f, 0.25f, 0.14f, 1f),
                 31);
-            TutorialGeometryFactory.Disc(
-                "Target Cup",
-                setting.transform,
-                new Vector3(-0.22f, 0.14f, 0f),
-                0.1f,
-                new Color(0.92f, 0.9f, 0.78f, 1f),
-                42);
-            TutorialGeometryFactory.Disc(
-                "Friend Cup",
-                setting.transform,
-                new Vector3(0.25f, -0.12f, 0f),
-                0.1f,
-                new Color(0.82f, 0.9f, 0.92f, 1f),
-                42);
+            if (addCups)
+            {
+                TutorialGeometryFactory.Disc(
+                    "Target Cup",
+                    setting.transform,
+                    new Vector3(-0.22f, 0.14f, 0f),
+                    0.1f,
+                    new Color(0.92f, 0.9f, 0.78f, 1f),
+                    42);
+                TutorialGeometryFactory.Disc(
+                    "Friend Cup",
+                    setting.transform,
+                    new Vector3(0.25f, -0.12f, 0f),
+                    0.1f,
+                    new Color(0.82f, 0.9f, 0.92f, 1f),
+                    42);
+            }
         }
 
         private static TutorialGeometryPerson CreatePerson(
@@ -756,7 +789,8 @@ namespace MineNow.Prototype
                 SeekToTime(52f);
                 return;
             }
-            if (Keyboard.current.f7Key.wasPressedThisFrame)
+            if (Keyboard.current.f7Key.wasPressedThisFrame ||
+                Keyboard.current.f8Key.wasPressedThisFrame)
             {
                 SeekToTime(Target3OpenTime);
                 return;
@@ -845,58 +879,95 @@ namespace MineNow.Prototype
         private void UpdateTarget1()
         {
             var target = _targets[0];
-            target.IsActive = _sceneElapsed >= 8f && _sceneElapsed < 42f;
+            target.IsActive = _sceneElapsed >= Target1AppearTime &&
+                              _sceneElapsed < Target1ExitTime;
             target.Person.gameObject.SetActive(target.IsActive);
             if (!target.IsActive)
             {
-                if (_sceneElapsed >= 42f && !target.Secured)
+                if (_sceneElapsed >= Target1ExitTime && !target.Secured)
                 {
                     target.Missed = true;
                 }
                 return;
             }
 
-            target.Person.transform.position = new Vector3(
-                Mathf.Lerp(-10.6f, 10.6f, Mathf.InverseLerp(8f, 42f, _sceneElapsed)),
-                1.75f,
-                0f);
+            var previousPosition = target.Person.transform.position;
+            target.Person.transform.position = EvaluateTarget1Position(_sceneElapsed);
+            UpdateTravelDirection(target, previousPosition);
             target.Phone = target.Secured ? PhoneStage.Stolen : PhoneStage.Exposed;
 
             if (_sceneElapsed < 12f)
             {
                 target.Stage = TargetStage.Alert;
                 target.AttentionDirection = Vector2.right;
-                target.Person.SetFacing(Vector2.right);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.ContinueAndFaceTravel);
                 target.Person.SetActionLabel("PHONE EXPOSED / WALKING");
             }
             else if (_sceneElapsed < 15f)
             {
                 target.Stage = TargetStage.Narrowing;
                 target.AttentionDirection = Vector2.up;
-                target.Person.SetFacing(Vector2.up);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.StopAndFaceFocus);
                 target.Person.SetActionLabel("LOOKING AT SHOP WINDOW");
             }
             else if (_sceneElapsed < 35f)
             {
                 target.Stage = TargetStage.Open;
                 target.AttentionDirection = Vector2.up;
-                target.Person.SetFacing(Vector2.up);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.StopAndFaceFocus);
                 target.Person.SetActionLabel("DISTRACTED BY SHOP WINDOW");
             }
             else if (_sceneElapsed < 38f)
             {
                 target.Stage = TargetStage.Recovering;
                 target.AttentionDirection = Vector2.right;
-                target.Person.SetFacing(Vector2.right);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.StopAndFaceFocus);
                 target.Person.SetActionLabel("LOOKING FORWARD AGAIN");
             }
             else
             {
                 target.Stage = TargetStage.Departing;
                 target.AttentionDirection = Vector2.right;
-                target.Person.SetFacing(Vector2.right);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.ContinueAndFaceTravel);
                 target.Person.SetActionLabel("ALERT / LEAVING");
             }
+        }
+
+        private static Vector3 EvaluateTarget1Position(float time)
+        {
+            if (time < Target1WindowArrivalTime)
+            {
+                return Vector3.Lerp(
+                    Target1Entry,
+                    Target1Window,
+                    Mathf.InverseLerp(
+                        Target1AppearTime,
+                        Target1WindowArrivalTime,
+                        time));
+            }
+
+            if (time < Target1DepartureTime)
+            {
+                return Target1Window;
+            }
+
+            return Vector3.Lerp(
+                Target1Window,
+                Target1Exit,
+                Mathf.InverseLerp(
+                    Target1DepartureTime,
+                    Target1ExitTime,
+                    time));
         }
 
         private void UpdateTarget2()
@@ -913,7 +984,9 @@ namespace MineNow.Prototype
                 return;
             }
 
+            var previousPosition = target.Person.transform.position;
             target.Person.transform.position = EvaluateTarget2Position(_sceneElapsed);
+            UpdateTravelDirection(target, previousPosition);
 
             var performerDirection = (Vector2)(PerformerPosition - target.Person.transform.position);
             if (performerDirection.sqrMagnitude <= 0.001f)
@@ -942,54 +1015,92 @@ namespace MineNow.Prototype
             if (_sceneElapsed < 38f)
             {
                 target.Stage = TargetStage.Alert;
-                target.Person.SetFacing(Vector2.left);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.ContinueAndFaceTravel);
                 target.Person.SetActionLabel("PHONE HIDDEN / WALKING");
             }
             else if (_sceneElapsed < 40f)
             {
                 target.Stage = TargetStage.Narrowing;
-                target.Person.SetFacing(target.AttentionDirection);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.StopAndFaceFocus);
                 target.Person.SetActionLabel("NOTICES PERFORMER / STOPS");
             }
             else if (_sceneElapsed < 47f)
             {
                 target.Stage = TargetStage.Open;
-                target.Person.SetFacing(target.AttentionDirection);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.StopAndFaceFocus);
                 target.Person.SetReaching(true);
                 target.Person.SetActionLabel("STOPPED / FILMING / PHONE IN HAND");
             }
             else if (_sceneElapsed < 49f)
             {
                 target.Stage = TargetStage.Open;
-                target.Person.SetFacing(target.AttentionDirection);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.StopAndFaceFocus);
                 target.Person.SetActionLabel("PHONE LEFT IN OUTER POCKET");
             }
             else if (_sceneElapsed < 52f)
             {
                 target.Stage = TargetStage.Narrowing;
-                target.Person.SetFacing(target.AttentionDirection);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.ContinueAndFaceTravel);
                 target.Person.SetActionLabel("WALKS WHILE WATCHING PERFORMER");
             }
             else if (_sceneElapsed < 66f)
             {
                 target.Stage = TargetStage.Open;
-                target.Person.SetFacing(target.AttentionDirection);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.ContinueAndFaceTravel);
                 target.Person.SetActionLabel("DISTRACTED / PHONE EXPOSED / WALKING");
             }
             else if (_sceneElapsed < 69f)
             {
                 target.Stage = TargetStage.Recovering;
                 target.AttentionDirection = Vector2.left;
-                target.Person.SetFacing(Vector2.left);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.ContinueAndFaceTravel);
                 target.Person.SetActionLabel("LOOKING FORWARD AGAIN");
             }
             else
             {
                 target.Stage = TargetStage.Departing;
                 target.AttentionDirection = Vector2.left;
-                target.Person.SetFacing(Vector2.left);
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.ContinueAndFaceTravel);
                 target.Person.SetActionLabel("ALERT / LEAVING");
             }
+        }
+
+        private static void UpdateTravelDirection(
+            TargetSlot target,
+            Vector3 previousPosition)
+        {
+            var travel = target.Person.transform.position - previousPosition;
+            if (travel.sqrMagnitude > 0.0001f)
+            {
+                target.TravelDirection = travel.normalized;
+            }
+        }
+
+        private static void ApplyTargetFacing(
+            TargetSlot target,
+            DistractionMovementPolicy movementPolicy)
+        {
+            target.Person.SetFacing(NpcOrientationPolicy.ResolveFacing(
+                movementPolicy,
+                target.TravelDirection,
+                target.AttentionDirection,
+                target.Person.Facing));
         }
 
         private static Vector3 EvaluateTarget2Position(float time)
@@ -1141,13 +1252,13 @@ namespace MineNow.Prototype
                     target.Person.SetAttention(true, target.AttentionDirection, false);
                     break;
                 case TargetStage.Open:
-                    target.Person.SetAttention(true, target.AttentionDirection, true);
+                    target.Person.SetAttention(true, target.AttentionDirection, false);
                     break;
                 case TargetStage.Recovering:
                     target.Person.SetAttention(false, target.AttentionDirection, false);
                     break;
                 default:
-                    target.Person.SetAttention(false, target.AttentionDirection, true);
+                    target.Person.SetAttention(false, target.AttentionDirection, false);
                     break;
             }
 
@@ -1182,9 +1293,15 @@ namespace MineNow.Prototype
             UpdateFoodQueue();
             UpdateCafeCustomers();
             UpdateTarget3CafeFriend();
-            _performer.SetGreeting(true);
-            _performer.SetActionLabel("PLAYING MUSIC  ♪");
-            ApplyDecoyCue(_performer, false, false, Vector2.down);
+
+            var performerActive = _sceneElapsed >= 26f && _sceneElapsed < 74f;
+            _performer.gameObject.SetActive(performerActive);
+            if (performerActive)
+            {
+                _performer.SetGreeting(true);
+                _performer.SetActionLabel("PLAYING MUSIC  ♪ / NO PHONE");
+                ApplyDecoyCue(_performer, false, false, Vector2.down);
+            }
         }
 
         private void UpdateLaneWalkers()
@@ -1192,6 +1309,20 @@ namespace MineNow.Prototype
             for (var index = 0; index < _laneWalkers.Count; index++)
             {
                 var walker = _laneWalkers[index];
+                var active = index switch
+                {
+                    0 => _sceneElapsed < 44f,
+                    1 => true,
+                    2 => true,
+                    3 => _sceneElapsed >= 72f && _sceneElapsed < 112f,
+                    _ => false
+                };
+                walker.Person.gameObject.SetActive(active);
+                if (!active)
+                {
+                    continue;
+                }
+
                 var distance = Mathf.Abs(walker.EndX - walker.StartX);
                 var initialDistance = Mathf.Abs(walker.InitialX - walker.StartX);
                 var rawDistance = initialDistance + _sceneElapsed * walker.Speed;
@@ -1203,17 +1334,27 @@ namespace MineNow.Prototype
                     0f);
                 var movingForward = distance <= 0.001f ||
                                     Mathf.Repeat(rawDistance, distance * 2f) < distance;
-                walker.Person.SetFacing(
-                    Vector2.right *
-                    Mathf.Sign(walker.EndX - walker.StartX) *
-                    (movingForward ? 1f : -1f));
+                var travelDirection = Vector2.right *
+                                      Mathf.Sign(walker.EndX - walker.StartX) *
+                                      (movingForward ? 1f : -1f);
+                walker.Person.SetFacing(travelDirection);
 
-                var cuePhase = Mathf.Repeat(_sceneElapsed + index * 4.6f, 20f);
+                var phoneExposed = index switch
+                {
+                    0 => _sceneElapsed >= 16f && _sceneElapsed < 25f,
+                    1 => _sceneElapsed >= 44f && _sceneElapsed < 58f,
+                    3 => _sceneElapsed >= 80f && _sceneElapsed < Target3CloseTime,
+                    _ => false
+                };
                 ApplyDecoyCue(
                     walker.Person,
-                    cuePhase >= 3f && cuePhase < 9f,
-                    cuePhase >= 11f && cuePhase < 17f,
-                    index % 2 == 0 ? Vector2.up : Vector2.down);
+                    phoneExposed,
+                    false,
+                    travelDirection);
+                walker.Person.SetActionLabel(
+                    phoneExposed
+                        ? "PHONE EXPOSED / ALERT / WALKING"
+                        : "COMMUTER / ALERT");
             }
         }
 
@@ -1223,108 +1364,54 @@ namespace MineNow.Prototype
                 _audienceA,
                 new Vector3(-1.18f, 0.05f, 0f),
                 new Vector3(-10.6f, 0.2f, 0f),
-                24f,
-                31f,
-                40f,
-                48f,
-                78f,
-                85f,
-                94f,
-                102f);
+                30f,
+                36f,
+                70f,
+                76f);
             UpdateAudienceSlot(
                 _audienceB,
                 new Vector3(0.54f, 0.08f, 0f),
                 new Vector3(10.6f, 0.22f, 0f),
-                52f,
-                59f,
-                68f,
-                76f,
-                104f,
-                111f,
-                111f,
-                120f);
-            ApplyDecoyCue(
-                _audienceA,
-                false,
-                _audienceA.gameObject.activeInHierarchy,
-                PerformerPosition - _audienceA.transform.position);
-            ApplyDecoyCue(
-                _audienceB,
-                false,
-                _audienceB.gameObject.activeInHierarchy,
-                PerformerPosition - _audienceB.transform.position);
+                38f,
+                44f,
+                66f,
+                72f);
         }
 
         private void UpdateAudienceSlot(
             TutorialGeometryPerson person,
             Vector3 anchor,
             Vector3 entry,
-            float firstExitStart,
-            float firstExitEnd,
-            float firstEntryStart,
-            float firstEntryEnd,
-            float secondExitStart,
-            float secondExitEnd,
-            float secondEntryStart,
-            float secondEntryEnd)
+            float spawnTime,
+            float settleTime,
+            float exitStart,
+            float exitEnd)
         {
-            Vector3 position;
-            var active = true;
-            if (_sceneElapsed < firstExitStart)
-            {
-                position = anchor;
-            }
-            else if (_sceneElapsed < firstExitEnd)
-            {
-                position = Vector3.Lerp(
-                    anchor,
-                    entry,
-                    Mathf.InverseLerp(firstExitStart, firstExitEnd, _sceneElapsed));
-            }
-            else if (_sceneElapsed < firstEntryStart)
-            {
-                active = false;
-                position = entry;
-            }
-            else if (_sceneElapsed < firstEntryEnd)
-            {
-                position = Vector3.Lerp(
-                    entry,
-                    anchor,
-                    Mathf.InverseLerp(firstEntryStart, firstEntryEnd, _sceneElapsed));
-            }
-            else if (_sceneElapsed < secondExitStart)
-            {
-                position = anchor;
-            }
-            else if (_sceneElapsed < secondExitEnd)
-            {
-                position = Vector3.Lerp(
-                    anchor,
-                    entry,
-                    Mathf.InverseLerp(secondExitStart, secondExitEnd, _sceneElapsed));
-            }
-            else if (_sceneElapsed < secondEntryStart)
-            {
-                active = false;
-                position = entry;
-            }
-            else if (_sceneElapsed < secondEntryEnd)
-            {
-                position = Vector3.Lerp(
-                    entry,
-                    anchor,
-                    Mathf.InverseLerp(secondEntryStart, secondEntryEnd, _sceneElapsed));
-            }
-            else
-            {
-                position = anchor;
-            }
-
+            var active = _sceneElapsed >= spawnTime && _sceneElapsed < exitEnd;
             person.gameObject.SetActive(active);
             if (!active)
             {
                 return;
+            }
+
+            Vector3 position;
+            if (_sceneElapsed < settleTime)
+            {
+                position = Vector3.Lerp(
+                    entry,
+                    anchor,
+                    Mathf.InverseLerp(spawnTime, settleTime, _sceneElapsed));
+            }
+            else if (_sceneElapsed < exitStart)
+            {
+                position = anchor;
+            }
+            else
+            {
+                position = Vector3.Lerp(
+                    anchor,
+                    entry,
+                    Mathf.InverseLerp(exitStart, exitEnd, _sceneElapsed));
             }
 
             var delta = position - person.transform.position;
@@ -1337,64 +1424,87 @@ namespace MineNow.Prototype
                 person.SetFacing(PerformerPosition - position);
             }
             person.transform.position = position;
+
+            var watching = _sceneElapsed >= settleTime && _sceneElapsed < exitStart;
+            ApplyDecoyCue(
+                person,
+                false,
+                watching,
+                PerformerPosition - position);
+            person.SetActionLabel(
+                watching
+                    ? "WATCHING PERFORMER / NO PHONE"
+                    : "JOINING / LEAVING CROWD / NO PHONE");
         }
 
         private void UpdateFoodQueue()
         {
-            for (var index = 0; index < _foodCustomers.Count; index++)
+            foreach (var customer in _foodCustomers)
             {
-                var customer = _foodCustomers[index];
-                var phase = Mathf.Repeat(_sceneElapsed + customer.PhaseOffset, 24f);
-                var active = true;
+                var localTime = _sceneElapsed - customer.PhaseOffset;
+                var active = localTime >= 0f && localTime < 24f;
                 Vector3 position;
-                if (phase < 5f)
+                string action;
+                if (localTime < 0f)
                 {
-                    position = FoodQueueBack;
-                }
-                else if (phase < 8f)
-                {
-                    position = Vector3.Lerp(
-                        FoodQueueBack,
-                        FoodCounter,
-                        Mathf.InverseLerp(5f, 8f, phase));
-                }
-                else if (phase < 12f)
-                {
-                    position = FoodCounter;
-                }
-                else if (phase < 16f)
-                {
-                    position = Vector3.Lerp(
-                        FoodCounter,
-                        FoodExit,
-                        Mathf.InverseLerp(12f, 16f, phase));
-                }
-                else if (phase < 20f)
-                {
-                    active = false;
                     position = FoodEntrance;
+                    action = "OFF SCREEN";
                 }
-                else
+                else if (localTime < 5f)
                 {
                     position = Vector3.Lerp(
                         FoodEntrance,
                         FoodQueueBack,
-                        Mathf.InverseLerp(20f, 24f, phase));
+                        Mathf.InverseLerp(0f, 5f, localTime));
+                    action = "JOINING FOOD QUEUE";
+                }
+                else if (localTime < 10f)
+                {
+                    position = FoodQueueBack;
+                    action = "WAITING IN FOOD QUEUE";
+                }
+                else if (localTime < 13f)
+                {
+                    position = Vector3.Lerp(
+                        FoodQueueBack,
+                        FoodCounter,
+                        Mathf.InverseLerp(10f, 13f, localTime));
+                    action = "MOVING TO COUNTER";
+                }
+                else if (localTime < 17f)
+                {
+                    position = FoodCounter;
+                    action = "ORDERING FOOD / ALERT";
+                }
+                else if (localTime < 24f)
+                {
+                    position = Vector3.Lerp(
+                        FoodCounter,
+                        FoodExit,
+                        Mathf.InverseLerp(17f, 24f, localTime));
+                    action = "LEAVING FOOD STALL";
+                }
+                else
+                {
+                    position = FoodExit;
+                    action = "OFF SCREEN";
                 }
 
                 customer.Person.gameObject.SetActive(active);
                 if (active)
                 {
                     var delta = position - customer.LastPosition;
-                    customer.Person.SetFacing(
-                        delta.sqrMagnitude > 0.0001f ? delta : Vector2.up);
+                    var facing = delta.sqrMagnitude > 0.0001f
+                        ? (Vector2)delta
+                        : Vector2.up;
+                    customer.Person.SetFacing(facing);
                     customer.Person.transform.position = position;
-                    var cuePhase = Mathf.Repeat(_sceneElapsed + index * 7f, 19f);
                     ApplyDecoyCue(
                         customer.Person,
-                        cuePhase >= 2f && cuePhase < 8f,
-                        cuePhase >= 11f && cuePhase < 16f,
-                        Vector2.up);
+                        false,
+                        false,
+                        facing);
+                    customer.Person.SetActionLabel(action + " / NO PHONE");
                 }
                 customer.LastPosition = position;
             }
@@ -1404,38 +1514,50 @@ namespace MineNow.Prototype
         {
             foreach (var customer in _cafeCustomers)
             {
-                var phase = Mathf.Repeat(_sceneElapsed + customer.PhaseOffset, 28f);
+                var localTime = _sceneElapsed - customer.PhaseOffset;
                 Vector3 position;
                 string action;
-                var active = true;
-                if (phase < 9f)
+                var active = localTime >= 0f && localTime < 28f;
+                if (localTime < 0f)
+                {
+                    position = CafeEntry;
+                    active = false;
+                    action = "OFF SCREEN";
+                }
+                else if (localTime < 9f)
                 {
                     position = Vector3.Lerp(
                         CafeEntry,
                         CafeDoor,
-                        Mathf.InverseLerp(0f, 9f, phase));
+                        Mathf.InverseLerp(0f, 9f, localTime));
                     action = "WALKING INTO SHOP";
                 }
-                else if (phase < 15f)
+                else if (localTime < 15f)
                 {
                     position = CafeDoor;
                     active = false;
                     action = "INSIDE SHOP";
                 }
-                else
+                else if (localTime < 28f)
                 {
                     position = Vector3.Lerp(
                         CafeDoor,
                         CafeExit,
-                        Mathf.InverseLerp(15f, 28f, phase));
+                        Mathf.InverseLerp(15f, 28f, localTime));
                     action = "LEFT SHOP / WALKING AWAY";
+                }
+                else
+                {
+                    position = CafeExit;
+                    active = false;
+                    action = "OFF SCREEN";
                 }
 
                 customer.Person.gameObject.SetActive(active);
                 if (!active)
                 {
-                    customer.Person.transform.position = CafeDoor;
-                    customer.LastPosition = CafeDoor;
+                    customer.Person.transform.position = position;
+                    customer.LastPosition = position;
                     continue;
                 }
 
@@ -1445,7 +1567,7 @@ namespace MineNow.Prototype
                     delta.sqrMagnitude > 0.0001f ? delta : Vector2.up);
                 customer.Person.SetPhoneExposed(false);
                 customer.Person.SetCarryingPhone(false);
-                customer.Person.SetAttention(false, Vector2.up, true);
+                customer.Person.SetAttention(false, Vector2.up, false);
                 customer.Person.SetAwarenessVisible(customer.Person == _selectedCivilian);
                 customer.Person.SetActionLabel(action);
                 customer.LastPosition = position;
@@ -1532,7 +1654,7 @@ namespace MineNow.Prototype
 
             person.SetPhoneExposed(phoneExposed);
             person.SetCarryingPhone(false);
-            person.SetAttention(distracted, attention, true);
+            person.SetAttention(distracted, attention, false);
             person.SetAwarenessVisible(person == _selectedCivilian);
         }
 
@@ -1563,7 +1685,7 @@ namespace MineNow.Prototype
             if (person == _thief)
             {
                 _hud.SetContextFeedback(
-                    "Crew operative — select a pedestrian to inspect.",
+                    "Your thief — select a pedestrian to inspect.",
                     screen);
                 return;
             }
@@ -1758,16 +1880,22 @@ namespace MineNow.Prototype
                         _thief.SetReaching(true);
                         _thief.SetActionLabel("REACHING");
                         SetFlow(FlowState.Stealing);
+                        ResolveActiveTheft(false);
                     }
                     break;
 
                 case FlowState.Stealing:
+                    if (ResolveActiveTheft(false))
+                    {
+                        break;
+                    }
+
                     MoveThiefToward(contact, ApproachSpeed);
                     _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
                     _hud.SetStealProgress(_stealElapsed / StealDuration);
                     if (_stealElapsed >= StealDuration)
                     {
-                        ResolveAttemptCompletion();
+                        ResolveActiveTheft(true);
                     }
                     break;
             }
@@ -1828,27 +1956,31 @@ namespace MineNow.Prototype
             return _activePerson != null && _activePerson.HasExposedPhone;
         }
 
-        private void ResolveAttemptCompletion()
+        private bool ResolveActiveTheft(bool progressComplete)
         {
             if (_activePerson == null)
             {
-                return;
+                return false;
             }
 
-            switch (TheftWindowEvaluator.EvaluateAtTheft(
+            switch (TheftWindowEvaluator.Evaluate(
                         HasPickpocketablePhone(),
-                        _activePerson.IsFullyNarrowed))
+                        _activePerson.CurrentAttentionPhase,
+                        true,
+                        progressComplete))
             {
                 case TheftWindowResult.Success:
                     ResolveSuccess();
-                    break;
+                    return true;
                 case TheftWindowResult.NoPhone:
                     ResolveNoPhone(
                         "NO PHONE — the thief reached the pedestrian but found nothing to take.");
-                    break;
+                    return true;
                 case TheftWindowResult.Caught:
                     ResolveCaught();
-                    break;
+                    return true;
+                default:
+                    return false;
             }
         }
 
@@ -1893,18 +2025,22 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (_activeTarget != null)
-            {
-                _activeTarget.Missed = true;
-            }
+            var phoneExposed = HasPickpocketablePhone();
             _activePerson.SetAngry(true);
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
-            BeginRetreat(
-                _activeTarget != null
-                    ? $"CAUGHT — TARGET {_activeTarget.Index + 1} was not distracted."
-                    : "CAUGHT — the pedestrian was not distracted.",
-                MissedColor);
+            _selectedTarget?.Person.SetSelected(false);
+            _selectedTarget?.Person.SetAwarenessVisible(false);
+            _selectedCivilian?.SetSelected(false);
+            _selectedCivilian?.SetAwarenessVisible(false);
+            _selectedTarget = null;
+            _selectedCivilian = null;
+            _hud.SetActionTarget(null);
+            _hud.SetStealProgress(0f);
+            _hud.SetFeedback(string.Empty, Color.white);
+            SetFlow(FlowState.Ended);
+            _hud.ShowCaught(phoneExposed);
+            Time.timeScale = 0f;
         }
 
         private void BeginRetreat(string feedback, Color color)
@@ -2007,11 +2143,11 @@ namespace MineNow.Prototype
         {
             UpdateTrackerRow(
                 _targets[0],
-                8f,
+                Target1AppearTime,
                 15f,
                 35f,
                 38f,
-                42f,
+                Target1ExitTime,
                 "SHOP WINDOW");
             UpdateTrackerRow(
                 _targets[1],
@@ -2146,8 +2282,8 @@ namespace MineNow.Prototype
             GUILayout.Label($"Clock: {_sceneElapsed:0.00} / {SceneDuration:0}s");
             GUILayout.Label($"Flow: {_flow}   Stars: {_stars}");
             GUILayout.Label(
-                "Background cast: 4 flow + performer + 2 audience + " +
-                "2 queue + 2 shop + cafe friend");
+                $"Visible civilians: {CountVisibleCivilians()}  " +
+                "(authored per encounter, no random cue cycles)");
             foreach (var target in _targets)
             {
                 GUILayout.Label(
@@ -2156,7 +2292,28 @@ namespace MineNow.Prototype
                     $"alert={target.Person.AlertProgress:0.00}");
             }
             GUILayout.Label("R = restart");
+            GUILayout.Label("F5 = T1 open   F6 = T2 open   F8 = T3 open");
             GUILayout.EndArea();
+        }
+
+        private int CountVisibleCivilians()
+        {
+            var count = 0;
+            foreach (var target in _targets)
+            {
+                if (target.Person.gameObject.activeInHierarchy)
+                {
+                    count++;
+                }
+            }
+            foreach (var civilian in _civilianDecoys)
+            {
+                if (civilian.gameObject.activeInHierarchy)
+                {
+                    count++;
+                }
+            }
+            return count;
         }
     }
 }

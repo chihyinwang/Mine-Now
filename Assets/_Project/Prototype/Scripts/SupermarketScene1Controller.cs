@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace MineNow.Prototype
 {
@@ -31,17 +32,17 @@ namespace MineNow.Prototype
         private const float ThiefIdleEastCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 87f;
         private const float ThiefWalkingSouthCanvasHeight =
-            SceneCharacterVisibleHeight * RuntimeFrameSize / 92f;
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 132f;
         private const float ThiefWalkingNorthCanvasHeight =
-            SceneCharacterVisibleHeight * RuntimeFrameSize / 90f;
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 132f;
         private const float ThiefWalkingWestCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 83f;
         private const float ThiefWalkingEastCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 83f;
         private const float ThiefStealingCanvasHeight =
-            SceneCharacterVisibleHeight * RuntimeFrameSize / 86f;
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 132f;
         private const float ThiefWalkingFramesPerSecond = 10f;
-        private const float ThiefStealingFramesPerSecond = 12f;
+        private const float ThiefStealingFramesPerSecond = 10f;
         private const float EntranceSlidingGateHoldSeconds = 4.5f;
         private const float EntranceElectricGateHoldSeconds = 3.5f;
         private const float ExitSlidingGateHoldSeconds = 4.5f;
@@ -86,17 +87,17 @@ namespace MineNow.Prototype
         private const string ThiefIdleEastResourceRoot =
             "Prototype/Art/Thief03/IdleEast";
         private const string ThiefWalkingSouthResourceRoot =
-            "Prototype/Art/Thief03/WalkingSouth/Loop";
+            "Prototype/Art/Thief03Scene134/WalkingSouth/Loop";
         private const string ThiefWalkingNorthResourceRoot =
-            "Prototype/Art/Thief03/WalkingNorth/Loop";
+            "Prototype/Art/Thief03Scene134/WalkingNorth/Loop";
         private const string ThiefWalkingWestResourceRoot =
             "Prototype/Art/Thief03/WalkingWest/Loop";
         private const string ThiefWalkingEastResourceRoot =
             "Prototype/Art/Thief03/WalkingEast/Loop";
         private const string ThiefStealingWestResourceRoot =
-            "Prototype/Art/Thief03/StealingWest/Action";
+            "Prototype/Art/Thief03Scene134/StealingWest/Action";
         private const string ThiefStealingEastResourceRoot =
-            "Prototype/Art/Thief03/StealingEast/Action";
+            "Prototype/Art/Thief03Scene134/StealingEast/Action";
         private const float SettleDuration = 2.4f;
         private const float Target1OpportunityDuration = 14f;
         private const float Target1MoveDuration = 6f;
@@ -125,6 +126,12 @@ namespace MineNow.Prototype
         private static readonly Color StarColor = new(1f, 0.84f, 0.22f, 1f);
         private static readonly Color MissedColor = new(1f, 0.42f, 0.34f, 1f);
         private static readonly Color WarningColor = new(1f, 0.62f, 0.2f, 1f);
+        private static readonly InterventionOpportunityId[] Scene1Opportunities =
+        {
+            InterventionOpportunityId.Scene1BrowsingFridges,
+            InterventionOpportunityId.Scene1ComparingProducts,
+            InterventionOpportunityId.Scene1PayingAtCheckout
+        };
         private static readonly Vector3 ThiefStart = new(5.55f, -2.65f, 0f);
         private static readonly Vector3 EntranceSpawn =
             new(EntranceLaneX, -6.5f, 0f);
@@ -198,6 +205,20 @@ namespace MineNow.Prototype
             Queue3,
             Queue4,
             Register
+        }
+
+        private readonly struct PostTheftTargetContinuation
+        {
+            public readonly bool StopCurrentMover;
+            public readonly bool ReplaceCurrentAnimation;
+
+            public PostTheftTargetContinuation(
+                bool stopCurrentMover,
+                bool replaceCurrentAnimation)
+            {
+                StopCurrentMover = stopCurrentMover;
+                ReplaceCurrentAnimation = replaceCurrentAnimation;
+            }
         }
 
         private sealed class GateTrigger
@@ -377,6 +398,8 @@ namespace MineNow.Prototype
         private bool _backgroundNpcNamesVisible;
         private bool _endAfterRetreat;
         private bool _isSeekingTimeline;
+        private bool _awaitingStart;
+        private bool _caughtPhoneExposed;
         private Vector3 _currentAnchor = ThiefStart;
         private Vector3 _returnAnchor;
         private string _returnAnchorName = "ENTRANCE";
@@ -399,7 +422,14 @@ namespace MineNow.Prototype
             var canvas = PrototypeUIFactory.CreateCanvas();
             canvas.transform.SetParent(root, false);
             _hud = canvas.gameObject.AddComponent<SupermarketScene1HUD>();
-            _hud.Initialize(canvas, Send, CancelSelection, Abort, RestartWithAudio);
+            _hud.Initialize(
+                canvas,
+                Send,
+                CancelSelection,
+                Abort,
+                RestartWithAudio,
+                NextJob,
+                StartScene);
             _timelineDebug =
                 canvas.gameObject.AddComponent<PrototypeTimelineDebugModule>();
             _timelineDebug.Initialize(
@@ -1753,9 +1783,12 @@ namespace MineNow.Prototype
 
         private void Restart()
         {
+            var showBriefing = !_isSeekingTimeline;
             _timelineDebug?.SetPlaybackSpeed(1f);
             Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
             _audio?.ResetForGameplay();
+            InterventionSession.Current.BeginSceneAttempt(
+                InterventionSceneId.Scene1Supermarket);
             ForceGatesClosed();
             _sceneElapsed = 0f;
             _arrivalElapsed = 0f;
@@ -1781,6 +1814,7 @@ namespace MineNow.Prototype
             _target1MoveCycle = -1;
             _target2MoveCycle = -1;
             _endAfterRetreat = false;
+            _caughtPhoneExposed = false;
             _currentAnchorName = "ENTRANCE";
             _returnAnchorName = "ENTRANCE";
             _currentAnchor = ThiefStart;
@@ -1944,11 +1978,35 @@ namespace MineNow.Prototype
             _hud.SetStealProgress(0f);
             _hud.SetFeedback(string.Empty, Color.white);
             _hud.HideSummary();
+            _hud.HideJobReport();
             _timelineDebug?.SetTime(0f);
             UpdateDecoyCues();
             UpdateCheckoutPhoneStates();
             UpdateTargetTracker();
             UpdateWorldDepthSorting();
+            _awaitingStart = showBriefing;
+            _hud.SetIntroVisible(showBriefing);
+            Time.timeScale = showBriefing
+                ? 0f
+                : _timelineDebug?.PlaybackSpeed ?? 1f;
+        }
+
+        private void StartScene()
+        {
+            if (!_awaitingStart)
+            {
+                return;
+            }
+
+            _awaitingStart = false;
+            _hud.SetIntroVisible(false);
+            Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
+        }
+
+        private void NextJob()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene("Scene2HighStreet");
         }
 
         private void SeekToTime(float seconds)
@@ -1994,7 +2052,7 @@ namespace MineNow.Prototype
         private void Update()
         {
             UpdateKeyboardShortcuts();
-            if (_flow == FlowState.Ended)
+            if (_awaitingStart || _flow == FlowState.Ended)
             {
                 return;
             }
@@ -2030,7 +2088,10 @@ namespace MineNow.Prototype
             _hud.SetClock(SceneDuration - _sceneElapsed);
             _timelineDebug.SetTime(_sceneElapsed);
 
-            if (_selectedCivilian != null && !_selectedCivilian.gameObject.activeInHierarchy &&
+            if ((_selectedTarget != null &&
+                 !_selectedTarget.Person.gameObject.activeInHierarchy ||
+                 _selectedCivilian != null &&
+                 !_selectedCivilian.gameObject.activeInHierarchy) &&
                 (_flow == FlowState.Observe || _flow == FlowState.Focus))
             {
                 CancelSelection();
@@ -2109,7 +2170,7 @@ namespace MineNow.Prototype
 
         private void SetDebugPlaybackSpeed(float speed)
         {
-            Time.timeScale = _flow == FlowState.Ended
+            Time.timeScale = _awaitingStart || _flow == FlowState.Ended
                 ? 0f
                 : speed;
         }
@@ -2133,7 +2194,11 @@ namespace MineNow.Prototype
 
             if (target.State == TargetState.Stolen)
             {
-                _target1Mover.Stop();
+                if (ResolvePostTheftTargetContinuation(target.Index).
+                    StopCurrentMover)
+                {
+                    _target1Mover.Stop();
+                }
                 return;
             }
 
@@ -2165,7 +2230,11 @@ namespace MineNow.Prototype
             var target = _targets[1];
             if (target.State == TargetState.Stolen)
             {
-                _target2Mover.Stop();
+                if (ResolvePostTheftTargetContinuation(target.Index).
+                    StopCurrentMover)
+                {
+                    _target2Mover.Stop();
+                }
                 return;
             }
 
@@ -2415,10 +2484,21 @@ namespace MineNow.Prototype
 
                 person.SetPhoneExposed(persistentPhoneOnly || phoneOnly);
                 person.SetCarryingPhone(false);
+                var walking = _backgroundNpcVisuals.TryGetValue(
+                                  person,
+                                  out var cueVisual) &&
+                              cueVisual.Walking;
+                person.SetFacing(NpcOrientationPolicy.ResolveFacing(
+                    walking
+                        ? DistractionMovementPolicy.ContinueAndFaceTravel
+                        : DistractionMovementPolicy.StopAndFaceFocus,
+                    person.Facing,
+                    attention,
+                    person.Facing));
                 person.SetAttention(
                     !persistentPhoneOnly && distractedOnly,
                     attention,
-                    true);
+                    false);
                 person.SetAwarenessVisible(person == _selectedCivilian);
             }
         }
@@ -2645,14 +2725,7 @@ namespace MineNow.Prototype
                 }
 
                 _target1CheckoutStarted = true;
-                if (_selectedTarget == target)
-                {
-                    CancelSelection();
-                }
-
                 _target1Mover.Stop();
-                target.Person.SetSelected(false);
-                target.Person.SetAwarenessVisible(false);
                 if (target.State != TargetState.Stolen)
                 {
                     target.State = TargetState.Checkout;
@@ -2856,7 +2929,7 @@ namespace MineNow.Prototype
                 person.SetPhoneExposed(false);
                 person.SetCarryingPhone(true);
                 SetCheckoutFacing(person, Vector2.right);
-                person.SetAttention(true, Vector2.right, true);
+                person.SetAttention(true, Vector2.right, false);
                 person.SetAwarenessVisible(person == _selectedCivilian);
                 person.SetActionLabel("PAYING BY PHONE");
                 return;
@@ -2873,7 +2946,7 @@ namespace MineNow.Prototype
 
             person.SetCarryingPhone(false);
             person.SetPhoneExposed(leavePhoneExposed);
-            person.SetAttention(false, Vector2.down, true);
+            person.SetAttention(false, Vector2.down, false);
             person.SetAwarenessVisible(person == _selectedCivilian);
             person.SetActionLabel(
                 leavePhoneExposed
@@ -3026,10 +3099,13 @@ namespace MineNow.Prototype
 
         private void SelectTarget(TargetSlot target)
         {
-            if (target == null || target.State == TargetState.Hidden ||
-                target.State == TargetState.Stolen || target.State == TargetState.Missed ||
-                target.State == TargetState.Checkout ||
-                (_flow != FlowState.Observe && _flow != FlowState.Focus))
+            var selectionPhase =
+                _flow == FlowState.Observe || _flow == FlowState.Focus;
+            if (target == null ||
+                !CanOfferTheftAction(
+                    target.State,
+                    target.Person.gameObject.activeInHierarchy,
+                    selectionPhase))
             {
                 return;
             }
@@ -3196,22 +3272,28 @@ namespace MineNow.Prototype
                         _thief.SetActionLabel("STEALING");
                         SetThiefStealProgress(0f);
                         SetFlow(FlowState.Stealing);
+                        ResolveActiveTheft(false);
                     }
                     break;
 
                 case FlowState.Stealing:
+                    if (ResolveActiveTheft(false))
+                    {
+                        break;
+                    }
+
                     _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
                     _hud.SetStealProgress(_stealElapsed / StealDuration);
                     SetThiefStealProgress(_stealElapsed / StealDuration);
                     if (_stealElapsed >= StealDuration)
                     {
-                        ResolveAttemptCompletion();
+                        ResolveActiveTheft(true);
                     }
                     break;
 
                 case FlowState.CaughtReaction:
                     _caughtElapsed += Time.deltaTime;
-                    if (CaughtFailureReady(_caughtElapsed))
+                    if (CaughtRetryReady(_caughtElapsed))
                     {
                         FailScene();
                     }
@@ -3226,35 +3308,40 @@ namespace MineNow.Prototype
             }
         }
 
-        private void ResolveAttemptCompletion()
+        private bool ResolveActiveTheft(bool progressComplete)
         {
             if (_activePerson == null)
             {
-                return;
+                return false;
             }
 
-            switch (TheftWindowEvaluator.EvaluateAtTheft(
+            switch (TheftWindowEvaluator.Evaluate(
                         _activePerson.HasExposedPhone,
-                        _activePerson.IsFullyNarrowed))
+                        _activePerson.CurrentAttentionPhase,
+                        true,
+                        progressComplete))
             {
                 case TheftWindowResult.Success:
                     ResolveSuccess();
-                    break;
+                    return true;
                 case TheftWindowResult.NoPhone:
                     _audio?.PlayNoPhone();
                     _thief.SetReaching(false);
                     _thief.SetCarryingPhone(false);
                     _hud.SetStealProgress(0f);
                     ShowFeedback(
-                        "NO PHONE — the thief reached the shopper but found nothing to take.",
+                        "NO PHONE — the shopper was distracted, but no phone was exposed.",
                         WaitingColor,
                         3.5f);
                     BeginRetreat();
-                    break;
+                    return true;
                 case TheftWindowResult.Caught:
-                    ResolveCaught(
-                        "CAUGHT — the shopper was not distracted when the thief tried to steal.");
-                    break;
+                    ResolveCaught(_activePerson.HasExposedPhone
+                        ? "CAUGHT — the phone was exposed, but the shopper was alert."
+                        : "CAUGHT — the shopper was alert, and no phone was exposed.");
+                    return true;
+                default:
+                    return false;
             }
         }
 
@@ -3269,7 +3356,13 @@ namespace MineNow.Prototype
             if (_activeTarget != null)
             {
                 _activeTarget.State = TargetState.Stolen;
-                ApplyBackpackTargetStateAnimation(_activeTarget);
+                if (ResolvePostTheftTargetContinuation(_activeTarget.Index).
+                    ReplaceCurrentAnimation)
+                {
+                    ApplyBackpackTargetStateAnimation(_activeTarget);
+                }
+                InterventionSession.Current.RecordSecured(
+                    Scene1Opportunities[_activeTarget.Index]);
             }
 
             _activePerson.SetPhoneExposed(false);
@@ -3279,14 +3372,15 @@ namespace MineNow.Prototype
             _audio?.PlayPhoneSecured();
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(true);
-            _stars++;
+            _stars = InterventionSession.Current.SecuredCount(
+                InterventionSceneId.Scene1Supermarket);
             _hud.SetStars(_stars);
 
             var message = _stars == 1
-                ? "★ Phone secured — scene cleared. Keep going for 3 stars."
-                : $"★ Phone secured — {_stars} / 3 stars.";
+                ? "PHONE SECURED  ★  Keep going for all 3 opportunities."
+                : $"PHONE SECURED  ★  {_stars} / 3 stars.";
             ShowFeedback(message, StarColor, 4f);
-            _endAfterRetreat = _stars >= 3;
+            _endAfterRetreat = ShouldCompleteAfterRetreat(_stars);
             BeginRetreat();
         }
 
@@ -3310,6 +3404,7 @@ namespace MineNow.Prototype
             _selectedCivilian = null;
             _hud.SetActionTarget(null);
             _caughtElapsed = 0f;
+            _caughtPhoneExposed = _activePerson.HasExposedPhone;
             ShowFeedback(message, MissedColor, CaughtReactionDuration);
             SetFlow(FlowState.CaughtReaction);
         }
@@ -3370,16 +3465,18 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (_selectedTarget == target)
-            {
-                CancelSelection();
-            }
-
             target.State = TargetState.Missed;
-            target.Person.SetSelected(false);
-            target.Person.SetAwarenessVisible(false);
+            var remainsSelected = _selectedTarget == target;
+            target.Person.SetSelected(remainsSelected);
+            target.Person.SetAwarenessVisible(remainsSelected);
             target.Person.SetActionLabel("MISSED / LEAVING");
         }
+
+        private static bool CanOfferTheftAction(
+            TargetState _,
+            bool personActive,
+            bool selectionPhase) =>
+            personActive && selectionPhase;
 
         private void EndScene()
         {
@@ -3403,9 +3500,13 @@ namespace MineNow.Prototype
             _hud.SetActionTarget(null);
             _feedbackUntil = 0f;
             _hud.SetFeedback(string.Empty, Color.white);
+            InterventionSession.Current.CloseScene(
+                InterventionSceneId.Scene1Supermarket);
+            _stars = InterventionSession.Current.SecuredCount(
+                InterventionSceneId.Scene1Supermarket);
             SetFlow(FlowState.Ended);
             _hud.SetClock(Mathf.Max(0f, SceneDuration - _sceneElapsed));
-            _hud.ShowSummary(_stars);
+            _hud.ShowJobReport(InterventionSession.Current);
             _audio?.EnterSummary(_stars);
             Time.timeScale = 0f;
         }
@@ -3434,9 +3535,9 @@ namespace MineNow.Prototype
             _feedbackUntil = 0f;
             _hud.SetFeedback(string.Empty, Color.white);
             SetFlow(FlowState.Ended);
-            _hud.SetInstruction("Run failed — restart to try again.");
+            _hud.SetInstruction("Caught — retry the current level.");
             _hud.SetClock(Mathf.Max(0f, SceneDuration - _sceneElapsed));
-            _hud.ShowFailure(_stars);
+            _hud.ShowCaught(_caughtPhoneExposed);
             _audio?.EnterFailure();
             Time.timeScale = 0f;
         }
@@ -3510,7 +3611,7 @@ namespace MineNow.Prototype
             if (person == _thief)
             {
                 _hud.SetContextFeedback(
-                    "Crew operative — select a shopper to inspect.",
+                    "Your thief — select a shopper to inspect.",
                     pointer);
                 return;
             }
@@ -4004,13 +4105,23 @@ namespace MineNow.Prototype
             return true;
         }
 
-        public static bool ValidateCaughtFailurePolicy(out string failure)
+        public static bool ValidateCaughtRetryPolicy(out string failure)
         {
-            if (CaughtFailureReady(0.999f) ||
-                !CaughtFailureReady(1f))
+            if (CaughtRetryReady(0.999f) ||
+                !CaughtRetryReady(1f))
             {
                 failure =
-                    "Caught must preserve the angry reaction for one second, then fail the run.";
+                    "Caught must preserve the angry reaction for one second, then open Retry Level.";
+                return false;
+            }
+
+            if (ShouldCompleteAfterRetreat(0) ||
+                ShouldCompleteAfterRetreat(1) ||
+                ShouldCompleteAfterRetreat(2) ||
+                !ShouldCompleteAfterRetreat(3))
+            {
+                failure =
+                    "Only all three secured opportunities may complete Scene 1 early after retreat.";
                 return false;
             }
 
@@ -4018,9 +4129,69 @@ namespace MineNow.Prototype
             return true;
         }
 
-        private static bool CaughtFailureReady(float elapsed)
+        public static bool ValidateTheftActionAvailabilityPolicy(
+            out string failure)
+        {
+            foreach (TargetState state in System.Enum.GetValues(
+                         typeof(TargetState)))
+            {
+                if (!CanOfferTheftAction(state, true, true))
+                {
+                    failure =
+                        $"A visible {state} shopper lost the STEAL action " +
+                        "during an otherwise selectable phase.";
+                    return false;
+                }
+            }
+
+            if (CanOfferTheftAction(TargetState.Alert, false, true) ||
+                CanOfferTheftAction(TargetState.Alert, true, false))
+            {
+                failure =
+                    "STEAL must remain unavailable only without a visible " +
+                    "shopper or while interaction is locked.";
+                return false;
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        public static bool ValidatePostTheftTargetContinuationPolicy(
+            out string failure)
+        {
+            for (var targetIndex = 0; targetIndex < 3; targetIndex++)
+            {
+                var continuation = ResolvePostTheftTargetContinuation(
+                    targetIndex);
+                if (continuation.StopCurrentMover ||
+                    continuation.ReplaceCurrentAnimation)
+                {
+                    failure =
+                        $"Target {targetIndex + 1} replaces its current " +
+                        "movement or animation after a successful theft.";
+                    return false;
+                }
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        private static PostTheftTargetContinuation
+            ResolvePostTheftTargetContinuation(int _) =>
+            new(
+                stopCurrentMover: false,
+                replaceCurrentAnimation: false);
+
+        private static bool CaughtRetryReady(float elapsed)
         {
             return elapsed >= CaughtReactionDuration;
+        }
+
+        private static bool ShouldCompleteAfterRetreat(int securedCount)
+        {
+            return securedCount >= 3;
         }
 
         private static bool RouteContains(

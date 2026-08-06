@@ -59,13 +59,26 @@ namespace MineNow.Prototype.Editor
                 }
 
                 Invoke(buttons, "Debug Playback FAST");
+                if (module.PlaybackSpeed != 2f || appliedSpeed != 2f)
+                {
+                    throw new InvalidOperationException(
+                        "First Fast press did not select 2x playback.");
+                }
+
+                Invoke(buttons, "Debug Playback FAST");
+                if (module.PlaybackSpeed != 3f || appliedSpeed != 3f)
+                {
+                    throw new InvalidOperationException(
+                        "Second Fast press did not select 3x playback.");
+                }
+
                 var slider = canvasObject
                     .GetComponentsInChildren<Slider>(true)
                     .Single();
                 slider.value = 60f;
                 if (seekCount != 1 ||
-                    module.PlaybackSpeed != 2f ||
-                    appliedSpeed != 2f)
+                    module.PlaybackSpeed != 3f ||
+                    appliedSpeed != 3f)
                 {
                     throw new InvalidOperationException(
                         "Timeline seek did not preserve the requested playback speed.");

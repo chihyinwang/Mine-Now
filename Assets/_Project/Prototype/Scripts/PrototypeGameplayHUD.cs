@@ -173,6 +173,24 @@ namespace MineNow.Prototype
             _summaryPanel.SetActive(true);
         }
 
+        public void ShowCaught(
+            bool phoneExposed,
+            string subject = "target")
+        {
+            subject = string.IsNullOrWhiteSpace(subject)
+                ? "target"
+                : subject.Trim();
+            var feedback = phoneExposed
+                ? $"The phone was exposed, but the {subject} was already alert " +
+                  "and spotted your thief."
+                : $"The {subject} was already alert, and there was no exposed " +
+                  "phone to take.";
+            ShowSummary(
+                "YOUR THIEF WAS CAUGHT!",
+                feedback +
+                "\n\nWait until the shopper is distracted, then try again.");
+        }
+
         public void HideSummary()
         {
             _summaryPanel.SetActive(false);
@@ -265,21 +283,21 @@ namespace MineNow.Prototype
                 $"{_definition.ObjectPrefix} Action Bar",
                 new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f),
-                new Vector2(0f, 26f),
-                new Vector2(980f, 128f),
+                new Vector2(0f, 16f),
+                new Vector2(980f, 66f),
                 PanelColor);
 
             _instruction = PrototypeUIFactory.CreateText(
                 _instructionPanel.transform,
                 $"{_definition.ObjectPrefix} Instruction",
                 string.Empty,
-                23,
-                TextAnchor.UpperCenter,
-                new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f),
-                new Vector2(0f, -13f),
-                new Vector2(930f, 42f),
+                22,
+                TextAnchor.MiddleCenter,
+                Vector2.zero,
+                Vector2.one,
+                new Vector2(0.5f, 0.5f),
+                Vector2.zero,
+                new Vector2(-36f, -12f),
                 new Color(0.92f, 0.96f, 0.94f, 1f));
             _instructionPanel.SetActive(_definition.ShowInstructionBar);
 
@@ -306,7 +324,7 @@ namespace MineNow.Prototype
                 $"{_definition.ObjectPrefix} Progress",
                 new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f),
-                new Vector2(0f, 171f),
+                new Vector2(0f, 108f),
                 new Vector2(620f, 70f),
                 new Color(0.025f, 0.06f, 0.065f, 0.94f));
 
@@ -373,7 +391,7 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
                 Vector2.zero,
-                new Vector2(850f, 440f),
+                new Vector2(1120f, 440f),
                 new Color(0.02f, 0.05f, 0.055f, 0.97f));
 
             _summaryTitle = PrototypeUIFactory.CreateText(
@@ -382,11 +400,11 @@ namespace MineNow.Prototype
                 string.Empty,
                 46,
                 TextAnchor.MiddleCenter,
-                new Vector2(0f, 1f),
-                Vector2.one,
+                new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 1f),
                 new Vector2(0f, -42f),
-                new Vector2(760f, 70f),
+                new Vector2(1040f, 70f),
                 StarColor);
 
             _summaryBody = PrototypeUIFactory.CreateText(
@@ -395,11 +413,11 @@ namespace MineNow.Prototype
                 string.Empty,
                 27,
                 TextAnchor.MiddleCenter,
-                Vector2.zero,
-                Vector2.one,
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -10f),
-                new Vector2(750f, 210f),
+                new Vector2(1020f, 210f),
                 Color.white);
 
             _summaryButton = PrototypeUIFactory.CreateButton(
@@ -435,7 +453,7 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
                 intro.CardPosition,
-                new Vector2(980f, 390f),
+                new Vector2(1280f, 390f),
                 new Color(0.025f, 0.07f, 0.075f, 0.97f));
 
             PrototypeUIFactory.CreateText(
@@ -444,11 +462,11 @@ namespace MineNow.Prototype
                 intro.Title,
                 48,
                 TextAnchor.MiddleCenter,
-                new Vector2(0f, 1f),
-                Vector2.one,
+                new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 1f),
                 new Vector2(0f, -42f),
-                new Vector2(900f, 74f),
+                new Vector2(1180f, 74f),
                 new Color(1f, 0.7f, 0.22f, 1f));
 
             PrototypeUIFactory.CreateText(
@@ -457,11 +475,11 @@ namespace MineNow.Prototype
                 intro.Body,
                 29,
                 TextAnchor.MiddleCenter,
-                Vector2.zero,
-                Vector2.one,
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -20f),
-                new Vector2(870f, 210f),
+                new Vector2(1160f, 210f),
                 Color.white);
 
             if (!string.IsNullOrWhiteSpace(intro.Pointer))

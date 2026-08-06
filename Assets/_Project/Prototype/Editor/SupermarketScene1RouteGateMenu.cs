@@ -15,15 +15,50 @@ namespace MineNow.Prototype.Editor
                 throw new InvalidOperationException(
                     $"Scene 1 theft-route validation failed: {failure}");
             }
-            if (!SupermarketScene1Controller.ValidateCaughtFailurePolicy(
+            if (!SupermarketScene1Controller.ValidateCaughtRetryPolicy(
                     out failure))
             {
                 throw new InvalidOperationException(
-                    $"Scene 1 caught-failure validation failed: {failure}");
+                    $"Scene 1 caught-retry validation failed: {failure}");
+            }
+            if (!SupermarketScene1Controller.
+                    ValidateTheftActionAvailabilityPolicy(out failure))
+            {
+                throw new InvalidOperationException(
+                    $"Scene 1 theft-action validation failed: {failure}");
+            }
+            if (!SupermarketScene1Controller.
+                    ValidatePostTheftTargetContinuationPolicy(out failure))
+            {
+                throw new InvalidOperationException(
+                    $"Scene 1 post-theft continuation validation failed: {failure}");
+            }
+            if (!AttentionTransitionPolicy.ValidateBehaviour(out failure))
+            {
+                throw new InvalidOperationException(
+                    $"Shared attention transition validation failed: {failure}");
+            }
+            if (!NpcOrientationPolicy.ValidateBehaviour(out failure) ||
+                !TheftWindowEvaluator.ValidateBehaviour(out failure))
+            {
+                throw new InvalidOperationException(
+                    $"Shared NPC/theft policy validation failed: {failure}");
+            }
+            if (!InterventionOpportunityCatalog.Validate(out failure))
+            {
+                throw new InvalidOperationException(
+                    $"Intervention opportunity catalog validation failed: {failure}");
+            }
+            if (!InterventionSessionState.ValidateBehaviour(out failure))
+            {
+                throw new InvalidOperationException(
+                    $"Intervention session validation failed: {failure}");
             }
 
             Debug.Log(
-                "[SupermarketScene1] Deterministic theft-route and caught-failure checks passed.");
+                "[SupermarketScene1] Deterministic route, Caught retry, early completion, " +
+                "and intervention-session checks passed.");
         }
+
     }
 }

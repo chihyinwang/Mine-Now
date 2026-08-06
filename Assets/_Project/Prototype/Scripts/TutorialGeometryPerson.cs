@@ -397,7 +397,6 @@ namespace MineNow.Prototype
         private Vector2 _facing = Vector2.down;
         private Vector2 _targetFacing = Vector2.down;
         private Vector2 _lookBaseDirection = Vector2.left;
-        private bool _lookOscillating;
         private bool _talking;
         private bool _greeting;
         private bool _reaching;
@@ -431,6 +430,13 @@ namespace MineNow.Prototype
         public bool IsFullyAlert => _awareness != null && _awareness.IsFullyAlert;
         public bool IsFullyNarrowed => _awareness != null && _awareness.IsFullyNarrowed;
         public float AlertProgress => _awareness != null ? _awareness.AlertProgress : 0f;
+        public AttentionPhase CurrentAttentionPhase => _awareness != null
+            ? _awareness.Phase
+            : AttentionPhase.Alert;
+        public AttentionSnapshot CurrentAttention => _awareness != null
+            ? _awareness.Snapshot
+            : new AttentionSnapshot(AttentionPhase.Alert, 360f, _facing);
+        public Vector2 Facing => _facing;
         public bool IsAngry => _angry;
         public bool IsAttentionNarrowed => _attentionNarrowed;
         public bool HasExposedPhone => _phoneExposed;
@@ -562,7 +568,10 @@ namespace MineNow.Prototype
         {
             _attentionNarrowed = narrowed;
             _awareness.SetVisible(true);
-            _awareness.SetState(narrowed, direction, immediate);
+            // The yellow area follows the same facing vector as the visible
+            // character. The separate direction argument remains for caller
+            // compatibility but may no longer create a sideways-looking cone.
+            _awareness.SetState(narrowed, _facing, immediate);
         }
 
         public void SetAwarenessVisible(bool visible)
@@ -958,15 +967,17 @@ namespace MineNow.Prototype
             _lookBaseDirection = baseDirection.sqrMagnitude > 0.001f
                 ? baseDirection.normalized
                 : Vector2.left;
-            _lookOscillating = true;
             _talking = false;
+            // The reading animation supplies the visible movement. Keep the
+            // person's world-facing direction fixed on the sign so the yellow
+            // attention area changes angle without sweeping around them.
+            SetFacing(_lookBaseDirection, true);
             _actionLabel.text = "READING SIGN / LOOKING UP + DOWN";
             SetAttention(true, _lookBaseDirection, immediateAttention);
         }
 
         public void StopLookingAtSign(Vector2 newFacing)
         {
-            _lookOscillating = false;
             _actionLabel.text = "NOT READING / MONITORING RETURNS";
             SetFacing(newFacing);
             SetAttention(false, newFacing, false);
@@ -975,14 +986,16 @@ namespace MineNow.Prototype
         public void SetTalking(bool talking, Vector2 partnerDirection)
         {
             _talking = talking;
-            _lookOscillating = false;
             _lookBaseDirection = partnerDirection.sqrMagnitude > 0.001f
                 ? partnerDirection.normalized
                 : Vector2.right;
             _actionLabel.text = talking ? "CHATTING" : string.Empty;
             if (talking)
             {
-                SetFacing(_lookBaseDirection);
+                // The talking clip supplies the visible movement. Keep the
+                // world-facing direction locked on the conversation partner so
+                // the yellow attention area does not sway with the animation.
+                SetFacing(_lookBaseDirection, true);
             }
         }
 
@@ -1217,23 +1230,13 @@ namespace MineNow.Prototype
                 }
             }
 
-            if (_lookOscillating)
-            {
-                var vertical = Mathf.Sin(Time.unscaledTime * 4.2f) * 0.72f;
-                _targetFacing = new Vector2(_lookBaseDirection.x, vertical).normalized;
-            }
-            else if (_talking)
-            {
-                var vertical = Mathf.Sin(Time.unscaledTime * 3.1f) * 0.18f;
-                _targetFacing = new Vector2(_lookBaseDirection.x, vertical).normalized;
-            }
-
             _facing = Vector2.Lerp(_facing, _targetFacing, Time.unscaledDeltaTime * 9f);
             if (_facing.sqrMagnitude > 0.001f)
             {
                 _facing.Normalize();
             }
             UpdateFacePointer();
+            _awareness?.SetDirection(_facing);
 
             if (_angry)
             {

@@ -340,6 +340,12 @@ namespace MineNow.Prototype
 
         private void UpdateSteal()
         {
+            EvaluateCommittedAttempt(false);
+            if (CurrentPhase != AttemptPhase.Stealing)
+            {
+                return;
+            }
+
             _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
             _thief.ShowStealProgress(_contactFacing, StealProgress);
             _hud.SetStealProgress(StealProgress);
@@ -354,7 +360,8 @@ namespace MineNow.Prototype
             }
 
             var result = TheftWindowEvaluator.Evaluate(
-                ActiveTarget.Snapshot,
+                ActiveTarget.Snapshot.PhoneExposed,
+                ActiveTarget.CurrentAttentionPhase,
                 _hasStartedStealing,
                 progressComplete);
 

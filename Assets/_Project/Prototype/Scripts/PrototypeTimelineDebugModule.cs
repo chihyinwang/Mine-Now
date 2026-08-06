@@ -95,7 +95,7 @@ namespace MineNow.Prototype
         }
 
         private static float NormalizePlaybackSpeed(float speed) =>
-            Mathf.Clamp(speed, 0f, 2f);
+            Mathf.Clamp(speed, 0f, 3f);
 
         private static string PlaybackLabel(float speed) =>
             speed <= 0f
@@ -209,7 +209,7 @@ namespace MineNow.Prototype
             CreatePlaybackButton(-135f, "SLOW", 0.5f);
             CreatePlaybackButton(-45f, "PLAY", 1f);
             CreatePlaybackButton(45f, "PAUSE", 0f);
-            CreatePlaybackButton(135f, "FAST", 2f);
+            CreateFastPlaybackButton(135f);
         }
 
         private void CreatePlaybackButton(float x, string label, float speed)
@@ -222,6 +222,18 @@ namespace MineNow.Prototype
                 new Vector2(82f, 44f),
                 new Color(0.12f, 0.38f, 0.46f, 1f),
                 () => SetPlaybackSpeed(speed));
+        }
+
+        private void CreateFastPlaybackButton(float x)
+        {
+            PrototypeUIFactory.CreateButton(
+                _panel.transform,
+                "Debug Playback FAST",
+                "FAST",
+                new Vector2(x, 21f),
+                new Vector2(82f, 44f),
+                new Color(0.12f, 0.38f, 0.46f, 1f),
+                () => SetPlaybackSpeed(PlaybackSpeed >= 2f ? 3f : 2f));
         }
 
         private static string Clock(float seconds)

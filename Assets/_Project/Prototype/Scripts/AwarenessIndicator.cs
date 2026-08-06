@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace MineNow.Prototype
 {
+    [DefaultExecutionOrder(-1000)]
     public sealed class AwarenessIndicator : MonoBehaviour
     {
         private const float NarrowAngle = 45f;
@@ -36,6 +37,12 @@ namespace MineNow.Prototype
         public bool IsFullyAlert => _currentAngle >= 359.5f;
         public bool IsFullyNarrowed => _currentAngle <= 45.5f;
         public float AlertProgress => Mathf.InverseLerp(NarrowAngle, AlertAngle, _currentAngle);
+        public AttentionPhase Phase => AttentionTransitionPolicy.ResolvePhase(
+            _targetAngle <= NarrowAngle,
+            IsFullyNarrowed,
+            IsFullyAlert);
+        public AttentionSnapshot Snapshot =>
+            new(Phase, _currentAngle, _direction);
 
         public void Initialize(float radiusX, float radiusY)
         {
@@ -119,6 +126,23 @@ namespace MineNow.Prototype
                 _currentAngle = _targetAngle;
             }
 
+            RebuildGeometry();
+        }
+
+        public void SetDirection(Vector2 direction)
+        {
+            if (direction.sqrMagnitude <= 0.001f)
+            {
+                return;
+            }
+
+            var normalized = direction.normalized;
+            if (Vector2.Dot(_direction, normalized) >= 0.9999f)
+            {
+                return;
+            }
+
+            _direction = normalized;
             RebuildGeometry();
         }
 

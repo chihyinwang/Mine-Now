@@ -6,13 +6,16 @@ namespace MineNow.Prototype
     public sealed class SupermarketScene1HUD : MonoBehaviour
     {
         private PrototypeGameplayHUD _shared;
+        private PrototypeJobReportPanel _jobReport;
 
         public void Initialize(
             Canvas canvas,
             Action send,
             Action cancel,
             Action abort,
-            Action restart)
+            Action retryJob,
+            Action nextJob,
+            Action startScene)
         {
             _shared = canvas.gameObject.AddComponent<PrototypeGameplayHUD>();
             _shared.Initialize(
@@ -23,12 +26,27 @@ namespace MineNow.Prototype
                     SceneTitle = "SCENE 1  •  SUPERMARKET",
                     ProgressPhase = AttemptPhase.Stealing,
                     ProgressLabel = "STEALING…",
-                    InstructionForPhase = InstructionFor
+                    InstructionForPhase = InstructionFor,
+                    Intro = new PrototypeGameplayHUDIntroDefinition
+                    {
+                        Title = "YOUR FIRST JOB",
+                        Body =
+                            "Find three exposed phones and send your thief in " +
+                            "at the right moment.\n\n" +
+                            "Remember: a good opportunity needs both — an exposed " +
+                            "phone and a distracted person."
+                    }
                 },
                 send,
                 cancel,
                 abort,
-                restart);
+                retryJob,
+                startScene);
+            _shared.SetSummaryAction("RETRY LEVEL", retryJob);
+
+            _jobReport =
+                canvas.gameObject.AddComponent<PrototypeJobReportPanel>();
+            _jobReport.Initialize(canvas, "Scene 1", retryJob, nextJob);
         }
 
         public void SetClock(float secondsRemaining) =>
@@ -59,38 +77,90 @@ namespace MineNow.Prototype
         public void SetStealProgress(float normalizedProgress) =>
             _shared.SetProgress(normalizedProgress);
 
-        public void ShowSummary(int stars)
+        public void SetIntroVisible(bool visible) =>
+            _shared.SetIntroVisible(visible);
+
+        public void ShowCaught(bool phoneExposed)
         {
-            if (stars <= 0)
-            {
-                _shared.ShowSummary(
-                    "TRY AGAIN",
-                    "0 / 3 phones\n\nWatch for an exposed phone and 45° attention.");
-            }
-            else if (stars >= 3)
-            {
-                _shared.ShowSummary(
-                    "FULL MASTERY  ★★★",
-                    "3 / 3 phones\n\nYou read both repeating windows and the one-time queue window.");
-            }
-            else
-            {
-                _shared.ShowSummary(
-                    "SCENE CLEARED",
-                    $"{stars} / 3 phones\n\nOne star clears the scene. Replay for the remaining targets.");
-            }
+            _shared.ShowCaught(phoneExposed, "shopper");
         }
 
-        public void ShowFailure(int securedPhones)
+        public void ShowJobReport(InterventionSessionState session)
         {
-            _shared.ShowSummary(
-                "GAME FAILED",
-                "You were caught.\n\n" +
-                $"Phones secured: {Mathf.Clamp(securedPhones, 0, 3)} / 3\n" +
-                "Getting caught ends the run.");
+            var secured = session.SecuredCount(
+                InterventionSceneId.Scene1Supermarket);
+            var reaction = secured switch
+            {
+                3 => "All three moments were clean. Here's what made them work.",
+                0 => "No phones secured this time. Read the three openings before the next job.",
+                _ => $"{secured} secured. The complete three moments are below."
+            };
+
+            _jobReport.Show(
+                "SUPERMARKET",
+                reaction,
+                secured,
+                new[]
+                {
+                    BuildReportCard(
+                        session,
+                        InterventionOpportunityId.Scene1BrowsingFridges,
+                        "SUPERMARKET  •  01",
+                        "BROWSING THE FRIDGES",
+                        "A shopper kept their phone in their back pocket while " +
+                        "focusing on the fridges. Your thief moved in before they " +
+                        "looked up.",
+                        "A shopper kept their phone in their back pocket while " +
+                        "focusing on the fridges. Your thief could have moved in " +
+                        "before they looked up."),
+                    BuildReportCard(
+                        session,
+                        InterventionOpportunityId.Scene1ComparingProducts,
+                        "SUPERMARKET  •  02",
+                        "COMPARING PRODUCTS",
+                        "A shopper left their phone visible in the outer pocket of " +
+                        "their backpack while comparing products. Your thief moved " +
+                        "while they were focused on choosing.",
+                        "A shopper left their phone visible in the outer pocket of " +
+                        "their backpack while comparing products. Your thief could " +
+                        "have moved while they were focused on choosing."),
+                    BuildReportCard(
+                        session,
+                        InterventionOpportunityId.Scene1PayingAtCheckout,
+                        "SUPERMARKET  •  03",
+                        "PAYING AT THE CHECKOUT",
+                        "At the checkout, a shopper's phone was sticking out of " +
+                        "their coat pocket while they focused on paying. Your thief " +
+                        "moved before they finished.",
+                        "At the checkout, a shopper's phone was sticking out of " +
+                        "their coat pocket while they focused on paying. Your thief " +
+                        "could have moved before they finished.")
+                });
         }
 
         public void HideSummary() => _shared.HideSummary();
+
+        public void HideJobReport() => _jobReport.Hide();
+
+        private static PrototypeJobReportCardDefinition BuildReportCard(
+            InterventionSessionState session,
+            InterventionOpportunityId id,
+            string identity,
+            string title,
+            string securedExplanation,
+            string missedExplanation)
+        {
+            var status = session.StatusOf(id);
+            return new PrototypeJobReportCardDefinition
+            {
+                Identity = identity,
+                Title = title,
+                Status = status,
+                Explanation = status == InterventionOpportunityStatus.Secured
+                    ? securedExplanation
+                    : missedExplanation
+            };
+        }
 
         private static string InstructionFor(AttemptPhase phase)
         {
