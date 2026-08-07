@@ -11,6 +11,8 @@ namespace MineNow.Prototype
         public string Title = string.Empty;
         public InterventionOpportunityStatus Status;
         public string Explanation = string.Empty;
+        public Texture2D Snapshot;
+        public string SnapshotCaption = string.Empty;
     }
 
     internal sealed class PrototypeJobReportPanel : MonoBehaviour
@@ -23,6 +25,12 @@ namespace MineNow.Prototype
             public Text Status;
             public Text Heading;
             public Text Explanation;
+            public Image SnapshotDivider;
+            public Text SnapshotHeading;
+            public Image SnapshotBorder;
+            public RawImage Snapshot;
+            public Image SnapshotCaptionBackground;
+            public Text SnapshotCaption;
         }
 
         private static readonly Color SecuredPanelColor =
@@ -44,7 +52,8 @@ namespace MineNow.Prototype
             Canvas canvas,
             string objectPrefix,
             Action retryLevel,
-            Action nextJob)
+            Action nextJob,
+            string nextActionLabel = "NEXT JOB")
         {
             _panel = PrototypeUIFactory.CreatePanel(
                 canvas.transform,
@@ -121,7 +130,7 @@ namespace MineNow.Prototype
             PrototypeUIFactory.CreateButton(
                 _panel.transform,
                 $"{objectPrefix} Next Job Button",
-                "NEXT JOB",
+                nextActionLabel,
                 new Vector2(175f, 42f),
                 new Vector2(300f, 68f),
                 new Color(0.16f, 0.54f, 0.35f, 1f),
@@ -174,8 +183,8 @@ namespace MineNow.Prototype
                 $"{objectPrefix} Job Report Card {index + 1}",
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
-                new Vector2(x, -30f),
-                new Vector2(510f, 520f),
+                new Vector2(x, -65f),
+                new Vector2(510f, 750f),
                 MissedPanelColor);
 
             var view = new CardView
@@ -191,7 +200,7 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 214f),
+                new Vector2(0f, 325f),
                 new Vector2(438f, 34f),
                 MissedColor);
             view.Title = PrototypeUIFactory.CreateText(
@@ -203,8 +212,8 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 150f),
-                new Vector2(438f, 76f),
+                new Vector2(0f, 262f),
+                new Vector2(438f, 70f),
                 Color.white);
             view.Status = PrototypeUIFactory.CreateText(
                 cardObject.transform,
@@ -215,8 +224,8 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 82f),
-                new Vector2(438f, 44f),
+                new Vector2(0f, 202f),
+                new Vector2(438f, 38f),
                 MissedColor);
             view.Heading = PrototypeUIFactory.CreateText(
                 cardObject.transform,
@@ -227,8 +236,8 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 28f),
-                new Vector2(438f, 38f),
+                new Vector2(0f, 154f),
+                new Vector2(438f, 30f),
                 MissedColor);
             view.Explanation = PrototypeUIFactory.CreateText(
                 cardObject.transform,
@@ -239,9 +248,69 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -92f),
-                new Vector2(438f, 188f),
+                new Vector2(0f, 55f),
+                new Vector2(438f, 136f),
                 Color.white);
+            view.SnapshotDivider = PrototypeUIFactory.CreatePanel(
+                    cardObject.transform,
+                    "Snapshot Divider",
+                    new Vector2(0.5f, 0.5f),
+                    new Vector2(0.5f, 0.5f),
+                    new Vector2(0f, -31f),
+                    new Vector2(438f, 2f),
+                    new Color(0.25f, 0.27f, 0.29f, 1f))
+                .GetComponent<Image>();
+            view.SnapshotHeading = PrototypeUIFactory.CreateText(
+                cardObject.transform,
+                "Snapshot Heading",
+                "OPPORTUNITY SNAPSHOT",
+                17,
+                TextAnchor.MiddleLeft,
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -55f),
+                new Vector2(438f, 28f),
+                MissedColor);
+            view.SnapshotBorder = PrototypeUIFactory.CreatePanel(
+                    cardObject.transform,
+                    "Snapshot Border",
+                    new Vector2(0.5f, 0.5f),
+                    new Vector2(0.5f, 0.5f),
+                    new Vector2(0f, -200f),
+                    new Vector2(442f, 250f),
+                    new Color(0.25f, 0.27f, 0.29f, 1f))
+                .GetComponent<Image>();
+            view.Snapshot = PrototypeUIFactory.CreateRawImage(
+                cardObject.transform,
+                "Opportunity Snapshot",
+                null,
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -200f),
+                new Vector2(438f, 246f),
+                Color.white);
+            view.SnapshotCaptionBackground = PrototypeUIFactory.CreatePanel(
+                    cardObject.transform,
+                    "Snapshot Caption Background",
+                    new Vector2(0.5f, 0.5f),
+                    new Vector2(0.5f, 0.5f),
+                    new Vector2(0f, -344f),
+                    new Vector2(438f, 32f),
+                    new Color(0.095f, 0.1f, 0.115f, 1f))
+                .GetComponent<Image>();
+            view.SnapshotCaption = PrototypeUIFactory.CreateText(
+                cardObject.transform,
+                "Snapshot Caption",
+                string.Empty,
+                17,
+                TextAnchor.MiddleLeft,
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -344f),
+                new Vector2(416f, 30f),
+                new Color(0.8f, 0.81f, 0.83f, 1f));
             return view;
         }
 
@@ -268,6 +337,21 @@ namespace MineNow.Prototype
             view.Explanation.color = secured
                 ? Color.white
                 : new Color(0.88f, 0.89f, 0.9f, 1f);
+
+            var hasSnapshot = definition.Snapshot != null;
+            view.SnapshotDivider.gameObject.SetActive(hasSnapshot);
+            view.SnapshotHeading.gameObject.SetActive(hasSnapshot);
+            view.SnapshotBorder.gameObject.SetActive(hasSnapshot);
+            view.Snapshot.gameObject.SetActive(hasSnapshot);
+            view.SnapshotCaptionBackground.gameObject.SetActive(hasSnapshot);
+            view.SnapshotCaption.gameObject.SetActive(hasSnapshot);
+            if (!hasSnapshot)
+            {
+                return;
+            }
+
+            view.Snapshot.texture = definition.Snapshot;
+            view.SnapshotCaption.text = definition.SnapshotCaption ?? string.Empty;
         }
     }
 }

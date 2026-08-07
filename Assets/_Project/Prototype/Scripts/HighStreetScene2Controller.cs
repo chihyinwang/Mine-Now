@@ -89,6 +89,7 @@ namespace MineNow.Prototype
         {
             public int Index;
             public TutorialGeometryPerson Person;
+            public Scene2SpriteActor SpriteActor;
             public TargetStage Stage;
             public PhoneStage Phone;
             public Vector2 AttentionDirection;
@@ -101,6 +102,7 @@ namespace MineNow.Prototype
         private sealed class LaneWalker
         {
             public TutorialGeometryPerson Person;
+            public Scene2SpriteActor SpriteActor;
             public float StartX;
             public float EndX;
             public float Y;
@@ -111,6 +113,7 @@ namespace MineNow.Prototype
         private sealed class FoodCustomer
         {
             public TutorialGeometryPerson Person;
+            public Scene2SpriteActor SpriteActor;
             public float PhaseOffset;
             public Vector3 LastPosition;
         }
@@ -118,6 +121,7 @@ namespace MineNow.Prototype
         private sealed class CafeCustomer
         {
             public TutorialGeometryPerson Person;
+            public Scene2SpriteActor SpriteActor;
             public float PhaseOffset;
             public Vector3 LastPosition;
         }
@@ -125,9 +129,13 @@ namespace MineNow.Prototype
         private TutorialGeometryPerson _thief;
         private Scene3SpriteActor _thiefSpriteActor;
         private TutorialGeometryPerson _performer;
+        private Scene2SpriteActor _performerSpriteActor;
         private TutorialGeometryPerson _audienceA;
+        private Scene2SpriteActor _audienceASpriteActor;
         private TutorialGeometryPerson _audienceB;
+        private Scene2SpriteActor _audienceBSpriteActor;
         private TutorialGeometryPerson _target3CafeFriend;
+        private Scene2SpriteActor _target3CafeFriendSpriteActor;
         private readonly List<LaneWalker> _laneWalkers = new();
         private readonly List<FoodCustomer> _foodCustomers = new();
         private readonly List<CafeCustomer> _cafeCustomers = new();
@@ -194,7 +202,7 @@ namespace MineNow.Prototype
                 36);
             ConfigurePhoneSprite(
                 target2,
-                PrototypePhoneContext.PocketHalfExposed,
+                PrototypePhoneContext.ToteHalfExposed,
                 PocketPhoneHeight,
                 PocketPhoneLocal,
                 36);
@@ -213,12 +221,24 @@ namespace MineNow.Prototype
                 CafeTablePhoneLocal,
                 44);
 
+            var target1SpriteActor = ConfigureScene2Sprite(
+                target1,
+                "target-backpack-04",
+                true);
+            var target2SpriteActor = ConfigureScene2Sprite(
+                target2,
+                "target-totebag-08");
+            var target3SpriteActor = ConfigureScene2Sprite(
+                target3,
+                "npc-24");
+
             _targets = new[]
             {
                 new TargetSlot
                 {
                     Index = 0,
                     Person = target1,
+                    SpriteActor = target1SpriteActor,
                     TravelDirection = Vector2.right,
                     AttentionDirection = Vector2.up
                 },
@@ -226,6 +246,7 @@ namespace MineNow.Prototype
                 {
                     Index = 1,
                     Person = target2,
+                    SpriteActor = target2SpriteActor,
                     TravelDirection = Vector2.left,
                     AttentionDirection = Vector2.down
                 },
@@ -233,6 +254,7 @@ namespace MineNow.Prototype
                 {
                     Index = 2,
                     Person = target3,
+                    SpriteActor = target3SpriteActor,
                     TravelDirection = Vector2.right,
                     AttentionDirection = Vector2.down
                 }
@@ -260,11 +282,13 @@ namespace MineNow.Prototype
                 new Color(0.18f, 0.62f, 0.48f, 1f),
                 false,
                 true);
+            _performerSpriteActor =
+                _performer.gameObject.AddComponent<Scene2SpriteActor>();
+            _performerSpriteActor.InitializePerformer(_performer, false);
             _civilianDecoys.Add(_performer);
             _performer.SetFacing(Vector2.down, true);
             _performer.SetGreeting(true);
             _performer.SetActionLabel("PLAYING MUSIC  ♪");
-            CreateGuitar(_performer.transform);
 
             _audienceA = CreatePerson(
                 root,
@@ -274,6 +298,7 @@ namespace MineNow.Prototype
                 new Color(0.34f, 0.56f, 0.86f, 1f),
                 false,
                 true);
+            _audienceASpriteActor = ConfigureScene2Sprite(_audienceA, "npc-08");
             _audienceB = CreatePerson(
                 root,
                 "Performer Audience B",
@@ -282,6 +307,7 @@ namespace MineNow.Prototype
                 new Color(0.82f, 0.46f, 0.56f, 1f),
                 false,
                 true);
+            _audienceBSpriteActor = ConfigureScene2Sprite(_audienceB, "npc-16");
             _civilianDecoys.Add(_audienceA);
             _civilianDecoys.Add(_audienceB);
             _audienceA.SetFacing(PerformerPosition - _audienceA.transform.position, true);
@@ -297,7 +323,8 @@ namespace MineNow.Prototype
                 0.8f,
                 0.42f,
                 5.8f,
-                new Color(0.36f, 0.58f, 0.88f, 1f));
+                new Color(0.36f, 0.58f, 0.88f, 1f),
+                "npc-02");
             AddLaneWalker(
                 root,
                 "Upper Flow Walker B",
@@ -306,7 +333,8 @@ namespace MineNow.Prototype
                 -0.6f,
                 0.36f,
                 -4.2f,
-                new Color(0.86f, 0.4f, 0.5f, 1f));
+                new Color(0.86f, 0.4f, 0.5f, 1f),
+                "npc-04");
             AddLaneWalker(
                 root,
                 "Lower Flow Walker A",
@@ -315,7 +343,8 @@ namespace MineNow.Prototype
                 -1.45f,
                 0.4f,
                 -6.4f,
-                new Color(0.34f, 0.7f, 0.54f, 1f));
+                new Color(0.34f, 0.7f, 0.54f, 1f),
+                "npc-05");
             AddLaneWalker(
                 root,
                 "Cafe Flow Walker — Phone / Alert Decoy",
@@ -324,28 +353,33 @@ namespace MineNow.Prototype
                 0.72f,
                 0.35f,
                 2.8f,
-                new Color(0.88f, 0.64f, 0.3f, 1f));
+                new Color(0.88f, 0.64f, 0.3f, 1f),
+                "npc-02");
 
             AddFoodCustomer(
                 root,
                 "Food Queue Customer A",
                 0f,
-                new Color(0.42f, 0.48f, 0.86f, 1f));
+                new Color(0.42f, 0.48f, 0.86f, 1f),
+                "npc-08");
             AddFoodCustomer(
                 root,
                 "Food Queue Customer B",
                 14f,
-                new Color(0.3f, 0.7f, 0.68f, 1f));
+                new Color(0.3f, 0.7f, 0.68f, 1f),
+                "npc-34");
             AddCafeCustomer(
                 root,
                 "Shop Customer A — Entering / Leaving",
                 2f,
-                new Color(0.72f, 0.5f, 0.82f, 1f));
+                new Color(0.72f, 0.5f, 0.82f, 1f),
+                "npc-16");
             AddCafeCustomer(
                 root,
                 "Shop Customer B — Entering / Leaving",
                 18f,
-                new Color(0.32f, 0.68f, 0.76f, 1f));
+                new Color(0.32f, 0.68f, 0.76f, 1f),
+                "npc-35");
 
             CreateCafeTable(root);
             CreateAmbientCafeTable(root);
@@ -358,6 +392,9 @@ namespace MineNow.Prototype
                 false,
                 true);
             _target3CafeFriend.ClearActionLabel();
+            _target3CafeFriendSpriteActor = ConfigureScene2Sprite(
+                _target3CafeFriend,
+                "npc-27");
             _target3CafeFriend.gameObject.SetActive(false);
             _civilianDecoys.Add(_target3CafeFriend);
         }
@@ -456,6 +493,17 @@ namespace MineNow.Prototype
             return person;
         }
 
+        private static Scene2SpriteActor ConfigureScene2Sprite(
+            TutorialGeometryPerson person,
+            string spriteId,
+            bool mirrorEastFromWest = false)
+        {
+            person.gameObject.name += $"  [{spriteId}]";
+            var actor = person.gameObject.AddComponent<Scene2SpriteActor>();
+            actor.Initialize(person, spriteId, mirrorEastFromWest, false);
+            return actor;
+        }
+
         private static void ConfigurePhoneSprite(
             TutorialGeometryPerson person,
             PrototypePhoneContext context,
@@ -477,25 +525,6 @@ namespace MineNow.Prototype
                 sortingOrder);
         }
 
-        private static void CreateGuitar(Transform performer)
-        {
-            TutorialGeometryFactory.Disc(
-                "Guitar Body",
-                performer,
-                new Vector3(0.3f, 0.55f, 0f),
-                0.24f,
-                new Color(0.62f, 0.3f, 0.1f, 1f),
-                38);
-            var neck = TutorialGeometryFactory.Quad(
-                "Guitar Neck",
-                performer,
-                new Vector3(-0.02f, 0.83f, 0f),
-                new Vector2(0.62f, 0.1f),
-                new Color(0.42f, 0.2f, 0.08f, 1f),
-                37);
-            neck.transform.localRotation = Quaternion.Euler(0f, 0f, -38f);
-        }
-
         private void AddLaneWalker(
             Transform root,
             string name,
@@ -504,7 +533,8 @@ namespace MineNow.Prototype
             float y,
             float speed,
             float initialX,
-            Color color)
+            Color color,
+            string spriteId)
         {
             var person = CreatePerson(
                 root,
@@ -514,6 +544,7 @@ namespace MineNow.Prototype
                 color,
                 false,
                 true);
+            var spriteActor = ConfigureScene2Sprite(person, spriteId);
             ConfigurePhoneSprite(
                 person,
                 PrototypePhoneContext.PocketHalfExposed,
@@ -525,6 +556,7 @@ namespace MineNow.Prototype
             _laneWalkers.Add(new LaneWalker
             {
                 Person = person,
+                SpriteActor = spriteActor,
                 StartX = startX,
                 EndX = endX,
                 Y = y,
@@ -538,7 +570,8 @@ namespace MineNow.Prototype
             Transform root,
             string name,
             float phaseOffset,
-            Color color)
+            Color color,
+            string spriteId)
         {
             var person = CreatePerson(
                 root,
@@ -548,10 +581,12 @@ namespace MineNow.Prototype
                 color,
                 false,
                 true);
+            var spriteActor = ConfigureScene2Sprite(person, spriteId);
             person.ClearActionLabel();
             _foodCustomers.Add(new FoodCustomer
             {
                 Person = person,
+                SpriteActor = spriteActor,
                 PhaseOffset = phaseOffset,
                 LastPosition = FoodQueueBack
             });
@@ -562,7 +597,8 @@ namespace MineNow.Prototype
             Transform root,
             string name,
             float phaseOffset,
-            Color color)
+            Color color,
+            string spriteId)
         {
             var person = CreatePerson(
                 root,
@@ -572,10 +608,12 @@ namespace MineNow.Prototype
                 color,
                 false,
                 true);
+            var spriteActor = ConfigureScene2Sprite(person, spriteId);
             person.ClearActionLabel();
             _cafeCustomers.Add(new CafeCustomer
             {
                 Person = person,
+                SpriteActor = spriteActor,
                 PhaseOffset = phaseOffset,
                 LastPosition = CafeEntry
             });
@@ -994,6 +1032,10 @@ namespace MineNow.Prototype
                     DistractionMovementPolicy.ContinueAndFaceTravel);
                 target.Person.SetActionLabel("ALERT / LEAVING");
             }
+
+            var moving = _sceneElapsed < Target1WindowArrivalTime ||
+                         _sceneElapsed >= Target1DepartureTime;
+            target.SpriteActor?.SetMotion(target.Person.Facing, moving);
         }
 
         private static Vector3 EvaluateTarget1Position(float time)
@@ -1132,6 +1174,9 @@ namespace MineNow.Prototype
                     DistractionMovementPolicy.ContinueAndFaceTravel);
                 target.Person.SetActionLabel("ALERT / LEAVING");
             }
+
+            var moving = _sceneElapsed < 38f || _sceneElapsed >= 49f;
+            target.SpriteActor?.SetMotion(target.Person.Facing, moving);
         }
 
         private static void UpdateTravelDirection(
@@ -1261,6 +1306,8 @@ namespace MineNow.Prototype
                 target.Person.SetFacing(Vector2.right);
                 target.Person.SetActionLabel("LEAVING CAFE");
             }
+
+            target.SpriteActor?.SetMotion(target.Person.Facing, !seated);
         }
 
         private static Vector3 EvaluateTarget3Position(float time)
@@ -1349,6 +1396,7 @@ namespace MineNow.Prototype
 
             var performerActive = _sceneElapsed >= 26f && _sceneElapsed < 74f;
             _performer.gameObject.SetActive(performerActive);
+            _performerSpriteActor?.SetPerformerPlaying(performerActive);
             if (performerActive)
             {
                 _performer.SetGreeting(true);
@@ -1391,6 +1439,7 @@ namespace MineNow.Prototype
                                       Mathf.Sign(walker.EndX - walker.StartX) *
                                       (movingForward ? 1f : -1f);
                 walker.Person.SetFacing(travelDirection);
+                walker.SpriteActor?.SetMotion(travelDirection, true);
 
                 var phoneExposed = index switch
                 {
@@ -1415,6 +1464,7 @@ namespace MineNow.Prototype
         {
             UpdateAudienceSlot(
                 _audienceA,
+                _audienceASpriteActor,
                 new Vector3(-1.18f, 0.05f, 0f),
                 new Vector3(-10.6f, 0.2f, 0f),
                 30f,
@@ -1423,6 +1473,7 @@ namespace MineNow.Prototype
                 76f);
             UpdateAudienceSlot(
                 _audienceB,
+                _audienceBSpriteActor,
                 new Vector3(0.54f, 0.08f, 0f),
                 new Vector3(10.6f, 0.22f, 0f),
                 38f,
@@ -1433,6 +1484,7 @@ namespace MineNow.Prototype
 
         private void UpdateAudienceSlot(
             TutorialGeometryPerson person,
+            Scene2SpriteActor spriteActor,
             Vector3 anchor,
             Vector3 entry,
             float spawnTime,
@@ -1479,6 +1531,7 @@ namespace MineNow.Prototype
             person.transform.position = position;
 
             var watching = _sceneElapsed >= settleTime && _sceneElapsed < exitStart;
+            spriteActor?.SetMotion(person.Facing, !watching);
             ApplyDecoyCue(
                 person,
                 false,
@@ -1551,6 +1604,9 @@ namespace MineNow.Prototype
                         ? (Vector2)delta
                         : Vector2.up;
                     customer.Person.SetFacing(facing);
+                    customer.SpriteActor?.SetMotion(
+                        facing,
+                        delta.sqrMagnitude > 0.0001f);
                     customer.Person.transform.position = position;
                     ApplyDecoyCue(
                         customer.Person,
@@ -1616,8 +1672,11 @@ namespace MineNow.Prototype
 
                 var delta = position - customer.LastPosition;
                 customer.Person.transform.position = position;
-                customer.Person.SetFacing(
-                    delta.sqrMagnitude > 0.0001f ? delta : Vector2.up);
+                var facing = delta.sqrMagnitude > 0.0001f
+                    ? (Vector2)delta
+                    : Vector2.up;
+                customer.Person.SetFacing(facing);
+                customer.SpriteActor?.SetMotion(facing, true);
                 customer.Person.SetPhoneExposed(false);
                 customer.Person.SetCarryingPhone(false);
                 customer.Person.SetAttention(false, Vector2.up, false);
@@ -1675,6 +1734,9 @@ namespace MineNow.Prototype
             {
                 var partnerDirection = CafeTargetSeat - CafeFriendSeat;
                 _target3CafeFriend.SetTalking(true, partnerDirection);
+                _target3CafeFriendSpriteActor?.SetMotion(
+                    partnerDirection,
+                    false);
                 ApplyDecoyCue(
                     _target3CafeFriend,
                     false,
@@ -1685,10 +1747,13 @@ namespace MineNow.Prototype
             }
 
             _target3CafeFriend.SetTalking(false, Vector2.left);
-            _target3CafeFriend.SetFacing(
-                seated
-                    ? CafeTargetSeat - CafeFriendSeat
-                    : (delta.sqrMagnitude > 0.0001f ? delta : Vector3.right));
+            var facing = seated
+                ? (Vector2)(CafeTargetSeat - CafeFriendSeat)
+                : (delta.sqrMagnitude > 0.0001f
+                    ? (Vector2)delta
+                    : Vector2.right);
+            _target3CafeFriend.SetFacing(facing);
+            _target3CafeFriendSpriteActor?.SetMotion(facing, !seated);
             ApplyDecoyCue(_target3CafeFriend, false, false, Vector2.left);
             _target3CafeFriend.SetActionLabel(
                 seated ? "WAITING AT CAFE TABLE" : "WALKING TO / FROM CAFE");
@@ -2343,8 +2408,12 @@ namespace MineNow.Prototype
                 return;
             }
 
-            GUILayout.BeginArea(new Rect(18f, 118f, 430f, 310f), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(18f, 118f, 520f, 370f), GUI.skin.box);
             GUILayout.Label("SCENE 2 STATE INSPECTOR  [F1]");
+            GUILayout.Label(
+                "Cast: T1 backpack-04 | T2 totebag-08 | T3 npc-24 | friend npc-27 (preview)");
+            GUILayout.Label(
+                "Background: npc-02/04/05/08/16/34/35 | npc-15 excluded");
             GUILayout.Label($"Clock: {_sceneElapsed:0.00} / {SceneDuration:0}s");
             GUILayout.Label($"Flow: {_flow}   Stars: {_stars}");
             GUILayout.Label(

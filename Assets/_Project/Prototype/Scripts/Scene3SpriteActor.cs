@@ -46,6 +46,8 @@ namespace MineNow.Prototype
         private const int ThiefWalkingStealFrameCount = 50;
         private const float RuntimeAnchorYFromTop = 138f;
         private const float PocketPhoneHeight = 0.14f;
+        private const float PocketSidePhoneHeight = 0.22f;
+        private const float PocketSidePhoneOutwardOffset = 0.055f;
         private const float TotePhoneHeight = 0.16f;
         private const float HandheldPhoneHeight = 0.19f;
         private const int PhoneSortingOrder = 36;
@@ -75,6 +77,7 @@ namespace MineNow.Prototype
         private bool _totePhone;
         private bool _supportsPhone;
         private bool _phoneUsesHandheldPresentation;
+        private bool _phoneUsesSidePresentation;
         private bool _usesThief03;
         private bool _motionWalking;
         private float _lastWalkingSignalTime = float.NegativeInfinity;
@@ -207,8 +210,7 @@ namespace MineNow.Prototype
                 : _currentDirection;
             var derivedEastFromWest =
                 !_usesThief03 &&
-                (_spriteId == "target-totebag-06" ||
-                 _spriteId == "npc-06") &&
+                ShouldDeriveEastFromWest(_spriteId) &&
                 resolved == CardinalDirection.East;
             var authoredDirection = derivedEastFromWest
                 ? CardinalDirection.West
@@ -632,11 +634,11 @@ namespace MineNow.Prototype
 
             _phoneUsesHandheldPresentation =
                 UsesHandheldPhonePresentation(_spriteId);
-            var phoneContext = _phoneUsesHandheldPresentation
-                ? PrototypePhoneContext.HandheldBack
-                : _totePhone
-                    ? PrototypePhoneContext.ToteHalfExposed
-                    : PrototypePhoneContext.PocketHalfExposed;
+            _phoneUsesSidePresentation =
+                !_totePhone && IsSideFacing(_currentDirection);
+            var phoneContext = PhoneContextFor(
+                _phoneUsesHandheldPresentation,
+                _phoneUsesSidePresentation);
             var phoneAssets = PrototypePhoneAssetCatalog.Load(phoneContext);
             if (!phoneAssets.IsValid)
             {
@@ -705,6 +707,20 @@ namespace MineNow.Prototype
                 return;
             }
 
+            if (_phoneUsesSidePresentation &&
+                !_phoneUsesHandheldPresentation)
+            {
+                var outwardDirection =
+                    _currentDirection == CardinalDirection.East
+                        ? Vector3.left
+                        : Vector3.right;
+                for (var index = 0; index < sockets.Length; index++)
+                {
+                    sockets[index] +=
+                        outwardDirection * PocketSidePhoneOutwardOffset;
+                }
+            }
+
             if (_phoneSocketPreviewPixelOffset.sqrMagnitude >
                 DirectionSqrEpsilon)
             {
@@ -733,6 +749,8 @@ namespace MineNow.Prototype
         {
             return _phoneUsesHandheldPresentation
                 ? HandheldPhoneHeight
+                : _phoneUsesSidePresentation
+                    ? PocketSidePhoneHeight
                 : _totePhone
                     ? TotePhoneHeight
                     : PocketPhoneHeight;
@@ -746,16 +764,17 @@ namespace MineNow.Prototype
                  animationName.StartsWith(
                      "action/UsingPhoneWest/",
                      StringComparison.OrdinalIgnoreCase));
-            if (usesHandheldPhone == _phoneUsesHandheldPresentation)
+            var usesSidePresentation =
+                !_totePhone && IsSideFacing(_currentDirection);
+            if (usesHandheldPhone == _phoneUsesHandheldPresentation &&
+                usesSidePresentation == _phoneUsesSidePresentation)
             {
                 return;
             }
 
-            var phoneContext = usesHandheldPhone
-                ? PrototypePhoneContext.HandheldBack
-                : _totePhone
-                    ? PrototypePhoneContext.ToteHalfExposed
-                    : PrototypePhoneContext.PocketHalfExposed;
+            var phoneContext = PhoneContextFor(
+                usesHandheldPhone,
+                usesSidePresentation);
             var phoneAssets = PrototypePhoneAssetCatalog.Load(phoneContext);
             if (!phoneAssets.IsValid)
             {
@@ -766,11 +785,40 @@ namespace MineNow.Prototype
                 phoneAssets.Phone,
                 phoneAssets.Highlight);
             _phoneUsesHandheldPresentation = usesHandheldPhone;
+            _phoneUsesSidePresentation = usesSidePresentation;
         }
+
+        private PrototypePhoneContext PhoneContextFor(
+            bool usesHandheldPhone,
+            bool usesSidePresentation)
+        {
+            if (usesHandheldPhone)
+            {
+                return usesSidePresentation
+                    ? PrototypePhoneContext.HandheldSideHighContrastV2
+                    : PrototypePhoneContext.HandheldBackHighContrastV2;
+            }
+
+            if (usesSidePresentation)
+            {
+                return PrototypePhoneContext.PocketSideHighContrastV4;
+            }
+
+            return PrototypePhoneContext.HalfExposedHighContrastV3;
+        }
+
+        private static bool IsSideFacing(CardinalDirection direction) =>
+            direction == CardinalDirection.West ||
+            direction == CardinalDirection.East;
 
         internal static bool UsesHandheldPhonePresentation(string spriteId) =>
             spriteId == "npc-06" ||
             spriteId == "npc-32" ||
+            spriteId == "target-backpocket-05";
+
+        internal static bool ShouldDeriveEastFromWest(string spriteId) =>
+            spriteId == "target-totebag-06" ||
+            spriteId == "npc-06" ||
             spriteId == "target-backpocket-05";
 
         private Vector3[] FallbackPhoneSockets(

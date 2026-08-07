@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -54,6 +55,12 @@ namespace MineNow.Prototype
         private const string Target2DepartureAction = "WalkingUpsetWest";
         private const string PhoneAlertShockAction = "ShockFaceSouth";
         private const string DistractedShockAction = "ShockFaceSouth";
+        private static readonly InterventionOpportunityId[] Scene4Opportunities =
+        {
+            InterventionOpportunityId.Scene4WaitingByKerb,
+            InterventionOpportunityId.Scene4WalkingByKerb,
+            InterventionOpportunityId.Scene4WatchingTrafficIncident
+        };
         private const int Target2ReactionLastFrame = 59;
         internal const int Target2FallStartFrame = 55;
         internal const float Target2FallInertiaDistance = 0.1f;
@@ -726,6 +733,8 @@ namespace MineNow.Prototype
         {
             Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
             _audio?.ResetForGameplay();
+            InterventionSession.Current.BeginSceneAttempt(
+                InterventionSceneId.Scene4PhoneSnatching);
             _sceneFlow.Reset();
             _sceneElapsed = 0f;
             _feedbackUntil = 0f;
@@ -814,6 +823,7 @@ namespace MineNow.Prototype
             _hud.SetInterceptProgress(0f);
             _hud.SetFeedback(string.Empty, Color.white);
             _hud.HideSummary();
+            _hud.HideJobReport();
             _timelineDebug.SetTime(0f);
             UpdateTimeline();
             UpdateTrafficIncident();
@@ -959,6 +969,16 @@ namespace MineNow.Prototype
             {
                 _feedbackUntil = 0f;
                 _hud.SetFeedback(string.Empty, Color.white);
+            }
+
+            if (ShouldCompleteAfterAftermath(
+                    _stars,
+                    _sceneFlow.SegmentIndex,
+                    IsWorldReadyForFlowAdvance(),
+                    _flow))
+            {
+                EndScene();
+                return;
             }
 
             if ((_flow == FlowState.Observe || _flow == FlowState.Focus) &&
@@ -2186,26 +2206,26 @@ namespace MineNow.Prototype
                     targetDirection,
                     interceptProgress);
             }
-            if (remaining <= ContactResolutionDistance)
+            var atContact = remaining <= ContactResolutionDistance;
+            switch (TheftWindowEvaluator.Evaluate(
+                        _activeTarget.PhoneInHand,
+                        _activeTarget.Person.CurrentAttentionPhase,
+                        true,
+                        atContact))
             {
-                switch (TheftWindowEvaluator.Evaluate(
-                            _activeTarget.PhoneInHand,
-                            _activeTarget.Person.CurrentAttentionPhase,
-                            true,
-                            true))
-                {
-                    case TheftWindowResult.Success:
-                        ResolveSuccess();
-                        break;
-                    case TheftWindowResult.NoPhone:
-                        ResolveEmptyHanded();
-                        break;
-                    case TheftWindowResult.Caught:
-                        ResolveFailure(
-                            FinalResolution.Caught,
-                            "CAUGHT — the target was alert at contact.");
-                        break;
-                }
+                case TheftWindowResult.Success:
+                    ResolveSuccess();
+                    break;
+                case TheftWindowResult.NoPhone:
+                    ResolveEmptyHanded();
+                    break;
+                case TheftWindowResult.Caught:
+                    ResolveFailure(
+                        FinalResolution.Caught,
+                        atContact
+                            ? "CAUGHT — the target was alert at contact."
+                            : "CAUGHT — the target noticed the snatcher reaching.");
+                    break;
             }
         }
 
@@ -3068,7 +3088,10 @@ namespace MineNow.Prototype
             SuppressCandidatePhone(_activeTarget);
             if (_activeTarget == _targets[_sceneFlow.SegmentIndex])
             {
-                _stars++;
+                InterventionSession.Current.RecordSecured(
+                    Scene4Opportunities[_sceneFlow.SegmentIndex]);
+                _stars = InterventionSession.Current.SecuredCount(
+                    InterventionSceneId.Scene4PhoneSnatching);
                 _hud.SetStars(_stars);
             }
             _activeOperative.SetCarryingPhone(false);
@@ -3140,6 +3163,10 @@ namespace MineNow.Prototype
             ClearSelection();
             _hud.SetInterceptProgress(0f);
             _hud.SetFeedback(string.Empty, Color.white);
+            InterventionSession.Current.BeginSceneAttempt(
+                InterventionSceneId.Scene4PhoneSnatching);
+            _stars = 0;
+            _hud.SetStars(0);
             SetFlow(FlowState.Ended);
             _hud.ShowCaught(phoneExposed);
             Time.timeScale = 0f;
@@ -3810,6 +3837,11 @@ namespace MineNow.Prototype
 
         private void EndScene()
         {
+            if (_flow == FlowState.Ended)
+            {
+                return;
+            }
+
             _flow = FlowState.Ended;
             ClearSelection();
             foreach (var candidate in _candidates)
@@ -3817,10 +3849,261 @@ namespace MineNow.Prototype
                 candidate.Person.SetAwarenessVisible(false);
             }
             _hud.SetFeedback(string.Empty, Color.white);
-            _hud.ShowSummary(_stars);
+            InterventionSession.Current.CloseScene(
+                InterventionSceneId.Scene4PhoneSnatching);
+            _stars = InterventionSession.Current.SecuredCount(
+                InterventionSceneId.Scene4PhoneSnatching);
+            _hud.SetClock(Mathf.Max(0f, DisplayDuration - _sceneElapsed));
+            _hud.ShowJobReport(InterventionSession.Current);
             _audio?.EnterSummary(_stars);
             Time.timeScale = 0f;
         }
+
+        private static bool ShouldCompleteAfterAftermath(
+            int stars,
+            int segmentIndex,
+            bool worldReady,
+            FlowState flow)
+        {
+            return stars >= 3 &&
+                   segmentIndex == PhoneSnatchScene4Scenario.SegmentCount - 1 &&
+                   worldReady &&
+                   (flow == FlowState.Observe || flow == FlowState.Focus);
+        }
+
+#if UNITY_EDITOR
+        public GameObject PrepareJobReportSnapshot(int opportunityIndex)
+        {
+            if (opportunityIndex < 0 ||
+                opportunityIndex >= _targets.Length)
+            {
+                throw new ArgumentOutOfRangeException(nameof(opportunityIndex));
+            }
+
+            var moment = opportunityIndex switch
+            {
+                0 => 8f,
+                1 => 24.4f,
+                _ => 81f
+            };
+            SeekToTime(moment);
+            _introActive = false;
+            _hud.SetIntroVisible(false);
+
+            var target = _targets[opportunityIndex];
+            _selectedCandidate = null;
+            _activeTarget = target;
+            _activeAgent = opportunityIndex < 2
+                ? AgentKind.Rider
+                : AgentKind.Runner;
+            _activeOperative = _activeAgent == AgentKind.Rider
+                ? _riderOperative
+                : _runnerOperative;
+            _riderOperative.Visible = _activeAgent == AgentKind.Rider;
+            _runnerOperative.Visible = _activeAgent == AgentKind.Runner;
+            target.Person.SetSelected(false);
+            target.Person.SetAwarenessVisible(false);
+            ApplyCandidateVisuals(target);
+
+            var contact = ContactPoint(target);
+            if (_activeAgent == AgentKind.Rider)
+            {
+                var behind = opportunityIndex == 0
+                    ? Vector3.left
+                    : Vector3.right;
+                _riderOperative.Position =
+                    contact + behind * 0.82f + Vector3.down * 0.06f;
+                _riderOperative.Face(contact - _riderOperative.Position, true);
+                _riderOperative.SetAction("REACHING FROM ROAD");
+                _riderSpriteActor.SetSnatchProgress(
+                    contact - _riderOperative.Position,
+                    0.96f);
+            }
+            else
+            {
+                _runnerOperative.Position = contact + Vector3.left * 0.2f;
+                _runnerOperative.Face(contact - _runnerOperative.Position, true);
+                _runnerOperative.SetAction("REACHING FROM BEHIND");
+                _runnerSpriteActor.SetThiefStealProgress(
+                    contact - _runnerOperative.Position,
+                    0.48f);
+            }
+            ApplyWorldDepthSorting();
+
+            var phone = FindDescendant(
+                target.Person.transform,
+                "Accessible Phone Sprite");
+            var phonePosition = phone != null
+                ? phone.position
+                : target.Person.transform.position + Vector3.up * 0.58f;
+            var focusPosition = opportunityIndex < 2
+                ? phonePosition + Vector3.up * 0.08f
+                : PhoneSnatchScene4TrafficGeometry.ImpactPoint;
+            var focusLabel = opportunityIndex < 2
+                ? "ATTENTION: PHONE SCREEN"
+                : "ATTENTION: CAR CRASH";
+
+            Time.timeScale = 0f;
+            return CreateSnapshotAnnotations(
+                opportunityIndex,
+                phonePosition,
+                target.Person.transform.position,
+                focusPosition,
+                focusLabel);
+        }
+
+        public void PreviewJobReport()
+        {
+            _introActive = false;
+            _hud.SetIntroVisible(false);
+            InterventionSession.Current.BeginSceneAttempt(
+                InterventionSceneId.Scene4PhoneSnatching);
+            InterventionSession.Current.RecordSecured(Scene4Opportunities[0]);
+            InterventionSession.Current.RecordSecured(Scene4Opportunities[2]);
+            _stars = 2;
+            _hud.SetStars(_stars);
+            _sceneElapsed = DisplayDuration;
+            _flow = FlowState.Observe;
+            EndScene();
+        }
+
+        public void PreviewTarget3MissedDeparture()
+        {
+            const float target3DeparturePreviewTime = 95.2f;
+            SeekToTime(target3DeparturePreviewTime);
+            _introActive = false;
+            _hud.SetIntroVisible(false);
+            _timelineDebug.SetVisible(false);
+            Time.timeScale = 0.35f;
+        }
+
+        private GameObject CreateSnapshotAnnotations(
+            int opportunityIndex,
+            Vector3 phonePosition,
+            Vector3 targetPosition,
+            Vector3 focusPosition,
+            string focusLabel)
+        {
+            var root = new GameObject("Scene 4 Job Report Snapshot Annotations");
+            root.transform.SetParent(transform, false);
+            var yellow = new Color(1f, 0.8f, 0.08f, 1f);
+            var blue = new Color(0.16f, 0.78f, 0.92f, 1f);
+            CreateAnnotationCircle(root.transform, phonePosition, 0.31f, yellow);
+            CreateAnnotationCircle(
+                root.transform,
+                focusPosition,
+                opportunityIndex < 2 ? 0.67f : 0.78f,
+                blue);
+            TutorialGeometryFactory.Line(
+                "Attention Sightline",
+                root.transform,
+                new[]
+                {
+                    targetPosition + Vector3.up * 0.62f,
+                    focusPosition
+                },
+                new Color(blue.r, blue.g, blue.b, 0.9f),
+                0.035f,
+                246,
+                false);
+
+            var phoneLabelOffset = opportunityIndex switch
+            {
+                0 => new Vector3(1.48f, -0.22f, 0f),
+                1 => new Vector3(1.48f, -0.22f, 0f),
+                _ => new Vector3(1.48f, -0.42f, 0f)
+            };
+            var focusLabelOffset = opportunityIndex switch
+            {
+                0 => new Vector3(-0.25f, 1.02f, 0f),
+                1 => new Vector3(-0.72f, 1.02f, 0f),
+                _ => new Vector3(0f, -1.02f, 0f)
+            };
+            CreateAnnotationLabel(
+                root.transform,
+                phonePosition + phoneLabelOffset,
+                "EXPOSED PHONE",
+                yellow,
+                2.35f);
+            CreateAnnotationLabel(
+                root.transform,
+                focusPosition + focusLabelOffset,
+                focusLabel,
+                blue,
+                opportunityIndex < 2 ? 4.15f : 3.75f);
+            return root;
+        }
+
+        private static void CreateAnnotationCircle(
+            Transform parent,
+            Vector3 centre,
+            float radius,
+            Color color)
+        {
+            const int segments = 48;
+            var points = new Vector3[segments];
+            for (var index = 0; index < segments; index++)
+            {
+                var angle = index / (float)segments * Mathf.PI * 2f;
+                points[index] = centre + new Vector3(
+                    Mathf.Cos(angle) * radius,
+                    Mathf.Sin(angle) * radius,
+                    0f);
+            }
+
+            TutorialGeometryFactory.Line(
+                "Annotation Circle",
+                parent,
+                points,
+                color,
+                0.075f,
+                248,
+                true);
+        }
+
+        private static void CreateAnnotationLabel(
+            Transform parent,
+            Vector3 position,
+            string value,
+            Color color,
+            float width)
+        {
+            TutorialGeometryFactory.Quad(
+                $"{value} Background",
+                parent,
+                position,
+                new Vector2(width, 0.48f),
+                new Color(0.025f, 0.06f, 0.07f, 0.96f),
+                249);
+            var label = TutorialGeometryFactory.Label(
+                value,
+                parent,
+                position,
+                value,
+                color,
+                0.055f,
+                250);
+            label.fontStyle = FontStyle.Bold;
+        }
+
+        private static Transform FindDescendant(Transform root, string name)
+        {
+            foreach (Transform child in root)
+            {
+                if (child.name == name)
+                {
+                    return child;
+                }
+
+                var nested = FindDescendant(child, name);
+                if (nested != null)
+                {
+                    return nested;
+                }
+            }
+            return null;
+        }
+#endif
 
         private CandidateSlot FindCandidate(TutorialGeometryPerson person)
         {

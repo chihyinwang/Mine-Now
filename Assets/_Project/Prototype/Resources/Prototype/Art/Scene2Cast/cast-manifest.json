@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "scene": 2,
+  "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites",
+  "characters": {
+    "target-backpack-04": {
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/target/target-backpack-04",
+      "mode": "directional-anchor-idle-only",
+      "reviewStatus": "approved-anchor",
+      "note": null,
+      "directions": {
+        "north": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/target-backpack-04/north/Idle/0001.png"
+        },
+        "south": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/target-backpack-04/south/Idle/0001.png"
+        },
+        "west": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/target-backpack-04/west/Idle/0001.png"
+        },
+        "east": {
+          "status": "missing-approved-anchor",
+          "destination": null
+        }
+      }
+    },
+    "target-totebag-08": {
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/target/target-totebag-08",
+      "mode": "directional-anchor-idle-only",
+      "reviewStatus": "approved-anchor",
+      "note": null,
+      "directions": {
+        "north": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/target-totebag-08/north/Idle/0001.png"
+        },
+        "south": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/target-totebag-08/south/Idle/0001.png"
+        },
+        "west": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/target-totebag-08/west/Idle/0001.png"
+        },
+        "east": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/target-totebag-08/east/Idle/0001.png"
+        }
+      }
+    },
+    "npc-02": {
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-02",
+      "mode": "directional-anchor-idle-only",
+      "reviewStatus": "approved-anchor",
+      "note": null,
+      "directions": {
+        "north": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-02/north/Idle/0001.png"
+        },
+        "south": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-02/south/Idle/0001.png"
+        },
+        "west": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-02/west/Idle/0001.png"
+        },
+        "east": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-02/east/Idle/0001.png"
+        }
+      }
+    },
+    "npc-04": {
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-04",
+      "mode": "directional-anchor-idle-only",
+      "reviewStatus": "approved-anchor",
+      "note": null,
+      "directions": {
+        "north": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-04/north/Idle/0001.png"
+        },
+        "south": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-04/south/Idle/0001.png"
+        },
+        "west": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-04/west/Idle/0001.png"
+        },
+        "east": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-04/east/Idle/0001.png"
+        }
+      }
+    },
+    "npc-05": {
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-05",
+      "mode": "directional-anchor-idle-only",
+      "reviewStatus": "approved-anchor",
+      "note": null,
+      "directions": {
+        "north": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-05/north/Idle/0001.png"
+        },
+        "south": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-05/south/Idle/0001.png"
+        },
+        "west": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-05/west/Idle/0001.png"
+        },
+        "east": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-05/east/Idle/0001.png"
+        }
+      }
+    },
+    "npc-08": {
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-08-st",
+      "mode": "directional-anchor-idle-only",
+      "reviewStatus": "approved-anchor",
+      "note": null,
+      "directions": {
+        "north": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-08/north/Idle/0001.png"
+        },
+        "south": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-08/south/Idle/0001.png"
+        },
+        "west": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-08/west/Idle/0001.png"
+        },
+        "east": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-08/east/Idle/0001.png"
+        }
+      }
+    },
+    "npc-16": {
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-16",
+      "mode": "directional-anchor-idle-only",
+      "reviewStatus": "approved-anchor",
+      "note": null,
+      "directions": {
+        "north": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-16/north/Idle/0001.png"
+        },
+        "south": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-16/south/Idle/0001.png"
+        },
+        "west": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-16/west/Idle/0001.png"
+        },
+        "east": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-16/east/Idle/0001.png"
+        }
+      }
+    },
+    "npc-24": {
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-24-jacket",
+      "mode": "directional-anchor-idle-only",
+      "reviewStatus": "approved-anchor",
+      "note": null,
+      "directions": {
+        "north": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-24/north/Idle/0001.png"
+        },
+        "south": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-24/south/Idle/0001.png"
+        },
+        "west": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-24/west/Idle/0001.png"
+        },
+        "east": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-24/east/Idle/0001.png"
+        }
+      }
+    },
+    "npc-27": {
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat",
+      "mode": "directional-anchor-idle-only",
+      "reviewStatus": "provisional-explicit-user-preview",
+      "note": "Explicit user-requested lo-fi preview. Its directional anchor reviews are still pending or invalid, so this sync does not mark them approved.",
+      "directions": {
+        "north": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-27/north/Idle/0001.png"
+        },
+        "south": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-27/south/Idle/0001.png"
+        },
+        "west": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-27/west/Idle/0001.png"
+        },
+        "east": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-27/east/Idle/0001.png"
+        }
+      }
+    },
+    "npc-34": {
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-34",
+      "mode": "directional-anchor-idle-only",
+      "reviewStatus": "approved-anchor",
+      "note": null,
+      "directions": {
+        "north": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-34/north/Idle/0001.png"
+        },
+        "south": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-34/south/Idle/0001.png"
+        },
+        "west": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-34/west/Idle/0001.png"
+        },
+        "east": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-34/east/Idle/0001.png"
+        }
+      }
+    },
+    "npc-35": {
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-35",
+      "mode": "directional-anchor-idle-only",
+      "reviewStatus": "approved-anchor",
+      "note": null,
+      "directions": {
+        "north": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-35/north/Idle/0001.png"
+        },
+        "south": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-35/south/Idle/0001.png"
+        },
+        "west": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-35/west/Idle/0001.png"
+        },
+        "east": {
+          "status": "synced",
+          "destination": "/Users/chihyinwang/Desktop/Unity/Mine Now/Assets/_Project/Prototype/Resources/Prototype/Art/Scene2Cast/npc-35/east/Idle/0001.png"
+        }
+      }
+    }
+  },
+  "notes": [
+    "Static directional anchors are used for the lo-fi cast review.",
+    "No walking-runtime approval is inferred by this sync.",
+    "target-backpack-04 East is mirrored from its approved West anchor at runtime.",
+    "npc-15 is intentionally excluded."
+  ]
+}

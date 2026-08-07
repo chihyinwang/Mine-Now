@@ -5432,6 +5432,20 @@
           "usedInScenes": [ "scene4" ]
         },
         {
+          "animationName": "walking/west/Loop",
+          "phonePositions": [
+            { "x": 60, "y": 96, "visible": false }
+          ],
+          "usedInScenes": [ "scene4" ]
+        },
+        {
+          "animationName": "walking/east/Loop",
+          "phonePositions": [
+            { "x": 60, "y": 96, "visible": false }
+          ],
+          "usedInScenes": [ "scene4" ]
+        },
+        {
           "animationName": "action/UsePhoneSouth/Action",
           "phonePositions": [
             { "x": 58, "y": 101, "visible": false },

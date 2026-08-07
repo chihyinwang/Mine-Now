@@ -112,7 +112,9 @@ namespace MineNow.Prototype
                         "looked up.",
                         "A shopper kept their phone in their back pocket while " +
                         "focusing on the fridges. Your thief could have moved in " +
-                        "before they looked up."),
+                        "before they looked up.",
+                        "target-01-annotated",
+                        "Thief reaches from behind."),
                     BuildReportCard(
                         session,
                         InterventionOpportunityId.Scene1ComparingProducts,
@@ -123,7 +125,9 @@ namespace MineNow.Prototype
                         "while they were focused on choosing.",
                         "A shopper left their phone visible in the outer pocket of " +
                         "their backpack while comparing products. Your thief could " +
-                        "have moved while they were focused on choosing."),
+                        "have moved while they were focused on choosing.",
+                        "target-02-annotated",
+                        "Thief reaches into the exposed pocket."),
                     BuildReportCard(
                         session,
                         InterventionOpportunityId.Scene1PayingAtCheckout,
@@ -134,7 +138,9 @@ namespace MineNow.Prototype
                         "moved before they finished.",
                         "At the checkout, a shopper's phone was sticking out of " +
                         "their coat pocket while they focused on paying. Your thief " +
-                        "could have moved before they finished.")
+                        "could have moved before they finished.",
+                        "target-03-annotated",
+                        "Thief reaches while payment holds attention.")
                 });
         }
 
@@ -148,9 +154,13 @@ namespace MineNow.Prototype
             string identity,
             string title,
             string securedExplanation,
-            string missedExplanation)
+            string missedExplanation,
+            string snapshotName,
+            string snapshotCaption)
         {
             var status = session.StatusOf(id);
+            var snapshot = Resources.Load<Texture2D>(
+                $"Prototype/UI/JobReport/Scene1/{snapshotName}");
             return new PrototypeJobReportCardDefinition
             {
                 Identity = identity,
@@ -158,7 +168,9 @@ namespace MineNow.Prototype
                 Status = status,
                 Explanation = status == InterventionOpportunityStatus.Secured
                     ? securedExplanation
-                    : missedExplanation
+                    : missedExplanation,
+                Snapshot = snapshot,
+                SnapshotCaption = snapshotCaption
             };
         }
 

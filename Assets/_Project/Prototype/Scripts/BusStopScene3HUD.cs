@@ -5,14 +5,20 @@ namespace MineNow.Prototype
 {
     public sealed class BusStopScene3HUD : MonoBehaviour
     {
+        internal const string ObserveInstruction =
+            "Besides watching your accomplice, also look for chances to steal " +
+            "from other people nearby.";
+
         private PrototypeGameplayHUD _shared;
+        private PrototypeJobReportPanel _jobReport;
 
         public void Initialize(
             Canvas canvas,
             Action send,
             Action cancel,
             Action abort,
-            Action restart,
+            Action retryLevel,
+            Action nextJob,
             Action startScene)
         {
             _shared = canvas.gameObject.AddComponent<PrototypeGameplayHUD>();
@@ -29,21 +35,24 @@ namespace MineNow.Prototype
                     {
                         Title = "YOUR ACCOMPLICE",
                         Body =
-                            "Your accomplice sometimes creates distractions.\n" +
-                            "The bus stop can distract people too.\n\n" +
-                            "A theft succeeds only when the phone is exposed\n" +
-                            "and the target is distracted at contact.",
+                            "Your accomplice can create a distraction.\n" +
+                            "Look for who is distracted. Whose phone is exposed?\n\n" +
+                            "Pick the target and send your thief when you see a chance.",
                         Pointer = "◇  ACCOMPLICE",
-                        CardPosition = new Vector2(-180f, 70f),
+                        CardPosition = new Vector2(0f, 15f),
                         PointerPosition = new Vector2(445f, 95f)
                     }
                 },
                 send,
                 cancel,
                 abort,
-                restart,
+                retryLevel,
                 startScene);
-            _shared.SetSummaryAction("RETRY LEVEL", restart);
+            _shared.SetSummaryAction("RETRY LEVEL", retryLevel);
+
+            _jobReport =
+                canvas.gameObject.AddComponent<PrototypeJobReportPanel>();
+            _jobReport.Initialize(canvas, "Scene 3", retryLevel, nextJob);
         }
 
         public void SetIntroVisible(bool visible) =>
@@ -77,28 +86,69 @@ namespace MineNow.Prototype
         public void SetStealProgress(float normalizedProgress) =>
             _shared.SetProgress(normalizedProgress);
 
-        public void ShowSummary(int stars)
+        public void ShowJobReport(InterventionSessionState session)
         {
-            if (stars <= 0)
+            var secured = session.SecuredCount(
+                InterventionSceneId.Scene3BusStop);
+            var reaction = secured switch
             {
-                _shared.ShowSummary(
-                    "TRY AGAIN",
-                    "0 / 3 phones\n\nA distraction alone is not enough. " +
-                    "Check whether a phone is also exposed.");
-            }
-            else if (stars >= 3)
-            {
-                _shared.ShowSummary(
-                    "FULL MASTERY  ★★★",
-                    "3 / 3 phones\n\nYou recognised the full cue combination " +
-                    "during directions, conversation, and boarding.");
-            }
-            else
-            {
-                _shared.ShowSummary(
-                    "SCENE CLEARED",
-                    $"{stars} / 3 phones\n\nReplay to practise the remaining teamwork events.");
-            }
+                3 => "All three openings were clean. Here's what made them work.",
+                0 => "No phones secured this time. Read the three openings before the next job.",
+                _ => $"{secured} secured. The complete three moments are below."
+            };
+
+            _jobReport.Show(
+                "BUS STOP",
+                reaction,
+                secured,
+                new[]
+                {
+                    BuildReportCard(
+                        session,
+                        InterventionOpportunityId.Scene3AnsweringDirections,
+                        "BUS STOP  •  01",
+                        "ASKING FOR DIRECTIONS",
+                        "Your accomplice pretended to ask for directions. While " +
+                        "the target was busy answering, the phone stayed exposed " +
+                        "in their jacket pocket, letting your thief reach in from " +
+                        "behind before the conversation ended.",
+                        "Your accomplice pretended to ask for directions. While " +
+                        "the target was busy answering, the phone stayed exposed " +
+                        "in their jacket pocket. Your thief could have reached in " +
+                        "from behind before the conversation ended.",
+                        "directions-annotated",
+                        "The thief reaches from behind while the target answers the accomplice."),
+                    BuildReportCard(
+                        session,
+                        InterventionOpportunityId.Scene3JoiningConversation,
+                        "BUS STOP  •  02",
+                        "STREET DISTRACTION",
+                        "Your accomplice stopped nearby pedestrians to ask for " +
+                        "directions, drawing the target's attention across the " +
+                        "stop. With the phone still visible in their hand, your " +
+                        "thief used the distraction to approach from behind.",
+                        "Your accomplice stopped nearby pedestrians to ask for " +
+                        "directions, drawing the target's attention across the " +
+                        "stop. With the phone still visible in their hand, your " +
+                        "thief could have approached from behind.",
+                        "street-distraction-annotated",
+                        "The thief approaches while the target watches the accomplice question pedestrians."),
+                    BuildReportCard(
+                        session,
+                        InterventionOpportunityId.Scene3BoardingBus,
+                        "BUS STOP  •  03",
+                        "BOARDING THE BUS",
+                        "At the front of the queue, your accomplice pretended they " +
+                        "could not find their Oyster card. The target watched the delay " +
+                        "with a phone exposed in their tote bag, letting your " +
+                        "thief reach from behind.",
+                        "At the front of the queue, your accomplice pretended they " +
+                        "could not find their Oyster card. The target watched the delay " +
+                        "with a phone exposed in their tote bag. Your thief " +
+                        "could have reached from behind.",
+                        "boarding-annotated",
+                        "The thief reaches from behind while the accomplice stalls at the front of the queue.")
+                });
         }
 
         public void ShowCaught(bool phoneExposed) =>
@@ -106,12 +156,40 @@ namespace MineNow.Prototype
 
         public void HideSummary() => _shared.HideSummary();
 
+        public void HideJobReport() => _jobReport.Hide();
+
+        private static PrototypeJobReportCardDefinition BuildReportCard(
+            InterventionSessionState session,
+            InterventionOpportunityId id,
+            string identity,
+            string title,
+            string securedExplanation,
+            string missedExplanation,
+            string snapshotName,
+            string snapshotCaption)
+        {
+            var status = session.StatusOf(id);
+            var snapshot = Resources.Load<Texture2D>(
+                $"Prototype/UI/JobReport/Scene3/{snapshotName}");
+            return new PrototypeJobReportCardDefinition
+            {
+                Identity = identity,
+                Title = title,
+                Status = status,
+                Explanation = status == InterventionOpportunityStatus.Secured
+                    ? securedExplanation
+                    : missedExplanation,
+                Snapshot = snapshot,
+                SnapshotCaption = snapshotCaption
+            };
+        }
+
         private static string InstructionFor(AttemptPhase phase)
         {
             return phase switch
             {
                 AttemptPhase.Observe =>
-                    "Watch the whole stop — distractions can come from people or events.",
+                    ObserveInstruction,
                 AttemptPhase.Focus =>
                     "Check the same two cues: exposed phone and 45° attention.",
                 AttemptPhase.Approaching =>

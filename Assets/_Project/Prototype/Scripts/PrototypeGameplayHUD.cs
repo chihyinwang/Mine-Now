@@ -188,7 +188,7 @@ namespace MineNow.Prototype
             ShowSummary(
                 "YOUR THIEF WAS CAUGHT!",
                 feedback +
-                "\n\nWait until the shopper is distracted, then try again.");
+                $"\n\nWait until the {subject} is distracted, then try again.");
         }
 
         public void HideSummary()

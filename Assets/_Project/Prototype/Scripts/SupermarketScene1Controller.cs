@@ -88,12 +88,17 @@ namespace MineNow.Prototype
             "Prototype/Art/Scene1Ambient/target-backpocket-03/south/" +
             "WalkingUnhappy/Hold";
         private const int Target1FindingPhoneFrameCount = 35;
+        // Authored cue timing is one-based: frame 26 is array index 25.
+        private const int Target1MissingPhoneReactionSoundFrame = 26;
         private const int Target1WalkingUnhappyStartFrameCount = 5;
         private const int Target1WalkingUnhappyLoopFrameCount = 12;
         private const int Target1WalkingUnhappySouthLoopFrameCount = 12;
         private const int Target1WalkingUnhappySouthHoldFrameCount = 1;
         private const float Target1FindingPhoneDuration =
             Target1FindingPhoneFrameCount / BackgroundNpcFramesPerSecond;
+        private const float Target1MissingPhoneReactionSoundDelay =
+            (Target1MissingPhoneReactionSoundFrame - 1) /
+            BackgroundNpcFramesPerSecond;
         private const float Target1WalkingUnhappyStartDuration =
             Target1WalkingUnhappyStartFrameCount /
             BackgroundNpcFramesPerSecond;
@@ -420,6 +425,7 @@ namespace MineNow.Prototype
         private bool _target1CheckoutStarted;
         private bool _target1CheckoutAdvanced;
         private bool _target1ReactionShown;
+        private bool _target1MissingPhoneReactionSoundPlayed;
         private bool _target1ExitStarted;
         private float _target1ReactionStartedAt = -1f;
         private float _target1UnhappyExitStartedAt = -1f;
@@ -2022,6 +2028,7 @@ namespace MineNow.Prototype
             _target1CheckoutStarted = false;
             _target1CheckoutAdvanced = false;
             _target1ReactionShown = false;
+            _target1MissingPhoneReactionSoundPlayed = false;
             _target1ExitStarted = false;
             _target1ReactionStartedAt = -1f;
             _target1UnhappyExitStartedAt = -1f;
@@ -3022,14 +3029,27 @@ namespace MineNow.Prototype
                         // action cannot be loaded for any reason.
                         target.Person.SetAngry(true);
                     }
-                    if (!_isSeekingTimeline)
-                    {
-                        _audio?.PlayMissingPhoneReaction();
-                    }
                 }
                 else
                 {
                     target.Person.SetActionLabel("PAYMENT COMPLETE / PHONE PUT AWAY");
+                }
+            }
+
+            if (!_target1MissingPhoneReactionSoundPlayed &&
+                target.State == TargetState.Stolen &&
+                _target1ReactionShown &&
+                _target1ReactionStartedAt >= 0f &&
+                _sceneElapsed >=
+                _target1ReactionStartedAt +
+                Target1MissingPhoneReactionSoundDelay)
+            {
+                // Mark the cue consumed even during a debug seek so it does
+                // not play late when normal timeline playback resumes.
+                _target1MissingPhoneReactionSoundPlayed = true;
+                if (!_isSeekingTimeline)
+                {
+                    _audio?.PlayMissingPhoneReaction();
                 }
             }
 

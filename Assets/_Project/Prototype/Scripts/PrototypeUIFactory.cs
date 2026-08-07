@@ -79,6 +79,31 @@ namespace MineNow.Prototype
             return text;
         }
 
+        public static RawImage CreateRawImage(
+            Transform parent,
+            string name,
+            Texture texture,
+            Vector2 anchor,
+            Vector2 pivot,
+            Vector2 anchoredPosition,
+            Vector2 size,
+            Color color)
+        {
+            var imageObject = CreateRectObject(
+                parent,
+                name,
+                anchor,
+                anchor,
+                pivot,
+                anchoredPosition,
+                size);
+            var image = imageObject.AddComponent<RawImage>();
+            image.texture = texture;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
         public static Button CreateButton(
             Transform parent,
             string name,

@@ -14,6 +14,15 @@ namespace MineNow.Prototype
             {
                 return false;
             }
+            if (!InterventionOpportunityCatalog.Validate(out failure) ||
+                !InterventionSessionState.ValidateBehaviour(out failure))
+            {
+                return false;
+            }
+            if (!ValidateSharedPhoneAndReportAssets(out failure))
+            {
+                return false;
+            }
             if (!ValidateCurrentRegressionContracts(out failure))
             {
                 return false;
@@ -165,6 +174,30 @@ namespace MineNow.Prototype
                     "Scene 4 target 1 requires four complete normal walk loops " +
                     "plus separate phone-hold/post-theft poses, and target 3 " +
                     "requires its approved West/East walk runtime.";
+                return false;
+            }
+
+            if (!Scene3SpriteActor.ShouldDeriveEastFromWest(
+                    "target-backpocket-05"))
+            {
+                failure =
+                    "Scene 4 target 3 must mirror its stable West walk for " +
+                    "the missed-opportunity East departure; the authored East " +
+                    "loop has inconsistent visible character heights.";
+                return false;
+            }
+            if (!PrototypePhoneSocketCatalog.TryGetPositions(
+                    "target-backpocket-05",
+                    "walking/west/Loop",
+                    out _) ||
+                !PrototypePhoneSocketCatalog.TryGetPositions(
+                    "target-backpocket-05",
+                    "walking/east/Loop",
+                    out _))
+            {
+                failure =
+                    "Scene 4 target 3 requires hidden-phone socket profiles " +
+                    "for both walking directions.";
                 return false;
             }
 
@@ -1335,6 +1368,56 @@ namespace MineNow.Prototype
             {
                 failure = "Scene 4 did not complete on its authored early-finish path.";
                 return false;
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        private static bool ValidateSharedPhoneAndReportAssets(
+            out string failure)
+        {
+            foreach (var context in new[]
+                     {
+                         PrototypePhoneContext.HandheldBackHighContrastV2,
+                         PrototypePhoneContext.HandheldSideHighContrastV2
+                     })
+            {
+                var sprites = PrototypePhoneAssetCatalog.Load(context);
+                if (!sprites.IsValid ||
+                    sprites.Highlight == null ||
+                    sprites.Phone.texture.filterMode !=
+                        UnityEngine.FilterMode.Point ||
+                    sprites.Highlight.texture.filterMode !=
+                        UnityEngine.FilterMode.Point)
+                {
+                    failure =
+                        $"Scene 4 requires point-filtered shared {context} " +
+                        "phone and highlight assets.";
+                    return false;
+                }
+            }
+
+            foreach (var snapshotName in new[]
+                     {
+                         "stationary-kerbside-annotated",
+                         "moving-kerbside-annotated",
+                         "stationary-inland-annotated"
+                     })
+            {
+                var snapshot = UnityEngine.Resources.Load<
+                    UnityEngine.Texture2D>(
+                    $"Prototype/UI/JobReport/Scene4/{snapshotName}");
+                if (snapshot == null ||
+                    snapshot.width != 1920 ||
+                    snapshot.height != 1080 ||
+                    snapshot.filterMode != UnityEngine.FilterMode.Point)
+                {
+                    failure =
+                        $"Scene 4 Job Report snapshot {snapshotName} must " +
+                        "exist at 1920x1080 with Point filtering.";
+                    return false;
+                }
             }
 
             failure = string.Empty;

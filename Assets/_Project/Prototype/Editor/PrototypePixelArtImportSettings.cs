@@ -25,15 +25,25 @@ namespace MineNow.Prototype.Editor
             "Assets/_Project/Prototype/Resources/Prototype/Art/Scene3Cast";
         private const string Thief03Scene134Root =
             "Assets/_Project/Prototype/Resources/Prototype/Art/Thief03Scene134";
+        private const string PhoneRoot =
+            "Assets/_Project/Prototype/Resources/Prototype/Art/Phone";
+        private const string JobReportSnapshotRoot =
+            "Assets/_Project/Prototype/Resources/Prototype/UI/JobReport";
 
         private void OnPreprocessTexture()
         {
+            if (assetPath.StartsWith(JobReportSnapshotRoot))
+            {
+                Configure((TextureImporter)assetImporter, 2048);
+                return;
+            }
+
             if (!IsAnimatedPixelArtAsset(assetPath))
             {
                 return;
             }
 
-            Configure((TextureImporter)assetImporter);
+            Configure((TextureImporter)assetImporter, 256);
         }
 
         [MenuItem("Mine Now/Prototype/Reimport Animated Pixel Art")]
@@ -50,7 +60,8 @@ namespace MineNow.Prototype.Editor
                 Target03Root,
                 StreetPerformerRoot,
                 Scene3CastRoot,
-                Thief03Scene134Root
+                Thief03Scene134Root,
+                PhoneRoot
             };
             var frameCount = 0;
             foreach (var root in roots)
@@ -65,12 +76,35 @@ namespace MineNow.Prototype.Editor
                         continue;
                     }
 
-                    Configure(importer);
+                    Configure(importer, 256);
                     importer.SaveAndReimport();
                 }
             }
 
             Debug.Log($"[Mine Now Prototype] Applied pixel-art settings to {frameCount} animated frames.");
+        }
+
+        [MenuItem("Mine Now/Prototype/Reimport Job Report Snapshots")]
+        public static void ApplyJobReportSnapshotSettings()
+        {
+            var guids = AssetDatabase.FindAssets(
+                "t:Texture2D",
+                new[] { JobReportSnapshotRoot });
+            foreach (var guid in guids)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (AssetImporter.GetAtPath(path) is not TextureImporter importer)
+                {
+                    continue;
+                }
+
+                Configure(importer, 2048);
+                importer.SaveAndReimport();
+            }
+
+            Debug.Log(
+                $"[Mine Now Prototype] Applied point-filtered, uncompressed " +
+                $"settings to {guids.Length} Job Report snapshots.");
         }
 
         private static bool IsAnimatedPixelArtAsset(string path)
@@ -84,10 +118,11 @@ namespace MineNow.Prototype.Editor
                    path.StartsWith(Target03Root) ||
                    path.StartsWith(StreetPerformerRoot) ||
                    path.StartsWith(Scene3CastRoot) ||
-                   path.StartsWith(Thief03Scene134Root);
+                   path.StartsWith(Thief03Scene134Root) ||
+                   path.StartsWith(PhoneRoot);
         }
 
-        private static void Configure(TextureImporter importer)
+        private static void Configure(TextureImporter importer, int maxTextureSize)
         {
             importer.textureType = TextureImporterType.Default;
             importer.spriteImportMode = SpriteImportMode.None;
@@ -96,9 +131,23 @@ namespace MineNow.Prototype.Editor
             importer.filterMode = FilterMode.Point;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
-            importer.maxTextureSize = 256;
+            importer.maxTextureSize = maxTextureSize;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.isReadable = false;
+            foreach (var platform in new[]
+                     {
+                         "DefaultTexturePlatform",
+                         "Standalone",
+                         "WebGL"
+                     })
+            {
+                var settings = importer.GetPlatformTextureSettings(platform);
+                settings.name = platform;
+                settings.maxTextureSize = maxTextureSize;
+                settings.textureCompression =
+                    TextureImporterCompression.Uncompressed;
+                importer.SetPlatformTextureSettings(settings);
+            }
         }
     }
 }
