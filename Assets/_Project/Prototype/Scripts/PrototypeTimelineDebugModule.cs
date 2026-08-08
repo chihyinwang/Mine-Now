@@ -126,7 +126,7 @@ namespace MineNow.Prototype
             PrototypeUIFactory.CreateText(
                 _panel.transform,
                 "Debug Timeline Title",
-                "DEBUG TIME  •  O / P: HIDE",
+                "DEBUG TIME  •  P: HIDE",
                 18,
                 TextAnchor.MiddleLeft,
                 new Vector2(0f, 1f),

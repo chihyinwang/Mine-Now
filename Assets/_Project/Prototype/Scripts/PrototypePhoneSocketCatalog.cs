@@ -282,7 +282,13 @@ namespace MineNow.Prototype
             var loaded = new PrototypePhoneSpriteSet(
                 phone,
                 highlight != null ? highlight : phone);
-            Cache[context] = loaded;
+            // Asset refreshes and script recompiles can briefly make a
+            // Resources lookup unavailable in the Editor. Never make that
+            // transient miss permanent for the rest of the session.
+            if (loaded.IsValid)
+            {
+                Cache[context] = loaded;
+            }
             return loaded;
         }
 

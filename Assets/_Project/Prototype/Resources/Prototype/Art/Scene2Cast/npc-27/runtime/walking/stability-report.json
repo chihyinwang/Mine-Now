@@ -1,0 +1,77 @@
+{
+  "status": "pass",
+  "results": [
+    {
+      "direction": "south",
+      "status": "pass",
+      "checks": {
+        "headWidthVariationNotAmplified": true,
+        "headWidthDiscreteRangeWithinTwoPixels": true,
+        "horizontalLandmarkDriftNotAmplified": true,
+        "verticalLandmarkDriftNotAmplified": true
+      },
+      "metrics": {
+        "rawHeadWidthCvPct": 0.939,
+        "runtimeHeadWidthCvPct": 1.994,
+        "maximumHeadWidthCvPct": 2.939,
+        "runtimeHeadWidthRange": 2.0,
+        "maximumHeadWidthRange": 2.0,
+        "rawHeadCenterXRange": 6.0,
+        "runtimeHeadCenterXRange": 1.0,
+        "maximumHeadCenterXRange": 3.268,
+        "rawHeadCenterYRange": 14.0,
+        "runtimeHeadCenterYRange": 3.0,
+        "maximumHeadCenterYRange": 4.958,
+        "effectiveRawToRuntimeScale": 0.211302
+      }
+    },
+    {
+      "direction": "north",
+      "status": "pass",
+      "checks": {
+        "headWidthVariationNotAmplified": true,
+        "headWidthDiscreteRangeWithinTwoPixels": true,
+        "horizontalLandmarkDriftNotAmplified": true,
+        "verticalLandmarkDriftNotAmplified": true
+      },
+      "metrics": {
+        "rawHeadWidthCvPct": 0.304,
+        "runtimeHeadWidthCvPct": 1.677,
+        "maximumHeadWidthCvPct": 2.304,
+        "runtimeHeadWidthRange": 2.0,
+        "maximumHeadWidthRange": 2.0,
+        "rawHeadCenterXRange": 9.0,
+        "runtimeHeadCenterXRange": 2.0,
+        "maximumHeadCenterXRange": 3.944,
+        "rawHeadCenterYRange": 12.0,
+        "runtimeHeadCenterYRange": 3.0,
+        "maximumHeadCenterYRange": 4.591,
+        "effectiveRawToRuntimeScale": 0.215947
+      }
+    },
+    {
+      "direction": "west",
+      "status": "pass",
+      "checks": {
+        "headWidthVariationNotAmplified": true,
+        "headWidthDiscreteRangeWithinTwoPixels": true,
+        "horizontalLandmarkDriftNotAmplified": true,
+        "verticalLandmarkDriftNotAmplified": true
+      },
+      "metrics": {
+        "rawHeadWidthCvPct": 0.339,
+        "runtimeHeadWidthCvPct": 1.654,
+        "maximumHeadWidthCvPct": 2.339,
+        "runtimeHeadWidthRange": 1.0,
+        "maximumHeadWidthRange": 2.0,
+        "rawHeadCenterXRange": 1.5,
+        "runtimeHeadCenterXRange": 0.0,
+        "maximumHeadCenterXRange": 2.331,
+        "rawHeadCenterYRange": 10.0,
+        "runtimeHeadCenterYRange": 2.0,
+        "maximumHeadCenterYRange": 4.205,
+        "effectiveRawToRuntimeScale": 0.220539
+      }
+    }
+  ]
+}

@@ -31,10 +31,11 @@ namespace MineNow.Prototype
                     {
                         Title = "YOUR FIRST JOB",
                         Body =
-                            "Find three exposed phones and send your thief in " +
-                            "at the right moment.\n\n" +
-                            "Remember: a good opportunity needs both — an exposed " +
-                            "phone and a distracted person."
+                            "Your thief is ready, waiting for your signal.\n\n" +
+                            "Your goal is simple: steal three phones and earn " +
+                            "★★★—one star for each successful theft.\n\n" +
+                            "Remember: When a phone is exposed and its owner is " +
+                            "distracted, send your thief!"
                     }
                 },
                 send,

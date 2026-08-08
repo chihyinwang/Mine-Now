@@ -61,39 +61,6 @@ namespace MineNow.Prototype
             targetSecured && departing;
     }
 
-    internal static class PhoneSnatchScene4CardinalMovement
-    {
-        public static Vector3 Step(
-            Vector3 current,
-            Vector3 destination,
-            float maxDistance,
-            bool horizontalFirst = true)
-        {
-            const float epsilon = 0.001f;
-            var delta = destination - current;
-            var moveHorizontally =
-                Mathf.Abs(delta.x) > epsilon &&
-                (horizontalFirst || Mathf.Abs(delta.y) <= epsilon);
-            if (moveHorizontally)
-            {
-                current.x = Mathf.MoveTowards(
-                    current.x,
-                    destination.x,
-                    maxDistance);
-                return current;
-            }
-
-            if (Mathf.Abs(delta.y) > epsilon)
-            {
-                current.y = Mathf.MoveTowards(
-                    current.y,
-                    destination.y,
-                    maxDistance);
-            }
-            return current;
-        }
-    }
-
     internal static class PhoneSnatchScene4TrafficGeometry
     {
         private const float RoadCentreY = 0.62f;

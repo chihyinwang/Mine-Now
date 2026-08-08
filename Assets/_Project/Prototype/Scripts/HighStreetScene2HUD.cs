@@ -6,13 +6,16 @@ namespace MineNow.Prototype
     public sealed class HighStreetScene2HUD : MonoBehaviour
     {
         private PrototypeGameplayHUD _shared;
+        private PrototypeJobReportPanel _jobReport;
 
         public void Initialize(
             Canvas canvas,
             Action send,
             Action cancel,
             Action abort,
-            Action restart)
+            Action retryLevel,
+            Action nextJob,
+            Action startScene)
         {
             _shared = canvas.gameObject.AddComponent<PrototypeGameplayHUD>();
             _shared.Initialize(
@@ -23,14 +26,34 @@ namespace MineNow.Prototype
                     SceneTitle = "SCENE 2  •  HIGH STREET",
                     ProgressPhase = AttemptPhase.Stealing,
                     ProgressLabel = "STEALING…",
-                    InstructionForPhase = InstructionFor
+                    InstructionForPhase = InstructionFor,
+                    Intro = new PrototypeGameplayHUDIntroDefinition
+                    {
+                        Title = "MAKE THE CALL",
+                        Body =
+                            "Your thief is in position, waiting for your signal.\n\n" +
+                            "The high street never stops moving. A distraction may last " +
+                            "only seconds—but that is enough if the phone is exposed.\n\n" +
+                            "Find the target. Make the call.",
+                        Pointer = "◇  YOUR THIEF",
+                        CardPosition = new Vector2(0f, 15f),
+                        PointerPosition = new Vector2(0f, -200f)
+                    }
                 },
                 send,
                 cancel,
                 abort,
-                restart);
-            _shared.SetSummaryAction("RETRY LEVEL", restart);
+                retryLevel,
+                startScene);
+            _shared.SetSummaryAction("RETRY LEVEL", retryLevel);
+
+            _jobReport =
+                canvas.gameObject.AddComponent<PrototypeJobReportPanel>();
+            _jobReport.Initialize(canvas, "Scene 2", retryLevel, nextJob);
         }
+
+        public void SetIntroVisible(bool visible) =>
+            _shared.SetIntroVisible(visible);
 
         public void SetClock(float secondsRemaining) =>
             _shared.SetClock(secondsRemaining);
@@ -60,26 +83,63 @@ namespace MineNow.Prototype
         public void SetStealProgress(float normalizedProgress) =>
             _shared.SetProgress(normalizedProgress);
 
-        public void ShowSummary(int stars)
+        public void ShowJobReport(InterventionSessionState session)
         {
-            if (stars <= 0)
+            var secured = session.SecuredCount(
+                InterventionSceneId.Scene2HighStreet);
+            var reaction = secured switch
             {
-                _shared.ShowSummary(
-                    "TRY AGAIN",
-                    "0 / 3 phones\n\nRead both conditions: a takeable phone and fully narrowed attention.");
-            }
-            else if (stars >= 3)
-            {
-                _shared.ShowSummary(
-                    "FULL MASTERY  ★★★",
-                    "3 / 3 phones\n\nYou read the shop-window, performer, and cafe-table opportunities.");
-            }
-            else
-            {
-                _shared.ShowSummary(
-                    "SCENE CLEARED",
-                    $"{stars} / 3 phones\n\nOne star clears the scene. Replay to master the remaining moving targets.");
-            }
+                3 => "All three high-street openings were clean. Here's what made them work.",
+                0 => "No phones secured this time. Review the three openings before the next job.",
+                _ => $"{secured} secured. The complete three moments are below."
+            };
+
+            _jobReport.Show(
+                "HIGH STREET",
+                reaction,
+                secured,
+                new[]
+                {
+                    BuildReportCard(
+                        session,
+                        InterventionOpportunityId.Scene2LookingAtShopWindow,
+                        "HIGH STREET  •  01",
+                        "SHOP WINDOW",
+                        "The target slowed down to study the shop displays while the " +
+                        "phone stayed visible in the backpack's side pocket. Your " +
+                        "thief followed from behind before their attention returned.",
+                        "The target slowed down to study the shop displays while the " +
+                        "phone stayed visible in the backpack's side pocket. Your " +
+                        "thief could have followed from behind before their attention returned.",
+                        "shop-window-annotated",
+                        "The thief follows from behind while the target studies the shop displays."),
+                    BuildReportCard(
+                        session,
+                        InterventionOpportunityId.Scene2WatchingPerformer,
+                        "HIGH STREET  •  02",
+                        "STREET PERFORMER",
+                        "The target kept watching the street performer after leaving " +
+                        "the phone visible in the tote bag. Your thief followed from " +
+                        "behind and reached in while they walked past.",
+                        "The target kept watching the street performer after leaving " +
+                        "the phone visible in the tote bag. Your thief could have " +
+                        "followed from behind while they walked past.",
+                        "street-performer-annotated",
+                        "The thief follows from behind while the target watches the performer."),
+                    BuildReportCard(
+                        session,
+                        InterventionOpportunityId.Scene2TalkingAtCafe,
+                        "HIGH STREET  •  03",
+                        "CAFÉ TABLE",
+                        "The target left the phone on the table while talking with a " +
+                        "friend. Your thief used the conversation to approach from " +
+                        "behind and lift it from the tabletop.",
+                        "The target left the phone on the table while talking with a " +
+                        "friend. Your thief could have approached from behind and " +
+                        "taken it while the conversation continued.",
+                        "cafe-table-annotated",
+                        "The thief reaches for the table while the target talks with a friend.")
+                });
         }
 
         public void ShowCaught(bool phoneExposed) =>
@@ -87,12 +147,40 @@ namespace MineNow.Prototype
 
         public void HideSummary() => _shared.HideSummary();
 
+        public void HideJobReport() => _jobReport.Hide();
+
+        private static PrototypeJobReportCardDefinition BuildReportCard(
+            InterventionSessionState session,
+            InterventionOpportunityId id,
+            string identity,
+            string title,
+            string securedExplanation,
+            string missedExplanation,
+            string snapshotName,
+            string snapshotCaption)
+        {
+            var status = session.StatusOf(id);
+            var snapshot = Resources.Load<Texture2D>(
+                $"Prototype/UI/JobReport/Scene2/{snapshotName}");
+            return new PrototypeJobReportCardDefinition
+            {
+                Identity = identity,
+                Title = title,
+                Status = status,
+                Explanation = status == InterventionOpportunityStatus.Secured
+                    ? securedExplanation
+                    : missedExplanation,
+                Snapshot = snapshot,
+                SnapshotCaption = snapshotCaption
+            };
+        }
+
         private static string InstructionFor(AttemptPhase phase)
         {
             return phase switch
             {
                 AttemptPhase.Observe =>
-                    "Click any pedestrian; many show only one cue, not both.",
+                    "Click any pedestrian.",
                 AttemptPhase.Focus =>
                     "Compare phone exposure with a fully narrowed 45° attention cone.",
                 AttemptPhase.Approaching =>

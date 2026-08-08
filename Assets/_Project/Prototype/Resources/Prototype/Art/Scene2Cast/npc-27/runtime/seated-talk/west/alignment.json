@@ -1,0 +1,1429 @@
+{
+  "version": 1,
+  "method": "fixed-character-scale-ground-anchor-torso-centre",
+  "direction": "west",
+  "runtimeScale": 1.210645871559633,
+  "anchor": {
+    "x": 80,
+    "y": 138
+  },
+  "torsoGuide": {
+    "x": 80,
+    "y": 73
+  },
+  "correctionLimitRuntimePixels": 2,
+  "resampling": "nearest-neighbour",
+  "alpha": "binary",
+  "frames": [
+    {
+      "clip": "Loop",
+      "clipIndex": 0,
+      "globalIndex": 0,
+      "selectedSourceFrame": "0001.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_00-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_00.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 58,
+        "right": 223,
+        "bottom": 166,
+        "width": 62,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 7,
+        "right": 107,
+        "bottom": 138,
+        "width": 75,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 1,
+      "globalIndex": 1,
+      "selectedSourceFrame": "0006.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_01-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_01.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 58,
+        "right": 223,
+        "bottom": 166,
+        "width": 62,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 7,
+        "right": 107,
+        "bottom": 138,
+        "width": 75,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 2,
+      "globalIndex": 2,
+      "selectedSourceFrame": "0012.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_02-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_02.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 58,
+        "right": 223,
+        "bottom": 166,
+        "width": 62,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 7,
+        "right": 107,
+        "bottom": 138,
+        "width": 75,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 3,
+      "globalIndex": 3,
+      "selectedSourceFrame": "0018.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_03-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_03.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 58,
+        "right": 223,
+        "bottom": 166,
+        "width": 62,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 7,
+        "right": 107,
+        "bottom": 138,
+        "width": 75,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 4,
+      "globalIndex": 4,
+      "selectedSourceFrame": "0024.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_04-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_04.png",
+      "sourceForegroundBounds": {
+        "left": 163,
+        "top": 58,
+        "right": 223,
+        "bottom": 166,
+        "width": 61,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 34,
+        "top": 7,
+        "right": 107,
+        "bottom": 138,
+        "width": 74,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 5,
+      "globalIndex": 5,
+      "selectedSourceFrame": "0030.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_05-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_05.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 58,
+        "right": 223,
+        "bottom": 166,
+        "width": 62,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 7,
+        "right": 107,
+        "bottom": 138,
+        "width": 75,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 6,
+      "globalIndex": 6,
+      "selectedSourceFrame": "0036.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_06-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_06.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 59,
+        "right": 223,
+        "bottom": 166,
+        "width": 62,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 8,
+        "right": 107,
+        "bottom": 138,
+        "width": 75,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 7,
+      "globalIndex": 7,
+      "selectedSourceFrame": "0042.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_07-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_07.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 59,
+        "right": 224,
+        "bottom": 166,
+        "width": 63,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 8,
+        "right": 108,
+        "bottom": 138,
+        "width": 76,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 8,
+      "globalIndex": 8,
+      "selectedSourceFrame": "0048.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_08-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_08.png",
+      "sourceForegroundBounds": {
+        "left": 163,
+        "top": 59,
+        "right": 224,
+        "bottom": 166,
+        "width": 62,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 34,
+        "top": 8,
+        "right": 108,
+        "bottom": 138,
+        "width": 75,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 9,
+      "globalIndex": 9,
+      "selectedSourceFrame": "0054.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_09-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_09.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 59,
+        "right": 224,
+        "bottom": 166,
+        "width": 63,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 8,
+        "right": 108,
+        "bottom": 138,
+        "width": 76,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 10,
+      "globalIndex": 10,
+      "selectedSourceFrame": "0060.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_10-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_10.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 59,
+        "right": 224,
+        "bottom": 166,
+        "width": 63,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 8,
+        "right": 108,
+        "bottom": 138,
+        "width": 76,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 11,
+      "globalIndex": 11,
+      "selectedSourceFrame": "0064.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_11-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_11.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 59,
+        "right": 224,
+        "bottom": 166,
+        "width": 63,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 8,
+        "right": 108,
+        "bottom": 138,
+        "width": 76,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 12,
+      "globalIndex": 12,
+      "selectedSourceFrame": "0072.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_12-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_12.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 59,
+        "right": 224,
+        "bottom": 166,
+        "width": 63,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 8,
+        "right": 108,
+        "bottom": 138,
+        "width": 76,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 13,
+      "globalIndex": 13,
+      "selectedSourceFrame": "0076.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_13-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_13.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 59,
+        "right": 223,
+        "bottom": 166,
+        "width": 62,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 8,
+        "right": 107,
+        "bottom": 138,
+        "width": 75,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 14,
+      "globalIndex": 14,
+      "selectedSourceFrame": "0078.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_14-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_14.png",
+      "sourceForegroundBounds": {
+        "left": 163,
+        "top": 59,
+        "right": 223,
+        "bottom": 166,
+        "width": 61,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 34,
+        "top": 8,
+        "right": 107,
+        "bottom": 138,
+        "width": 74,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 15,
+      "globalIndex": 15,
+      "selectedSourceFrame": "0080.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_15-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_15.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 58,
+        "right": 222,
+        "bottom": 166,
+        "width": 61,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 7,
+        "right": 106,
+        "bottom": 138,
+        "width": 74,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 16,
+      "globalIndex": 16,
+      "selectedSourceFrame": "0082.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_16-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_16.png",
+      "sourceForegroundBounds": {
+        "left": 163,
+        "top": 58,
+        "right": 220,
+        "bottom": 166,
+        "width": 58,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 34,
+        "top": 7,
+        "right": 104,
+        "bottom": 138,
+        "width": 71,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 17,
+      "globalIndex": 17,
+      "selectedSourceFrame": "0084.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_17-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_17.png",
+      "sourceForegroundBounds": {
+        "left": 163,
+        "top": 59,
+        "right": 220,
+        "bottom": 166,
+        "width": 58,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 34,
+        "top": 8,
+        "right": 104,
+        "bottom": 138,
+        "width": 71,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 200.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 18,
+      "globalIndex": 18,
+      "selectedSourceFrame": "0086.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_18-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_18.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 59,
+        "right": 220,
+        "bottom": 166,
+        "width": 59,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 8,
+        "right": 104,
+        "bottom": 138,
+        "width": 72,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 200.0,
+        "y": 116.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 19,
+      "globalIndex": 19,
+      "selectedSourceFrame": "0088.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_19-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_19.png",
+      "sourceForegroundBounds": {
+        "left": 163,
+        "top": 60,
+        "right": 220,
+        "bottom": 166,
+        "width": 58,
+        "height": 107
+      },
+      "runtimeForegroundBounds": {
+        "left": 34,
+        "top": 9,
+        "right": 104,
+        "bottom": 138,
+        "width": 71,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 85.0,
+        "y": 74.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 200.0,
+        "y": 118.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 20,
+      "globalIndex": 20,
+      "selectedSourceFrame": "0090.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_20-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_20.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 60,
+        "right": 219,
+        "bottom": 166,
+        "width": 58,
+        "height": 107
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 9,
+        "right": 102,
+        "bottom": 138,
+        "width": 70,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 85.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 200.0,
+        "y": 118.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 21,
+      "globalIndex": 21,
+      "selectedSourceFrame": "0100.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_21-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_21.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 60,
+        "right": 219,
+        "bottom": 166,
+        "width": 58,
+        "height": 107
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 9,
+        "right": 102,
+        "bottom": 138,
+        "width": 70,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 85.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 200.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 22,
+      "globalIndex": 22,
+      "selectedSourceFrame": "0106.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_22-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_22.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 60,
+        "right": 220,
+        "bottom": 166,
+        "width": 59,
+        "height": 107
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 9,
+        "right": 104,
+        "bottom": 138,
+        "width": 72,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 85.0,
+        "y": 74.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 200.0,
+        "y": 118.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 23,
+      "globalIndex": 23,
+      "selectedSourceFrame": "0110.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_23-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_23.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 59,
+        "right": 221,
+        "bottom": 166,
+        "width": 60,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 8,
+        "right": 105,
+        "bottom": 138,
+        "width": 73,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 200.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 24,
+      "globalIndex": 24,
+      "selectedSourceFrame": "0114.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_24-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_24.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 59,
+        "right": 222,
+        "bottom": 166,
+        "width": 61,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 8,
+        "right": 106,
+        "bottom": 138,
+        "width": 74,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 25,
+      "globalIndex": 25,
+      "selectedSourceFrame": "0118.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_25-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_25.png",
+      "sourceForegroundBounds": {
+        "left": 163,
+        "top": 58,
+        "right": 223,
+        "bottom": 166,
+        "width": 61,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 34,
+        "top": 7,
+        "right": 107,
+        "bottom": 138,
+        "width": 74,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 26,
+      "globalIndex": 26,
+      "selectedSourceFrame": "0122.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_26-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_26.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 58,
+        "right": 223,
+        "bottom": 166,
+        "width": 62,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 7,
+        "right": 107,
+        "bottom": 138,
+        "width": 75,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 27,
+      "globalIndex": 27,
+      "selectedSourceFrame": "0128.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_27-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_27.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 58,
+        "right": 223,
+        "bottom": 166,
+        "width": 62,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 7,
+        "right": 107,
+        "bottom": 138,
+        "width": 75,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 28,
+      "globalIndex": 28,
+      "selectedSourceFrame": "0134.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_28-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_28.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 58,
+        "right": 223,
+        "bottom": 166,
+        "width": 62,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 7,
+        "right": 107,
+        "bottom": 138,
+        "width": 75,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 29,
+      "globalIndex": 29,
+      "selectedSourceFrame": "0140.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_29-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/frames/Loop/npc27_seated_talk_loop_29.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 58,
+        "right": 223,
+        "bottom": 166,
+        "width": 62,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 33,
+        "top": 7,
+        "right": 107,
+        "bottom": 138,
+        "width": 75,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 465,
+        "height": 261
+      },
+      "placement": {
+        "left": -163,
+        "top": -63
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    }
+  ]
+}

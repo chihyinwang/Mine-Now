@@ -1115,7 +1115,7 @@ namespace MineNow.Prototype
                 }
             }
 
-            var cardinalStep = PhoneSnatchScene4CardinalMovement.Step(
+            var cardinalStep = PrototypeCardinalMovement.Step(
                 UnityEngine.Vector3.zero,
                 new UnityEngine.Vector3(2f, 3f, 0f),
                 1f);
@@ -1619,7 +1619,7 @@ namespace MineNow.Prototype
             var tripLaneY = target.y - 0.38f;
             for (var elapsed = 0f; elapsed <= 12f; elapsed += step)
             {
-                target = PhoneSnatchScene4CardinalMovement.Step(
+                target = PrototypeCardinalMovement.Step(
                     target,
                     new UnityEngine.Vector3(-10.6f, target.y, 0f),
                     PhoneSnatchScene4Controller.VictimChaseSpeed * step);
@@ -1628,7 +1628,7 @@ namespace MineNow.Prototype
                         blocker,
                         target,
                         tripLaneY);
-                blocker = PhoneSnatchScene4CardinalMovement.Step(
+                blocker = PrototypeCardinalMovement.Step(
                     blocker,
                     blockerDestination,
                     PhoneSnatchScene4Controller.BlockerSpeed * step);
@@ -1786,7 +1786,7 @@ namespace MineNow.Prototype
                 {
                     contact.x -= 0.38f;
                     speed = 1.35f;
-                    operativePosition = PhoneSnatchScene4CardinalMovement.Step(
+                    operativePosition = PrototypeCardinalMovement.Step(
                         operativePosition,
                         contact,
                         speed * step);

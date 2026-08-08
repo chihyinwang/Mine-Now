@@ -1,0 +1,1476 @@
+{
+  "version": 1,
+  "method": "fixed-character-scale-ground-anchor-torso-centre",
+  "direction": "west",
+  "runtimeScale": 1.0232558139534884,
+  "anchor": {
+    "x": 80,
+    "y": 138
+  },
+  "torsoGuide": {
+    "x": 80,
+    "y": 83
+  },
+  "correctionLimitRuntimePixels": 2,
+  "resampling": "nearest-neighbour",
+  "alpha": "binary",
+  "frames": [
+    {
+      "clip": "Action",
+      "clipIndex": 0,
+      "globalIndex": 0,
+      "selectedSourceFrame": "0021.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_00-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_00.png",
+      "sourceForegroundBounds": {
+        "left": 175,
+        "top": 41,
+        "right": 205,
+        "bottom": 169,
+        "width": 31,
+        "height": 129
+      },
+      "runtimeForegroundBounds": {
+        "left": 65,
+        "top": 7,
+        "right": 96,
+        "bottom": 138,
+        "width": 32,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 69.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 190.0,
+        "y": 101.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 1,
+      "globalIndex": 1,
+      "selectedSourceFrame": "0027.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_01-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_01.png",
+      "sourceForegroundBounds": {
+        "left": 171,
+        "top": 42,
+        "right": 205,
+        "bottom": 169,
+        "width": 35,
+        "height": 128
+      },
+      "runtimeForegroundBounds": {
+        "left": 61,
+        "top": 8,
+        "right": 96,
+        "bottom": 138,
+        "width": 36,
+        "height": 131
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 69.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 190.0,
+        "y": 101.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 2,
+      "globalIndex": 2,
+      "selectedSourceFrame": "0033.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_02-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_02.png",
+      "sourceForegroundBounds": {
+        "left": 167,
+        "top": 43,
+        "right": 206,
+        "bottom": 169,
+        "width": 40,
+        "height": 127
+      },
+      "runtimeForegroundBounds": {
+        "left": 57,
+        "top": 9,
+        "right": 97,
+        "bottom": 138,
+        "width": 41,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 70.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 190.0,
+        "y": 103.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 3,
+      "globalIndex": 3,
+      "selectedSourceFrame": "0039.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_03-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_03.png",
+      "sourceForegroundBounds": {
+        "left": 164,
+        "top": 47,
+        "right": 209,
+        "bottom": 169,
+        "width": 46,
+        "height": 123
+      },
+      "runtimeForegroundBounds": {
+        "left": 54,
+        "top": 13,
+        "right": 100,
+        "bottom": 138,
+        "width": 47,
+        "height": 126
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 191.0,
+        "y": 105.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 4,
+      "globalIndex": 4,
+      "selectedSourceFrame": "0045.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_04-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_04.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 52,
+        "right": 212,
+        "bottom": 169,
+        "width": 51,
+        "height": 118
+      },
+      "runtimeForegroundBounds": {
+        "left": 52,
+        "top": 18,
+        "right": 103,
+        "bottom": 138,
+        "width": 52,
+        "height": 121
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 74.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 191.0,
+        "y": 108.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 5,
+      "globalIndex": 5,
+      "selectedSourceFrame": "0051.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_05-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_05.png",
+      "sourceForegroundBounds": {
+        "left": 162,
+        "top": 57,
+        "right": 214,
+        "bottom": 169,
+        "width": 53,
+        "height": 113
+      },
+      "runtimeForegroundBounds": {
+        "left": 52,
+        "top": 23,
+        "right": 105,
+        "bottom": 138,
+        "width": 54,
+        "height": 116
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 77.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 191.0,
+        "y": 110.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 6,
+      "globalIndex": 6,
+      "selectedSourceFrame": "0057.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_06-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_06.png",
+      "sourceForegroundBounds": {
+        "left": 165,
+        "top": 61,
+        "right": 216,
+        "bottom": 169,
+        "width": 52,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 55,
+        "top": 27,
+        "right": 107,
+        "bottom": 138,
+        "width": 53,
+        "height": 112
+      },
+      "runtimeTorso": {
+        "x": 82.0,
+        "y": 78.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 192.0,
+        "y": 112.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 7,
+      "globalIndex": 7,
+      "selectedSourceFrame": "0061.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_07-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_07.png",
+      "sourceForegroundBounds": {
+        "left": 168,
+        "top": 62,
+        "right": 217,
+        "bottom": 169,
+        "width": 50,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 28,
+        "right": 108,
+        "bottom": 138,
+        "width": 51,
+        "height": 111
+      },
+      "runtimeTorso": {
+        "x": 83.0,
+        "y": 78.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 194.0,
+        "y": 111.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 8,
+      "globalIndex": 8,
+      "selectedSourceFrame": "0065.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_08-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_08.png",
+      "sourceForegroundBounds": {
+        "left": 173,
+        "top": 63,
+        "right": 219,
+        "bottom": 169,
+        "width": 47,
+        "height": 107
+      },
+      "runtimeForegroundBounds": {
+        "left": 63,
+        "top": 29,
+        "right": 110,
+        "bottom": 138,
+        "width": 48,
+        "height": 110
+      },
+      "runtimeTorso": {
+        "x": 85.0,
+        "y": 79.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 196.0,
+        "y": 112.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 9,
+      "globalIndex": 9,
+      "selectedSourceFrame": "0067.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_09-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_09.png",
+      "sourceForegroundBounds": {
+        "left": 173,
+        "top": 61,
+        "right": 219,
+        "bottom": 169,
+        "width": 47,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 63,
+        "top": 27,
+        "right": 110,
+        "bottom": 138,
+        "width": 48,
+        "height": 112
+      },
+      "runtimeTorso": {
+        "x": 86.0,
+        "y": 78.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 197.0,
+        "y": 111.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 10,
+      "globalIndex": 10,
+      "selectedSourceFrame": "0069.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_10-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_10.png",
+      "sourceForegroundBounds": {
+        "left": 172,
+        "top": 60,
+        "right": 219,
+        "bottom": 168,
+        "width": 48,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 62,
+        "top": 26,
+        "right": 110,
+        "bottom": 137,
+        "width": 49,
+        "height": 112
+      },
+      "runtimeTorso": {
+        "x": 87.0,
+        "y": 77.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 137,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 197.0,
+        "y": 110.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 11,
+      "globalIndex": 11,
+      "selectedSourceFrame": "0071.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_11-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_11.png",
+      "sourceForegroundBounds": {
+        "left": 171,
+        "top": 60,
+        "right": 219,
+        "bottom": 167,
+        "width": 49,
+        "height": 108
+      },
+      "runtimeForegroundBounds": {
+        "left": 61,
+        "top": 26,
+        "right": 110,
+        "bottom": 136,
+        "width": 50,
+        "height": 111
+      },
+      "runtimeTorso": {
+        "x": 88.0,
+        "y": 77.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 136,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 198.0,
+        "y": 110.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 12,
+      "globalIndex": 12,
+      "selectedSourceFrame": "0073.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_12-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_12.png",
+      "sourceForegroundBounds": {
+        "left": 169,
+        "top": 59,
+        "right": 220,
+        "bottom": 167,
+        "width": 52,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 59,
+        "top": 25,
+        "right": 111,
+        "bottom": 136,
+        "width": 53,
+        "height": 112
+      },
+      "runtimeTorso": {
+        "x": 89.0,
+        "y": 78.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 136,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 199.0,
+        "y": 110.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 13,
+      "globalIndex": 13,
+      "selectedSourceFrame": "0075.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_13-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_13.png",
+      "sourceForegroundBounds": {
+        "left": 167,
+        "top": 59,
+        "right": 219,
+        "bottom": 167,
+        "width": 53,
+        "height": 109
+      },
+      "runtimeForegroundBounds": {
+        "left": 57,
+        "top": 25,
+        "right": 110,
+        "bottom": 136,
+        "width": 54,
+        "height": 112
+      },
+      "runtimeTorso": {
+        "x": 89.0,
+        "y": 80.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 136,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 199.0,
+        "y": 112.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 14,
+      "globalIndex": 14,
+      "selectedSourceFrame": "0077.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_14-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_14.png",
+      "sourceForegroundBounds": {
+        "left": 165,
+        "top": 58,
+        "right": 220,
+        "bottom": 167,
+        "width": 56,
+        "height": 110
+      },
+      "runtimeForegroundBounds": {
+        "left": 55,
+        "top": 24,
+        "right": 111,
+        "bottom": 136,
+        "width": 57,
+        "height": 113
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 81.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 136,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 200.0,
+        "y": 113.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 15,
+      "globalIndex": 15,
+      "selectedSourceFrame": "0079.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_15-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_15.png",
+      "sourceForegroundBounds": {
+        "left": 163,
+        "top": 58,
+        "right": 220,
+        "bottom": 167,
+        "width": 58,
+        "height": 110
+      },
+      "runtimeForegroundBounds": {
+        "left": 53,
+        "top": 24,
+        "right": 111,
+        "bottom": 136,
+        "width": 59,
+        "height": 113
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 83.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 136,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 114.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 16,
+      "globalIndex": 16,
+      "selectedSourceFrame": "0081.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_16-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_16.png",
+      "sourceForegroundBounds": {
+        "left": 161,
+        "top": 58,
+        "right": 221,
+        "bottom": 167,
+        "width": 61,
+        "height": 110
+      },
+      "runtimeForegroundBounds": {
+        "left": 51,
+        "top": 24,
+        "right": 112,
+        "bottom": 136,
+        "width": 62,
+        "height": 113
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 85.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 136,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 115.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 17,
+      "globalIndex": 17,
+      "selectedSourceFrame": "0083.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_17-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_17.png",
+      "sourceForegroundBounds": {
+        "left": 161,
+        "top": 58,
+        "right": 222,
+        "bottom": 168,
+        "width": 62,
+        "height": 111
+      },
+      "runtimeForegroundBounds": {
+        "left": 51,
+        "top": 24,
+        "right": 113,
+        "bottom": 137,
+        "width": 63,
+        "height": 114
+      },
+      "runtimeTorso": {
+        "x": 91.0,
+        "y": 86.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 137,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 116.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 18,
+      "globalIndex": 18,
+      "selectedSourceFrame": "0085.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_18-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_18.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 223,
+        "bottom": 168,
+        "width": 64,
+        "height": 111
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 114,
+        "bottom": 137,
+        "width": 65,
+        "height": 114
+      },
+      "runtimeTorso": {
+        "x": 91.0,
+        "y": 87.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 137,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 117.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 19,
+      "globalIndex": 19,
+      "selectedSourceFrame": "0087.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_19-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_19.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 223,
+        "bottom": 169,
+        "width": 64,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 114,
+        "bottom": 138,
+        "width": 65,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.5,
+        "y": 88.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 118.5,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 20,
+      "globalIndex": 20,
+      "selectedSourceFrame": "0089.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_20-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_20.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 224,
+        "bottom": 169,
+        "width": 65,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 115,
+        "bottom": 138,
+        "width": 66,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 88.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 119.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 21,
+      "globalIndex": 21,
+      "selectedSourceFrame": "0091.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_21-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_21.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 224,
+        "bottom": 169,
+        "width": 65,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 115,
+        "bottom": 138,
+        "width": 66,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 88.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 119.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 22,
+      "globalIndex": 22,
+      "selectedSourceFrame": "0094.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_22-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_22.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 224,
+        "bottom": 169,
+        "width": 65,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 115,
+        "bottom": 138,
+        "width": 66,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 88.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 119.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 23,
+      "globalIndex": 23,
+      "selectedSourceFrame": "0097.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_23-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_23.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 225,
+        "bottom": 169,
+        "width": 66,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 116,
+        "bottom": 138,
+        "width": 67,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 89.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 119.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 24,
+      "globalIndex": 24,
+      "selectedSourceFrame": "0100.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_24-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_24.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 225,
+        "bottom": 169,
+        "width": 66,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 116,
+        "bottom": 138,
+        "width": 67,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 89.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 119.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 25,
+      "globalIndex": 25,
+      "selectedSourceFrame": "0103.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_25-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_25.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 225,
+        "bottom": 169,
+        "width": 66,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 116,
+        "bottom": 138,
+        "width": 67,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 89.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 119.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 26,
+      "globalIndex": 26,
+      "selectedSourceFrame": "0106.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_26-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_26.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 225,
+        "bottom": 169,
+        "width": 66,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 116,
+        "bottom": 138,
+        "width": 67,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 89.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 119.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 27,
+      "globalIndex": 27,
+      "selectedSourceFrame": "0109.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_27-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_27.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 225,
+        "bottom": 169,
+        "width": 66,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 116,
+        "bottom": 138,
+        "width": 67,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 89.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 119.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 28,
+      "globalIndex": 28,
+      "selectedSourceFrame": "0112.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_28-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_28.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 225,
+        "bottom": 169,
+        "width": 66,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 116,
+        "bottom": 138,
+        "width": 67,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 89.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 119.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 29,
+      "globalIndex": 29,
+      "selectedSourceFrame": "0115.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_29-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_29.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 225,
+        "bottom": 169,
+        "width": 66,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 116,
+        "bottom": 138,
+        "width": 67,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 89.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 119.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Action",
+      "clipIndex": 30,
+      "globalIndex": 30,
+      "selectedSourceFrame": "0121.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/pixel-snapped/Action/npc27_take_a_seat_30-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/take-a-seat/west/frames/Action/npc27_take_a_seat_30.png",
+      "sourceForegroundBounds": {
+        "left": 160,
+        "top": 58,
+        "right": 225,
+        "bottom": 169,
+        "width": 66,
+        "height": 112
+      },
+      "runtimeForegroundBounds": {
+        "left": 50,
+        "top": 24,
+        "right": 116,
+        "bottom": 138,
+        "width": 67,
+        "height": 115
+      },
+      "runtimeTorso": {
+        "x": 90.0,
+        "y": 89.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 393,
+        "height": 221
+      },
+      "placement": {
+        "left": -114,
+        "top": -35
+      },
+      "sourceTorso": {
+        "x": 201.0,
+        "y": 119.0,
+        "method": "central-core-silhouette-median"
+      }
+    }
+  ]
+}

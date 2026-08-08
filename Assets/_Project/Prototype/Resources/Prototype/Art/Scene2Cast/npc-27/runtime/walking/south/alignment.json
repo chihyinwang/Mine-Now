@@ -1,0 +1,1617 @@
+{
+  "version": 1,
+  "method": "fixed-character-scale-ground-anchor-torso-centre",
+  "direction": "south",
+  "runtimeScale": 0.8627450980392157,
+  "anchor": {
+    "x": 80,
+    "y": 138
+  },
+  "torsoGuide": {
+    "x": 80,
+    "y": 72
+  },
+  "correctionLimitRuntimePixels": 2,
+  "resampling": "nearest-neighbour",
+  "alpha": "binary",
+  "frames": [
+    {
+      "clip": "Start",
+      "clipIndex": 0,
+      "globalIndex": 0,
+      "selectedSourceFrame": "0001.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Start/walk_start_00-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Start/walk_start_00.png",
+      "sourceForegroundBounds": {
+        "left": 211,
+        "top": 58,
+        "right": 263,
+        "bottom": 203,
+        "width": 53,
+        "height": 146
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 13,
+        "right": 103,
+        "bottom": 138,
+        "width": 46,
+        "height": 126
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 71.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 126.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Start",
+      "clipIndex": 1,
+      "globalIndex": 1,
+      "selectedSourceFrame": "0027.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Start/walk_start_01-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Start/walk_start_01.png",
+      "sourceForegroundBounds": {
+        "left": 211,
+        "top": 60,
+        "right": 266,
+        "bottom": 209,
+        "width": 56,
+        "height": 150
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 15,
+        "right": 106,
+        "bottom": 143,
+        "width": 49,
+        "height": 129
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 74.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 143,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 129.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Start",
+      "clipIndex": 2,
+      "globalIndex": 2,
+      "selectedSourceFrame": "0029.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Start/walk_start_02-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Start/walk_start_02.png",
+      "sourceForegroundBounds": {
+        "left": 211,
+        "top": 60,
+        "right": 266,
+        "bottom": 209,
+        "width": 56,
+        "height": 150
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 15,
+        "right": 106,
+        "bottom": 143,
+        "width": 49,
+        "height": 129
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 74.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 143,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 129.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Start",
+      "clipIndex": 3,
+      "globalIndex": 3,
+      "selectedSourceFrame": "0032.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Start/walk_start_03-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Start/walk_start_03.png",
+      "sourceForegroundBounds": {
+        "left": 209,
+        "top": 59,
+        "right": 265,
+        "bottom": 207,
+        "width": 57,
+        "height": 149
+      },
+      "runtimeForegroundBounds": {
+        "left": 57,
+        "top": 14,
+        "right": 105,
+        "bottom": 141,
+        "width": 49,
+        "height": 128
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 141,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 128.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Start",
+      "clipIndex": 4,
+      "globalIndex": 4,
+      "selectedSourceFrame": "0034.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Start/walk_start_04-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Start/walk_start_04.png",
+      "sourceForegroundBounds": {
+        "left": 206,
+        "top": 58,
+        "right": 263,
+        "bottom": 204,
+        "width": 58,
+        "height": 147
+      },
+      "runtimeForegroundBounds": {
+        "left": 54,
+        "top": 13,
+        "right": 103,
+        "bottom": 139,
+        "width": 50,
+        "height": 127
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 71.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 139,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 126.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Start",
+      "clipIndex": 5,
+      "globalIndex": 5,
+      "selectedSourceFrame": "0036.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Start/walk_start_05-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Start/walk_start_05.png",
+      "sourceForegroundBounds": {
+        "left": 206,
+        "top": 58,
+        "right": 262,
+        "bottom": 202,
+        "width": 57,
+        "height": 145
+      },
+      "runtimeForegroundBounds": {
+        "left": 54,
+        "top": 13,
+        "right": 102,
+        "bottom": 137,
+        "width": 49,
+        "height": 125
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 70.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 137,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 125.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Start",
+      "clipIndex": 6,
+      "globalIndex": 6,
+      "selectedSourceFrame": "0039.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Start/walk_start_06-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Start/walk_start_06.png",
+      "sourceForegroundBounds": {
+        "left": 207,
+        "top": 59,
+        "right": 264,
+        "bottom": 208,
+        "width": 58,
+        "height": 150
+      },
+      "runtimeForegroundBounds": {
+        "left": 55,
+        "top": 14,
+        "right": 104,
+        "bottom": 142,
+        "width": 50,
+        "height": 129
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 142,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 128.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Start",
+      "clipIndex": 7,
+      "globalIndex": 7,
+      "selectedSourceFrame": "0041.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Start/walk_start_07-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Start/walk_start_07.png",
+      "sourceForegroundBounds": {
+        "left": 207,
+        "top": 59,
+        "right": 264,
+        "bottom": 208,
+        "width": 58,
+        "height": 150
+      },
+      "runtimeForegroundBounds": {
+        "left": 55,
+        "top": 14,
+        "right": 104,
+        "bottom": 142,
+        "width": 50,
+        "height": 129
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 142,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 128.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Start",
+      "clipIndex": 8,
+      "globalIndex": 8,
+      "selectedSourceFrame": "0044.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Start/walk_start_08-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Start/walk_start_08.png",
+      "sourceForegroundBounds": {
+        "left": 208,
+        "top": 58,
+        "right": 266,
+        "bottom": 206,
+        "width": 59,
+        "height": 149
+      },
+      "runtimeForegroundBounds": {
+        "left": 56,
+        "top": 13,
+        "right": 106,
+        "bottom": 140,
+        "width": 51,
+        "height": 128
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 72.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 140,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 127.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Start",
+      "clipIndex": 9,
+      "globalIndex": 9,
+      "selectedSourceFrame": "0046.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Start/walk_start_09-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Start/walk_start_09.png",
+      "sourceForegroundBounds": {
+        "left": 210,
+        "top": 57,
+        "right": 268,
+        "bottom": 204,
+        "width": 59,
+        "height": 148
+      },
+      "runtimeForegroundBounds": {
+        "left": 57,
+        "top": 12,
+        "right": 107,
+        "bottom": 139,
+        "width": 51,
+        "height": 128
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 71.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 139,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 125.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Start",
+      "clipIndex": 10,
+      "globalIndex": 10,
+      "selectedSourceFrame": "0049.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Start/walk_start_10-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Start/walk_start_10.png",
+      "sourceForegroundBounds": {
+        "left": 211,
+        "top": 58,
+        "right": 268,
+        "bottom": 201,
+        "width": 58,
+        "height": 144
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 13,
+        "right": 107,
+        "bottom": 136,
+        "width": 50,
+        "height": 124
+      },
+      "runtimeTorso": {
+        "x": 79.0,
+        "y": 70.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 136,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 124.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 0,
+      "globalIndex": 11,
+      "selectedSourceFrame": "0051.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Loop/walk_loop_00-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Loop/walk_loop_00.png",
+      "sourceForegroundBounds": {
+        "left": 211,
+        "top": 60,
+        "right": 267,
+        "bottom": 210,
+        "width": 57,
+        "height": 151
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 15,
+        "right": 106,
+        "bottom": 144,
+        "width": 49,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 75.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 144,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 129.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 1,
+      "globalIndex": 12,
+      "selectedSourceFrame": "0053.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Loop/walk_loop_01-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Loop/walk_loop_01.png",
+      "sourceForegroundBounds": {
+        "left": 211,
+        "top": 60,
+        "right": 267,
+        "bottom": 210,
+        "width": 57,
+        "height": 151
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 15,
+        "right": 106,
+        "bottom": 144,
+        "width": 49,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 74.5,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 144,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 129.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 2,
+      "globalIndex": 13,
+      "selectedSourceFrame": "0056.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Loop/walk_loop_02-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Loop/walk_loop_02.png",
+      "sourceForegroundBounds": {
+        "left": 208,
+        "top": 58,
+        "right": 265,
+        "bottom": 207,
+        "width": 58,
+        "height": 150
+      },
+      "runtimeForegroundBounds": {
+        "left": 56,
+        "top": 13,
+        "right": 105,
+        "bottom": 141,
+        "width": 50,
+        "height": 129
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 141,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 128.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 3,
+      "globalIndex": 14,
+      "selectedSourceFrame": "0058.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Loop/walk_loop_03-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Loop/walk_loop_03.png",
+      "sourceForegroundBounds": {
+        "left": 206,
+        "top": 57,
+        "right": 263,
+        "bottom": 205,
+        "width": 58,
+        "height": 149
+      },
+      "runtimeForegroundBounds": {
+        "left": 54,
+        "top": 12,
+        "right": 103,
+        "bottom": 140,
+        "width": 50,
+        "height": 129
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 71.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 140,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 126.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 4,
+      "globalIndex": 15,
+      "selectedSourceFrame": "0060.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Loop/walk_loop_04-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Loop/walk_loop_04.png",
+      "sourceForegroundBounds": {
+        "left": 205,
+        "top": 58,
+        "right": 262,
+        "bottom": 202,
+        "width": 58,
+        "height": 145
+      },
+      "runtimeForegroundBounds": {
+        "left": 53,
+        "top": 13,
+        "right": 102,
+        "bottom": 137,
+        "width": 50,
+        "height": 125
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 70.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 137,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 125.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 5,
+      "globalIndex": 16,
+      "selectedSourceFrame": "0063.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Loop/walk_loop_05-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Loop/walk_loop_05.png",
+      "sourceForegroundBounds": {
+        "left": 207,
+        "top": 59,
+        "right": 264,
+        "bottom": 208,
+        "width": 58,
+        "height": 150
+      },
+      "runtimeForegroundBounds": {
+        "left": 55,
+        "top": 14,
+        "right": 104,
+        "bottom": 142,
+        "width": 50,
+        "height": 129
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 142,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 128.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 6,
+      "globalIndex": 17,
+      "selectedSourceFrame": "0065.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Loop/walk_loop_06-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Loop/walk_loop_06.png",
+      "sourceForegroundBounds": {
+        "left": 207,
+        "top": 59,
+        "right": 264,
+        "bottom": 208,
+        "width": 58,
+        "height": 150
+      },
+      "runtimeForegroundBounds": {
+        "left": 55,
+        "top": 14,
+        "right": 104,
+        "bottom": 142,
+        "width": 50,
+        "height": 129
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 142,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 128.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 7,
+      "globalIndex": 18,
+      "selectedSourceFrame": "0068.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Loop/walk_loop_07-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Loop/walk_loop_07.png",
+      "sourceForegroundBounds": {
+        "left": 208,
+        "top": 58,
+        "right": 266,
+        "bottom": 206,
+        "width": 59,
+        "height": 149
+      },
+      "runtimeForegroundBounds": {
+        "left": 56,
+        "top": 13,
+        "right": 106,
+        "bottom": 140,
+        "width": 51,
+        "height": 128
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 72.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 140,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 127.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 8,
+      "globalIndex": 19,
+      "selectedSourceFrame": "0070.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Loop/walk_loop_08-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Loop/walk_loop_08.png",
+      "sourceForegroundBounds": {
+        "left": 210,
+        "top": 57,
+        "right": 268,
+        "bottom": 204,
+        "width": 59,
+        "height": 148
+      },
+      "runtimeForegroundBounds": {
+        "left": 57,
+        "top": 12,
+        "right": 107,
+        "bottom": 139,
+        "width": 51,
+        "height": 128
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 71.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 139,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 125.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Loop",
+      "clipIndex": 9,
+      "globalIndex": 20,
+      "selectedSourceFrame": "0073.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Loop/walk_loop_09-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Loop/walk_loop_09.png",
+      "sourceForegroundBounds": {
+        "left": 211,
+        "top": 58,
+        "right": 269,
+        "bottom": 202,
+        "width": 59,
+        "height": 145
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 13,
+        "right": 108,
+        "bottom": 137,
+        "width": 51,
+        "height": 125
+      },
+      "runtimeTorso": {
+        "x": 79.0,
+        "y": 70.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 137,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 124.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 0,
+      "globalIndex": 21,
+      "selectedSourceFrame": "0099.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_00-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_00.png",
+      "sourceForegroundBounds": {
+        "left": 211,
+        "top": 59,
+        "right": 267,
+        "bottom": 211,
+        "width": 57,
+        "height": 153
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 14,
+        "right": 106,
+        "bottom": 145,
+        "width": 49,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 74.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 145,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 129.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 1,
+      "globalIndex": 22,
+      "selectedSourceFrame": "0101.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_01-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_01.png",
+      "sourceForegroundBounds": {
+        "left": 211,
+        "top": 59,
+        "right": 267,
+        "bottom": 211,
+        "width": 57,
+        "height": 153
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 14,
+        "right": 106,
+        "bottom": 145,
+        "width": 49,
+        "height": 132
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 74.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 145,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 129.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 2,
+      "globalIndex": 23,
+      "selectedSourceFrame": "0104.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_02-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_02.png",
+      "sourceForegroundBounds": {
+        "left": 208,
+        "top": 58,
+        "right": 265,
+        "bottom": 208,
+        "width": 58,
+        "height": 151
+      },
+      "runtimeForegroundBounds": {
+        "left": 56,
+        "top": 13,
+        "right": 105,
+        "bottom": 142,
+        "width": 50,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 142,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 128.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 3,
+      "globalIndex": 24,
+      "selectedSourceFrame": "0106.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_03-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_03.png",
+      "sourceForegroundBounds": {
+        "left": 205,
+        "top": 57,
+        "right": 264,
+        "bottom": 205,
+        "width": 60,
+        "height": 149
+      },
+      "runtimeForegroundBounds": {
+        "left": 53,
+        "top": 12,
+        "right": 104,
+        "bottom": 140,
+        "width": 52,
+        "height": 129
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 71.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 140,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 126.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 4,
+      "globalIndex": 25,
+      "selectedSourceFrame": "0108.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_04-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_04.png",
+      "sourceForegroundBounds": {
+        "left": 205,
+        "top": 57,
+        "right": 262,
+        "bottom": 203,
+        "width": 58,
+        "height": 147
+      },
+      "runtimeForegroundBounds": {
+        "left": 53,
+        "top": 12,
+        "right": 102,
+        "bottom": 138,
+        "width": 50,
+        "height": 127
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 70.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 125.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 5,
+      "globalIndex": 26,
+      "selectedSourceFrame": "0111.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_05-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_05.png",
+      "sourceForegroundBounds": {
+        "left": 206,
+        "top": 59,
+        "right": 264,
+        "bottom": 209,
+        "width": 59,
+        "height": 151
+      },
+      "runtimeForegroundBounds": {
+        "left": 54,
+        "top": 14,
+        "right": 104,
+        "bottom": 143,
+        "width": 51,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 143,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 129.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 6,
+      "globalIndex": 27,
+      "selectedSourceFrame": "0113.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_06-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_06.png",
+      "sourceForegroundBounds": {
+        "left": 206,
+        "top": 59,
+        "right": 264,
+        "bottom": 209,
+        "width": 59,
+        "height": 151
+      },
+      "runtimeForegroundBounds": {
+        "left": 54,
+        "top": 14,
+        "right": 104,
+        "bottom": 143,
+        "width": 51,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 81.0,
+        "y": 73.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 143,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 129.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 7,
+      "globalIndex": 28,
+      "selectedSourceFrame": "0116.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_07-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_07.png",
+      "sourceForegroundBounds": {
+        "left": 208,
+        "top": 57,
+        "right": 266,
+        "bottom": 206,
+        "width": 59,
+        "height": 150
+      },
+      "runtimeForegroundBounds": {
+        "left": 56,
+        "top": 12,
+        "right": 106,
+        "bottom": 140,
+        "width": 51,
+        "height": 129
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 72.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 140,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 127.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 8,
+      "globalIndex": 29,
+      "selectedSourceFrame": "0118.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_08-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_08.png",
+      "sourceForegroundBounds": {
+        "left": 210,
+        "top": 57,
+        "right": 268,
+        "bottom": 204,
+        "width": 59,
+        "height": 148
+      },
+      "runtimeForegroundBounds": {
+        "left": 57,
+        "top": 12,
+        "right": 107,
+        "bottom": 139,
+        "width": 51,
+        "height": 128
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 71.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 139,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 125.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 9,
+      "globalIndex": 30,
+      "selectedSourceFrame": "0121.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_09-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_09.png",
+      "sourceForegroundBounds": {
+        "left": 211,
+        "top": 58,
+        "right": 269,
+        "bottom": 202,
+        "width": 59,
+        "height": 145
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 13,
+        "right": 108,
+        "bottom": 137,
+        "width": 51,
+        "height": 125
+      },
+      "runtimeTorso": {
+        "x": 79.0,
+        "y": 70.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 137,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 124.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 10,
+      "globalIndex": 31,
+      "selectedSourceFrame": "0140.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_10-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_10.png",
+      "sourceForegroundBounds": {
+        "left": 208,
+        "top": 57,
+        "right": 267,
+        "bottom": 207,
+        "width": 60,
+        "height": 151
+      },
+      "runtimeForegroundBounds": {
+        "left": 56,
+        "top": 12,
+        "right": 106,
+        "bottom": 141,
+        "width": 51,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 72.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 141,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 127.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 11,
+      "globalIndex": 32,
+      "selectedSourceFrame": "0142.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_11-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_11.png",
+      "sourceForegroundBounds": {
+        "left": 210,
+        "top": 56,
+        "right": 268,
+        "bottom": 205,
+        "width": 59,
+        "height": 150
+      },
+      "runtimeForegroundBounds": {
+        "left": 57,
+        "top": 11,
+        "right": 107,
+        "bottom": 140,
+        "width": 51,
+        "height": 130
+      },
+      "runtimeTorso": {
+        "x": 80.0,
+        "y": 71.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 140,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 238.0,
+        "y": 125.0,
+        "method": "central-core-silhouette-median"
+      }
+    },
+    {
+      "clip": "Stop",
+      "clipIndex": 12,
+      "globalIndex": 33,
+      "selectedSourceFrame": "0144.png",
+      "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-south/pixel-snapped/Stop/walk_stop_12-chroma.png",
+      "runtimeFrame": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/runtime/walking/south/frames/Stop/walk_stop_12.png",
+      "sourceForegroundBounds": {
+        "left": 211,
+        "top": 57,
+        "right": 269,
+        "bottom": 203,
+        "width": 59,
+        "height": 147
+      },
+      "runtimeForegroundBounds": {
+        "left": 58,
+        "top": 12,
+        "right": 108,
+        "bottom": 138,
+        "width": 51,
+        "height": 127
+      },
+      "runtimeTorso": {
+        "x": 79.0,
+        "y": 71.0,
+        "method": "central-core-silhouette-median"
+      },
+      "groundY": 138,
+      "documentedCorrection": {
+        "x": 0,
+        "y": 0
+      },
+      "scaledDimensions": {
+        "width": 412,
+        "height": 231
+      },
+      "placement": {
+        "left": -124,
+        "top": -37
+      },
+      "sourceTorso": {
+        "x": 237.0,
+        "y": 125.0,
+        "method": "central-core-silhouette-median"
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "npcId": "npc-27",
+  "action": "take-a-seat",
+  "direction": "west",
+  "bodySource": "generated",
+  "spritesheet": "spritesheet.png",
+  "previewGif": "preview.gif",
+  "loopGif": null,
+  "loopRepeatedGif": null,
+  "frameWidth": 160,
+  "frameHeight": 160,
+  "columns": 5,
+  "rows": 7,
+  "sheetWidth": 800,
+  "sheetHeight": 1120,
+  "frames": 31,
+  "fps": 10.0,
+  "loop": false,
+  "loopClip": null,
+  "clips": [
+    {
+      "name": "Action",
+      "startFrame": 0,
+      "frames": 31,
+      "fps": 10.0,
+      "loop": false
+    }
+  ],
+  "previewSequence": [
+    "Action"
+  ],
+  "anchor": {
+    "x": 80,
+    "y": 138
+  },
+  "torsoGuide": {
+    "x": 80,
+    "y": 83
+  },
+  "runtimeScale": 1.0232558139534884,
+  "layoutPolicy": "project-locked-160px-five-column-variable-row-multi-clip",
+  "frameDirectory": "frames",
+  "phoneEmbedded": false,
+  "socketFile": "phone-sockets.json",
+  "sourceSelection": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/take-a-seat-west/selection.json"
+}

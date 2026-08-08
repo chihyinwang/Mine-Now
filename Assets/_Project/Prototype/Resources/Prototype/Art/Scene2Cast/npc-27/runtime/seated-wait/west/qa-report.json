@@ -1,0 +1,223 @@
+{
+  "version": 2,
+  "status": "pass",
+  "npcId": "npc-27",
+  "action": "seated-wait",
+  "direction": "west",
+  "checks": {
+    "sheetDimensionsMatchManifest": true,
+    "frameCountMatchesSelection": true,
+    "frameOrderMatchesSelection": true,
+    "atlasPixelsMatchRuntimeFrames": true,
+    "fpsMatchesManifest": true,
+    "runtimeCellDimensionsExact": true,
+    "binaryAlphaOnly": true,
+    "transparentBackground": true,
+    "noForegroundGreenFringe": true,
+    "singleCharacterScale": true,
+    "maximumCharacterHeightRespected": true,
+    "groundPivotStable": true,
+    "noUnintendedAdjacentDuplicatePause": true,
+    "loopSeamHasNoDuplicatePause": true,
+    "phoneEmbedded": false,
+    "focusUiEmbedded": false,
+    "phoneSocketPreviewRequired": false,
+    "phoneSocketPreviewGenerated": false,
+    "transparentPreviewGenerated": true,
+    "loopPreviewRequired": true,
+    "loopPreviewGenerated": true,
+    "loopRepeatedPreviewGenerated": true,
+    "projectGameScenePreviewGenerated": true,
+    "torsoGuideStable": true
+  },
+  "metrics": {
+    "selectedFrames": 10,
+    "runtimeFrames": 10,
+    "alphaValues": [
+      0,
+      255
+    ],
+    "foregroundGreenFringePixels": 0,
+    "foregroundGreenPolicy": "preserve",
+    "adjacentDuplicatePairs": [],
+    "loopSeamDuplicate": false,
+    "runtimeScale": 1.210645871559633,
+    "characterHeightRange": [
+      131,
+      132
+    ],
+    "torsoXRange": [
+      86.0,
+      86.0
+    ],
+    "torsoYRange": [
+      73.0,
+      74.0
+    ],
+    "stableLandmarkRanges": {
+      "headX": [
+        89.5,
+        90.0
+      ],
+      "headY": [
+        24.0,
+        25.0
+      ],
+      "hipX": [
+        82.0,
+        82.0
+      ],
+      "hipY": [
+        83.0,
+        83.0
+      ],
+      "footX": [
+        48.0,
+        48.0
+      ],
+      "footY": [
+        132.0,
+        132.0
+      ]
+    },
+    "sourceStableLandmarkRanges": {
+      "headX": [
+        208.0,
+        209.0
+      ],
+      "headY": [
+        72.0,
+        73.0
+      ],
+      "hipX": [
+        203.0,
+        203.0
+      ],
+      "hipY": [
+        121.0,
+        121.0
+      ],
+      "footX": [
+        174.0,
+        174.0
+      ],
+      "footY": [
+        161.0,
+        161.0
+      ]
+    },
+    "runtimeLandmarkDriftLimits": {
+      "hipX": 4.0,
+      "hipY": 4.0
+    },
+    "targetTorsoY": 73,
+    "groundYRange": [
+      138,
+      138
+    ],
+    "sourceGroundYRange": [
+      166,
+      166
+    ],
+    "runtimeGroundDriftLimit": 1,
+    "anchor": {
+      "x": 80,
+      "y": 138
+    },
+    "eastExactRuntimeReflection": null
+  },
+  "visualReview": {
+    "status": "approved",
+    "transparentBackground": "pending",
+    "projectGameSceneAtIntendedScale": "pending",
+    "identityAndDirection": "pending",
+    "torsoAndGroundStability": "pending",
+    "propAlignmentStability": "not-applicable-npc",
+    "phoneFreeBody": "pending",
+    "previewPlayback": "pending",
+    "previewLoop": "pending",
+    "reviewArtifacts": [
+      "qa-contact-sheet.png",
+      "qa-game-scene.png",
+      "qa-game-scene.gif",
+      "preview.gif",
+      "loop.gif",
+      "loop_repeated_4x.gif"
+    ],
+    "sceneBackground": "/Users/chihyinwang/Desktop/Imperial/Master Project/assessment_pilot_html/cue-salience-transfer-pilot/assets/scene-a2-outdoor-cafe.png",
+    "reviewer": "user",
+    "reviewedAt": "2026-08-05T21:27:58.172497+00:00",
+    "notes": "Runtime transparent, game-scene, and applicable phone-socket previews approved in Codex task."
+  },
+  "layoutNote": "Project runtime standard: 160px cells, five columns, and variable rows that preserve every approved Start, Loop, and Stop frame.",
+  "inputs": {
+    "selection": {
+      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/selection.json",
+      "sha256": "e7e2cb9773c324aa9bfe2a53b8dfd89801058428a42badc844c5e6662fe2c548"
+    },
+    "snappedFrames": [
+      {
+        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/pixel-snapped/Loop/npc27_seated_wait_loop_00-chroma.png",
+        "sha256": "4552ae5c8d91219bf0c0a525ba0beb2c4b9a020f3e2cea92ea1689fab096c42b"
+      },
+      {
+        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/pixel-snapped/Loop/npc27_seated_wait_loop_01-chroma.png",
+        "sha256": "ddfa5fc16304031cdea3dbd9859f92cca9fe404d53d97209b09cfd297c2a4f68"
+      },
+      {
+        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/pixel-snapped/Loop/npc27_seated_wait_loop_02-chroma.png",
+        "sha256": "526e55db7a0672434bb063ae3d607d914c0a2fccdc027a4e5b81db7d72c5e9f1"
+      },
+      {
+        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/pixel-snapped/Loop/npc27_seated_wait_loop_03-chroma.png",
+        "sha256": "16cd960c5feb1f31ce31b7d63df2296c5ff3e684f07b0509964d6c1abbd04e5b"
+      },
+      {
+        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/pixel-snapped/Loop/npc27_seated_wait_loop_04-chroma.png",
+        "sha256": "6b9fd5609abe152a3df28032789216f69bd25339f91be639154af3cd879ac2e8"
+      },
+      {
+        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/pixel-snapped/Loop/npc27_seated_wait_loop_05-chroma.png",
+        "sha256": "c13ff4c50b67f2bb3ad7020eb37269867d951974fce85ecdc6d0186aa32bc9b4"
+      },
+      {
+        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/pixel-snapped/Loop/npc27_seated_wait_loop_06-chroma.png",
+        "sha256": "65c15ad4cf25624993c7e95cdceb6d55f78299b45258f4c63a6521530ee720e6"
+      },
+      {
+        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/pixel-snapped/Loop/npc27_seated_wait_loop_07-chroma.png",
+        "sha256": "9ff07d4cee18bfd03ef4d41aaee79420e9fc4d2c1bdeb908797182315d1f9d99"
+      },
+      {
+        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/pixel-snapped/Loop/npc27_seated_wait_loop_08-chroma.png",
+        "sha256": "35d14526f3611db0ce3956b1182fa9cf0538e25fff729babe2923ca04de36194"
+      },
+      {
+        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/pixel-snapped/Loop/npc27_seated_wait_loop_09-chroma.png",
+        "sha256": "6f72a460720245492b18827842bc69b93c424d552f6e28bb884298bd2e9d7a12"
+      }
+    ]
+  },
+  "artifacts": {
+    "spritesheet.png": {
+      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-wait/west/spritesheet.png",
+      "sha256": "e817ab2a88240bcea75a72b45f2c198d51f24717d8b5abd54790aa936a1bc6d6"
+    },
+    "preview.gif": {
+      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-wait/west/preview.gif",
+      "sha256": "f76108f3abbf243be99fd7b1a175245a2d06faa52579670e50b483b0023946e3"
+    },
+    "manifest.json": {
+      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-wait/west/manifest.json",
+      "sha256": "e6e7729cfc14efc791136dafd2da58a179ff1addddba4de117c44db03f4e0bb2"
+    },
+    "phone-sockets.json": {
+      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-wait/west/phone-sockets.json",
+      "sha256": "6db36522a906b9c2c48bd40ad6070252161215254928f51f47f2edff57e96421"
+    },
+    "alignment.json": {
+      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-wait/west/alignment.json",
+      "sha256": "acd13883fcbbed3f25dfcbdf194b8cb58f773b2d6a8b89e70c9c3a9061c74393"
+    }
+  }
+}

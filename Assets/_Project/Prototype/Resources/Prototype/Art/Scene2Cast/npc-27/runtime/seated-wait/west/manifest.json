@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "npcId": "npc-27",
+  "action": "seated-wait",
+  "direction": "west",
+  "bodySource": "generated",
+  "spritesheet": "spritesheet.png",
+  "previewGif": "preview.gif",
+  "loopGif": "loop.gif",
+  "loopRepeatedGif": "loop_repeated_4x.gif",
+  "frameWidth": 160,
+  "frameHeight": 160,
+  "columns": 5,
+  "rows": 2,
+  "sheetWidth": 800,
+  "sheetHeight": 320,
+  "frames": 10,
+  "fps": 10.0,
+  "loop": true,
+  "loopClip": "Loop",
+  "clips": [
+    {
+      "name": "Loop",
+      "startFrame": 0,
+      "frames": 10,
+      "fps": 10.0,
+      "loop": true
+    }
+  ],
+  "previewSequence": [
+    "Loop",
+    "Loop"
+  ],
+  "anchor": {
+    "x": 80,
+    "y": 138
+  },
+  "torsoGuide": {
+    "x": 80,
+    "y": 73
+  },
+  "runtimeScale": 1.210645871559633,
+  "layoutPolicy": "project-locked-160px-five-column-variable-row-multi-clip",
+  "frameDirectory": "frames",
+  "phoneEmbedded": false,
+  "socketFile": "phone-sockets.json",
+  "sourceSelection": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-wait-west/selection.json"
+}

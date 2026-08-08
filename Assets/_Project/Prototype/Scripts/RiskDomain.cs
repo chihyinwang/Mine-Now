@@ -317,4 +317,185 @@ namespace MineNow.Prototype
             return destination;
         }
     }
+
+    /// <summary>
+    /// Shared cardinal-only movement for authored civilian routes. Keeping the
+    /// axis choice in the common domain prevents scenes from reintroducing
+    /// diagonal interpolation or distance-dependent walking speeds.
+    /// </summary>
+    public static class PrototypeCardinalMovement
+    {
+        private const float Epsilon = 0.001f;
+
+        public static Vector3 Step(
+            Vector3 current,
+            Vector3 destination,
+            float maxDistance,
+            bool horizontalFirst = true)
+        {
+            var delta = destination - current;
+            var moveHorizontally =
+                Mathf.Abs(delta.x) > Epsilon &&
+                (horizontalFirst || Mathf.Abs(delta.y) <= Epsilon);
+            if (moveHorizontally)
+            {
+                current.x = Mathf.MoveTowards(
+                    current.x,
+                    destination.x,
+                    maxDistance);
+                return current;
+            }
+
+            if (Mathf.Abs(delta.y) > Epsilon)
+            {
+                current.y = Mathf.MoveTowards(
+                    current.y,
+                    destination.y,
+                    maxDistance);
+            }
+            return current;
+        }
+
+        public static Vector3 PositionAlongPath(
+            System.Collections.Generic.IReadOnlyList<Vector3> points,
+            float distance)
+        {
+            if (points == null || points.Count == 0)
+            {
+                return Vector3.zero;
+            }
+
+            var remaining = Mathf.Max(0f, distance);
+            for (var index = 0; index < points.Count - 1; index++)
+            {
+                var segmentLength = CardinalDistance(
+                    points[index],
+                    points[index + 1]);
+                if (remaining <= segmentLength)
+                {
+                    return PositionAtDistance(
+                        points[index],
+                        points[index + 1],
+                        remaining);
+                }
+                remaining -= segmentLength;
+            }
+            return points[points.Count - 1];
+        }
+
+        public static float PathLength(
+            System.Collections.Generic.IReadOnlyList<Vector3> points)
+        {
+            if (points == null)
+            {
+                return 0f;
+            }
+
+            var total = 0f;
+            for (var index = 0; index < points.Count - 1; index++)
+            {
+                total += CardinalDistance(points[index], points[index + 1]);
+            }
+            return total;
+        }
+
+        public static Vector2 DirectionAlongPath(
+            System.Collections.Generic.IReadOnlyList<Vector3> points,
+            float distance,
+            Vector2 fallback)
+        {
+            if (points == null || points.Count < 2)
+            {
+                return fallback.sqrMagnitude > Epsilon
+                    ? fallback.normalized
+                    : Vector2.right;
+            }
+
+            var remaining = Mathf.Max(0f, distance);
+            var lastDirection = fallback.sqrMagnitude > Epsilon
+                ? fallback.normalized
+                : Vector2.right;
+            for (var index = 0; index < points.Count - 1; index++)
+            {
+                var segment = points[index + 1] - points[index];
+                var segmentLength = CardinalDistance(
+                    points[index],
+                    points[index + 1]);
+                if (segmentLength <= Epsilon)
+                {
+                    continue;
+                }
+
+                lastDirection = Mathf.Abs(segment.x) > Epsilon
+                    ? new Vector2(Mathf.Sign(segment.x), 0f)
+                    : new Vector2(0f, Mathf.Sign(segment.y));
+                if (remaining < segmentLength)
+                {
+                    return lastDirection;
+                }
+                remaining -= segmentLength;
+            }
+
+            return lastDirection;
+        }
+
+        public static float CardinalDistance(Vector3 start, Vector3 end) =>
+            Mathf.Abs(end.x - start.x) + Mathf.Abs(end.y - start.y);
+
+        public static bool ValidateBehaviour(out string failure)
+        {
+            var points = new[]
+            {
+                Vector3.zero,
+                Vector3.right,
+                Vector3.right + Vector3.up
+            };
+            var step = Step(Vector3.zero, Vector3.one, 0.4f);
+            var pathPosition = PositionAlongPath(points, 1.5f);
+            var firstDirection = DirectionAlongPath(
+                points,
+                0.5f,
+                Vector2.left);
+            var cornerDirection = DirectionAlongPath(
+                points,
+                1f,
+                Vector2.left);
+            if (Vector3.Distance(step, new Vector3(0.4f, 0f, 0f)) > Epsilon ||
+                Vector3.Distance(pathPosition, new Vector3(1f, 0.5f, 0f)) > Epsilon ||
+                Mathf.Abs(PathLength(points) - 2f) > Epsilon ||
+                Vector2.Distance(firstDirection, Vector2.right) > Epsilon ||
+                Vector2.Distance(cornerDirection, Vector2.up) > Epsilon)
+            {
+                failure =
+                    "The shared cardinal mover introduced a diagonal step or " +
+                    "an incorrect authored-path position/direction.";
+                return false;
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        private static Vector3 PositionAtDistance(
+            Vector3 start,
+            Vector3 end,
+            float distance)
+        {
+            var xDistance = Mathf.Abs(end.x - start.x);
+            if (xDistance > Epsilon)
+            {
+                var xTravel = Mathf.Min(distance, xDistance);
+                start.x += Mathf.Sign(end.x - start.x) * xTravel;
+                distance -= xTravel;
+            }
+
+            if (distance > Epsilon)
+            {
+                var yDistance = Mathf.Abs(end.y - start.y);
+                var yTravel = Mathf.Min(distance, yDistance);
+                start.y += Mathf.Sign(end.y - start.y) * yTravel;
+            }
+            return start;
+        }
+    }
 }

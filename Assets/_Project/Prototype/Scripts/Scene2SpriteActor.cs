@@ -12,10 +12,16 @@ namespace MineNow.Prototype
     public sealed class Scene2SpriteActor : MonoBehaviour
     {
         private const string CastRoot = "Prototype/Art/Scene2Cast";
-        private const string PerformerLoop =
-            "Prototype/Art/StreetPerformer01/PlayingGuitarSouth/Loop";
+        private const string Scene1WalkingRoot =
+            "Prototype/Art/Scene1Ambient";
         private const float VisibleHeight = 1.67f;
+        private const float RuntimeCanvasHeight = 2.05f;
+        internal const float PerformerScaleMultiplier = 1.4f * 0.85f * 0.9f;
+        private const float PerformerCanvasHeight =
+            RuntimeCanvasHeight * PerformerScaleMultiplier;
         private const float FramesPerSecond = 10f;
+        private const float MotionStopGraceDuration = 0.12f;
+        private const float Npc27SeatedVisualOffsetX = 0.145f;
         private const byte ChromaGreenMinimum = 180;
         private const byte ChromaChannelSeparation = 100;
 
@@ -28,11 +34,16 @@ namespace MineNow.Prototype
         }
 
         private static readonly Dictionary<string, Sprite> CastSpriteCache = new();
+        private static readonly Dictionary<string, Sprite[]> RuntimeClipCache = new();
         private TutorialGeometryPerson _person;
         private string _spriteId = string.Empty;
+        private string _currentClipKey = string.Empty;
         private CardinalDirection _currentDirection = CardinalDirection.South;
         private bool _mirrorEastFromWest;
         private bool _performer;
+        private bool _motionWalking;
+        private bool _usesScene1Runtime;
+        private float _lastWalkingSignalTime = float.NegativeInfinity;
 
         public string SpriteId => _spriteId;
 
@@ -75,19 +86,25 @@ namespace MineNow.Prototype
             _performer = true;
             _person.SetWorldLabelsVisible(showWorldLabels);
 
-            var frames = LoadTransparentFrames(PerformerLoop, _spriteId);
+            var walkingPath =
+                $"{CastRoot}/{_spriteId}/runtime/walking/north/frames/Loop";
+            var frames = LoadRuntimeFrames(walkingPath);
             if (frames.Length == 0)
             {
-                Debug.LogError("[Scene2SpriteActor] Missing street performer loop.");
+                Debug.LogError(
+                    "[Scene2SpriteActor] Missing street performer walking clip.");
                 return;
             }
 
             _person.ConfigureSpriteVisual(
                 frames,
                 FramesPerSecond,
-                VisibleHeight,
+                PerformerCanvasHeight,
                 Vector3.zero);
-            _person.SetFacing(Vector2.down, true);
+            _currentClipKey = "performer:walking:North:Loop:True:False";
+            _currentDirection = CardinalDirection.North;
+            _motionWalking = true;
+            _person.SetFacing(Vector2.up, true);
             _person.SetSpriteAnimationPlaying(true);
         }
 
@@ -101,43 +118,290 @@ namespace MineNow.Prototype
                 return;
             }
 
+            if (walking)
+            {
+                _lastWalkingSignalTime = Time.unscaledTime;
+            }
+            else if (!force && _motionWalking &&
+                     Time.unscaledTime - _lastWalkingSignalTime >= 0f &&
+                     Time.unscaledTime - _lastWalkingSignalTime <
+                     MotionStopGraceDuration)
+            {
+                return;
+            }
+
             var resolved = direction.sqrMagnitude > 0.0001f
                 ? ResolveCardinal(direction)
                 : _currentDirection;
-            if (!force && resolved == _currentDirection)
+            var clipKey = $"motion:{resolved}:{walking}";
+            if (!force && clipKey == _currentClipKey)
             {
                 return;
             }
 
-            var sprite = LoadCastSprite(resolved, out var flipX);
-            if (sprite == null)
+            var flipX = false;
+            Sprite[] frames;
+            if (walking)
             {
-                return;
+                frames = LoadWalkingFrames(resolved, out flipX);
+                if (frames.Length == 0)
+                {
+                    walking = false;
+                    clipKey = $"motion:{resolved}:False";
+                }
+            }
+            else
+            {
+                frames = Array.Empty<Sprite>();
+            }
+
+            if (!walking)
+            {
+                var sprite = LoadCastSprite(resolved, out flipX);
+                if (sprite == null)
+                {
+                    return;
+                }
+                frames = new[] { sprite };
             }
 
             _currentDirection = resolved;
+            _currentClipKey = clipKey;
+            _motionWalking = walking;
             _person.SetFacing(CardinalVector(resolved), true);
             _person.SetSpriteFlipX(flipX);
+            _person.SetSpriteVisualLocalPosition(Vector3.zero);
             _person.SetSpriteClipAtHeight(
-                new[] { sprite },
-                1f,
-                VisibleHeight,
-                false,
+                frames,
+                walking ? FramesPerSecond : 1f,
+                walking || _usesScene1Runtime
+                    ? RuntimeCanvasHeight
+                    : VisibleHeight,
+                walking,
                 0,
                 true);
-
-            // This lo-fi pass intentionally slides accepted anchors. The bool
-            // remains part of the API so Scene 2 can adopt approved walk loops
-            // later without changing its controller state model.
-            _ = walking;
+            UpdatePhoneSockets(
+                resolved,
+                frames.Length,
+                walking,
+                walking ? "walking" : "idle",
+                walking || _usesScene1Runtime
+                    ? RuntimeCanvasHeight
+                    : VisibleHeight);
         }
 
-        public void SetPerformerPlaying(bool playing)
+        public bool PlayRuntimeAction(
+            string actionFolder,
+            Vector2 facing,
+            string clipFolder,
+            bool loop,
+            bool force = false,
+            bool reverse = false,
+            bool preservePersonFacing = false,
+            Vector2 authoredFacing = default,
+            float targetCanvasHeight = RuntimeCanvasHeight)
         {
-            if (_performer && _person != null)
+            if (_person == null || _performer)
             {
-                _person.SetSpriteAnimationPlaying(playing);
+                return false;
             }
+
+            var resolved = ResolveCardinal(facing);
+            var authored = authoredFacing.sqrMagnitude > 0.0001f
+                ? ResolveCardinal(authoredFacing)
+                : resolved;
+            var flipX = false;
+            if (_spriteId == "target-backpack-04" &&
+                resolved == CardinalDirection.East)
+            {
+                authored = CardinalDirection.West;
+                flipX = true;
+            }
+
+            var directionName = authored.ToString().ToLowerInvariant();
+            var resourcePath =
+                $"{CastRoot}/{_spriteId}/runtime/{actionFolder}/" +
+                $"{directionName}/frames/{clipFolder}";
+            var clipKey =
+                $"action:{actionFolder}:{resolved}:{authored}:" +
+                $"{clipFolder}:{loop}:{reverse}:{preservePersonFacing}:" +
+                $"{targetCanvasHeight:F3}";
+            if (!force && clipKey == _currentClipKey)
+            {
+                return true;
+            }
+
+            var frames = LoadRuntimeFrames(resourcePath);
+            if (frames.Length == 0)
+            {
+                return false;
+            }
+            if (reverse)
+            {
+                frames = (Sprite[])frames.Clone();
+                Array.Reverse(frames);
+            }
+
+            _currentDirection = resolved;
+            _currentClipKey = clipKey;
+            _motionWalking = actionFolder.StartsWith(
+                "walking",
+                StringComparison.Ordinal);
+            if (!preservePersonFacing)
+            {
+                _person.SetFacing(CardinalVector(resolved), true);
+            }
+            _person.SetSpriteFlipX(flipX);
+            _person.SetSpriteVisualLocalPosition(
+                _spriteId == "npc-27" &&
+                (actionFolder == "seated-wait" ||
+                 actionFolder == "seated-talk")
+                    ? new Vector3(Npc27SeatedVisualOffsetX, 0f, 0f)
+                    : Vector3.zero);
+            _person.SetSpriteClipAtHeight(
+                frames,
+                FramesPerSecond,
+                targetCanvasHeight,
+                true,
+                0,
+                loop);
+            UpdatePhoneSockets(
+                resolved,
+                frames.Length,
+                true,
+                actionFolder,
+                targetCanvasHeight);
+            return true;
+        }
+
+        public bool SetPerformerWalking(bool force = false) =>
+            PlayPerformerClip(
+                "walking",
+                CardinalDirection.North,
+                "Loop",
+                true,
+                force,
+                false);
+
+        public bool SetPerformerPuttingDown(bool force = false) =>
+            PlayPerformerClip(
+                "put-down-guitar",
+                CardinalDirection.South,
+                "Action",
+                false,
+                force,
+                true);
+
+        public bool SetPerformerPlaying(bool force = false) =>
+            PlayPerformerClip(
+                "playing-guitar",
+                CardinalDirection.South,
+                "Loop",
+                true,
+                force,
+                false);
+
+        private bool PlayPerformerClip(
+            string actionFolder,
+            CardinalDirection direction,
+            string clipFolder,
+            bool loop,
+            bool force,
+            bool reverse)
+        {
+            if (!_performer || _person == null)
+            {
+                return false;
+            }
+
+            var directionName = direction.ToString().ToLowerInvariant();
+            var resourcePath =
+                $"{CastRoot}/{_spriteId}/runtime/{actionFolder}/" +
+                $"{directionName}/frames/{clipFolder}";
+            var clipKey =
+                $"performer:{actionFolder}:{direction}:{clipFolder}:" +
+                $"{loop}:{reverse}";
+            if (!force && clipKey == _currentClipKey)
+            {
+                return true;
+            }
+
+            var frames = LoadRuntimeFrames(resourcePath);
+            if (frames.Length == 0)
+            {
+                Debug.LogError(
+                    $"[Scene2SpriteActor] Missing performer clip {resourcePath}.");
+                return false;
+            }
+            if (reverse)
+            {
+                frames = (Sprite[])frames.Clone();
+                Array.Reverse(frames);
+            }
+
+            _currentClipKey = clipKey;
+            _currentDirection = direction;
+            _motionWalking = actionFolder == "walking";
+            _person.SetFacing(CardinalVector(direction), true);
+            _person.SetSpriteFlipX(false);
+            _person.SetSpriteVisualLocalPosition(Vector3.zero);
+            // Runtime normalization compensates for the guitar/case bounds.
+            // Keep the successive 0.85 and 0.9 reductions uniform across
+            // walking, playing, and putting-down clips.
+            _person.SetSpriteClipAtHeight(
+                frames,
+                FramesPerSecond,
+                PerformerCanvasHeight,
+                true,
+                0,
+                loop);
+            return true;
+        }
+
+        private Sprite[] LoadWalkingFrames(
+            CardinalDirection requested,
+            out bool flipX)
+        {
+            flipX = false;
+            var authored = requested;
+            switch (_spriteId)
+            {
+                case "target-backpack-04":
+                    if (requested == CardinalDirection.South)
+                    {
+                        return Array.Empty<Sprite>();
+                    }
+                    if (requested == CardinalDirection.East)
+                    {
+                        authored = CardinalDirection.West;
+                        flipX = true;
+                    }
+                    break;
+                case "target-totebag-08":
+                    if (requested != CardinalDirection.West)
+                    {
+                        return Array.Empty<Sprite>();
+                    }
+                    break;
+                case "npc-24":
+                case "npc-27":
+                    break;
+                default:
+                    var fallbackDirection = requested.ToString().ToLowerInvariant();
+                    var fallback = LoadRuntimeFrames(
+                        $"{Scene1WalkingRoot}/{_spriteId}/" +
+                        $"{fallbackDirection}/Loop");
+                    if (fallback.Length > 0)
+                    {
+                        _usesScene1Runtime = true;
+                    }
+                    return fallback;
+            }
+
+            var directionName = authored.ToString().ToLowerInvariant();
+            return LoadRuntimeFrames(
+                $"{CastRoot}/{_spriteId}/runtime/walking/" +
+                $"{directionName}/frames/Loop");
         }
 
         private Sprite LoadCastSprite(
@@ -175,6 +439,29 @@ namespace MineNow.Prototype
                 flipX = requested == CardinalDirection.East &&
                         fallback == CardinalDirection.West;
                 return sprite;
+            }
+
+            foreach (var fallback in new[]
+                     {
+                         requested,
+                         CardinalDirection.South,
+                         CardinalDirection.West,
+                         CardinalDirection.North,
+                         CardinalDirection.East
+                     })
+            {
+                var directionName = fallback.ToString().ToLowerInvariant();
+                var frames = LoadRuntimeFrames(
+                    $"{Scene1WalkingRoot}/{_spriteId}/{directionName}/Idle");
+                if (frames.Length == 0)
+                {
+                    continue;
+                }
+
+                _usesScene1Runtime = true;
+                flipX = requested == CardinalDirection.East &&
+                        fallback == CardinalDirection.West;
+                return frames[0];
             }
 
             return null;
@@ -287,10 +574,13 @@ namespace MineNow.Prototype
                    pixel.g - pixel.b >= ChromaChannelSeparation;
         }
 
-        private static Sprite[] LoadTransparentFrames(
-            string resourcePath,
-            string spriteId)
+        private static Sprite[] LoadRuntimeFrames(string resourcePath)
         {
+            if (RuntimeClipCache.TryGetValue(resourcePath, out var cached))
+            {
+                return cached;
+            }
+
             var textures = Resources.LoadAll<Texture2D>(resourcePath);
             Array.Sort(
                 textures,
@@ -304,11 +594,185 @@ namespace MineNow.Prototype
                 frames[index] = Sprite.Create(
                     texture,
                     new Rect(0f, 0f, texture.width, texture.height),
-                    new Vector2(0.5f, 0f),
+                    new Vector2(0.5f, 22f / 160f),
                     100f);
-                frames[index].name = $"{spriteId}-{texture.name}";
+                frames[index].name = $"scene2-runtime-{texture.name}";
+            }
+
+            if (frames.Length > 0)
+            {
+                RuntimeClipCache[resourcePath] = frames;
+            }
+            else
+            {
+                RuntimeClipCache.Remove(resourcePath);
             }
             return frames;
+        }
+
+        private void UpdatePhoneSockets(
+            CardinalDirection direction,
+            int frameCount,
+            bool animated,
+            string animationName,
+            float targetCanvasHeight)
+        {
+            if (_person == null || frameCount <= 0 ||
+                (_spriteId != "target-backpack-04" &&
+                 _spriteId != "target-totebag-08" &&
+                 _spriteId != "npc-24"))
+            {
+                return;
+            }
+
+            if (_spriteId == "npc-24")
+            {
+                ConfigureNpc24TablePhone(
+                    frameCount,
+                    animationName,
+                    targetCanvasHeight);
+                return;
+            }
+
+            Vector3 baseSocket;
+            if (_spriteId == "target-backpack-04")
+            {
+                var context = direction == CardinalDirection.North
+                    ? PrototypePhoneContext.HalfExposedHighContrastV3
+                    : PrototypePhoneContext.PocketSideHighContrastV4;
+                var assets = PrototypePhoneAssetCatalog.Load(context);
+                if (assets.IsValid)
+                {
+                    _person.SetPhoneSpriteAssets(
+                        assets.Phone,
+                        assets.Highlight);
+                }
+                baseSocket = direction switch
+                {
+                    CardinalDirection.North => new Vector3(0.28f, 0.73f, 0f),
+                    CardinalDirection.West => new Vector3(0.38f, 0.72f, 0f),
+                    CardinalDirection.East when animationName == "walking-looking" =>
+                        new Vector3(-0.08f, 0.83f, 0f),
+                    CardinalDirection.East => new Vector3(-0.19f, 0.79f, 0f),
+                    _ => new Vector3(-0.3f, 0.58f, 0f)
+                };
+            }
+            else
+            {
+                baseSocket = direction switch
+                {
+                    // The first correction moved the handset ten pixels left;
+                    // the follow-up moves it another five pixels left while
+                    // retaining the approved three-pixel upward adjustment.
+                    CardinalDirection.West => new Vector3(
+                        0.43f - 15f * RuntimeCanvasHeight / 160f,
+                        0.72f + 3f * RuntimeCanvasHeight / 160f,
+                        0f),
+                    CardinalDirection.East => new Vector3(-0.34f, 0.67f, 0f),
+                    CardinalDirection.North => new Vector3(0.24f, 0.67f, 0f),
+                    _ => new Vector3(-0.24f, 0.67f, 0f)
+                };
+            }
+
+            var sockets = new Vector3[frameCount];
+            var bobPixels = new[] { 0f, 1f, 2f, 1f, 0f, -1f, 0f, 1f, 2f, 1f };
+            for (var index = 0; index < sockets.Length; index++)
+            {
+                var bob = animated
+                    ? bobPixels[index % bobPixels.Length] *
+                      RuntimeCanvasHeight / 160f
+                    : 0f;
+                sockets[index] = baseSocket + Vector3.up * bob;
+            }
+
+            _person.SetPhoneSpriteFrameSockets(sockets);
+        }
+
+        private void ConfigureNpc24TablePhone(
+            int frameCount,
+            string animationName,
+            float targetCanvasHeight)
+        {
+            var assets = PrototypePhoneAssetCatalog.Load(
+                PrototypePhoneContext.Tabletop);
+            if (assets.IsValid)
+            {
+                _person.SetPhoneSpriteAssets(assets.Phone, assets.Highlight);
+            }
+
+            var sockets = new Vector3[frameCount];
+            var visibility = new bool[frameCount];
+            // NPC 24 moves 20 px right and 20 px down in world space. Moving
+            // this child socket another 20 px right makes the final phone
+            // position exactly 40 px right and 20 px down from its old world
+            // position, while retaining its existing authored vertical offset.
+            var finalPixel = new Vector2(159f, 84f);
+            if (animationName == "seated-place-on-table")
+            {
+                var authoredPixels = new[]
+                {
+                    new Vector2(94f, 88f),
+                    new Vector2(94f, 88f),
+                    new Vector2(94f, 88f),
+                    new Vector2(94f, 88f),
+                    new Vector2(94f, 88f),
+                    new Vector2(94f, 88f),
+                    new Vector2(94f, 88f),
+                    new Vector2(94f, 88f),
+                    new Vector2(94f, 88f),
+                    new Vector2(96f, 83f),
+                    new Vector2(104f, 80f),
+                    new Vector2(112f, 78f),
+                    new Vector2(121f, 78f),
+                    new Vector2(131f, 77f),
+                    new Vector2(139f, 77f),
+                    new Vector2(139f, 79f),
+                    new Vector2(139f, 81f),
+                    new Vector2(139f, 83f)
+                };
+                for (var index = 0; index < frameCount; index++)
+                {
+                    var pixel = index < authoredPixels.Length
+                        ? authoredPixels[index]
+                        : finalPixel;
+                    if (index >= 9 && index < authoredPixels.Length)
+                    {
+                        var placementProgress = Mathf.InverseLerp(
+                            9f,
+                            authoredPixels.Length - 1f,
+                            index);
+                        pixel.x += 20f * placementProgress;
+                    }
+                    sockets[index] = RuntimePixelToLocal(
+                        pixel,
+                        targetCanvasHeight);
+                    visibility[index] = index >= 9;
+                }
+            }
+            else
+            {
+                var finalSocket = RuntimePixelToLocal(
+                    finalPixel,
+                    targetCanvasHeight);
+                for (var index = 0; index < frameCount; index++)
+                {
+                    sockets[index] = finalSocket;
+                    visibility[index] = true;
+                }
+            }
+
+            _person.SetPhoneSpriteFrameSockets(sockets, visibility);
+        }
+
+        private static Vector3 RuntimePixelToLocal(
+            Vector2 pixel,
+            float targetCanvasHeight)
+        {
+            var unitsPerPixel = targetCanvasHeight / 160f;
+            return new Vector3(
+                (pixel.x - 80f) * unitsPerPixel,
+                (138f - pixel.y) * unitsPerPixel,
+                0f);
         }
 
         private static CardinalDirection ResolveCardinal(Vector2 direction)

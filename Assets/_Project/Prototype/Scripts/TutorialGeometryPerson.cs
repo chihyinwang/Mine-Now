@@ -417,6 +417,7 @@ namespace MineNow.Prototype
         private float _spriteFrameElapsed;
         private int _spriteFrameIndex;
         private float _spriteTargetHeight;
+        private Vector3 _spriteBaseLocalPosition;
         private bool _hasFocusVisualBoundsOverride;
         private Rect _focusVisualLocalBounds;
         [SerializeField]
@@ -665,13 +666,23 @@ namespace MineNow.Prototype
             _spriteFrameElapsed = 0f;
             _spriteFrameIndex = 0;
             _spriteRenderer.sprite = frames[0];
-            _spriteVisual.transform.localPosition = localPosition;
+            _spriteBaseLocalPosition = localPosition;
+            _spriteVisual.transform.localPosition = _spriteBaseLocalPosition;
 
             var spriteHeight = Mathf.Max(0.01f, frames[0].bounds.size.y);
             var scale = _spriteTargetHeight / spriteHeight;
             _spriteVisual.transform.localScale = Vector3.one * scale;
             _spriteAnimationPlaying = false;
             UpdateCrewMarkerHeight();
+        }
+
+        public void SetSpriteVisualLocalPosition(Vector3 localPosition)
+        {
+            _spriteBaseLocalPosition = localPosition;
+            if (_spriteVisual != null)
+            {
+                _spriteVisual.transform.localPosition = _spriteBaseLocalPosition;
+            }
         }
 
         public void SetSpriteClip(
@@ -942,6 +953,19 @@ namespace MineNow.Prototype
             {
                 _phoneHighlightRenderer.enabled = highlighted;
                 _phoneHighlightRenderer.color = FocusedPhoneColor;
+            }
+        }
+
+        public void SetPhoneSpriteSortingOrder(int sortingOrder)
+        {
+            if (_phoneSpriteRenderer != null)
+            {
+                _phoneSpriteRenderer.sortingOrder = sortingOrder;
+            }
+
+            if (_phoneHighlightRenderer != null)
+            {
+                _phoneHighlightRenderer.sortingOrder = sortingOrder + 1;
             }
         }
 
@@ -1218,7 +1242,11 @@ namespace MineNow.Prototype
                 _spriteFrames != null &&
                 _spriteFrames.Length > 0)
             {
-                _spriteFrameElapsed += Time.unscaledDeltaTime;
+                // Sprite clips are authored against each scene timeline. They
+                // must accelerate with the P-panel playback speed and freeze
+                // with briefing/report pauses instead of being truncated when
+                // the timeline advances faster than real time.
+                _spriteFrameElapsed += Time.deltaTime;
                 var secondsPerFrame = 1f / _spriteFramesPerSecond;
                 while (_spriteFrameElapsed >= secondsPerFrame)
                 {

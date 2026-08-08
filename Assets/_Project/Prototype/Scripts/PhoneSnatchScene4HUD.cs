@@ -35,12 +35,12 @@ namespace MineNow.Prototype
                     ProgressColor = new Color(1f, 0.62f, 0.18f, 1f),
                     Intro = new PrototypeGameplayHUDIntroDefinition
                     {
-                        Title = "YOUR RIDER & RUNNER",
+                        Title = "SNATCH IT!",
                         Body =
-                            "You call the shots — your rider and runner do the snatching.\n\n" +
-                            "Your rider strikes from the road. Your runner approaches on foot.\n" +
-                            "Watch the scene, choose a target, and send your crew in\n" +
-                            "when you see an opening.",
+                            "Your runner and rider are in position, waiting for your signal.\n\n" +
+                            "This job moves fast. A phone within reach can disappear in " +
+                            "seconds—but only when its owner is distracted.\n\n" +
+                            "Pick the target. Send them in.",
                         CardPosition = new Vector2(0f, 15f)
                     }
                 },

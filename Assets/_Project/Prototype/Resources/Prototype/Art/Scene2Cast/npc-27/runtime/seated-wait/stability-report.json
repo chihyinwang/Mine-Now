@@ -1,0 +1,35 @@
+{
+  "status": "pass",
+  "tolerances": {
+    "headWidthCvSlackPct": 2.0,
+    "maximumHeadWidthRangePx": 2.0,
+    "centreRangeSlackPx": 2.0
+  },
+  "results": [
+    {
+      "direction": "west",
+      "status": "pass",
+      "checks": {
+        "headWidthVariationNotAmplified": true,
+        "headWidthRangeNotAmplifiedBeyondDiscreteSlack": true,
+        "horizontalLandmarkDriftNotAmplified": true,
+        "verticalLandmarkDriftNotAmplified": true
+      },
+      "metrics": {
+        "rawHeadWidthCvPct": 0.0,
+        "runtimeHeadWidthCvPct": 1.587,
+        "maximumHeadWidthCvPct": 2.0,
+        "rawHeadWidthRange": 0.0,
+        "runtimeHeadWidthRange": 1.0,
+        "maximumHeadWidthRange": 2.0,
+        "rawHeadCenterXRange": 0.0,
+        "runtimeHeadCenterXRange": 0.0,
+        "maximumHeadCenterXRange": 2.0,
+        "rawHeadCenterYRange": 0.0,
+        "runtimeHeadCenterYRange": 1.0,
+        "maximumHeadCenterYRange": 2.0,
+        "effectiveRawToRuntimeScale": 0.238806
+      }
+    }
+  ]
+}

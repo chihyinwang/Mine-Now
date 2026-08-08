@@ -1175,7 +1175,7 @@ namespace MineNow.Prototype
                     ? PhoneSnatchScene4MovementTiming.PedestrianSpeed *
                       Time.deltaTime
                     : Vector3.Distance(previousPosition, position);
-                position = PhoneSnatchScene4CardinalMovement.Step(
+                position = PrototypeCardinalMovement.Step(
                     previousPosition,
                     position,
                     maxDistance);
@@ -1876,7 +1876,7 @@ namespace MineNow.Prototype
             if (_runnerEntering)
             {
                 var previousEntry = _runnerOperative.Position;
-                var proposedEntry = PhoneSnatchScene4CardinalMovement.Step(
+                var proposedEntry = PrototypeCardinalMovement.Step(
                     previousEntry,
                     RunnerHome,
                     RunnerPatrolSpeed * Time.deltaTime);
@@ -1919,7 +1919,7 @@ namespace MineNow.Prototype
             var destination = _runnerMovingRight
                 ? RunnerPatrolEnd
                 : RunnerHome;
-            var proposed = PhoneSnatchScene4CardinalMovement.Step(
+            var proposed = PrototypeCardinalMovement.Step(
                 previous,
                 destination,
                 RunnerPatrolSpeed * Time.deltaTime);
@@ -3702,7 +3702,7 @@ namespace MineNow.Prototype
             }
 
             var previous = _activeOperative.Position;
-            var next = PhoneSnatchScene4CardinalMovement.Step(
+            var next = PrototypeCardinalMovement.Step(
                 previous,
                 destination,
                 maxDistance);
@@ -3726,7 +3726,7 @@ namespace MineNow.Prototype
             Scene3SpriteActor spriteActor = null)
         {
             var previous = person.transform.position;
-            var next = PhoneSnatchScene4CardinalMovement.Step(
+            var next = PrototypeCardinalMovement.Step(
                 previous,
                 destination,
                 maxDistance);
@@ -3747,7 +3747,7 @@ namespace MineNow.Prototype
             CandidateSlot ignoredCandidate = null)
         {
             var previous = person.transform.position;
-            var proposed = PhoneSnatchScene4CardinalMovement.Step(
+            var proposed = PrototypeCardinalMovement.Step(
                 previous,
                 destination,
                 maxDistance);

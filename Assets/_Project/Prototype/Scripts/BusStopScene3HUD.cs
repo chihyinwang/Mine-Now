@@ -33,11 +33,12 @@ namespace MineNow.Prototype
                     InstructionForPhase = InstructionFor,
                     Intro = new PrototypeGameplayHUDIntroDefinition
                     {
-                        Title = "YOUR ACCOMPLICE",
+                        Title = "USE YOUR ACCOMPLICE",
                         Body =
-                            "Your accomplice can create a distraction.\n" +
-                            "Look for who is distracted. Whose phone is exposed?\n\n" +
-                            "Pick the target and send your thief when you see a chance.",
+                            "Your accomplice is in position, ready to draw attention away.\n\n" +
+                            "They can create an opening—but the whole bus stop is in play. " +
+                            "Look for anyone distracted with an exposed phone.\n\n" +
+                            "Pick the target. Send your thief.",
                         Pointer = "◇  ACCOMPLICE",
                         CardPosition = new Vector2(0f, 15f),
                         PointerPosition = new Vector2(445f, 95f)

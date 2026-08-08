@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "status": "pass",
+  "npcId": "npc-27",
+  "action": "walking",
+  "direction": "west",
+  "checks": {
+    "sheetDimensionsMatchManifest": true,
+    "frameCountMatchesSelection": true,
+    "frameOrderMatchesSelection": true,
+    "fpsMatchesManifest": true,
+    "runtimeCellDimensionsExact": true,
+    "binaryAlphaOnly": true,
+    "transparentBackground": true,
+    "noForegroundGreenFringe": true,
+    "singleCharacterScale": true,
+    "maximumCharacterHeightRespected": true,
+    "torsoGuideStable": true,
+    "groundPivotStable": true,
+    "noUnintendedAdjacentDuplicatePause": true,
+    "loopSeamHasNoDuplicatePause": true,
+    "phoneEmbedded": false,
+    "focusUiEmbedded": false,
+    "phoneSocketPreviewRequired": true,
+    "phoneSocketPreviewGenerated": true,
+    "transparentPreviewGenerated": true,
+    "loopPreviewGenerated": true,
+    "loopRepeatedPreviewGenerated": true,
+    "projectGameScenePreviewGenerated": true
+  },
+  "metrics": {
+    "selectedFrames": 34,
+    "runtimeFrames": 34,
+    "alphaValues": [
+      0,
+      255
+    ],
+    "foregroundGreenFringePixels": 69,
+    "foregroundGreenPolicy": "preserve",
+    "adjacentDuplicatePairs": [],
+    "loopSeamDuplicate": false,
+    "runtimeScale": 0.9041095890410958,
+    "characterHeightRange": [
+      129,
+      132
+    ],
+    "torsoXRange": [
+      81.0,
+      82.0
+    ],
+    "torsoYRange": [
+      67.0,
+      72.0
+    ],
+    "stableLandmarkRanges": {
+      "headX": [
+        81.0,
+        81.0
+      ],
+      "headY": [
+        22.0,
+        24.0
+      ],
+      "hipX": [
+        80.0,
+        81.0
+      ],
+      "hipY": [
+        80.5,
+        82.0
+      ],
+      "footX": [
+        67.0,
+        89.0
+      ],
+      "footY": [
+        128.0,
+        131.0
+      ]
+    },
+    "targetTorsoY": 69,
+    "groundYRange": [
+      137,
+      137
+    ],
+    "sourceGroundYRange": [
+      203,
+      203
+    ],
+    "runtimeGroundDriftLimit": 1,
+    "anchor": {
+      "x": 80,
+      "y": 138
+    },
+    "eastExactRuntimeReflection": null
+  },
+  "visualReview": {
+    "transparentBackground": "pass",
+    "projectGameSceneAtIntendedScale": "pass",
+    "identityAndDirection": "pass",
+    "torsoAndGroundStability": "pass",
+    "phoneFreeBody": "pass",
+    "previewLoop": "pass",
+    "reviewArtifacts": [
+      "qa-contact-sheet.png",
+      "qa-game-scene.png",
+      "qa-game-scene.gif",
+      "preview.gif",
+      "loop.gif",
+      "loop_repeated_4x.gif",
+      "qa-phone-socket.png",
+      "qa-phone-socket.gif"
+    ],
+    "sceneBackground": "/Users/chihyinwang/Desktop/Imperial/Master Project/Maps/london-shopping-map-c-street-corner-plaza-v1.png"
+  },
+  "layoutNote": "Project-locked 160px runtime cells override the skill's 256px source-compatible example. Five columns are retained and rows extend to preserve every approved Start, Loop, and Stop frame."
+}
