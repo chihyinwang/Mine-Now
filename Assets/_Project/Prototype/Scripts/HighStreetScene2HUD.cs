@@ -108,9 +108,9 @@ namespace MineNow.Prototype
                         "The target slowed down to study the shop displays while the " +
                         "phone stayed visible in the backpack's side pocket. Your " +
                         "thief followed from behind before their attention returned.",
-                        "The target slowed down to study the shop displays while the " +
-                        "phone stayed visible in the backpack's side pocket. Your " +
-                        "thief could have followed from behind before their attention returned.",
+                        "The target slowed down to look at the window displays, leaving " +
+                        "the phone visible in the backpack’s side pocket. Your thief " +
+                        "could have approached from behind before they moved on.",
                         "shop-window-annotated",
                         "The thief follows from behind while the target studies the shop displays."),
                     BuildReportCard(

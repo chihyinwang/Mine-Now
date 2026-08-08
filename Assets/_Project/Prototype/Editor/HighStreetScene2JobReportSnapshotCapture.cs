@@ -18,12 +18,12 @@ namespace MineNow.Prototype.Editor
 
         private static readonly Vector3[] CameraPositions =
         {
-            new(-6.4f, 1.65f, -10f),
-            new(0.4f, 0.45f, -10f),
-            new(3.2f, 0.65f, -10f)
+            new(-5f, 2.2f, -10f),
+            new(-0.25f, 1.1f, -10f),
+            new(3.9f, 1.05f, -10f)
         };
 
-        private static readonly float[] CameraSizes = { 2.55f, 2.5f, 2.45f };
+        private static readonly float[] CameraSizes = { 1.95f, 1.8f, 1.9f };
 
         [MenuItem(
             "Tools/Mine Now/Capture Scene 2 Job Report Snapshots")]
@@ -48,11 +48,24 @@ namespace MineNow.Prototype.Editor
             var originalPosition = camera.transform.position;
             var originalSize = camera.orthographicSize;
             var originalTarget = camera.targetTexture;
+            var ambientCafeTable = GameObject.Find("Empty Outdoor Cafe Table");
+            var ambientCafeTableWasActive =
+                ambientCafeTable != null && ambientCafeTable.activeSelf;
+            var targetCafeTable =
+                GameObject.Find("Target 3 Outdoor Cafe Table");
+            var targetCafeTableWasActive =
+                targetCafeTable != null && targetCafeTable.activeSelf;
 
             try
             {
+                ambientCafeTable?.SetActive(false);
                 for (var index = 0; index < FileNames.Length; index++)
                 {
+                    if (targetCafeTable != null)
+                    {
+                        targetCafeTable.SetActive(
+                            targetCafeTableWasActive && index == 2);
+                    }
                     var annotations =
                         controller.PrepareJobReportSnapshot(index);
                     camera.transform.position = CameraPositions[index];
@@ -68,6 +81,14 @@ namespace MineNow.Prototype.Editor
                 camera.targetTexture = originalTarget;
                 camera.transform.position = originalPosition;
                 camera.orthographicSize = originalSize;
+                if (ambientCafeTable != null)
+                {
+                    ambientCafeTable.SetActive(ambientCafeTableWasActive);
+                }
+                if (targetCafeTable != null)
+                {
+                    targetCafeTable.SetActive(targetCafeTableWasActive);
+                }
             }
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);

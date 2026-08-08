@@ -27,7 +27,11 @@ namespace MineNow.Prototype
 
             var root = new GameObject(RuntimeRootName);
             CreateBackground(root.transform);
-            root.AddComponent<HighStreetScene2Controller>().Initialize(root.transform);
+            var audio = root.AddComponent<HighStreetScene2Audio>();
+            audio.Initialize();
+            root.AddComponent<HighStreetScene2Controller>().Initialize(
+                root.transform,
+                audio);
             Debug.Log("[HighStreetScene2] Runtime prototype built.");
         }
 
@@ -46,6 +50,10 @@ namespace MineNow.Prototype
             camera.transform.position = new Vector3(0f, 0f, -10f);
             camera.backgroundColor = new Color(0.025f, 0.035f, 0.045f, 1f);
             camera.clearFlags = CameraClearFlags.SolidColor;
+            if (camera.GetComponent<AudioListener>() == null)
+            {
+                camera.gameObject.AddComponent<AudioListener>();
+            }
         }
 
         private static void CreateBackground(Transform parent)

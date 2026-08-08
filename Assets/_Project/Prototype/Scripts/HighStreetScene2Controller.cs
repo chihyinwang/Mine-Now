@@ -67,6 +67,11 @@ namespace MineNow.Prototype
             SceneDuration - PerformerPutDownDuration - PerformerCompletionHold;
         private const float CardinalTurnTolerance = 0.035f;
         private const float NpcNameLabelY = 2.2f;
+        // Thief clips use different transparent canvas heights even though the
+        // visible character stays the same size. Keep the crew marker tied to
+        // that authored visible height so it does not jump between idle,
+        // walking, and stealing clips.
+        private const float ThiefCrewMarkerHeight = 1.9f;
 
         private static readonly Color OpenColor = new(0.38f, 1f, 0.64f, 1f);
         private static readonly Color WaitingColor = new(0.78f, 0.84f, 0.86f, 1f);
@@ -237,6 +242,7 @@ namespace MineNow.Prototype
             _npcNameLabels = new();
         private TargetSlot[] _targets;
         private HighStreetScene2HUD _hud;
+        private HighStreetScene2Audio _audio;
         private PrototypeTimelineDebugModule _timelineDebug;
         private TargetSlot _selectedTarget;
         private TutorialGeometryPerson _selectedCivilian;
@@ -252,13 +258,18 @@ namespace MineNow.Prototype
         private bool _debugVisible;
         private bool _endAfterRetreat;
         private bool _npcNamesVisible;
+        private bool _cafeFriendSitAudioPlayed;
+        private bool _target3SitAudioPlayed;
+        private bool _target3PhonePlacedAudioPlayed;
+        private bool _cafeStandAudioPlayed;
         private CardinalMoveAxis _thiefMoveAxis = CardinalMoveAxis.Horizontal;
         private Vector3 _returnAnchor = ThiefStart;
         private Vector3[] _thiefRoute = Array.Empty<Vector3>();
         private int _thiefRouteIndex;
 
-        public void Initialize(Transform root)
+        public void Initialize(Transform root, HighStreetScene2Audio audio)
         {
+            _audio = audio;
             BuildPeople(root);
 
             var canvas = PrototypeUIFactory.CreateCanvas();
@@ -269,7 +280,7 @@ namespace MineNow.Prototype
                 Send,
                 CancelSelection,
                 Abort,
-                Restart,
+                RestartWithAudio,
                 NextJob,
                 StartScene);
             _timelineDebug =
@@ -328,6 +339,7 @@ namespace MineNow.Prototype
                 CafeTablePhoneLocal,
                 44);
             target1.SetFocusCardSide(PrototypeFocusCardSide.North);
+            target3.SetFocusCardSide(PrototypeFocusCardSide.West);
 
             var target1SpriteActor = ConfigureScene2Sprite(
                 target1,
@@ -376,11 +388,13 @@ namespace MineNow.Prototype
                 new Color(0.94f, 0.25f, 0.27f, 1f),
                 false,
                 false);
-            _thief.SetCrewRole(PrototypeCrewRole.Operative);
-            _thief.EnsureClickCollider();
             _thiefSpriteActor =
                 _thief.gameObject.AddComponent<Scene3SpriteActor>();
             _thiefSpriteActor.InitializeThief03(_thief, false);
+            _thief.SetCrewRole(
+                PrototypeCrewRole.Operative,
+                ThiefCrewMarkerHeight);
+            _thief.EnsureClickCollider();
             _thief.SetGeometryPhoneVisualsVisible(false);
             CreateNpcNameLabel(_thief, "thief-03");
 
@@ -604,9 +618,16 @@ namespace MineNow.Prototype
             ResetState(true);
         }
 
+        private void RestartWithAudio()
+        {
+            _audio?.PlayRestart();
+            Restart();
+        }
+
         private void ResetState(bool showIntro)
         {
             Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
+            _audio?.ResetForGameplay();
             InterventionSession.Current.BeginSceneAttempt(
                 InterventionSceneId.Scene2HighStreet);
             _sceneElapsed = 0f;
@@ -615,6 +636,10 @@ namespace MineNow.Prototype
             _feedbackUntil = 0f;
             _stars = 0;
             _endAfterRetreat = false;
+            _cafeFriendSitAudioPlayed = false;
+            _target3SitAudioPlayed = false;
+            _target3PhonePlacedAudioPlayed = false;
+            _cafeStandAudioPlayed = false;
             _selectedTarget = null;
             _selectedCivilian = null;
             _activeTarget = null;
@@ -683,6 +708,7 @@ namespace MineNow.Prototype
             _hud.HideJobReport();
             UpdateTimeline();
             UpdateBackgroundLife();
+            UpdateSceneAudioTimeline(false);
             ApplyWorldDepthSorting();
             UpdateTracker();
 
@@ -698,6 +724,7 @@ namespace MineNow.Prototype
             _introActive = false;
             _hud.SetIntroVisible(false);
             Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
+            _audio?.PlayStart();
             _thief.PulseCrewMarker();
             SetFlow(FlowState.Observe);
         }
@@ -715,6 +742,7 @@ namespace MineNow.Prototype
             InterventionSession.Current.BeginSceneAttempt(
                 InterventionSceneId.Scene2HighStreet);
             Time.timeScale = _timelineDebug?.PlaybackSpeed ?? 1f;
+            _audio?.ResetForGameplay();
             _sceneElapsed = Mathf.Clamp(seconds, 0f, SceneDuration);
             _arrivalElapsed = 0f;
             _stealElapsed = 0f;
@@ -784,6 +812,7 @@ namespace MineNow.Prototype
             _hud.HideJobReport();
             UpdateTimeline();
             UpdateBackgroundLife();
+            UpdateSceneAudioTimeline(false);
             ApplyWorldDepthSorting();
             UpdateTracker();
             _hud.SetClock(SceneDuration - _sceneElapsed);
@@ -826,6 +855,7 @@ namespace MineNow.Prototype
             _sceneElapsed = Mathf.Min(SceneDuration, _sceneElapsed + Time.deltaTime);
             UpdateTimeline();
             UpdateBackgroundLife();
+            UpdateSceneAudioTimeline(true);
             ApplyWorldDepthSorting();
             if (_selectedCivilian != null && !_selectedCivilian.gameObject.activeInHierarchy &&
                 (_flow == FlowState.Observe || _flow == FlowState.Focus))
@@ -879,7 +909,7 @@ namespace MineNow.Prototype
 
             if (Keyboard.current.rKey.wasPressedThisFrame)
             {
-                Restart();
+                RestartWithAudio();
             }
 
             if (Keyboard.current.oKey.wasPressedThisFrame)
@@ -1735,6 +1765,61 @@ namespace MineNow.Prototype
                 facing);
         }
 
+        private void UpdateSceneAudioTimeline(bool playOneShots)
+        {
+            var performerPlaying =
+                _sceneElapsed >= PerformerArrivalTime &&
+                _sceneElapsed < PerformerPutDownTime;
+            _audio?.SetBuskerPlaying(
+                performerPlaying,
+                Mathf.Max(0f, _sceneElapsed - PerformerArrivalTime),
+                !playOneShots);
+
+            if (!playOneShots)
+            {
+                _cafeFriendSitAudioPlayed =
+                    _sceneElapsed >= CafeFriendSitTime;
+                _target3SitAudioPlayed =
+                    _sceneElapsed >= Target3SitTime;
+                _target3PhonePlacedAudioPlayed =
+                    _sceneElapsed >= Target3OpenTime;
+                _cafeStandAudioPlayed =
+                    _sceneElapsed >= Target3StandAnimationTime;
+                return;
+            }
+
+            PlayTimelineAudioOnce(
+                ref _cafeFriendSitAudioPlayed,
+                CafeFriendSitTime,
+                () => _audio?.PlayChairMovement());
+            PlayTimelineAudioOnce(
+                ref _target3SitAudioPlayed,
+                Target3SitTime,
+                () => _audio?.PlayChairMovement());
+            PlayTimelineAudioOnce(
+                ref _target3PhonePlacedAudioPlayed,
+                Target3OpenTime,
+                () => _audio?.PlayPhonePlacedOnTable());
+            PlayTimelineAudioOnce(
+                ref _cafeStandAudioPlayed,
+                Target3StandAnimationTime,
+                () => _audio?.PlayChairMovement());
+        }
+
+        private void PlayTimelineAudioOnce(
+            ref bool played,
+            float triggerTime,
+            Action play)
+        {
+            if (played || _sceneElapsed < triggerTime)
+            {
+                return;
+            }
+
+            played = true;
+            play?.Invoke();
+        }
+
         private void UpdateTarget3CafeFriend()
         {
             var active = _sceneElapsed >= CafeFriendSpawnTime &&
@@ -2004,6 +2089,7 @@ namespace MineNow.Prototype
             target.Person.SetAwarenessVisible(true);
             _hud.SetActionTarget(target.Person);
             SetFlow(FlowState.Focus);
+            _audio?.PlaySelection();
             if (target.Phone == PhoneStage.InHand)
             {
                 ShowFeedback(
@@ -2037,6 +2123,7 @@ namespace MineNow.Prototype
             person.SetAwarenessVisible(true);
             _hud.SetActionTarget(person);
             SetFlow(FlowState.Focus);
+            _audio?.PlaySelection();
         }
 
         private void CancelSelection()
@@ -2046,6 +2133,8 @@ namespace MineNow.Prototype
                 return;
             }
 
+            var hadSelection =
+                _selectedTarget != null || _selectedCivilian != null;
             if (_selectedTarget != null)
             {
                 _selectedTarget.Person.SetSelected(false);
@@ -2060,6 +2149,10 @@ namespace MineNow.Prototype
             _selectedCivilian = null;
             _hud.SetActionTarget(null);
             SetFlow(FlowState.Observe);
+            if (hadSelection)
+            {
+                _audio?.PlayCancel();
+            }
         }
 
         private void Send()
@@ -2079,6 +2172,8 @@ namespace MineNow.Prototype
                 return;
             }
 
+            _audio?.PlayConfirm();
+            _audio?.StartFootsteps();
             _returnAnchor = _thief.transform.position;
             _thiefMoveAxis = CardinalMoveAxis.Horizontal;
             ConfigureThiefApproachRoute(
@@ -2110,6 +2205,8 @@ namespace MineNow.Prototype
 
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
+            _audio?.StopInteraction();
+            _audio?.PlayCancel();
             _returnAnchor = TheftAttemptPositioning.ShortAbortDestination(
                 _thief.transform.position,
                 _activePerson != null
@@ -2148,6 +2245,7 @@ namespace MineNow.Prototype
                             _activeTarget != null && _activeTarget.Index == 2
                                 ? "AT CAFE TABLE / HOLD"
                                 : "NEAR TARGET / HOLD");
+                        _audio?.StopFootsteps();
                         SetFlow(FlowState.ArrivalPause);
                     }
                     break;
@@ -2164,6 +2262,7 @@ namespace MineNow.Prototype
                         _thiefSpriteActor?.SetThiefWalkingStealProgress(
                             ActiveStealFacing(),
                             0f);
+                        _audio?.StartTheft();
                         SetFlow(FlowState.Stealing);
                         ResolveActiveTheft(false);
                     }
@@ -2421,6 +2520,7 @@ namespace MineNow.Prototype
         {
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
+            _audio?.PlayNoPhone();
             BeginRetreat(message, WaitingColor);
         }
 
@@ -2452,6 +2552,7 @@ namespace MineNow.Prototype
             _hud.SetStars(_stars);
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(true);
+            _audio?.PlayPhoneSecured();
             _endAfterRetreat = ShouldCompleteAfterRetreat(_stars);
             BeginRetreat(
                 _activeTarget != null
@@ -2471,6 +2572,7 @@ namespace MineNow.Prototype
             _activePerson.SetAngry(true);
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
+            _audio?.PlayCaught();
             _selectedTarget?.Person.SetSelected(false);
             _selectedTarget?.Person.SetAwarenessVisible(false);
             _selectedCivilian?.SetSelected(false);
@@ -2505,6 +2607,7 @@ namespace MineNow.Prototype
             _selectedCivilian = null;
             _hud.SetActionTarget(null);
             _thief.SetActionLabel("RETREATING TO SAFETY");
+            _audio?.StartFootsteps();
             ConfigureThiefRetreatRoute();
             SetFlow(FlowState.Retreating);
             ShowFeedback(feedback, color, 3f);
@@ -2526,6 +2629,7 @@ namespace MineNow.Prototype
             _thief.SetFacing(Vector2.down, true);
             _thiefSpriteActor?.SetIdleAnchor(Vector2.down);
             _thief.SetActionLabel("SAFE POSITION");
+            _audio?.StopFootsteps();
             if (_activePerson != null)
             {
                 _activePerson.SetAwarenessVisible(false);
@@ -2586,6 +2690,7 @@ namespace MineNow.Prototype
                 InterventionSceneId.Scene2HighStreet);
             _hud.SetClock(Mathf.Max(0f, SceneDuration - _sceneElapsed));
             _hud.ShowJobReport(InterventionSession.Current);
+            _audio?.EnterSummary(_stars);
             Time.timeScale = 0f;
         }
 
@@ -3287,31 +3392,34 @@ namespace MineNow.Prototype
                     focusAnnotationPosition
                 },
                 new Color(blue.r, blue.g, blue.b, 0.9f),
-                0.035f,
+                0.027f,
                 246,
                 false);
 
-            var phoneLabelOffset = opportunityIndex == 2
-                ? new Vector3(1.45f, -0.58f, 0f)
-                : new Vector3(0f, -0.9f, 0f);
+            var phoneLabelOffset = opportunityIndex switch
+            {
+                1 => new Vector3(0.75f, -0.7f, 0f),
+                2 => new Vector3(1.35f, -0.95f, 0f),
+                _ => new Vector3(0f, -0.9f, 0f)
+            };
             var focusLabelOffset = opportunityIndex switch
             {
                 0 => new Vector3(0f, 1.04f, 0f),
-                2 => new Vector3(0.5f, 0.94f, 0f),
-                _ => new Vector3(0f, 0.92f, 0f)
+                1 => new Vector3(-0.75f, 1.55f, 0f),
+                _ => new Vector3(1.15f, 1.35f, 0f)
             };
             CreateAnnotationLabel(
                 root.transform,
                 phonePosition + phoneLabelOffset,
                 "EXPOSED PHONE",
                 yellow,
-                2.55f);
+                1.95f);
             CreateAnnotationLabel(
                 root.transform,
                 focusAnnotationPosition + focusLabelOffset,
                 focusLabel,
                 blue,
-                opportunityIndex == 2 ? 4.25f : 3.65f);
+                opportunityIndex == 2 ? 3.2f : 2.75f);
             return root;
         }
 
@@ -3337,7 +3445,7 @@ namespace MineNow.Prototype
                 parent,
                 points,
                 color,
-                0.075f,
+                0.06f,
                 248,
                 true);
         }
@@ -3353,7 +3461,7 @@ namespace MineNow.Prototype
                 $"{value} Background",
                 parent,
                 position,
-                new Vector2(width, 0.48f),
+                new Vector2(width, 0.36f),
                 new Color(0.025f, 0.06f, 0.07f, 0.96f),
                 249);
             var label = TutorialGeometryFactory.Label(
@@ -3362,7 +3470,7 @@ namespace MineNow.Prototype
                 position,
                 value,
                 color,
-                0.055f,
+                0.043f,
                 250);
             label.fontStyle = FontStyle.Bold;
         }
