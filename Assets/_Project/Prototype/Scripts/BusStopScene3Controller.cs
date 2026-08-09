@@ -89,6 +89,8 @@ namespace MineNow.Prototype
         private static readonly Vector3 QueueRearAnchor = new(-6.35f, -1.45f, 0f);
         private static readonly Vector3 QueueMiddleAnchor = new(-6.35f, -0.65f, 0f);
         private static readonly Vector3 QueueFrontAnchor = new(-6.35f, 0.15f, 0f);
+        private static readonly PrototypeSceneRouteMap SceneRouteMap =
+            CreateRouteMap();
         private static readonly InterventionOpportunityId[] Scene3Opportunities =
         {
             InterventionOpportunityId.Scene3AnsweringDirections,
@@ -282,8 +284,129 @@ namespace MineNow.Prototype
 
         private static bool FootAreasOverlap(Vector3 first, Vector3 second)
         {
-            return Mathf.Abs(first.x - second.x) < FootAreaWidth &&
-                   Mathf.Abs(first.y - second.y) < FootAreaDepth;
+            return PrototypeMovementModule.FootAreasOverlap(
+                first,
+                second,
+                ThiefFootprint);
+        }
+
+        public static PrototypeSceneRouteMap DescribeRouteMap() =>
+            SceneRouteMap;
+
+        private static PrototypeSceneRouteMap CreateRouteMap()
+        {
+            PrototypeNamedRoute Route(
+                string name,
+                string actorId,
+                PrototypeRouteRole role,
+                float spawnTime,
+                string specialRules,
+                params PrototypeRoutePoint[] points) =>
+                new(
+                    name,
+                    actorId,
+                    role,
+                    spawnTime,
+                    NpcWalkSpeed,
+                    "依事件設定",
+                    specialRules,
+                    points);
+
+            return new PrototypeSceneRouteMap(
+                "scene-3",
+                "Scene 3 — Bus Stop",
+                "Authored cardinal routes use the shared No-go map. The thief " +
+                "selects direct, L-shaped, or safe-lane waypoints from their " +
+                "actual current position.",
+                new[]
+                {
+                    Route(
+                        "ambient.lower-east",
+                        "npc-07 / npc-12 / npc-28-coat",
+                        PrototypeRouteRole.Ambient,
+                        2f,
+                        "Yield to occupied NPC foot areas; the thief may pass through",
+                        new("LowerEast.Entry", new Vector3(-10.6f, -1.15f, 0f)),
+                        new("LowerEast.LeftDrop", new Vector3(-8.8f, -1.15f, 0f)),
+                        new("LowerEast.LeftUnderpass", new Vector3(-8.8f, -2.9f, 0f)),
+                        new("LowerEast.RightUnderpass", new Vector3(-5.1f, -2.9f, 0f)),
+                        new("LowerEast.RightRise", new Vector3(-5.1f, -1.15f, 0f)),
+                        new("LowerEast.Exit", new Vector3(10.6f, -1.15f, 0f))),
+                    Route(
+                        "ambient.lower-west",
+                        "npc-11 / npc-10 / npc-07",
+                        PrototypeRouteRole.Ambient,
+                        14f,
+                        "Yield to occupied NPC foot areas; the thief may pass through",
+                        new("LowerWest.Entry", new Vector3(10.6f, -1.75f, 0f)),
+                        new("LowerWest.RightDrop", new Vector3(-5.1f, -1.75f, 0f)),
+                        new("LowerWest.RightUnderpass", new Vector3(-5.1f, -2.9f, 0f)),
+                        new("LowerWest.LeftUnderpass", new Vector3(-8.8f, -2.9f, 0f)),
+                        new("LowerWest.LeftRise", new Vector3(-8.8f, -1.75f, 0f)),
+                        new("LowerWest.Exit", new Vector3(-10.6f, -1.75f, 0f))),
+                    Route(
+                        "ambient.central-west",
+                        "central-passage group",
+                        PrototypeRouteRole.Ambient,
+                        8f,
+                        "Yield to occupied NPC foot areas; the thief may pass through",
+                        new("CentralWest.Entry", new Vector3(0f, -5.5f, 0f)),
+                        new("CentralWest.SafeLane", new Vector3(0f, ThiefSafeLaneY, 0f)),
+                        new("CentralWest.Turn", new Vector3(-4.1f, ThiefSafeLaneY, 0f)),
+                        new("CentralWest.Rise", new Vector3(-4.1f, -0.65f, 0f)),
+                        new("CentralWest.Exit", new Vector3(SceneLeft, -0.65f, 0f))),
+                    Route(
+                        "ambient.central-east",
+                        "central-passage group",
+                        PrototypeRouteRole.Ambient,
+                        32f,
+                        "Yield to occupied NPC foot areas; the thief may pass through",
+                        new("CentralEast.Entry", new Vector3(0f, -5.5f, 0f)),
+                        new("CentralEast.SafeLane", new Vector3(0f, ThiefSafeLaneY, 0f)),
+                        new("CentralEast.Turn", new Vector3(6.8f, ThiefSafeLaneY, 0f)),
+                        new("CentralEast.Rise", new Vector3(6.8f, -0.65f, 0f)),
+                        new("CentralEast.Exit", new Vector3(SceneRight, -0.65f, 0f))),
+                    Route(
+                        "queue.boarding-line",
+                        "queue targets / npc-15",
+                        PrototypeRouteRole.Queue,
+                        FirstQueueMoveTime,
+                        "Each person advances only after the person ahead clears",
+                        new("Queue.Target", QueueTargetAnchor),
+                        new("Queue.Rear", QueueRearAnchor),
+                        new("Queue.Middle", QueueMiddleAnchor),
+                        new("Queue.Front", QueueFrontAnchor),
+                        new("Bus.FrontDoorApproach", BusFrontDoorApproach),
+                        new("Bus.FrontDoorInside", BusFrontDoorInside)),
+                    Route(
+                        "special.accomplice-board-bus",
+                        "npc-15",
+                        PrototypeRouteRole.Special,
+                        AccompliceClearsQueueTime,
+                        "Clears the queue before boarding through the front door",
+                        new("Accomplice.Standby", AccompliceStandby),
+                        new("Accomplice.ExitLane", AccompliceExitLane),
+                        new("Accomplice.ExitCorner", AccompliceExitCorner),
+                        new("Bus.FrontDoorApproach", BusFrontDoorApproach),
+                        new("Bus.FrontDoorInside", BusFrontDoorInside)),
+                    Route(
+                        "thief.safe-lane-template",
+                        "thief-03",
+                        PrototypeRouteRole.Thief,
+                        0f,
+                        "Dynamic destination; safe lane is used only when direct/L routes are blocked",
+                        new("Thief.Start", ThiefStart),
+                        new("Thief.SafeLaneDrop", new Vector3(ThiefStart.x, ThiefSafeLaneY, 0f)),
+                        new("Thief.SafeLaneWest", new Vector3(SceneLeft, ThiefSafeLaneY, 0f)))
+                },
+                new[]
+                {
+                    new PrototypeRouteZone("BusStop.Shelter", Rect.MinMaxRect(-1.75f, 0f, 3.05f, 2.15f)),
+                    new PrototypeRouteZone("Building.LowerLeft", Rect.MinMaxRect(-9.5f, -5.2f, -3.2f, -3f)),
+                    new PrototypeRouteZone("Building.LowerRight", Rect.MinMaxRect(3.2f, -5.2f, 9.5f, -3f)),
+                    new PrototypeRouteZone("Planter.Left", Rect.MinMaxRect(-8.85f, 0.5f, -7.65f, 1.8f)),
+                    new PrototypeRouteZone("Planter.Right", Rect.MinMaxRect(7.65f, 0.5f, 8.85f, 1.8f))
+                });
         }
 
         private void BuildPeople(Transform root)
@@ -510,24 +633,8 @@ namespace MineNow.Prototype
 
         private void BuildAmbientFlow(Transform root)
         {
-            var eastPath = new[]
-            {
-                new Vector3(-10.6f, -1.15f, 0f),
-                new Vector3(-8.8f, -1.15f, 0f),
-                new Vector3(-8.8f, -2.9f, 0f),
-                new Vector3(-5.1f, -2.9f, 0f),
-                new Vector3(-5.1f, -1.15f, 0f),
-                new Vector3(10.6f, -1.15f, 0f)
-            };
-            var westPath = new[]
-            {
-                new Vector3(10.6f, -1.75f, 0f),
-                new Vector3(-5.1f, -1.75f, 0f),
-                new Vector3(-5.1f, -2.9f, 0f),
-                new Vector3(-8.8f, -2.9f, 0f),
-                new Vector3(-8.8f, -1.75f, 0f),
-                new Vector3(-10.6f, -1.75f, 0f)
-            };
+            var eastPath = SceneRouteMap.Route("ambient.lower-east").Positions();
+            var westPath = SceneRouteMap.Route("ambient.lower-west").Positions();
             var horizontalStarts = new[]
             {
                 2f, 14f, 22f, 32f, 44f, 54f,
@@ -561,16 +668,10 @@ namespace MineNow.Prototype
             for (var index = 0; index < centralStarts.Length; index++)
             {
                 var turnsWest = index % 2 == 0;
-                var turnX = turnsWest ? -4.1f : 6.8f;
-                var exitX = turnsWest ? SceneLeft : SceneRight;
-                var path = new[]
-                {
-                    new Vector3(0f, -5.5f, 0f),
-                    new Vector3(0f, -2.45f, 0f),
-                    new Vector3(turnX, -2.45f, 0f),
-                    new Vector3(turnX, -0.65f, 0f),
-                    new Vector3(exitX, -0.65f, 0f)
-                };
+                var path = SceneRouteMap.Route(
+                    turnsWest
+                        ? "ambient.central-west"
+                        : "ambient.central-east").Positions();
                 var alertPhone = index == 1;
                 AddAmbientWalker(
                     root,
@@ -2422,8 +2523,8 @@ namespace MineNow.Prototype
                 _audio?.StopInteraction();
                 _audio?.PlayCancel();
                 BeginRetreat(
-                    "TARGET LEFT — the thief returned empty-handed.",
-                    WaitingColor);
+                    TheftAttemptFeedback.TooLateToSteal,
+                    MissedColor);
                 return;
             }
 
@@ -2621,7 +2722,7 @@ namespace MineNow.Prototype
                 ThiefNoGoClearance,
                 out _);
             var waypoint = SelectThiefWaypoint(current, destination);
-            var next = MoveCardinalTowards(
+            var next = PrototypeMovementModule.StepShortestAxisFirst(
                 current,
                 waypoint,
                 speed * Time.deltaTime);
@@ -2645,7 +2746,7 @@ namespace MineNow.Prototype
             }
             else
             {
-                _thiefSpriteActor?.SetMotion(Vector2.zero, false);
+                _thiefSpriteActor?.SetIdleAnchor(_thief.Facing);
             }
             _thief.transform.position = next;
             ApplyWorldDepthSorting(_thief);
@@ -3010,11 +3111,7 @@ namespace MineNow.Prototype
                 return true;
             }
 
-            return _thief != null &&
-                   _thief.gameObject.activeInHierarchy &&
-                   FootAreasOverlap(
-                       proposedPosition,
-                       _thief.transform.position);
+            return false;
         }
 
         private void ValidateRuntimeNpcSpacing()
@@ -3186,38 +3283,6 @@ namespace MineNow.Prototype
             return position;
         }
 
-        private static Vector3 MoveCardinalTowards(
-            Vector3 current,
-            Vector3 destination,
-            float maxDistanceDelta)
-        {
-            var xDistance = Mathf.Abs(destination.x - current.x);
-            var yDistance = Mathf.Abs(destination.y - current.y);
-            var next = current;
-            if (xDistance > 0.0001f &&
-                (yDistance <= 0.0001f || xDistance <= yDistance))
-            {
-                next.x = Mathf.MoveTowards(
-                    current.x,
-                    destination.x,
-                    maxDistanceDelta);
-            }
-            else if (yDistance > 0.0001f)
-            {
-                next.y = Mathf.MoveTowards(
-                    current.y,
-                    destination.y,
-                    maxDistanceDelta);
-            }
-            else
-            {
-                next = destination;
-            }
-
-            next.z = destination.z;
-            return next;
-        }
-
         private static Vector2 DirectionTo(Vector3 from, Vector3 to)
         {
             var direction = (Vector2)(to - from);
@@ -3251,7 +3316,8 @@ namespace MineNow.Prototype
 
         public static bool ValidateSharedRules(out string failure)
         {
-            if (BusStopScene3HUD.ObserveInstruction !=
+            var observeInstruction = BusStopScene3HUD.ObserveInstruction;
+            if (observeInstruction !=
                 "Besides watching your accomplice, also look for chances to steal " +
                 "from other people nearby.")
             {

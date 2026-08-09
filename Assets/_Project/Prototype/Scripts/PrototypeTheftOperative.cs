@@ -51,7 +51,10 @@ namespace MineNow.Prototype
             {
                 Face(delta);
             }
-            Position = Vector3.MoveTowards(Position, destination, maxDistanceDelta);
+            Position = PrototypeMovementModule.StepRouteSegment(
+                Position,
+                destination,
+                maxDistanceDelta);
         }
 
         public void SetCarryingPhone(bool carrying)
@@ -120,7 +123,10 @@ namespace MineNow.Prototype
             {
                 UpdateDirectionPointer(delta);
             }
-            Position = Vector3.MoveTowards(Position, destination, maxDistanceDelta);
+            Position = PrototypeMovementModule.StepRouteSegment(
+                Position,
+                destination,
+                maxDistanceDelta);
             _spriteActor?.SetMotion(delta, delta.sqrMagnitude > 0.000001f);
         }
 

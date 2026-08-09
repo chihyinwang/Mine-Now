@@ -45,10 +45,21 @@ namespace MineNow.Prototype
         private const float ThiefStandingStealFramesPerSecond = 12f;
         private const float ThiefWalkingStealFramesPerSecond = 10f;
         internal const float ThiefCafeActionFramesPerSecond = 12f;
+        internal const float ThiefScene4ActionFramesPerSecond = 12f;
         private const int ThiefStandingStealFrameCount = 41;
         private const int ThiefWalkingStealFrameCount = 50;
         internal const int ThiefCafeTalkingFrameCount = 8;
         internal const int ThiefCafeStealPaperFrameCount = 42;
+        internal const int ThiefScene4SnatchFrameCount = 13;
+        internal const int ThiefScene4RunningFrameCount = 10;
+        internal const int ThiefScene4SnatchContactFrameNumber = 9;
+        internal const int ThiefScene4SnatchContactFrameIndex =
+            ThiefScene4SnatchContactFrameNumber - 1;
+        internal const float ThiefScene4SnatchDuration =
+            ThiefScene4SnatchFrameCount /
+            ThiefScene4ActionFramesPerSecond;
+        private const float ThiefScene4ActionCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 132f;
         private const int DefaultThiefCafeNewspaperSortingOrder = 34;
         private const float RuntimeAnchorYFromTop = 138f;
         private const float PocketPhoneHeight = 0.14f;
@@ -66,6 +77,8 @@ namespace MineNow.Prototype
             "Prototype/Art/Thief03Scene134";
         private const string Thief03Scene2Root =
             "Prototype/Art/Thief03Scene2";
+        private const string Thief03Scene4Root =
+            "Prototype/Art/Thief03Scene4";
 
         private enum CardinalDirection
         {
@@ -224,6 +237,13 @@ namespace MineNow.Prototype
             var resolved = direction.sqrMagnitude > DirectionSqrEpsilon
                 ? ResolveCardinal(direction)
                 : _currentDirection;
+            if (!walking && _spriteId == "target-totebag-06")
+            {
+                // This approved actor is west-only. Its idle anchor is the
+                // first West Loop frame, never a missing South idle or a
+                // continuously playing walk clip.
+                resolved = CardinalDirection.West;
+            }
             var derivedEastFromWest =
                 !_usesThief03 &&
                 ShouldDeriveEastFromWest(_spriteId) &&
@@ -481,6 +501,104 @@ namespace MineNow.Prototype
                 targetDirection,
                 normalizedProgress,
                 true);
+        }
+
+        public bool SetThiefScene4SnatchEastProgress(
+            float normalizedProgress)
+        {
+            if (_person == null || !_usesThief03)
+            {
+                return false;
+            }
+
+            const string resourcePath =
+                Thief03Scene4Root + "/SnatchEast/Action";
+            var frames = LoadFrames(resourcePath, true);
+            if (!IsNamedClip(
+                    frames,
+                    ThiefScene4SnatchFrameCount,
+                    "snatch_"))
+            {
+                Debug.LogError(
+                    "[Scene3SpriteActor] Scene 4 SnatchEast must use the " +
+                    $"approved {ThiefScene4SnatchFrameCount}-frame clip.");
+                return false;
+            }
+
+            var frameIndex = Mathf.Min(
+                Mathf.FloorToInt(
+                    Mathf.Clamp01(normalizedProgress) * frames.Length),
+                frames.Length - 1);
+            _currentDirection = CardinalDirection.East;
+            _currentClipKey = $"thief-scene4-snatch:east:{frameIndex}";
+            _motionWalking = false;
+            HideThiefCafeNewspaperOverlay();
+            _person.SetFacing(Vector2.right, true);
+            _person.SetSpriteFlipX(false);
+            _person.SetSpriteClipAtHeight(
+                frames,
+                ThiefScene4ActionFramesPerSecond,
+                ThiefScene4ActionCanvasHeight,
+                false,
+                frameIndex,
+                false);
+            return true;
+        }
+
+        internal static int ThiefScene4SnatchFrameForElapsed(
+            float elapsed)
+        {
+            return Mathf.Clamp(
+                Mathf.FloorToInt(
+                    Mathf.Max(0f, elapsed) *
+                    ThiefScene4ActionFramesPerSecond +
+                    0.0001f),
+                0,
+                ThiefScene4SnatchFrameCount - 1);
+        }
+
+        public bool PlayThiefScene4RunningWest()
+        {
+            if (_person == null || !_usesThief03)
+            {
+                return false;
+            }
+
+            const string resourcePath =
+                Thief03Scene4Root + "/RunningWest/Loop";
+            var frames = LoadFrames(resourcePath, true);
+            if (!IsNamedClip(
+                    frames,
+                    ThiefScene4RunningFrameCount,
+                    "run_loop_"))
+            {
+                Debug.LogError(
+                    "[Scene3SpriteActor] Scene 4 RunningWest must use the " +
+                    $"approved {ThiefScene4RunningFrameCount}-frame clip.");
+                return false;
+            }
+
+            const string clipKey = "thief-scene4-running:west";
+            if (_currentClipKey == clipKey)
+            {
+                return true;
+            }
+
+            _currentDirection = CardinalDirection.West;
+            _currentClipKey = clipKey;
+            _motionWalking = true;
+            _lastWalkingSignalTime = Time.unscaledTime;
+            HideThiefCafeNewspaperOverlay();
+            _person.SetFacing(Vector2.left, true);
+            _person.SetSpriteFlipX(false);
+            _person.SetSpriteClipAtHeight(
+                frames,
+                ThiefScene4ActionFramesPerSecond,
+                ThiefScene4ActionCanvasHeight,
+                true,
+                0,
+                true);
+            return true;
         }
 
         public bool PlayThiefCafeTalkingSouth()
@@ -743,9 +861,17 @@ namespace MineNow.Prototype
         {
             var directionName = direction.ToString().ToLowerInvariant();
             var clipName = walking ? "Loop" : "Idle";
-            return LoadFrames(
+            var westOnly = _spriteId == "target-totebag-06";
+            var frames = LoadFrames(
                 $"{_walkingRoot}/{directionName}/{clipName}",
-                true);
+                !westOnly);
+            if (frames.Length == 0 && westOnly)
+            {
+                frames = LoadFrames(
+                    $"{_walkingRoot}/west/Loop",
+                    true);
+            }
+            return frames;
         }
 
         private Sprite[] LoadThiefFrames(

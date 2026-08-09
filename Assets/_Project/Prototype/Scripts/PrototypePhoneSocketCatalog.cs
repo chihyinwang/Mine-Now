@@ -343,6 +343,17 @@ namespace MineNow.Prototype
             var texture = Resources.Load<Texture2D>(resourcePath);
             if (texture == null)
             {
+                // Multi-sprite imports can expose only their Sprite sub-assets
+                // through Resources in the Editor. Reuse the same imported
+                // texture instead of treating a present phone asset as missing.
+                var importedSprites = Resources.LoadAll<Sprite>(resourcePath);
+                if (importedSprites.Length > 0 && importedSprites[0] != null)
+                {
+                    texture = importedSprites[0].texture;
+                }
+            }
+            if (texture == null)
+            {
                 return null;
             }
 

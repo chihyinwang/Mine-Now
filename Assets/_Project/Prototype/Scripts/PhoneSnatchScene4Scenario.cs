@@ -1317,7 +1317,7 @@ namespace MineNow.Prototype
             Vector3 destination,
             float elapsed)
         {
-            return Vector3.MoveTowards(
+            return PrototypeMovementModule.StepRouteSegment(
                 start,
                 destination,
                 Mathf.Max(0f, elapsed) *

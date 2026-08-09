@@ -139,6 +139,19 @@ namespace MineNow.Prototype
             }
         }
 
+        public void StartRunnerEscape()
+        {
+            StopOperativeMovement();
+            _movementSource.loop = true;
+            _movementSource.clip = _footsteps;
+            _movementSource.volume = 0.17f;
+            if (_movementSource.clip != null)
+            {
+                _movementSource.time = 0f;
+                _movementSource.Play();
+            }
+        }
+
         public void PlayAbort()
         {
             StopOperativeMovement();

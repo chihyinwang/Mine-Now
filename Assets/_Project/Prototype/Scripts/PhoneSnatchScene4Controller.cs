@@ -126,6 +126,8 @@ namespace MineNow.Prototype
         internal const float AmbientRouteInitialOffset = 0f;
         private static readonly Vector3 TripBlockerStandby = new(-2.6f, 2.92f, 0f);
         private static readonly Vector3 TripBlockerEntry = new(-10.6f, 2.92f, 0f);
+        private static readonly PrototypeSceneRouteMap SceneRouteMap =
+            CreateRouteMap();
 
         private enum ReactionState
         {
@@ -145,6 +147,7 @@ namespace MineNow.Prototype
             Observe,
             Focus,
             Intercepting,
+            Snatching,
             Returning,
             Escaping,
             Respawning,
@@ -224,6 +227,8 @@ namespace MineNow.Prototype
         private float _sceneElapsed;
         private float _feedbackUntil;
         private float _interceptStartDistance;
+        private float _snatchElapsed;
+        private bool _snatchContactCommitted;
         private float _respawnAt;
         private int _stars;
         private bool _riderMovingRight = true;
@@ -245,6 +250,149 @@ namespace MineNow.Prototype
         private Vector3 _escapeDestination;
         private Vector3 _blockPoint;
         private Vector3 _blockerStandPoint;
+
+        public static PrototypeSceneRouteMap DescribeRouteMap() =>
+            SceneRouteMap;
+
+        private static PrototypeSceneRouteMap CreateRouteMap()
+        {
+            return new PrototypeSceneRouteMap(
+                "scene-4",
+                "Scene 4 — Phone Snatch",
+                "Scene 4 scenario remains the single owner of time-indexed " +
+                "candidate choreography. Pedestrians use the shared cardinal " +
+                "movement Adapter; the rider keeps its road-lane Adapter.",
+                new[]
+                {
+                    new PrototypeNamedRoute(
+                        "rider.road-patrol",
+                        "rider operative",
+                        PrototypeRouteRole.Rider,
+                        0f,
+                        RiderPatrolSpeed,
+                        "依 theft 狀態",
+                        "Road Adapter only; never reroute onto pedestrian pavement",
+                        new("Rider.LeftExit", RiderLeft),
+                        new("Rider.LeftPatrol", RiderPatrolLeft),
+                        new("Rider.RightPatrol", RiderPatrolRight),
+                        new("Rider.RightExit", RiderRight)),
+                    new PrototypeNamedRoute(
+                        "runner.upper-pavement-patrol",
+                        "runner operative",
+                        PrototypeRouteRole.Thief,
+                        0f,
+                        RunnerPatrolSpeed,
+                        "依 theft 狀態",
+                        "May pass through pedestrians; still follows the authored pavement route",
+                        new("Runner.Respawn", RunnerRespawn),
+                        new("Runner.Home", RunnerHome),
+                        new("Runner.PatrolEnd", RunnerPatrolEnd)),
+                    new PrototypeNamedRoute(
+                        "ambient.lower-pavement",
+                        "ambient group",
+                        PrototypeRouteRole.Ambient,
+                        0f,
+                        PhoneSnatchScene4MovementTiming.PedestrianSpeed,
+                        "依 scenario",
+                        "Looping pedestrians yield to NPCs and blockers, not the operative",
+                        new("LowerPavement.EastEntry", AmbientRouteStart),
+                        new("LowerPavement.WestExit", AmbientRouteEnd)),
+                    new PrototypeNamedRoute(
+                        "special.road-blocker",
+                        "road blocker",
+                        PrototypeRouteRole.Special,
+                        0f,
+                        BlockerSpeed,
+                        "收起",
+                        "Scenario-controlled blocker patrol",
+                        new("RoadBlocker.Entry", RoadBlockerEntry),
+                        new("RoadBlocker.Left", RoadBlockerPatrolLeft),
+                        new("RoadBlocker.Right", RoadBlockerPatrolRight)),
+                    new PrototypeNamedRoute(
+                        "special.trip-blocker-entry",
+                        "trip blocker",
+                        PrototypeRouteRole.Special,
+                        0f,
+                        BlockerSpeed,
+                        "收起",
+                        "Scenario-controlled upper pavement entry",
+                        new("TripBlocker.Entry", TripBlockerEntry),
+                        new("TripBlocker.Standby", TripBlockerStandby)),
+                    new PrototypeNamedRoute(
+                        "target-1.upper-kerb",
+                        "npc-32",
+                        PrototypeRouteRole.Target,
+                        0f,
+                        PhoneSnatchScene4MovementTiming.PedestrianSpeed,
+                        "手持／依 scenario stage",
+                        "Exact cue timing remains in PhoneSnatchScene4Scenario",
+                        new("Target1.WestEntry", new Vector3(-8.95f, 1.92f, 0f)),
+                        new("Target1.KerbStop", new Vector3(-4.15f, 1.92f, 0f))),
+                    new PrototypeNamedRoute(
+                        "target-2.lower-kerb",
+                        "npc-06",
+                        PrototypeRouteRole.Target,
+                        0f,
+                        PhoneSnatchScene4MovementTiming.PedestrianSpeed,
+                        "手持／依 scenario stage",
+                        "Two authored stops; exact cue timing remains in PhoneSnatchScene4Scenario",
+                        new(
+                            "Target2.SegmentEntry",
+                            new Vector3(
+                                PhoneSnatchScene4Scenario.Target2TransitionEntryX -
+                                PhoneSnatchScene4FlowOrchestrator.TransitionDuration *
+                                PhoneSnatchScene4MovementTiming.PedestrianSpeed,
+                                -1.94f,
+                                0f)),
+                        new(
+                            "Target2.FirstStop",
+                            new Vector3(
+                                PhoneSnatchScene4Scenario.Target2TransitionEntryX -
+                                PhoneSnatchScene4FlowOrchestrator.TransitionDuration *
+                                PhoneSnatchScene4MovementTiming.PedestrianSpeed -
+                                PhoneSnatchScene4Scenario.Target2FirstStopTime *
+                                PhoneSnatchScene4MovementTiming.PedestrianSpeed,
+                                -1.94f,
+                                0f)),
+                        new(
+                            "Target2.FinalStop",
+                            new Vector3(
+                                PhoneSnatchScene4Scenario.Target2TransitionEntryX -
+                                PhoneSnatchScene4FlowOrchestrator.TransitionDuration *
+                                PhoneSnatchScene4MovementTiming.PedestrianSpeed -
+                                PhoneSnatchScene4Scenario.Target2FirstStopTime *
+                                PhoneSnatchScene4MovementTiming.PedestrianSpeed -
+                                (PhoneSnatchScene4Scenario.Target2FinalStopTime -
+                                 PhoneSnatchScene4Scenario.Target2FirstResumeTime) *
+                                PhoneSnatchScene4MovementTiming.PedestrianSpeed,
+                                -1.94f,
+                                0f)),
+                        new("Target2.WestExit", new Vector3(-20f, -1.94f, 0f))),
+                    new PrototypeNamedRoute(
+                        "target-3.inland-pavement",
+                        "target-backpocket-05",
+                        PrototypeRouteRole.Target,
+                        0f,
+                        PhoneSnatchScene4MovementTiming.PedestrianSpeed,
+                        "手持／依 scenario stage",
+                        "Exact cue timing remains in PhoneSnatchScene4Scenario",
+                        new(
+                            "Target3.TransitionEntry",
+                            PhoneSnatchScene4Scenario.Segment3TargetTransitionEntry),
+                        new(
+                            "Target3.SegmentEntry",
+                            PhoneSnatchScene4Scenario.Segment3TargetSegmentEntry),
+                        new(
+                            "Target3.InlandStop",
+                            PhoneSnatchScene4Scenario.Segment3TargetStop),
+                        new(
+                            "Target3.EastExit",
+                            new Vector3(
+                                20f,
+                                PhoneSnatchScene4Scenario.Segment3TargetStop.y,
+                                0f)))
+                });
+        }
 
         public void Initialize(Transform root, PhoneSnatchScene4Audio audio)
         {
@@ -739,6 +887,8 @@ namespace MineNow.Prototype
             _sceneElapsed = 0f;
             _feedbackUntil = 0f;
             _interceptStartDistance = 0f;
+            _snatchElapsed = 0f;
+            _snatchContactCommitted = false;
             _respawnAt = 0f;
             _stars = 0;
             _selectedCandidate = null;
@@ -945,7 +1095,8 @@ namespace MineNow.Prototype
             var flowUpdate = _sceneFlow.Tick(
                 Time.deltaTime,
                 IsWorldReadyForFlowAdvance(),
-                _flow == FlowState.Intercepting);
+                _flow == FlowState.Intercepting ||
+                _flow == FlowState.Snatching);
             _sceneElapsed = _sceneFlow.SceneElapsed;
             if (flowUpdate.PassiveMissed)
             {
@@ -1175,7 +1326,7 @@ namespace MineNow.Prototype
                     ? PhoneSnatchScene4MovementTiming.PedestrianSpeed *
                       Time.deltaTime
                     : Vector3.Distance(previousPosition, position);
-                position = PrototypeCardinalMovement.Step(
+                position = PrototypeMovementModule.StepHorizontalFirst(
                     previousPosition,
                     position,
                     maxDistance);
@@ -1592,6 +1743,9 @@ namespace MineNow.Prototype
                 case FlowState.Intercepting:
                     UpdateIntercept();
                     break;
+                case FlowState.Snatching:
+                    UpdateSnatching();
+                    break;
                 case FlowState.Returning:
                     UpdateReturning();
                     break;
@@ -1876,14 +2030,11 @@ namespace MineNow.Prototype
             if (_runnerEntering)
             {
                 var previousEntry = _runnerOperative.Position;
-                var proposedEntry = PrototypeCardinalMovement.Step(
+                var proposedEntry = PrototypeMovementModule.StepHorizontalFirst(
                     previousEntry,
                     RunnerHome,
                     RunnerPatrolSpeed * Time.deltaTime);
-                if (CanNpcOccupy(_runner, proposedEntry, null))
-                {
-                    _runnerOperative.Position = proposedEntry;
-                }
+                _runnerOperative.Position = proposedEntry;
                 var entryMovement =
                     _runnerOperative.Position - previousEntry;
                 _runnerOperative.Face(Vector2.right, true);
@@ -1919,14 +2070,11 @@ namespace MineNow.Prototype
             var destination = _runnerMovingRight
                 ? RunnerPatrolEnd
                 : RunnerHome;
-            var proposed = PrototypeCardinalMovement.Step(
+            var proposed = PrototypeMovementModule.StepHorizontalFirst(
                 previous,
                 destination,
                 RunnerPatrolSpeed * Time.deltaTime);
-            if (CanNpcOccupy(_runner, proposed, null))
-            {
-                _runnerOperative.Position = proposed;
-            }
+            _runnerOperative.Position = proposed;
 
             var movement = _runnerOperative.Position - previous;
             _runnerSpriteActor.SetMotion(
@@ -2068,8 +2216,7 @@ namespace MineNow.Prototype
             }
 
             return FootAreaOverlapsActiveAgent(proposedPosition, _roadBlocker) ||
-                   FootAreaOverlapsActiveAgent(proposedPosition, _tripBlocker) ||
-                   FootAreaOverlapsActiveAgent(proposedPosition, _runner);
+                   FootAreaOverlapsActiveAgent(proposedPosition, _tripBlocker);
         }
 
         private bool CanNpcOccupy(
@@ -2095,11 +2242,6 @@ namespace MineNow.Prototype
                 }
             }
 
-            if (mover != _runner &&
-                FootAreaOverlapsActiveAgent(proposedPosition, _runner))
-            {
-                return false;
-            }
             if (mover != _roadBlocker &&
                 FootAreaOverlapsActiveAgent(proposedPosition, _roadBlocker))
             {
@@ -2119,8 +2261,10 @@ namespace MineNow.Prototype
         internal static bool NpcFootAreasOverlap(
             Vector3 first,
             Vector3 second) =>
-            Mathf.Abs(first.x - second.x) < NpcFootAreaWidth &&
-            Mathf.Abs(first.y - second.y) < NpcFootAreaDepth;
+            PrototypeMovementModule.FootAreasOverlap(
+                first,
+                second,
+                new Vector2(NpcFootAreaWidth, NpcFootAreaDepth));
 
         private void ApplyWorldDepthSorting()
         {
@@ -2174,7 +2318,7 @@ namespace MineNow.Prototype
             {
                 ResolveFailure(
                     FinalResolution.Missed,
-                    "MISSED — the target left before contact.");
+                    TheftAttemptFeedback.TooLateToSteal);
                 return;
             }
 
@@ -2200,7 +2344,12 @@ namespace MineNow.Prototype
                     targetDirection,
                     interceptProgress);
             }
-            else
+            else if (ShouldUseLegacyRunnerStealPreview(
+                         _activeTarget != null &&
+                         _activeTarget == _target3 &&
+                         UsesTarget3SnatchRunSequence(
+                             _sceneFlow.SegmentIndex,
+                             _activeAgent)))
             {
                 _runnerSpriteActor.SetThiefStealProgress(
                     targetDirection,
@@ -2227,6 +2376,36 @@ namespace MineNow.Prototype
                             : "CAUGHT — the target noticed the snatcher reaching.");
                     break;
             }
+        }
+
+        private void UpdateSnatching()
+        {
+            _snatchElapsed = Mathf.Min(
+                Scene3SpriteActor.ThiefScene4SnatchDuration,
+                _snatchElapsed + Time.deltaTime);
+            var frameIndex =
+                Scene3SpriteActor.ThiefScene4SnatchFrameForElapsed(
+                    _snatchElapsed);
+            _runnerSpriteActor.SetThiefScene4SnatchEastProgress(
+                _snatchElapsed /
+                Scene3SpriteActor.ThiefScene4SnatchDuration);
+            if (ShouldCommitTarget3Snatch(
+                    frameIndex,
+                    _snatchContactCommitted) &&
+                CommitSuccessResolution())
+            {
+                _snatchContactCommitted = true;
+            }
+            if (_snatchElapsed <
+                Scene3SpriteActor.ThiefScene4SnatchDuration)
+            {
+                return;
+            }
+
+            _runnerSpriteActor.PlayThiefScene4RunningWest();
+            _audio?.StartRunnerEscape();
+            _activeOperative.SetAction("PHONE TAKEN / RUNNING LEFT");
+            SetFlow(FlowState.Escaping);
         }
 
         internal static float InterceptProgressForDistance(
@@ -2311,11 +2490,17 @@ namespace MineNow.Prototype
 
         private void UpdateEscaping()
         {
+            var useTarget3RunningWest =
+                _activeTarget == _target3 &&
+                UsesTarget3SnatchRunSequence(
+                    _sceneFlow.SegmentIndex,
+                    _activeAgent);
             MoveActiveOperativeTowards(
                 _escapeDestination,
                 (_activeAgent == AgentKind.Rider
                     ? RiderEscapeSpeed
-                    : RunnerEscapeSpeed) * Time.deltaTime);
+                    : RunnerEscapeSpeed) * Time.deltaTime,
+                useTarget3RunningWest);
             if (Vector3.Distance(_activeOperative.Position, _escapeDestination) > 0.04f)
             {
                 return;
@@ -3031,6 +3216,8 @@ namespace MineNow.Prototype
             var contact = ContactPoint(_activeTarget);
             _interceptStartDistance =
                 Vector3.Distance(_activeOperative.Position, contact);
+            _snatchElapsed = 0f;
+            _snatchContactCommitted = false;
             _hud.SetInterceptProgress(0f);
             _activeOperative.SetAction(
                 _activeAgent == AgentKind.Runner
@@ -3077,11 +3264,49 @@ namespace MineNow.Prototype
 
         private void ResolveSuccess()
         {
+            if (_activeTarget == null || _activeTarget.Secured)
+            {
+                return;
+            }
+
+            if (_activeTarget == _target3 &&
+                UsesTarget3SnatchRunSequence(
+                    _sceneFlow.SegmentIndex,
+                    _activeAgent))
+            {
+                BeginTarget3Snatch();
+                return;
+            }
+
+            if (!CommitSuccessResolution())
+            {
+                return;
+            }
+
+            _activeOperative.SetAction("PHONE TAKEN / ESCAPING");
+            SetFlow(FlowState.Escaping);
+        }
+
+        private void BeginTarget3Snatch()
+        {
+            _snatchElapsed = 0f;
+            _snatchContactCommitted = false;
+            _hud.SetInterceptProgress(1f);
+            ClearSelection();
+            _audio?.StopOperativeMovement();
+            _activeOperative.SetCarryingPhone(false);
+            _activeOperative.SetAction("SNATCHING PHONE");
+            _runnerSpriteActor.SetThiefScene4SnatchEastProgress(0f);
+            SetFlow(FlowState.Snatching);
+        }
+
+        private bool CommitSuccessResolution()
+        {
             if (_activeTarget == null ||
                 _activeTarget.Secured ||
                 !_sceneFlow.TryRecordResolution(FinalResolution.Success))
             {
-                return;
+                return false;
             }
 
             _activeTarget.Secured = true;
@@ -3101,13 +3326,12 @@ namespace MineNow.Prototype
                 BeginVictimReaction(_activeTarget);
             }
             ClearSelection();
-            _activeOperative.SetAction("PHONE TAKEN / ESCAPING");
             _audio?.PlaySuccess();
-            SetFlow(FlowState.Escaping);
             ShowFeedback(
                 "PHONE SNATCHED  ★",
                 StarColor,
                 3f);
+            return true;
         }
 
         private void ResolveFailure(FinalResolution resolution, string message)
@@ -3215,6 +3439,22 @@ namespace MineNow.Prototype
                 _escapeDestination = new Vector3(-8.9f, RunnerHome.y, 0f);
             }
         }
+
+        internal static bool UsesTarget3SnatchRunSequence(
+            int opportunityIndex,
+            AgentKind operative) =>
+            opportunityIndex == 2 && operative == AgentKind.Runner;
+
+        internal static bool ShouldUseLegacyRunnerStealPreview(
+            bool usesTarget3SnatchRunSequence) =>
+            !usesTarget3SnatchRunSequence;
+
+        internal static bool ShouldCommitTarget3Snatch(
+            int frameIndex,
+            bool alreadyCommitted) =>
+            !alreadyCommitted &&
+            frameIndex >=
+            Scene3SpriteActor.ThiefScene4SnatchContactFrameIndex;
 
         private void ClearSelection()
         {
@@ -3333,13 +3573,13 @@ namespace MineNow.Prototype
         }
 
         internal static Vector3 TripBlockerStagingPosition(float elapsed) =>
-            Vector3.MoveTowards(
+            PrototypeMovementModule.StepRouteSegment(
                 TripBlockerEntry,
                 TripBlockerStandby,
                 Mathf.Max(0f, elapsed) * BlockerSpeed);
 
         internal static Vector3 RoadBlockerEntryPosition(float elapsed) =>
-            Vector3.MoveTowards(
+            PrototypeMovementModule.StepRouteSegment(
                 RoadBlockerEntry,
                 RoadBlockerStandby,
                 Mathf.Max(0f, elapsed) * BlockerSpeed);
@@ -3611,7 +3851,7 @@ namespace MineNow.Prototype
             if (nonNegativeElapsed < RunnerEntryDuration)
             {
                 movingRight = true;
-                return Vector3.MoveTowards(
+                return PrototypeMovementModule.StepRouteSegment(
                     RunnerRespawn,
                     RunnerHome,
                     nonNegativeElapsed * RunnerPatrolSpeed);
@@ -3693,7 +3933,8 @@ namespace MineNow.Prototype
 
         private void MoveActiveOperativeTowards(
             Vector3 destination,
-            float maxDistance)
+            float maxDistance,
+            bool useTarget3RunningWest = false)
         {
             if (_activeAgent == AgentKind.Rider)
             {
@@ -3702,21 +3943,29 @@ namespace MineNow.Prototype
             }
 
             var previous = _activeOperative.Position;
-            var next = PrototypeCardinalMovement.Step(
+            var next = PrototypeMovementModule.StepHorizontalFirst(
                 previous,
                 destination,
                 maxDistance);
-            if (!CanNpcOccupy(_runner, next, _activeTarget))
-            {
-                next = previous;
-            }
             _activeOperative.Position = next;
             var movement = next - previous;
             var facing = CardinalDirection(movement, Vector2.left);
             _activeOperative.Face(facing);
-            _runnerSpriteActor.SetMotion(
-                facing,
-                movement.sqrMagnitude > 0.000001f);
+            if (movement.sqrMagnitude > 0.000001f)
+            {
+                if (useTarget3RunningWest)
+                {
+                    _runnerSpriteActor.PlayThiefScene4RunningWest();
+                }
+                else
+                {
+                    _runnerSpriteActor.SetMotion(facing, true);
+                }
+            }
+            else if (!useTarget3RunningWest)
+            {
+                _runnerSpriteActor.SetIdleAnchor(facing);
+            }
         }
 
         private static void MovePersonCardinal(
@@ -3726,7 +3975,7 @@ namespace MineNow.Prototype
             Scene3SpriteActor spriteActor = null)
         {
             var previous = person.transform.position;
-            var next = PrototypeCardinalMovement.Step(
+            var next = PrototypeMovementModule.StepHorizontalFirst(
                 previous,
                 destination,
                 maxDistance);
@@ -3734,9 +3983,14 @@ namespace MineNow.Prototype
             var movement = next - previous;
             var facing = CardinalDirection(movement, Vector2.left);
             person.SetFacing(facing);
-            spriteActor?.SetMotion(
-                facing,
-                movement.sqrMagnitude > 0.000001f);
+            if (movement.sqrMagnitude > 0.000001f)
+            {
+                spriteActor?.SetMotion(facing, true);
+            }
+            else
+            {
+                spriteActor?.SetIdleAnchor(facing);
+            }
         }
 
         private void MovePersonCardinalAvoidingNpc(
@@ -3747,7 +4001,7 @@ namespace MineNow.Prototype
             CandidateSlot ignoredCandidate = null)
         {
             var previous = person.transform.position;
-            var proposed = PrototypeCardinalMovement.Step(
+            var proposed = PrototypeMovementModule.StepHorizontalFirst(
                 previous,
                 destination,
                 maxDistance);
@@ -3758,9 +4012,14 @@ namespace MineNow.Prototype
             var movement = next - previous;
             var facing = CardinalDirection(movement, Vector2.left);
             person.SetFacing(facing);
-            spriteActor?.SetMotion(
-                facing,
-                movement.sqrMagnitude > 0.000001f);
+            if (movement.sqrMagnitude > 0.000001f)
+            {
+                spriteActor?.SetMotion(facing, true);
+            }
+            else
+            {
+                spriteActor?.SetIdleAnchor(facing);
+            }
         }
 
         private static Vector2 CardinalDirection(
@@ -3815,6 +4074,7 @@ namespace MineNow.Prototype
         private bool IsAgentBusy()
         {
             return _flow == FlowState.Intercepting ||
+                   _flow == FlowState.Snatching ||
                    _flow == FlowState.Returning ||
                    _flow == FlowState.Escaping ||
                    _flow == FlowState.Respawning;
@@ -3827,6 +4087,7 @@ namespace MineNow.Prototype
             {
                 FlowState.Focus => AttemptPhase.Focus,
                 FlowState.Intercepting => AttemptPhase.Approaching,
+                FlowState.Snatching => AttemptPhase.Stealing,
                 FlowState.Returning => AttemptPhase.Resolved,
                 FlowState.Escaping => AttemptPhase.Resolved,
                 FlowState.Respawning => AttemptPhase.Resolved,
@@ -3924,9 +4185,7 @@ namespace MineNow.Prototype
                 _runnerOperative.Position = contact + Vector3.left * 0.2f;
                 _runnerOperative.Face(contact - _runnerOperative.Position, true);
                 _runnerOperative.SetAction("REACHING FROM BEHIND");
-                _runnerSpriteActor.SetThiefStealProgress(
-                    contact - _runnerOperative.Position,
-                    0.48f);
+                _runnerSpriteActor.SetThiefScene4SnatchEastProgress(0.48f);
             }
             ApplyWorldDepthSorting();
 

@@ -318,6 +318,11 @@ namespace MineNow.Prototype
         }
     }
 
+    public static class TheftAttemptFeedback
+    {
+        public const string TooLateToSteal = "TOO LATE TO STEAL";
+    }
+
     /// <summary>
     /// Shared cardinal-only movement for authored civilian routes. Keeping the
     /// axis choice in the common domain prevents scenes from reintroducing
@@ -333,6 +338,15 @@ namespace MineNow.Prototype
             float maxDistance,
             bool horizontalFirst = true)
         {
+            if (horizontalFirst)
+            {
+                return PrototypeMovementModule.StepHorizontalFirst(
+                    current,
+                    destination,
+                    maxDistance,
+                    Epsilon);
+            }
+
             var delta = destination - current;
             var moveHorizontally =
                 Mathf.Abs(delta.x) > Epsilon &&

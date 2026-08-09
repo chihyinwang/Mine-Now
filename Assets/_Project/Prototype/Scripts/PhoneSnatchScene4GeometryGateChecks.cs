@@ -186,6 +186,64 @@ namespace MineNow.Prototype
                     "loop has inconsistent visible character heights.";
                 return false;
             }
+
+            var targetThreeRunnerSnatch =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Thief03Scene4/SnatchEast/Action");
+            var targetThreeRunnerEscape =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Thief03Scene4/RunningWest/Loop");
+            if (targetThreeRunnerSnatch.Length !=
+                    Scene3SpriteActor.ThiefScene4SnatchFrameCount ||
+                targetThreeRunnerEscape.Length !=
+                    Scene3SpriteActor.ThiefScene4RunningFrameCount ||
+                UnityEngine.Mathf.Abs(
+                    Scene3SpriteActor.ThiefScene4SnatchDuration -
+                    13f / 12f) > 0.0001f ||
+                Scene3SpriteActor.ThiefScene4SnatchContactFrameNumber != 9 ||
+                Scene3SpriteActor.ThiefScene4SnatchFrameForElapsed(
+                    8f / 12f - 0.001f) != 7 ||
+                Scene3SpriteActor.ThiefScene4SnatchFrameForElapsed(
+                    8f / 12f) !=
+                    Scene3SpriteActor.ThiefScene4SnatchContactFrameIndex ||
+                !PhoneSnatchScene4Controller.
+                    UsesTarget3SnatchRunSequence(
+                        2,
+                        PhoneSnatchScene4OperativeKind.Runner) ||
+                PhoneSnatchScene4Controller.
+                    UsesTarget3SnatchRunSequence(
+                        1,
+                        PhoneSnatchScene4OperativeKind.Runner) ||
+                PhoneSnatchScene4Controller.
+                    UsesTarget3SnatchRunSequence(
+                        2,
+                        PhoneSnatchScene4OperativeKind.Rider) ||
+                PhoneSnatchScene4Controller.
+                    ShouldUseLegacyRunnerStealPreview(true) ||
+                !PhoneSnatchScene4Controller.
+                    ShouldUseLegacyRunnerStealPreview(false) ||
+                PhoneSnatchScene4Controller.
+                    ShouldCommitTarget3Snatch(
+                        Scene3SpriteActor.
+                            ThiefScene4SnatchContactFrameIndex - 1,
+                        false) ||
+                !PhoneSnatchScene4Controller.
+                    ShouldCommitTarget3Snatch(
+                        Scene3SpriteActor.
+                            ThiefScene4SnatchContactFrameIndex,
+                        false) ||
+                PhoneSnatchScene4Controller.
+                    ShouldCommitTarget3Snatch(
+                        Scene3SpriteActor.
+                            ThiefScene4SnatchContactFrameIndex,
+                        true))
+            {
+                failure =
+                    "Scene 4 Target 3 must hold the approved 13-frame " +
+                    "SnatchEast once, award only on human frame 9, then use " +
+                    "the approved 10-frame RunningWest loop escaping left.";
+                return false;
+            }
             if (!PrototypePhoneSocketCatalog.TryGetPositions(
                     "target-backpocket-05",
                     "walking/west/Loop",
