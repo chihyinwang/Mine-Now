@@ -204,6 +204,9 @@ namespace MineNow.Prototype
         private Scene3SpriteActor _thiefSpriteActor;
         private Scene3SpriteActor _accompliceSpriteActor;
         private GameObject _bus;
+        private BusMotionPhase _busMotionPhase = BusMotionPhase.Absent;
+        private float _busPhaseElapsed;
+        private float _busPhaseDuration;
         private BusStopScene3HUD _hud;
         private BusStopScene3Audio _audio;
         private PrototypeTimelineDebugModule _timelineDebug;
@@ -986,6 +989,9 @@ namespace MineNow.Prototype
             _accompliceSpriteActor?.SetMotion(Vector2.left, false, true);
 
             _bus.SetActive(false);
+            _busMotionPhase = BusMotionPhase.Absent;
+            _busPhaseElapsed = 0f;
+            _busPhaseDuration = 0f;
             foreach (var walker in _ambientWalkers)
             {
                 walker.DistanceTravelled = 0f;
@@ -1065,7 +1071,11 @@ namespace MineNow.Prototype
             _sceneElapsed = Mathf.Min(SceneDuration, _sceneElapsed + Time.deltaTime);
             UpdateTimeline();
             UpdateBackgroundLife();
-            _audio?.UpdateWorld(_sceneElapsed, _bus.activeSelf);
+            _audio?.UpdateWorld(
+                _busMotionPhase,
+                _busPhaseElapsed,
+                _busPhaseDuration,
+                _bus.activeSelf ? _bus.transform.position.x : 0f);
             UpdateAttempt();
             ValidateRuntimeNpcSpacing();
             UpdateTracker();
@@ -2272,27 +2282,12 @@ namespace MineNow.Prototype
                 ApplyCandidateVisuals(walker.Candidate);
             }
 
-            if (TryGetBusPosition(
+            if (TryGetAuthoredBusState(
                     _sceneElapsed,
-                    8f,
-                    12f,
-                    24f,
-                    28f,
-                    out var busPosition) ||
-                TryGetBusPosition(
-                    _sceneElapsed,
-                    36f,
-                    42f,
-                    62f,
-                    66f,
-                    out busPosition) ||
-                TryGetBusPosition(
-                    _sceneElapsed,
-                    66f,
-                    72f,
-                    116f,
-                    120f,
-                    out busPosition))
+                    out var busPosition,
+                    out _busMotionPhase,
+                    out _busPhaseElapsed,
+                    out _busPhaseDuration))
             {
                 _bus.SetActive(true);
                 _bus.transform.position = busPosition;
@@ -2300,7 +2295,49 @@ namespace MineNow.Prototype
             else
             {
                 _bus.SetActive(false);
+                _busMotionPhase = BusMotionPhase.Absent;
+                _busPhaseElapsed = 0f;
+                _busPhaseDuration = 0f;
             }
+        }
+
+        private static bool TryGetAuthoredBusState(
+            float time,
+            out Vector3 position,
+            out BusMotionPhase phase,
+            out float phaseElapsed,
+            out float phaseDuration)
+        {
+            return TryGetBusPosition(
+                       time,
+                       8f,
+                       12f,
+                       24f,
+                       28f,
+                       out position,
+                       out phase,
+                       out phaseElapsed,
+                       out phaseDuration) ||
+                   TryGetBusPosition(
+                       time,
+                       36f,
+                       42f,
+                       62f,
+                       66f,
+                       out position,
+                       out phase,
+                       out phaseElapsed,
+                       out phaseDuration) ||
+                   TryGetBusPosition(
+                       time,
+                       66f,
+                       72f,
+                       116f,
+                       120f,
+                       out position,
+                       out phase,
+                       out phaseElapsed,
+                       out phaseDuration);
         }
 
         private static bool TryGetBusPosition(
@@ -2309,7 +2346,10 @@ namespace MineNow.Prototype
             float stopTime,
             float leaveTime,
             float disappearTime,
-            out Vector3 position)
+            out Vector3 position,
+            out BusMotionPhase phase,
+            out float phaseElapsed,
+            out float phaseDuration)
         {
             var entry = new Vector3(10.5f, BusStopY, 0f);
             var stop = new Vector3(BusStopCentreX, BusStopY, 0f);
@@ -2317,11 +2357,17 @@ namespace MineNow.Prototype
             if (time < approachStart || time >= disappearTime)
             {
                 position = default;
+                phase = BusMotionPhase.Absent;
+                phaseElapsed = 0f;
+                phaseDuration = 0f;
                 return false;
             }
 
             if (time < stopTime)
             {
+                phase = BusMotionPhase.Approaching;
+                phaseElapsed = time - approachStart;
+                phaseDuration = stopTime - approachStart;
                 position = Vector3.Lerp(
                     entry,
                     stop,
@@ -2329,10 +2375,16 @@ namespace MineNow.Prototype
             }
             else if (time < leaveTime)
             {
+                phase = BusMotionPhase.Stopped;
+                phaseElapsed = time - stopTime;
+                phaseDuration = leaveTime - stopTime;
                 position = stop;
             }
             else
             {
+                phase = BusMotionPhase.Departing;
+                phaseElapsed = time - leaveTime;
+                phaseDuration = disappearTime - leaveTime;
                 position = Vector3.Lerp(
                     stop,
                     exit,
@@ -3518,6 +3570,24 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            if (!IsBusPhaseAt(7.99f, BusMotionPhase.Absent) ||
+                !IsBusPhaseAt(8f, BusMotionPhase.Approaching) ||
+                !IsBusPhaseAt(12f, BusMotionPhase.Stopped) ||
+                !IsBusPhaseAt(24f, BusMotionPhase.Departing) ||
+                !IsBusPhaseAt(28f, BusMotionPhase.Absent) ||
+                !IsBusPhaseAt(36f, BusMotionPhase.Approaching) ||
+                !IsBusPhaseAt(42f, BusMotionPhase.Stopped) ||
+                !IsBusPhaseAt(62f, BusMotionPhase.Departing) ||
+                !IsBusPhaseAt(66f, BusMotionPhase.Approaching) ||
+                !IsBusPhaseAt(72f, BusMotionPhase.Stopped) ||
+                !IsBusPhaseAt(SceneDuration, BusMotionPhase.Stopped))
+            {
+                failure =
+                    "Scene 3 bus audio phases must follow the authored bus " +
+                    "approach, stop, and departure positions.";
+                return false;
+            }
+
             if (Mathf.Abs(
                     Event2LookingForBusStartTime -
                     (Event2TargetArrivalTime + 5f)) > 0.001f ||
@@ -3598,6 +3668,21 @@ namespace MineNow.Prototype
 
             failure = string.Empty;
             return true;
+        }
+
+        private static bool IsBusPhaseAt(
+            float time,
+            BusMotionPhase expectedPhase)
+        {
+            var active = TryGetAuthoredBusState(
+                time,
+                out _,
+                out var actualPhase,
+                out _,
+                out _);
+            return expectedPhase == BusMotionPhase.Absent
+                ? !active
+                : active && actualPhase == expectedPhase;
         }
 
 #if UNITY_EDITOR

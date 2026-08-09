@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MineNow.Prototype
@@ -261,6 +262,69 @@ namespace MineNow.Prototype
             new(true, position, stage, phoneInHand, defaultAction);
     }
 
+    internal readonly struct PhoneSnatchScene4AmbientPathPoint
+    {
+        public readonly float Time;
+        public readonly Vector3 Position;
+
+        public PhoneSnatchScene4AmbientPathPoint(
+            float time,
+            Vector3 position)
+        {
+            Time = time;
+            Position = position;
+        }
+    }
+
+    internal readonly struct PhoneSnatchScene4AmbientDefinition
+    {
+        public readonly string Id;
+        public readonly string Name;
+        public readonly string SpriteId;
+        public readonly Color Color;
+        public readonly bool ReuseScene1Walking;
+        public readonly bool SupportsPhone;
+        public readonly Vector2 FocusDirection;
+        public readonly float PhoneStart;
+        public readonly float PhoneEnd;
+        public readonly float DistractedStart;
+        public readonly float DistractedEnd;
+        public readonly PhoneSnatchScene4AmbientPathPoint[] Path;
+
+        public PhoneSnatchScene4AmbientDefinition(
+            string id,
+            string name,
+            string spriteId,
+            Color color,
+            bool reuseScene1Walking,
+            bool supportsPhone,
+            Vector2 focusDirection,
+            float phoneStart,
+            float phoneEnd,
+            float distractedStart,
+            float distractedEnd,
+            params PhoneSnatchScene4AmbientPathPoint[] path)
+        {
+            Id = id;
+            Name = name;
+            SpriteId = spriteId;
+            Color = color;
+            ReuseScene1Walking = reuseScene1Walking;
+            SupportsPhone = supportsPhone;
+            FocusDirection = focusDirection;
+            PhoneStart = phoneStart;
+            PhoneEnd = phoneEnd;
+            DistractedStart = distractedStart;
+            DistractedEnd = distractedEnd;
+            Path = path ?? Array.Empty<PhoneSnatchScene4AmbientPathPoint>();
+        }
+
+        public float ActiveStart => Path.Length == 0 ? 0f : Path[0].Time;
+        public float ActiveEnd => Path.Length == 0 ? 0f : Path[^1].Time;
+        public Vector3 InitialPosition =>
+            Path.Length == 0 ? Vector3.zero : Path[0].Position;
+    }
+
     /// <summary>
     /// Scene 4's authored three-segment definition. All candidate choreography
     /// is evaluated against the current segment's local clock.
@@ -269,7 +333,8 @@ namespace MineNow.Prototype
     {
         public const int SegmentCount = 3;
         public const int CandidateCount = 5;
-        public const int AmbientIdentityCount = 0;
+        public const int AmbientIdentityCount = 6;
+        public const int AmbientPeakConcurrentCount = 2;
         public const float AttentionTransitionDuration = 2.4f;
         internal const float Target1ArrivalTime = 4.8f;
         internal const float Target1PhoneRaiseStart = 5f;
@@ -323,6 +388,116 @@ namespace MineNow.Prototype
         internal const float Target2RetireTime = 24f;
 
         private const float StreetEdge = 10.8f;
+
+        private static readonly PhoneSnatchScene4AmbientDefinition[]
+            AmbientDefinitions =
+        {
+            new(
+                "A",
+                "Ambient A — Alert Commuter",
+                "npc-25-jacket",
+                new Color(0.3f, 0.64f, 0.88f, 1f),
+                true,
+                true,
+                Vector2.down,
+                0f,
+                17f,
+                -1f,
+                -1f,
+                new(0f, new Vector3(-5.8f, 3.33f, 0f)),
+                new(16.4f, new Vector3(10.6f, 3.33f, 0f)),
+                new(17f, new Vector3(10.6f, 3.33f, 0f))),
+            new(
+                "B",
+                "Ambient B — Ride-hail Watcher",
+                "npc-10",
+                new Color(0.38f, 0.72f, 0.52f, 1f),
+                true,
+                false,
+                Vector2.up,
+                -1f,
+                -1f,
+                3.2f,
+                10.2f,
+                new(0f, new Vector3(6.4f, -3.15f, 0f)),
+                new(3.2f, new Vector3(3.2f, -3.15f, 0f)),
+                new(10.2f, new Vector3(3.2f, -3.15f, 0f)),
+                new(11.4f, new Vector3(4.4f, -3.15f, 0f)),
+                new(17.6f, new Vector3(10.6f, -3.15f, 0f)),
+                new(19f, new Vector3(10.6f, -3.15f, 0f))),
+            new(
+                "C",
+                "Ambient C — Two-second Message",
+                "npc-23-jacket",
+                new Color(0.92f, 0.58f, 0.2f, 1f),
+                false,
+                true,
+                Vector2.down,
+                23f,
+                25f,
+                23f,
+                25f,
+                new(19f, new Vector3(10.6f, -2.88f, 0f)),
+                new(22.8f, new Vector3(6.8f, -2.88f, 0f)),
+                new(25f, new Vector3(6.8f, -2.88f, 0f)),
+                new(27f, new Vector3(4.8f, -2.88f, 0f)),
+                new(27.4f, new Vector3(4.8f, -3.28f, 0f)),
+                new(42.8f, new Vector3(-10.6f, -3.28f, 0f)),
+                new(43f, new Vector3(-10.6f, -3.28f, 0f))),
+            new(
+                "D",
+                "Ambient D — Door-number Visitor",
+                "npc-14",
+                new Color(0.32f, 0.74f, 0.54f, 1f),
+                true,
+                false,
+                Vector2.up,
+                -1f,
+                -1f,
+                48.6f,
+                54f,
+                new(43f, new Vector3(-10.6f, -3.3f, 0f)),
+                new(48.6f, new Vector3(-5f, -3.3f, 0f)),
+                new(54f, new Vector3(-5f, -3.3f, 0f)),
+                new(59.6f, new Vector3(-10.6f, -3.3f, 0f)),
+                new(61f, new Vector3(-10.6f, -3.3f, 0f))),
+            new(
+                "E",
+                "Ambient E — Returning Alert Commuter",
+                "npc-25-jacket",
+                new Color(0.3f, 0.64f, 0.88f, 1f),
+                true,
+                true,
+                Vector2.up,
+                66f,
+                96f,
+                -1f,
+                -1f,
+                new(66f, new Vector3(10.6f, -3.3f, 0f)),
+                new(72f, new Vector3(4.6f, -3.3f, 0f)),
+                new(80f, new Vector3(4.6f, -3.3f, 0f)),
+                new(95.2f, new Vector3(-10.6f, -3.3f, 0f)),
+                new(96f, new Vector3(-10.6f, -3.3f, 0f))),
+            new(
+                "F",
+                "Ambient F — Incident Onlooker",
+                "npc-12",
+                new Color(0.34f, 0.76f, 0.54f, 1f),
+                true,
+                false,
+                Vector2.down,
+                -1f,
+                -1f,
+                80f,
+                91f,
+                new(74f, new Vector3(-10.6f, 3.2f, 0f)),
+                new(80f, new Vector3(-4.6f, 3.2f, 0f)),
+                new(80.25f, new Vector3(-4.6f, 3.45f, 0f)),
+                new(91f, new Vector3(-4.6f, 3.45f, 0f)),
+                new(91.25f, new Vector3(-4.6f, 3.2f, 0f)),
+                new(97.25f, new Vector3(-10.6f, 3.2f, 0f)),
+                new(98f, new Vector3(-10.6f, 3.2f, 0f)))
+        };
 
         private static readonly PhoneSnatchScene4SegmentDefinition[] Segments =
         {
@@ -398,6 +573,100 @@ namespace MineNow.Prototype
             return Segments[index];
         }
 
+        public static PhoneSnatchScene4AmbientDefinition Ambient(int index)
+        {
+            if (index < 0 || index >= AmbientDefinitions.Length)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index), index, null);
+            }
+
+            return AmbientDefinitions[index];
+        }
+
+        public static PhoneSnatchScene4CandidateFrame EvaluateAmbient(
+            int index,
+            float sceneTime)
+        {
+            var definition = Ambient(index);
+            if (sceneTime < definition.ActiveStart ||
+                sceneTime >= definition.ActiveEnd)
+            {
+                return PhoneSnatchScene4CandidateFrame.Hidden();
+            }
+
+            var phoneInHand =
+                sceneTime >= definition.PhoneStart &&
+                sceneTime < definition.PhoneEnd;
+            var distracted =
+                sceneTime >= definition.DistractedStart &&
+                sceneTime < definition.DistractedEnd;
+            var action = distracted
+                ? phoneInHand
+                    ? "CHECKING ONE MESSAGE / TWO SECONDS"
+                    : definition.Id switch
+                    {
+                        "B" => "LOOKING FOR RIDE / NO PHONE",
+                        "D" => "CHECKING DOOR NUMBER / NO PHONE",
+                        "F" => "WATCHING INCIDENT / NO PHONE",
+                        _ => "DISTRACTED / NO PHONE"
+                    }
+                : phoneInHand
+                    ? "PHONE VISIBLE / ALERT"
+                    : "PASSING THROUGH / ALERT";
+            return PhoneSnatchScene4CandidateFrame.Visible(
+                AmbientPathPosition(definition, sceneTime),
+                distracted
+                    ? PhoneSnatchScene4CandidateStage.Open
+                    : PhoneSnatchScene4CandidateStage.Alert,
+                phoneInHand,
+                action);
+        }
+
+        public static bool AmbientIsMoving(int index, float sceneTime)
+        {
+            var current = EvaluateAmbient(index, sceneTime);
+            var previous = EvaluateAmbient(index, sceneTime - 0.05f);
+            return current.Active && previous.Active &&
+                   Vector3.Distance(current.Position, previous.Position) >
+                       0.001f;
+        }
+
+        public static int AmbientActiveCount(float sceneTime)
+        {
+            var count = 0;
+            for (var index = 0; index < AmbientDefinitions.Length; index++)
+            {
+                if (EvaluateAmbient(index, sceneTime).Active)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        private static Vector3 AmbientPathPosition(
+            PhoneSnatchScene4AmbientDefinition definition,
+            float sceneTime)
+        {
+            for (var index = 1; index < definition.Path.Length; index++)
+            {
+                var next = definition.Path[index];
+                if (sceneTime > next.Time)
+                {
+                    continue;
+                }
+
+                var previous = definition.Path[index - 1];
+                return Vector3.Lerp(
+                    previous.Position,
+                    next.Position,
+                    Mathf.InverseLerp(previous.Time, next.Time, sceneTime));
+            }
+
+            return definition.Path[^1].Position;
+        }
+
         public static float DebugSeekTime(int index)
         {
             return index switch
@@ -411,6 +680,10 @@ namespace MineNow.Prototype
 
         public static bool Validate(out string failure)
         {
+            if (!ValidateAmbientDefinitions(out failure))
+            {
+                return false;
+            }
             if (Segments.Length != SegmentCount)
             {
                 failure = "Scene 4 must contain exactly three segments.";
@@ -1318,6 +1591,124 @@ namespace MineNow.Prototype
             }
 
             return PhoneSnatchScene4CandidateFrame.Hidden();
+        }
+
+        private static bool ValidateAmbientDefinitions(out string failure)
+        {
+            if (AmbientDefinitions.Length != AmbientIdentityCount)
+            {
+                failure =
+                    "Scene 4 must retain the six approved ambient civilians.";
+                return false;
+            }
+
+            var forbiddenTargetSprites = new HashSet<string>(
+                StringComparer.OrdinalIgnoreCase)
+            {
+                "target-backpocket-03",
+                "target-backpack-01",
+                "npc-28-coat",
+                "target-backpack-04",
+                "target-totebag-08",
+                "npc-24",
+                "npc-22",
+                "npc-26-jacket",
+                "target-totebag-02",
+                "npc-32",
+                "npc-06",
+                "target-backpocket-05"
+            };
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            for (var definitionIndex = 0;
+                 definitionIndex < AmbientDefinitions.Length;
+                 definitionIndex++)
+            {
+                var definition = AmbientDefinitions[definitionIndex];
+                if (string.IsNullOrWhiteSpace(definition.Id) ||
+                    !ids.Add(definition.Id) ||
+                    forbiddenTargetSprites.Contains(definition.SpriteId))
+                {
+                    failure =
+                        $"Scene 4 ambient {definition.Id} has a duplicate id " +
+                        $"or reuses a Scene 1–4 target sprite " +
+                        $"({definition.SpriteId}).";
+                    return false;
+                }
+                if (definition.Path.Length < 2)
+                {
+                    failure =
+                        $"Scene 4 ambient {definition.Id} needs a route.";
+                    return false;
+                }
+                if (definition.ActiveStart > 0f &&
+                    Mathf.Abs(definition.InitialPosition.x) < 8.35f ||
+                    Mathf.Abs(definition.Path[^1].Position.x) < 8.35f)
+                {
+                    failure =
+                        $"Scene 4 ambient {definition.Id} must enter or leave " +
+                        "at a horizontal map edge.";
+                    return false;
+                }
+
+                for (var pointIndex = 0;
+                     pointIndex < definition.Path.Length;
+                     pointIndex++)
+                {
+                    var point = definition.Path[pointIndex];
+                    var onUpperPavement =
+                        point.Position.y >= 3.2f &&
+                        point.Position.y <= 3.55f;
+                    var onLowerPavement =
+                        point.Position.y <= -2.85f &&
+                        point.Position.y >= -3.3f;
+                    if (!onUpperPavement && !onLowerPavement)
+                    {
+                        failure =
+                            $"Scene 4 ambient {definition.Id} leaves the " +
+                            $"safe pavement band at {point.Position}.";
+                        return false;
+                    }
+                    if (pointIndex == 0)
+                    {
+                        continue;
+                    }
+
+                    var previous = definition.Path[pointIndex - 1];
+                    var duration = point.Time - previous.Time;
+                    var distance = Vector3.Distance(
+                        previous.Position,
+                        point.Position);
+                    if (duration <= 0f ||
+                        distance >
+                            PhoneSnatchScene4MovementTiming.PedestrianSpeed *
+                            duration + 0.001f)
+                    {
+                        failure =
+                            $"Scene 4 ambient {definition.Id} has a " +
+                            "non-monotonic or too-fast route segment.";
+                        return false;
+                    }
+                }
+            }
+
+            for (var sceneTime = 0f;
+                 sceneTime <= AuthoredDuration;
+                 sceneTime += 0.05f)
+            {
+                if (AmbientActiveCount(sceneTime) <=
+                    AmbientPeakConcurrentCount)
+                {
+                    continue;
+                }
+
+                failure =
+                    $"Scene 4 ambient population exceeds " +
+                    $"{AmbientPeakConcurrentCount} at {sceneTime:0.00}s.";
+                return false;
+            }
+
+            failure = string.Empty;
+            return true;
         }
 
         private static Vector3 WalkAtPedestrianSpeed(

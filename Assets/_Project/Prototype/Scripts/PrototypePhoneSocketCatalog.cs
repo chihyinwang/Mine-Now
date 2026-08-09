@@ -228,7 +228,8 @@ namespace MineNow.Prototype
         PocketSideHighContrastV4,
         HandheldBackHighContrastV2,
         HandheldSideHighContrastV2,
-        Tabletop
+        Tabletop,
+        TabletopWhiteBorderV2
     }
 
     public readonly struct PrototypePhoneSpriteSet
@@ -246,6 +247,11 @@ namespace MineNow.Prototype
 
     public static class PrototypePhoneAssetCatalog
     {
+        public const string WhiteBorderTabletopPhoneResource =
+            "Prototype/Art/Phone/phone-handheld-back-case-v2";
+        public const string WhiteBorderTabletopHighlightResource =
+            "Prototype/Art/Phone/phone-handheld-back-case-v2-highlight";
+
         private readonly struct ResourcePair
         {
             public ResourcePair(string phone, string highlight)
@@ -300,6 +306,22 @@ namespace MineNow.Prototype
             return loaded;
         }
 
+        public static bool UsesResourcePaths(
+            PrototypePhoneContext context,
+            string expectedPhone,
+            string expectedHighlight)
+        {
+            var resources = ResourcesFor(context);
+            return string.Equals(
+                       resources.Phone,
+                       expectedPhone,
+                       StringComparison.Ordinal) &&
+                   string.Equals(
+                       resources.Highlight,
+                       expectedHighlight,
+                       StringComparison.Ordinal);
+        }
+
         private static ResourcePair ResourcesFor(PrototypePhoneContext context)
         {
             return context switch
@@ -335,8 +357,11 @@ namespace MineNow.Prototype
                     "Prototype/Art/Phone/phone-handheld-side-case-v2",
                     "Prototype/Art/Phone/phone-handheld-side-case-v2-highlight"),
                 PrototypePhoneContext.Tabletop => new ResourcePair(
-                    "Prototype/Art/Phone/phone-tabletop",
-                    "Prototype/Art/Phone/phone-tabletop-highlight"),
+                    WhiteBorderTabletopPhoneResource,
+                    WhiteBorderTabletopHighlightResource),
+                PrototypePhoneContext.TabletopWhiteBorderV2 => new ResourcePair(
+                    WhiteBorderTabletopPhoneResource,
+                    WhiteBorderTabletopHighlightResource),
                 _ => new ResourcePair(string.Empty, string.Empty)
             };
         }

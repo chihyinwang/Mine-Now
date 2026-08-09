@@ -11,12 +11,12 @@ namespace MineNow.Prototype
     public sealed class SupermarketScene1Audio : MonoBehaviour
     {
         private const string AudioRoot = "Prototype/Audio/Scene1/";
-        private const float MusicVolume = 0.07f;
-        private const float AmbienceVolume = 0.3f;
-        private const float CheckoutVolume = 0.1f;
-        private const float SummaryMusicVolume = 0.035f;
-        private const float SummaryAmbienceVolume = 0.16f;
-        private const float SummaryCheckoutVolume = 0.04f;
+        private const float MusicVolume = 0.09f;
+        private const float AmbienceVolume = 0.36f;
+        private const float CheckoutVolume = 0.12f;
+        private const float SummaryMusicVolume = 0.045f;
+        private const float SummaryAmbienceVolume = 0.18f;
+        private const float SummaryCheckoutVolume = 0.05f;
 
         private static readonly float[] CartIntervals = { 19f, 27f, 23f, 31f };
 

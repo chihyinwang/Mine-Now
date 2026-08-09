@@ -13,8 +13,13 @@ namespace MineNow.Prototype
         private const float SceneDuration = 120f;
         private const float PersonScale = 0.52f;
         private const float AmbientWalkSpeed = 0.42f;
+        private const float AmbientBriefPhoneDuration = 2f;
+        private const float AmbientPhoneStowDuration = 26f / 8f;
+        private const float AmbientRouteExitMargin = 0.25f;
+        private const float AmbientNoGoClearance = 0.04f;
         private const float Target1NormalWalkSpeed = AmbientWalkSpeed;
         private const float Target2NormalWalkSpeed = AmbientWalkSpeed;
+        private const float Target3ExitSpeed = 0.58f;
         private const float TargetSlowWalkSpeed = 0.24f;
         private const float ApproachSpeed = 1.4f;
         private const float RetreatSpeed = 2.15f;
@@ -29,23 +34,28 @@ namespace MineNow.Prototype
             Scene3SpriteActor.ThiefCafeActionFramesPerSecond;
         private const float CafeStealDuration =
             CafeTalkingDuration + CafeStealPaperDuration;
-        private const float Target3SpawnTime = 58.57128f;
-        private const float Target3SitTime = 80f;
-        private const float Target3SitEndTime = 82.7f;
-        private const float Target3OpenTime = 84f;
-        private const float Target3CloseTime = 103f;
-        private const float Target3StandAnimationTime = 105f;
-        private const float Target3AlertTime = 105f;
-        private const float Target3StandTime = 108f;
-        private const float Target3ExitTime = 141.54732f;
-        private const float CafeFriendSpawnTime = 53.33378f;
-        private const float CafeFriendSitTime = 72f;
-        private const float CafeFriendSitEndTime = 75.1f;
-        private const float CafeFriendStandTime = 105f;
-        private const float CafeFriendDepartureTime = 108f;
-        private const float CafeFriendExitTime = 125.595f;
+        private const float Target3SpawnTime = 64f;
+        private const float Target3SitTime = 82f;
+        private const float Target3SitEndTime = 84.7f;
+        private const float Target3OpenTime = 86f;
+        private const float Target3CloseTime = 106f;
+        private const float Target3StandAnimationTime = 108f;
+        private const float Target3AlertTime = 108f;
+        private const float Target3StandTime = 111f;
+        private const float Target3ExitTime = 119.70679f;
+        private const float CafeFriendSpawnTime = 25f;
+        private const float CafeFriendSitTime = 40f;
+        private const float CafeFriendSitEndTime = 43.1f;
+        private const float CafeFriendStandTime = 108f;
+        private const float CafeFriendDepartureTime = 111f;
+        private const float CafeFriendExitTime = 128.47574f;
         private const float PocketPhoneHeight = 0.18f;
-        private const float TabletopPhoneHeight = 0.16f;
+        // The new white-border handset is authored upright at 34 x 64 px.
+        // Scale it to 31 px high before rotating it flat on the table; its
+        // resulting tabletop footprint closely matches the old 60 x 31 asset.
+        private const float TabletopPhoneSourceHeight = 0.31f;
+        private const float TabletopPhoneTextureWidth = 34f;
+        private const float TabletopPhoneTextureHeight = 64f;
         private const float Npc24SeatedCanvasHeight = 1.8f;
         private const float Npc27SeatedCanvasHeight = 1.78f;
         private const float Target1AppearTime = 0f;
@@ -58,15 +68,15 @@ namespace MineNow.Prototype
         private const float Target1CloseTime = 67.85714f;
         private const float Target1AlertTime = 69.35714f;
         private const float Target1ExitTime = 72.14286f;
-        private const float Target2SpawnTime = 19.07143f;
-        private const float Target2NoticeTime = 38f;
-        private const float Target2NoticeEndTime = 39.3f;
-        private const float Target2DanceArrivalTime = 46.8f;
-        private const float Target2DanceEndTime = 52.8f;
-        private const float Target2NormalWalkTime = 60.3f;
-        private const float Target2AlertTime = 62.3f;
-        private const float Target2ExitTime = 82.72857f;
-        private const float PerformerSpawnTime = 10.51905f;
+        private const float Target2SpawnTime = 30f;
+        private const float Target2NoticeTime = 52f;
+        private const float Target2NoticeEndTime = 53.3f;
+        private const float Target2DanceArrivalTime = 60.8f;
+        private const float Target2DanceEndTime = 66.8f;
+        private const float Target2NormalWalkTime = 74.3f;
+        private const float Target2AlertTime = 76.3f;
+        private const float Target2ExitTime = 94.2f;
+        private const float PerformerSpawnTime = 14.09048f;
         private const float PerformerArrivalTime = 25.4f;
         private const float PerformerPutDownDuration = 7.2f;
         private const float PerformerCompletionHold = 0.5f;
@@ -124,30 +134,54 @@ namespace MineNow.Prototype
             10.6f,
             Target1Window.y,
             0f);
-        private static readonly Vector3 Target2Entry = new(10.6f, 1f, 0f);
-        private static readonly Vector3 Target2NoticeStart = new(2.65f, 1f, 0f);
-        private static readonly Vector3 Target2NoticeEnd = new(2.42f, 1f, 0f);
-        private static readonly Vector3 Target2DanceAnchor = new(0.62f, 1f, 0f);
-        private static readonly Vector3 Target2HappyEnd = new(-1.18f, 1f, 0f);
-        private static readonly Vector3 Target2Exit = new(-10.6f, 1f, 0f);
-        private static readonly Vector3 PerformerPosition = new(-0.35f, 0.05f, 0f);
-        private static readonly Vector3 PerformerEntry = new(-0.35f, -6.2f, 0f);
-        private static readonly Vector3 CafeExit = new(10.6f, 1.55f, 0f);
+        private static readonly Vector3 Target2Entry = new(10.6f, -0.5f, 0f);
+        private static readonly Vector3 Target2NoticeStart = new(1.5f, -0.5f, 0f);
+        private static readonly Vector3 Target2NoticeEnd = new(1.27f, -0.5f, 0f);
+        private static readonly Vector3 Target2DanceAnchor = new(-0.53f, -0.5f, 0f);
+        private static readonly Vector3 Target2HappyEnd = new(-2.33f, -0.5f, 0f);
+        private static readonly Vector3 Target2Exit = new(-10.6f, -0.5f, 0f);
+        private static readonly Vector3 PerformerPosition = new(-1.5f, -1.45f, 0f);
+        private static readonly Vector3 PerformerEntry = new(-1.5f, -6.2f, 0f);
+        private static readonly Vector3 CafeTargetEntry = new(1.2f, -5.5f, 0f);
+        private static readonly Vector3 CafeFriendEntry = new(10.6f, -0.65f, 0f);
         private const float RuntimePixelWorld =
             PersonScale * 2.05f / 160f;
         private const float MapPixelWorld = 1f / 100f;
         private const float CafeChairOffset = 0.78f;
         private const float CafeSeatShiftPixels = 20f;
-        private static readonly Vector3 CafeTableCenter = new(3.35f, 0.65f, 0f);
+        private const float CafeLeftColumnOriginalX = 4.45f;
+        private const float CafeLeftColumnShiftPixels = 120f;
+        // Four settings form the four corners of a dice-four arrangement.
+        // Table 1 remains the Target 3 table at the upper-left corner. The
+        // complete left column is shifted 120 authored map pixels to the left.
+        private static readonly Vector3 CafeTableCenter = new(
+            CafeLeftColumnOriginalX - CafeLeftColumnShiftPixels * MapPixelWorld,
+            -0.95f,
+            0f);
+        private static readonly Vector3 CafeTableTwoCenter = new(6.1f, -0.95f, 0f);
+        private static readonly Vector3 CafeTableThreeCenter = new(
+            CafeLeftColumnOriginalX - CafeLeftColumnShiftPixels * MapPixelWorld,
+            -1.85f,
+            0f);
+        private static readonly Vector3 CafeTableFourCenter = new(6.1f, -1.85f, 0f);
+        private static readonly Vector3[] CafeTableCenters =
+        {
+            CafeTableCenter,
+            CafeTableTwoCenter,
+            CafeTableThreeCenter,
+            CafeTableFourCenter
+        };
         private static readonly Vector3 CafeTargetSeat = new(
             CafeTableCenter.x - CafeChairOffset +
             (10f + CafeSeatShiftPixels) * RuntimePixelWorld,
-            0.48f + (5f - CafeSeatShiftPixels) * RuntimePixelWorld,
+            CafeTableCenter.y - 0.17f +
+            (5f - CafeSeatShiftPixels) * RuntimePixelWorld,
             0f);
         private static readonly Vector3 CafeFriendSeat = new(
             CafeTableCenter.x + CafeChairOffset -
             (10f + CafeSeatShiftPixels) * RuntimePixelWorld,
-            0.48f + (5f - CafeSeatShiftPixels) * RuntimePixelWorld,
+            CafeTableCenter.y - 0.17f +
+            (5f - CafeSeatShiftPixels) * RuntimePixelWorld,
             0f);
         // Reverse-calculate the thief from the fixed phone position. X=87 is
         // the furthest safe point toward the newspaper's right edge that still
@@ -190,39 +224,75 @@ namespace MineNow.Prototype
                 CafeTableCenter.y - 0.42f,
                 CafeTableCenter.x + 0.58f,
                 CafeTableCenter.y + 0.18f);
+        private static readonly Rect CafeTableTwoNoGoBounds =
+            Rect.MinMaxRect(
+                CafeTableTwoCenter.x - 0.58f,
+                CafeTableTwoCenter.y - 0.42f,
+                CafeTableTwoCenter.x + 0.58f,
+                CafeTableTwoCenter.y + 0.18f);
+        private static readonly Rect CafeTableThreeNoGoBounds =
+            Rect.MinMaxRect(
+                CafeTableThreeCenter.x - 0.58f,
+                CafeTableThreeCenter.y - 0.42f,
+                CafeTableThreeCenter.x + 0.58f,
+                CafeTableThreeCenter.y + 0.18f);
+        private static readonly Rect CafeTableFourNoGoBounds =
+            Rect.MinMaxRect(
+                CafeTableFourCenter.x - 0.58f,
+                CafeTableFourCenter.y - 0.42f,
+                CafeTableFourCenter.x + 0.58f,
+                CafeTableFourCenter.y + 0.18f);
         private static readonly NoGoMap CafeTargetTableNoGoMap = new(
             new NoGoZone(
                 "TARGET 3 CAFE TABLE",
                 CafeTargetTableNoGoBounds));
         private static readonly Vector3 PocketPhoneLocal = new(0.39f, 0.46f, 0f);
-        private static readonly float CafeTargetDepartureY =
-            CafeTargetSeat.y - 0.72f;
-        private static readonly float CafeFriendDepartureY =
-            CafeFriendSeat.y + 0.72f;
+        private static readonly float CafeTargetSouthExitX =
+            CafeTableCenter.x - 1.35f;
+        private static readonly float CafeFriendDepartureY = -0.65f;
         private static readonly Vector3 CafeTargetExit = new(
-            -10.6f,
-            CafeTargetDepartureY,
+            CafeTargetSouthExitX,
+            -5.5f,
             0f);
         private static readonly Vector3 CafeFriendExit = new(
             10.6f,
             CafeFriendDepartureY,
             0f);
+        private static readonly Rect ShopBuildingNoGoBounds =
+            Rect.MinMaxRect(-8.36f, 1.72f, 8.36f, 4.705f);
+        private static readonly Rect BackgroundCafeNoGoBounds =
+            Rect.MinMaxRect(-7.95f, 1.52f, -4.05f, 2.42f);
+        private static readonly Rect LowerLeftBuildingNoGoBounds =
+            Rect.MinMaxRect(-8.36f, -4.705f, -2.25f, -2.55f);
+        private static readonly Rect LowerRightBuildingNoGoBounds =
+            Rect.MinMaxRect(2.2f, -4.705f, 8.36f, -2.55f);
+        private static readonly Vector2 AmbientNpcFootprint =
+            new(0.46f, 0.24f);
+        private static readonly NoGoMap AmbientSceneNoGoMap = new(
+            new NoGoZone("SHOP BUILDING", ShopBuildingNoGoBounds),
+            new NoGoZone("BACKGROUND CAFE FURNITURE", BackgroundCafeNoGoBounds),
+            new NoGoZone("LOWER LEFT BUILDING", LowerLeftBuildingNoGoBounds),
+            new NoGoZone("LOWER RIGHT BUILDING", LowerRightBuildingNoGoBounds),
+            new NoGoZone("TARGET 3 CAFE TABLE", CafeTargetTableNoGoBounds),
+            new NoGoZone("CAFE TABLE 2", CafeTableTwoNoGoBounds),
+            new NoGoZone("CAFE TABLE 3", CafeTableThreeNoGoBounds),
+            new NoGoZone("CAFE TABLE 4", CafeTableFourNoGoBounds));
         private static readonly Vector3[] Target3EntryRoute =
         {
-            CafeExit,
-            new(CafeTargetSeat.x, CafeExit.y, 0f),
+            CafeTargetEntry,
+            new(CafeTargetEntry.x, CafeTargetSeat.y, 0f),
             CafeTargetSeat
         };
         private static readonly Vector3[] Target3ExitRoute =
         {
             CafeTargetSeat,
-            new(CafeTargetSeat.x, CafeTargetDepartureY, 0f),
+            new(CafeTargetSouthExitX, CafeTargetSeat.y, 0f),
             CafeTargetExit
         };
         private static readonly Vector3[] CafeFriendEntryRoute =
         {
-            CafeExit,
-            new(CafeFriendSeat.x, CafeExit.y, 0f),
+            CafeFriendEntry,
+            new(CafeFriendSeat.x, CafeFriendEntry.y, 0f),
             CafeFriendSeat
         };
         private static readonly Vector3[] CafeFriendExitRoute =
@@ -230,6 +300,204 @@ namespace MineNow.Prototype
             CafeFriendSeat,
             new(CafeFriendSeat.x, CafeFriendDepartureY, 0f),
             CafeFriendExit
+        };
+        private static readonly float Target3EntrySpeed =
+            PrototypeCardinalMovement.PathLength(Target3EntryRoute) /
+            (Target3SitTime - Target3SpawnTime);
+        private static readonly float CafeFriendEntrySpeed =
+            PrototypeCardinalMovement.PathLength(CafeFriendEntryRoute) /
+            (CafeFriendSitTime - CafeFriendSpawnTime);
+        private static readonly AmbientNpcDefinition[] AmbientNpcDefinitions =
+        {
+            new()
+            {
+                RouteName = "ambient.commuter-to-south-alley",
+                DisplayName = "Alert Commuter — Exposed Phone",
+                SpriteId = "npc-25-jacket",
+                Cue = AmbientNpcCue.AlertPhone,
+                SpawnTime = 0f,
+                Speed = 0.48f,
+                UseScene3SpriteActor = true,
+                ReuseScene1Walking = true,
+                Route = new[]
+                {
+                    new Vector3(1.9f, -2.05f, 0f),
+                    new Vector3(1.55f, -2.05f, 0f),
+                    new Vector3(1.55f, -5.5f, 0f)
+                },
+                PhoneState = "露出／保持警覺",
+                SpecialRules = "Opening cast; begins left of the dice-four cafe furniture and commutes one-way into the south alley"
+            },
+            new()
+            {
+                RouteName = "ambient.performer-viewer",
+                DisplayName = "Temporary Performer Viewer — No Phone",
+                SpriteId = "npc-11",
+                Cue = AmbientNpcCue.DistractedNoPhone,
+                SpawnTime = 0f,
+                Speed = 0.25f,
+                PausePointIndex = 2,
+                PauseDuration = 8f,
+                PauseFacing = Vector2.right,
+                UseScene3SpriteActor = true,
+                ReuseScene1Walking = true,
+                Route = new[]
+                {
+                    new Vector3(-8f, -0.2f, 0f),
+                    new Vector3(-8f, -1.85f, 0f),
+                    new Vector3(-3.55f, -1.85f, 0f),
+                    new Vector3(-3.55f, -0.9f, 0f),
+                    new Vector3(-10.6f, -0.9f, 0f)
+                },
+                PhoneState = "無手機",
+                SpecialRules = "Stops once at the performer's lower-left, watches for 8 seconds, then exits south"
+            },
+            new()
+            {
+                RouteName = "ambient.brief-phone-check",
+                DisplayName = "Brief Phone Checker",
+                SpriteId = "npc-23-jacket",
+                Cue = AmbientNpcCue.BriefPhone,
+                SpawnTime = 18f,
+                Speed = 0.46f,
+                PausePointIndex = 2,
+                PauseDuration = AmbientBriefPhoneDuration +
+                    AmbientPhoneStowDuration,
+                PauseFacing = Vector2.right,
+                UseScene3SpriteActor = true,
+                Route = new[]
+                {
+                    new Vector3(10.6f, 0.05f, 0f),
+                    new Vector3(7.1f, 0.05f, 0f),
+                    new Vector3(7.1f, 0.35f, 0f),
+                    new Vector3(7.1f, 0.05f, 0f),
+                    new Vector3(10.6f, 0.05f, 0f)
+                },
+                PhoneState = "拿出 2 秒後收起",
+                SpecialRules = "Enters from the right, checks a notification, realises the direction is wrong, and leaves"
+            },
+            new()
+            {
+                RouteName = "ambient.cafe-seat-check",
+                DisplayName = "Cafe Seat Checker — No Phone",
+                SpriteId = "npc-14",
+                Cue = AmbientNpcCue.DistractedNoPhone,
+                SpawnTime = 34f,
+                Speed = 0.3f,
+                PausePointIndex = 1,
+                PauseDuration = 6f,
+                PauseFacing = Vector2.up,
+                UseScene3SpriteActor = true,
+                ReuseScene1Walking = true,
+                Route = new[]
+                {
+                    new Vector3(10.6f, -1.92f, 0f),
+                    new Vector3(7.75f, -1.92f, 0f),
+                    new Vector3(7.75f, -2.12f, 0f),
+                    new Vector3(10.6f, -2.12f, 0f)
+                },
+                PhoneState = "無手機",
+                SpecialRules = "Checks the empty cafe table from outside its no-go clearance, then changes lane to leave"
+            },
+            new()
+            {
+                RouteName = "ambient.south-alley-to-west",
+                DisplayName = "Alert Walker — Exposed Phone",
+                SpriteId = "npc-25-jacket",
+                Cue = AmbientNpcCue.AlertPhone,
+                SpawnTime = 58f,
+                Speed = 0.42f,
+                UseScene3SpriteActor = true,
+                ReuseScene1Walking = true,
+                Route = new[]
+                {
+                    new Vector3(0f, -5.5f, 0f),
+                    new Vector3(0f, 0f, 0f),
+                    new Vector3(-10.6f, 0f, 0f)
+                },
+                PhoneState = "露出／保持警覺",
+                SpecialRules = "Enters from the south alley and turns west above the performer without crossing the performance space"
+            },
+            new()
+            {
+                RouteName = "ambient.upper-plaza-crossing",
+                DisplayName = "Upper Plaza Walker — No Phone",
+                SpriteId = "npc-12",
+                Cue = AmbientNpcCue.DistractedNoPhone,
+                SpawnTime = 8f,
+                Speed = 0.45f,
+                UseScene3SpriteActor = true,
+                ReuseScene1Walking = true,
+                Route = new[]
+                {
+                    new Vector3(-10.6f, 0.25f, 0f),
+                    new Vector3(10.6f, 0.25f, 0f)
+                },
+                PhoneState = "無手機",
+                SpecialRules = "One eastbound crossing using only the existing walk cycle"
+            },
+            new()
+            {
+                RouteName = "ambient.right-side-pause",
+                DisplayName = "Right-side Visitor — NPC 34",
+                SpriteId = "npc-34",
+                Cue = AmbientNpcCue.DistractedNoPhone,
+                SpawnTime = 0.05f,
+                Speed = 0.36f,
+                PausePointIndex = 1,
+                PauseDuration = 4f,
+                PauseFacing = Vector2.left,
+                Route = new[]
+                {
+                    new Vector3(8.7f, 0.95f, 0f),
+                    new Vector3(7.1f, 0.95f, 0f),
+                    new Vector3(7.1f, 0.8f, 0f),
+                    new Vector3(10.6f, 0.8f, 0f)
+                },
+                PhoneState = "無手機",
+                SpecialRules = "Begins just outside the right edge as gameplay starts, walks visibly into the plaza, pauses once, changes lane, and exits right using directional idle art until a walk cycle exists"
+            },
+            new()
+            {
+                RouteName = "ambient.lower-plaza-pause",
+                DisplayName = "Lower Plaza Walker — Brief Stop",
+                SpriteId = "npc-07",
+                Cue = AmbientNpcCue.DistractedNoPhone,
+                SpawnTime = 48f,
+                Speed = 0.4f,
+                PausePointIndex = 1,
+                PauseDuration = 5f,
+                PauseFacing = Vector2.right,
+                UseScene3SpriteActor = true,
+                ReuseScene1Walking = true,
+                Route = new[]
+                {
+                    new Vector3(-10.6f, -2.1f, 0f),
+                    new Vector3(-5.6f, -2.1f, 0f),
+                    new Vector3(-2.4f, -2.1f, 0f),
+                    new Vector3(-0.6f, -2.1f, 0f),
+                    new Vector3(-0.6f, -5.5f, 0f)
+                },
+                PhoneState = "無手機",
+                SpecialRules = "Uses only the existing walk and idle states before exiting south"
+            },
+            new()
+            {
+                RouteName = "ambient.late-alert-crossing",
+                DisplayName = "Late Alert Walker — Exposed Phone",
+                SpriteId = "npc-23-jacket",
+                Cue = AmbientNpcCue.AlertPhone,
+                SpawnTime = 80f,
+                Speed = 0.54f,
+                UseScene3SpriteActor = true,
+                Route = new[]
+                {
+                    new Vector3(10.6f, 0.65f, 0f),
+                    new Vector3(-10.6f, 0.65f, 0f)
+                },
+                PhoneState = "露出／保持警覺",
+                SpecialRules = "Full westbound crossing overlaps Target 3 and uses no new action"
+            }
         };
         private static readonly PrototypeSceneRouteMap SceneRouteMap =
             CreateRouteMap();
@@ -269,6 +537,39 @@ namespace MineNow.Prototype
             Ended
         }
 
+        private enum AmbientNpcCue
+        {
+            AlertPhone,
+            DistractedNoPhone,
+            BriefPhone
+        }
+
+        private sealed class AmbientNpcDefinition
+        {
+            public string RouteName = string.Empty;
+            public string DisplayName = string.Empty;
+            public string SpriteId = string.Empty;
+            public AmbientNpcCue Cue;
+            public float SpawnTime;
+            public float Speed;
+            public Vector3[] Route = Array.Empty<Vector3>();
+            public int PausePointIndex = -1;
+            public float PauseDuration;
+            public Vector2 PauseFacing = Vector2.down;
+            public bool UseScene3SpriteActor;
+            public bool ReuseScene1Walking;
+            public string PhoneState = string.Empty;
+            public string SpecialRules = string.Empty;
+        }
+
+        private sealed class AmbientNpcSlot
+        {
+            public AmbientNpcDefinition Definition;
+            public TutorialGeometryPerson Person;
+            public Scene2SpriteActor Scene2SpriteActor;
+            public Scene3SpriteActor Scene3SpriteActor;
+        }
+
         private sealed class TargetSlot
         {
             public int Index;
@@ -290,6 +591,7 @@ namespace MineNow.Prototype
         private TutorialGeometryPerson _target3CafeFriend;
         private Scene2SpriteActor _target3CafeFriendSpriteActor;
         private readonly List<TutorialGeometryPerson> _civilianDecoys = new();
+        private readonly List<AmbientNpcSlot> _ambientNpcs = new();
         private readonly Dictionary<TutorialGeometryPerson, GameObject>
             _npcNameLabels = new();
         private TargetSlot[] _targets;
@@ -389,16 +691,17 @@ namespace MineNow.Prototype
                 root,
                 "Target 3 — Cafe Table",
                 "TARGET 3",
-                CafeExit,
+                CafeTargetEntry,
                 new Color(0.96f, 0.55f, 0.2f, 1f),
                 true,
                 true);
             ConfigurePhoneSprite(
                 target3,
-                PrototypePhoneContext.Tabletop,
-                TabletopPhoneHeight,
+                Scene2SpriteActor.Npc24TablePhoneContext,
+                TabletopPhoneSourceHeight,
                 CafeTablePhoneLocal,
                 CafePhoneSortingOrder);
+            target3.SetPhoneSpriteLocalRotation(-90f);
             target1.SetFocusCardSide(PrototypeFocusCardSide.North);
             target3.SetFocusCardSide(PrototypeFocusCardSide.West);
 
@@ -476,13 +779,12 @@ namespace MineNow.Prototype
             _performer.SetGreeting(true);
             _performer.SetActionLabel("PLAYING MUSIC  ♪");
 
-            CreateCafeTable(root);
-            CreateAmbientCafeTable(root);
+            CreateCafeTables(root);
             _target3CafeFriend = CreatePerson(
                 root,
                 "Target 3 Cafe Conversation Partner",
                 string.Empty,
-                CafeExit,
+                CafeFriendEntry,
                 new Color(0.38f, 0.66f, 0.86f, 1f),
                 false,
                 true);
@@ -492,24 +794,78 @@ namespace MineNow.Prototype
                 "npc-27");
             _target3CafeFriend.gameObject.SetActive(false);
             _civilianDecoys.Add(_target3CafeFriend);
+
+            BuildAmbientNpcs(root);
         }
 
-        private static void CreateCafeTable(Transform root)
+        private void BuildAmbientNpcs(Transform root)
         {
-            CreateCafeTableSetting(
-                root,
-                "Target 3 Outdoor Cafe Table",
-                CafeTableCenter,
-                true);
+            var colors = new[]
+            {
+                new Color(0.28f, 0.66f, 0.84f, 1f),
+                new Color(0.42f, 0.72f, 0.48f, 1f),
+                new Color(0.9f, 0.58f, 0.24f, 1f),
+                new Color(0.58f, 0.48f, 0.82f, 1f),
+                new Color(0.82f, 0.45f, 0.56f, 1f)
+            };
+
+            for (var index = 0; index < AmbientNpcDefinitions.Length; index++)
+            {
+                var definition = AmbientNpcDefinitions[index];
+                var person = CreatePerson(
+                    root,
+                    definition.DisplayName,
+                    string.Empty,
+                    definition.Route[0],
+                    colors[index % colors.Length],
+                    false,
+                    true);
+                var slot = new AmbientNpcSlot
+                {
+                    Definition = definition,
+                    Person = person
+                };
+
+                if (definition.UseScene3SpriteActor)
+                {
+                    person.gameObject.name += $"  [{definition.SpriteId}]";
+                    slot.Scene3SpriteActor =
+                        person.gameObject.AddComponent<Scene3SpriteActor>();
+                    slot.Scene3SpriteActor.Initialize(
+                        person,
+                        definition.SpriteId,
+                        definition.ReuseScene1Walking,
+                        false,
+                        false,
+                        false);
+                    CreateNpcNameLabel(person, definition.SpriteId);
+                }
+                else
+                {
+                    slot.Scene2SpriteActor = ConfigureScene2Sprite(
+                        person,
+                        definition.SpriteId);
+                }
+
+                person.ClearActionLabel();
+                person.gameObject.SetActive(false);
+                _ambientNpcs.Add(slot);
+                _civilianDecoys.Add(person);
+            }
         }
 
-        private static void CreateAmbientCafeTable(Transform root)
+        private static void CreateCafeTables(Transform root)
         {
-            CreateCafeTableSetting(
-                root,
-                "Empty Outdoor Cafe Table",
-                new Vector3(6.15f, 0.65f, 0f),
-                false);
+            for (var index = 0; index < CafeTableCenters.Length; index++)
+            {
+                CreateCafeTableSetting(
+                    root,
+                    index == 0
+                        ? "Target 3 Outdoor Cafe Table 1"
+                        : $"Empty Outdoor Cafe Table {index + 1}",
+                    CafeTableCenters[index],
+                    index == 0);
+            }
         }
 
         private static void CreateCafeTableSetting(
@@ -756,9 +1112,10 @@ namespace MineNow.Prototype
             _performer.SetGreeting(false);
             _performer.SetActionLabel("WALKING TO PERFORMANCE SPOT / NO PHONE");
             _target3CafeFriend.gameObject.SetActive(false);
-            _target3CafeFriend.transform.position = CafeExit;
+            _target3CafeFriend.transform.position = CafeFriendEntry;
             _target3CafeFriend.transform.localScale = Vector3.one * PersonScale;
             _target3CafeFriend.SetTalking(false, Vector2.left);
+            ResetAmbientNpcs();
             SetNpcNamesVisible(false);
 
             SetFlow(FlowState.Observe);
@@ -862,12 +1219,13 @@ namespace MineNow.Prototype
             ResetCafePhoneToTable();
 
             _target3CafeFriend.gameObject.SetActive(false);
-            _target3CafeFriend.transform.position = CafeExit;
+            _target3CafeFriend.transform.position = CafeFriendEntry;
             _target3CafeFriend.transform.localScale = Vector3.one * PersonScale;
             _target3CafeFriend.SetTalking(false, Vector2.left);
 
             _performer.transform.position = PerformerEntry;
             _performerSpriteActor?.SetPerformerWalking(true);
+            ResetAmbientNpcs();
 
             SetFlow(FlowState.Observe);
             _hud.SetStars(0);
@@ -886,6 +1244,36 @@ namespace MineNow.Prototype
                 $"{Mathf.FloorToInt(_sceneElapsed) % 60:00}",
                 new Color(0.45f, 0.9f, 0.84f, 1f),
                 2f);
+        }
+
+        private void ResetAmbientNpcs()
+        {
+            foreach (var slot in _ambientNpcs)
+            {
+                var definition = slot.Definition;
+                slot.Person.gameObject.SetActive(false);
+                slot.Person.transform.position = definition.Route[0];
+                slot.Person.transform.localScale = Vector3.one * PersonScale;
+                slot.Person.SetSelected(false);
+                slot.Person.SetPhoneExposed(false);
+                slot.Person.SetCarryingPhone(false);
+                slot.Person.SetAttention(false, Vector2.down, true);
+                slot.Person.SetAwarenessVisible(false);
+                slot.Person.ClearActionLabel();
+
+                var initialDirection = PrototypeCardinalMovement.DirectionAlongPath(
+                    definition.Route,
+                    0f,
+                    Vector2.down);
+                slot.Scene2SpriteActor?.SetMotion(
+                    initialDirection,
+                    false,
+                    true);
+                slot.Scene3SpriteActor?.SetMotion(
+                    initialDirection,
+                    false,
+                    true);
+            }
         }
 
         private static void SeedTargetPosition(TargetSlot target, float time)
@@ -1692,7 +2080,7 @@ namespace MineNow.Prototype
                 return PrototypeCardinalMovement.PositionAlongPath(
                     Target3EntryRoute,
                     Mathf.Max(0f, time - Target3SpawnTime) *
-                    AmbientWalkSpeed);
+                    Target3EntrySpeed);
             }
 
             if (time < Target3StandTime)
@@ -1703,7 +2091,7 @@ namespace MineNow.Prototype
             return PrototypeCardinalMovement.PositionAlongPath(
                 Target3ExitRoute,
                 Mathf.Max(0f, time - Target3StandTime) *
-                AmbientWalkSpeed);
+                Target3ExitSpeed);
         }
 
         private static Vector2 EvaluateTarget3TravelDirection(float time)
@@ -1712,15 +2100,15 @@ namespace MineNow.Prototype
             {
                 return PrototypeCardinalMovement.DirectionAlongPath(
                     Target3EntryRoute,
-                    Mathf.Max(0f, time - Target3SpawnTime) * AmbientWalkSpeed,
-                    Vector2.left);
+                    Mathf.Max(0f, time - Target3SpawnTime) * Target3EntrySpeed,
+                    Vector2.up);
             }
 
             if (time >= Target3StandTime)
             {
                 return PrototypeCardinalMovement.DirectionAlongPath(
                     Target3ExitRoute,
-                    Mathf.Max(0f, time - Target3StandTime) * AmbientWalkSpeed,
+                    Mathf.Max(0f, time - Target3StandTime) * Target3ExitSpeed,
                     Vector2.down);
             }
 
@@ -1787,6 +2175,7 @@ namespace MineNow.Prototype
 
         private void UpdateBackgroundLife()
         {
+            UpdateAmbientNpcs();
             UpdateTarget3CafeFriend();
 
             var performerActive = _sceneElapsed >= PerformerSpawnTime;
@@ -1834,6 +2223,205 @@ namespace MineNow.Prototype
                 false,
                 false,
                 facing);
+        }
+
+        private void UpdateAmbientNpcs()
+        {
+            foreach (var slot in _ambientNpcs)
+            {
+                if (!TryEvaluateAmbientNpc(
+                        slot.Definition,
+                        _sceneElapsed,
+                        out var position,
+                        out var facing,
+                        out var walking,
+                        out var paused,
+                        out var pauseElapsed))
+                {
+                    slot.Person.gameObject.SetActive(false);
+                    continue;
+                }
+
+                var person = slot.Person;
+                person.gameObject.SetActive(true);
+                person.transform.position = position;
+                person.transform.localScale = Vector3.one * PersonScale;
+                person.SetCarryingPhone(false);
+
+                var phoneExposed = false;
+                var distracted = false;
+                var actionLabel = "PASSING THROUGH";
+                if (slot.Definition.Cue == AmbientNpcCue.AlertPhone)
+                {
+                    phoneExposed = true;
+                    actionLabel = "PHONE EXPOSED / ALERT / PASSING THROUGH";
+                }
+                else if (slot.Definition.Cue == AmbientNpcCue.DistractedNoPhone)
+                {
+                    distracted = paused;
+                    if (!paused)
+                    {
+                        actionLabel = "WALKING / NO PHONE";
+                    }
+                    else if (slot.Definition.RouteName ==
+                             "ambient.performer-viewer")
+                    {
+                        actionLabel = "WATCHING STREET PERFORMER / NO PHONE";
+                    }
+                    else if (slot.Definition.RouteName ==
+                             "ambient.cafe-seat-check")
+                    {
+                        actionLabel = "CHECKING CAFE TABLE / NO PHONE";
+                    }
+                    else
+                    {
+                        actionLabel = "PAUSED BRIEFLY / NO PHONE";
+                    }
+                }
+                else if (paused)
+                {
+                    var usingPhone =
+                        pauseElapsed < AmbientBriefPhoneDuration;
+                    phoneExposed = usingPhone;
+                    distracted = usingPhone;
+                    if (usingPhone)
+                    {
+                        slot.Scene3SpriteActor?.PlayAction(
+                            "PhoneUseEast",
+                            "Loop",
+                            Vector2.right,
+                            true);
+                        actionLabel = "CHECKING PHONE / 2 SECOND WINDOW";
+                    }
+                    else
+                    {
+                        var stowProgress = Mathf.InverseLerp(
+                            AmbientBriefPhoneDuration,
+                            AmbientBriefPhoneDuration +
+                            AmbientPhoneStowDuration,
+                            pauseElapsed);
+                        slot.Scene3SpriteActor?.ShowActionFrame(
+                            "PhoneStowSoutheast",
+                            "Action",
+                            Vector2.right,
+                            Mathf.RoundToInt(stowProgress * 25f));
+                        actionLabel = "PHONE ALREADY BEING PUT AWAY";
+                    }
+                }
+                else
+                {
+                    actionLabel = "PHONE STOWED / WALKING";
+                }
+
+                if (!paused || slot.Definition.Cue != AmbientNpcCue.BriefPhone)
+                {
+                    slot.Scene2SpriteActor?.SetMotion(
+                        facing,
+                        walking,
+                        paused);
+                    slot.Scene3SpriteActor?.SetMotion(
+                        facing,
+                        walking,
+                        paused);
+                }
+
+                person.SetPhoneExposed(phoneExposed);
+                person.SetAttention(
+                    distracted,
+                    facing,
+                    !distracted);
+                var inspected =
+                    person == _selectedCivilian ||
+                    (person == _activePerson && IsAttemptInProgress());
+                person.SetAwarenessVisible(inspected);
+                person.SetActionLabel(actionLabel);
+            }
+        }
+
+        private static bool TryEvaluateAmbientNpc(
+            AmbientNpcDefinition definition,
+            float sceneTime,
+            out Vector3 position,
+            out Vector2 facing,
+            out bool walking,
+            out bool paused,
+            out float pauseElapsed)
+        {
+            position = definition.Route.Length > 0
+                ? definition.Route[0]
+                : Vector3.zero;
+            facing = Vector2.down;
+            walking = false;
+            paused = false;
+            pauseElapsed = 0f;
+            if (definition.Route.Length < 2 || definition.Speed <= 0f)
+            {
+                return false;
+            }
+
+            var localTime = sceneTime - definition.SpawnTime;
+            var totalDistance =
+                PrototypeCardinalMovement.PathLength(definition.Route);
+            var hasPause = definition.PausePointIndex > 0 &&
+                           definition.PausePointIndex < definition.Route.Length &&
+                           definition.PauseDuration > 0f;
+            var pauseDistance = hasPause
+                ? AmbientDistanceToPoint(
+                    definition.Route,
+                    definition.PausePointIndex)
+                : totalDistance;
+            var pauseArrivalTime = pauseDistance / definition.Speed;
+            var activeDuration = totalDistance / definition.Speed +
+                                 (hasPause ? definition.PauseDuration : 0f);
+            if (localTime < 0f || localTime >= activeDuration)
+            {
+                return false;
+            }
+
+            var distance = Mathf.Max(0f, localTime) * definition.Speed;
+            if (hasPause && localTime >= pauseArrivalTime)
+            {
+                pauseElapsed = localTime - pauseArrivalTime;
+                if (pauseElapsed < definition.PauseDuration)
+                {
+                    paused = true;
+                    distance = pauseDistance;
+                }
+                else
+                {
+                    distance = (localTime - definition.PauseDuration) *
+                               definition.Speed;
+                }
+            }
+
+            distance = Mathf.Clamp(distance, 0f, totalDistance);
+            position = PrototypeCardinalMovement.PositionAlongPath(
+                definition.Route,
+                distance);
+            facing = paused
+                ? definition.PauseFacing
+                : PrototypeCardinalMovement.DirectionAlongPath(
+                    definition.Route,
+                    distance,
+                    definition.PauseFacing);
+            walking = !paused &&
+                      distance < totalDistance - AmbientRouteExitMargin;
+            return true;
+        }
+
+        private static float AmbientDistanceToPoint(
+            IReadOnlyList<Vector3> route,
+            int pointIndex)
+        {
+            var distance = 0f;
+            var lastIndex = Mathf.Min(pointIndex, route.Count - 1);
+            for (var index = 0; index < lastIndex; index++)
+            {
+                distance += PrototypeCardinalMovement.CardinalDistance(
+                    route[index],
+                    route[index + 1]);
+            }
+            return distance;
         }
 
         private void UpdateSceneAudioTimeline(bool playOneShots)
@@ -1907,7 +2495,7 @@ namespace MineNow.Prototype
             {
                 var distance =
                     Mathf.Max(0f, _sceneElapsed - CafeFriendSpawnTime) *
-                    AmbientWalkSpeed;
+                    CafeFriendEntrySpeed;
                 position = PrototypeCardinalMovement.PositionAlongPath(
                     CafeFriendEntryRoute,
                     distance);
@@ -2067,6 +2655,10 @@ namespace MineNow.Prototype
             ApplyWorldDepthSorting(_thief);
             ApplyWorldDepthSorting(_performer);
             ApplyWorldDepthSorting(_target3CafeFriend);
+            foreach (var ambient in _ambientNpcs)
+            {
+                ApplyWorldDepthSorting(ambient.Person);
+            }
             foreach (var target in _targets)
             {
                 ApplyWorldDepthSorting(target.Person);
@@ -3324,6 +3916,23 @@ namespace MineNow.Prototype
                 return points;
             }
 
+            PrototypeRoutePoint[] AmbientPoints(
+                AmbientNpcDefinition definition)
+            {
+                var points = new PrototypeRoutePoint[definition.Route.Length];
+                for (var index = 0; index < definition.Route.Length; index++)
+                {
+                    var pause = index == definition.PausePointIndex;
+                    points[index] = new PrototypeRoutePoint(
+                        $"{definition.RouteName}.{index + 1}",
+                        definition.Route[index],
+                        pause ? definition.PauseDuration : 0f,
+                        pause ? definition.PauseFacing : Vector2.zero,
+                        pause ? definition.SpecialRules : string.Empty);
+                }
+                return points;
+            }
+
             var target1Route = new[]
             {
                 Target1Entry,
@@ -3357,14 +3966,8 @@ namespace MineNow.Prototype
                 CafeTargetSeat.x,
                 CafeTableContact);
 
-            return new PrototypeSceneRouteMap(
-                "scene-2",
-                "Scene 2 — High Street",
-                "Timeline targets retain their authored segments; the thief " +
-                "uses an axis-locked cardinal route and the cafe uses its " +
-                "named table-bypass route.",
-                new[]
-                {
+            var routes = new List<PrototypeNamedRoute>
+            {
                     new PrototypeNamedRoute(
                         "target-1.shop-window",
                         "target-backpack-04",
@@ -3388,7 +3991,7 @@ namespace MineNow.Prototype
                         "npc-24",
                         PrototypeRouteRole.Target,
                         Target3SpawnTime,
-                        AmbientWalkSpeed,
+                        Target3EntrySpeed,
                         "到桌邊後放桌上",
                         "Sit/action timing remains timeline-authored",
                         Points("CafeTargetEntry", Target3EntryRoute)),
@@ -3397,7 +4000,7 @@ namespace MineNow.Prototype
                         "npc-24",
                         PrototypeRouteRole.Target,
                         Target3StandTime,
-                        AmbientWalkSpeed,
+                        Target3ExitSpeed,
                         "依 theft 結果",
                         "Exit after authored stand sequence",
                         Points("CafeTargetExit", Target3ExitRoute)),
@@ -3406,7 +4009,7 @@ namespace MineNow.Prototype
                         "npc-27",
                         PrototypeRouteRole.Ambient,
                         CafeFriendSpawnTime,
-                        AmbientWalkSpeed,
+                        CafeFriendEntrySpeed,
                         "收起",
                         "Sit/action timing remains timeline-authored",
                         Points("CafeFriendEntry", CafeFriendEntryRoute)),
@@ -3447,12 +4050,55 @@ namespace MineNow.Prototype
                         "steal 時取得手機",
                         "Right of Target 3: point 2 -> point 3 -> point 4; do not cross the table",
                         Points("CafeThiefRight", cafeRightRoute))
-                },
+            };
+
+            foreach (var definition in AmbientNpcDefinitions)
+            {
+                routes.Add(new PrototypeNamedRoute(
+                    definition.RouteName,
+                    definition.SpriteId,
+                    PrototypeRouteRole.Decoy,
+                    definition.SpawnTime,
+                    definition.Speed,
+                    definition.PhoneState,
+                    definition.SpecialRules,
+                    AmbientPoints(definition)));
+            }
+
+            return new PrototypeSceneRouteMap(
+                "scene-2",
+                "Scene 2 — High Street",
+                "Timeline targets retain their authored segments; ambient " +
+                "decoys make one deterministic trip with at most one " +
+                "story-motivated stop; the thief uses an axis-locked " +
+                "cardinal route and the cafe uses its named table bypass.",
+                routes.ToArray(),
                 new[]
                 {
                     new PrototypeRouteZone(
+                        "Building.Shops",
+                        ShopBuildingNoGoBounds),
+                    new PrototypeRouteZone(
+                        "Furniture.BackgroundCafe",
+                        BackgroundCafeNoGoBounds),
+                    new PrototypeRouteZone(
+                        "Building.LowerLeft",
+                        LowerLeftBuildingNoGoBounds),
+                    new PrototypeRouteZone(
+                        "Building.LowerRight",
+                        LowerRightBuildingNoGoBounds),
+                    new PrototypeRouteZone(
                         "Cafe.Target3Table",
-                        CafeTargetTableNoGoBounds)
+                        CafeTargetTableNoGoBounds),
+                    new PrototypeRouteZone(
+                        "Cafe.Table2",
+                        CafeTableTwoNoGoBounds),
+                    new PrototypeRouteZone(
+                        "Cafe.Table3",
+                        CafeTableThreeNoGoBounds),
+                    new PrototypeRouteZone(
+                        "Cafe.Table4",
+                        CafeTableFourNoGoBounds)
                 });
         }
 
@@ -3615,7 +4261,12 @@ namespace MineNow.Prototype
                 Mathf.Abs(Target2NoticeStart.y - Target2Exit.y) > 0.001f ||
                 Mathf.Abs(Target2NoticeEnd.y - Target2Exit.y) > 0.001f ||
                 Mathf.Abs(Target2DanceAnchor.y - Target2Exit.y) > 0.001f ||
-                Mathf.Abs(Target2HappyEnd.y - Target2Exit.y) > 0.001f)
+                Mathf.Abs(Target2HappyEnd.y - Target2Exit.y) > 0.001f ||
+                Target2Entry.x <= Target2NoticeStart.x ||
+                Target2NoticeStart.x <= Target2NoticeEnd.x ||
+                Target2NoticeEnd.x <= Target2DanceAnchor.x ||
+                Target2DanceAnchor.x <= Target2HappyEnd.x ||
+                Target2HappyEnd.x <= Target2Exit.x)
             {
                 failure = "Target 2 must play notice, dance, happy walk, then normal walk on one westbound line.";
                 return false;
@@ -3710,17 +4361,50 @@ namespace MineNow.Prototype
                 CafeFriendDepartureTime,
                 CafeFriendExitTime
             };
+            var cafeTablesFormDiceFour =
+                CafeTableCenters.Length == 4 &&
+                Mathf.Abs(CafeTableCenter.y - CafeTableTwoCenter.y) <= 0.001f &&
+                Mathf.Abs(CafeTableThreeCenter.y - CafeTableFourCenter.y) <= 0.001f &&
+                Mathf.Abs(CafeTableCenter.x - CafeTableThreeCenter.x) <= 0.001f &&
+                Mathf.Abs(CafeTableTwoCenter.x - CafeTableFourCenter.x) <= 0.001f &&
+                CafeTableTwoCenter.x > CafeTableCenter.x &&
+                CafeTableCenter.y > CafeTableThreeCenter.y &&
+                Mathf.Abs(
+                    CafeTableCenter.x -
+                    (CafeLeftColumnOriginalX -
+                     CafeLeftColumnShiftPixels * MapPixelWorld)) <= 0.001f;
             var authoredPhoneWorld = CafeTargetSeat +
                 CafeTablePhoneLocal * PersonScale;
+            if (!PrototypePhoneAssetCatalog.UsesResourcePaths(
+                    PrototypePhoneContext.Tabletop,
+                    PrototypePhoneAssetCatalog.WhiteBorderTabletopPhoneResource,
+                    PrototypePhoneAssetCatalog.WhiteBorderTabletopHighlightResource) ||
+                !PrototypePhoneAssetCatalog.UsesResourcePaths(
+                    PrototypePhoneContext.TabletopWhiteBorderV2,
+                    PrototypePhoneAssetCatalog.WhiteBorderTabletopPhoneResource,
+                    PrototypePhoneAssetCatalog.WhiteBorderTabletopHighlightResource))
+            {
+                failure =
+                    "Target 3's tabletop phone must always resolve to the " +
+                    "white-border case-v2 phone, including the legacy " +
+                    "Tabletop fallback context.";
+                return false;
+            }
+
             if (!StrictlyIncreasing(cafeTimes) ||
-                TabletopPhoneHeight > 0.2f ||
+                !cafeTablesFormDiceFour ||
+                TabletopPhoneSourceHeight *
+                    (TabletopPhoneTextureWidth / TabletopPhoneTextureHeight) >
+                    0.2f ||
                 Mathf.Abs(CafeTargetSeat.y - CafeFriendSeat.y) > 0.001f ||
                 CafeTableApproachNorth.y <= CafeTableCenter.y ||
                 CafeTableCenter.x - CafeTargetSeat.x >= CafeChairOffset ||
                 CafeFriendSeat.x - CafeTableCenter.x >= CafeChairOffset)
             {
-                failure = "Cafe seating must sit above and tableward of the " +
-                    "chairs, and the thief must approach north of the table.";
+                failure = "Four cafe table sets must form a two-by-two " +
+                    "dice-four arrangement; Target 3 seating must remain " +
+                    "tableward of the chairs, and the thief must approach " +
+                    "north of the upper-left table.";
                 return false;
             }
 
@@ -3947,14 +4631,34 @@ namespace MineNow.Prototype
             var friendExitSpeed =
                 PrototypeCardinalMovement.PathLength(CafeFriendExitRoute) /
                 (CafeFriendExitTime - CafeFriendDepartureTime);
-            if (Mathf.Abs(target3EntrySpeed - AmbientWalkSpeed) > 0.001f ||
-                Mathf.Abs(target3ExitSpeed - AmbientWalkSpeed) > 0.001f ||
-                Mathf.Abs(friendEntrySpeed - AmbientWalkSpeed) > 0.001f ||
-                Mathf.Abs(friendExitSpeed - AmbientWalkSpeed) > 0.001f)
+            if (target3EntrySpeed < 0.2f ||
+                target3EntrySpeed > AmbientWalkSpeed + 0.001f ||
+                friendEntrySpeed < 0.35f ||
+                friendEntrySpeed > 0.65f ||
+                Mathf.Abs(target3ExitSpeed - Target3ExitSpeed) > 0.001f ||
+                Mathf.Abs(friendExitSpeed - AmbientWalkSpeed) > 0.001f ||
+                Target3ExitTime > SceneDuration + 0.001f)
             {
                 failure =
-                    "NPC24 and NPC27 must use the same normal walking speed " +
-                    "as the rest of the Scene 2 cast.";
+                    "NPC24 must make a natural slower south-entry approach, " +
+                    "then complete its brisk bottom exit before the report; " +
+                    "NPC27 must arrive early enough to wait and leave at the " +
+                    "normal Scene 2 walking speed.";
+                return false;
+            }
+
+            var exitHalfWidth = AmbientNpcFootprint.x * 0.5f +
+                AmbientNoGoClearance;
+            if (CafeTargetSouthExitX + exitHalfWidth >=
+                    CafeTableThreeNoGoBounds.xMin ||
+                CafeTargetSouthExitX + exitHalfWidth >=
+                    LowerRightBuildingNoGoBounds.xMin ||
+                CafeTargetSouthExitX - exitHalfWidth <=
+                    LowerLeftBuildingNoGoBounds.xMax)
+            {
+                failure =
+                    "NPC24's south exit lane must remain between the lower " +
+                    "left cafe table and both lower buildings.";
                 return false;
             }
 
@@ -3994,7 +4698,7 @@ namespace MineNow.Prototype
             if (PrototypeCardinalMovement.DirectionAlongPath(
                     Target3EntryRoute,
                     targetEntryTurnDistance,
-                    Vector2.left) != Vector2.down ||
+                    Vector2.up) != Vector2.right ||
                 PrototypeCardinalMovement.DirectionAlongPath(
                     CafeFriendEntryRoute,
                     friendEntryTurnDistance,
@@ -4002,11 +4706,11 @@ namespace MineNow.Prototype
                 PrototypeCardinalMovement.DirectionAlongPath(
                     Target3ExitRoute,
                     0f,
-                    Vector2.right) != Vector2.down ||
+                    Vector2.right) != Vector2.left ||
                 PrototypeCardinalMovement.DirectionAlongPath(
                     Target3ExitRoute,
                     targetExitTurnDistance,
-                    Vector2.down) != Vector2.left ||
+                    Vector2.left) != Vector2.down ||
                 PrototypeCardinalMovement.DirectionAlongPath(
                     CafeFriendExitRoute,
                     0f,
@@ -4017,9 +4721,9 @@ namespace MineNow.Prototype
                     Vector2.up) != Vector2.right)
             {
                 failure =
-                    "Cafe routes must play NPC24 South then West on exit, " +
-                    "NPC27 North then East on exit, and South on both entry " +
-                    "turns.";
+                    "Cafe routes must play NPC24 North then East on entry " +
+                    "then West and South toward the bottom exit; NPC27 " +
+                    "approaches West then South and leaves North then East.";
                 return false;
             }
 
@@ -4033,8 +4737,9 @@ namespace MineNow.Prototype
             }
 
             if (Mathf.Abs(Target2Entry.x) < 10.5f ||
-                Mathf.Abs(CafeExit.x) < 10.5f ||
-                CafeTargetExit.x > -10.5f ||
+                Mathf.Abs(CafeTargetEntry.y) < 4.7f ||
+                Mathf.Abs(CafeFriendEntry.x) < 10.5f ||
+                CafeTargetExit.y > -4.7f ||
                 CafeFriendExit.x < 10.5f)
             {
                 failure =
@@ -4043,8 +4748,372 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            if (!ValidateAmbientRoutes(out failure))
+            {
+                return false;
+            }
+
             failure = string.Empty;
             return true;
+        }
+
+        private static bool ValidateAmbientRoutes(out string failure)
+        {
+            if (AmbientNpcDefinitions.Length != 9)
+            {
+                failure = "Scene 2 must retain all nine approved ambient decoys.";
+                return false;
+            }
+
+            var forbiddenTargetSprites = new HashSet<string>(
+                StringComparer.OrdinalIgnoreCase)
+            {
+                "target-backpocket-03",
+                "target-backpack-01",
+                "npc-28-coat",
+                "target-backpack-04",
+                "target-totebag-08",
+                "npc-24",
+                "npc-22",
+                "npc-26-jacket",
+                "target-totebag-02",
+                "npc-32",
+                "npc-06",
+                "target-backpocket-05"
+            };
+            var protectedTargetRoutes = new[]
+            {
+                new[]
+                {
+                    Target1Entry,
+                    Target1Turn,
+                    Target1Window,
+                    Target1FirstWindowEnd,
+                    Target1SecondWindowStart,
+                    Target1SecondWindowEnd,
+                    Target1Exit
+                },
+                new[]
+                {
+                    Target2Entry,
+                    Target2NoticeStart,
+                    Target2NoticeEnd,
+                    Target2DanceAnchor,
+                    Target2HappyEnd,
+                    Target2Exit
+                },
+                Target3EntryRoute,
+                Target3ExitRoute
+            };
+            var openingActors = 0;
+            foreach (var definition in AmbientNpcDefinitions)
+            {
+                if (forbiddenTargetSprites.Contains(definition.SpriteId))
+                {
+                    failure =
+                        $"Ambient route {definition.RouteName} reuses a " +
+                        $"Scene 1–4 target sprite: {definition.SpriteId}.";
+                    return false;
+                }
+                if (definition.Route.Length < 2 ||
+                    !IsCardinalRoute(definition.Route) ||
+                    definition.Speed <= 0f)
+                {
+                    failure =
+                        $"Ambient route {definition.RouteName} must be a " +
+                        "positive-speed cardinal route with at least two points.";
+                    return false;
+                }
+
+                if (definition.SpawnTime <= 0f)
+                {
+                    openingActors++;
+                    if (IsOutsideSceneCamera(definition.Route[0]))
+                    {
+                        failure =
+                            $"Opening ambient route {definition.RouteName} " +
+                            "must already be visible on the map.";
+                        return false;
+                    }
+                }
+                else if (!IsOutsideSceneCamera(definition.Route[0]))
+                {
+                    failure =
+                        $"Later ambient route {definition.RouteName} must " +
+                        "enter from outside the map boundary.";
+                    return false;
+                }
+
+                if (!IsOutsideSceneCamera(definition.Route[^1]))
+                {
+                    failure =
+                        $"Ambient route {definition.RouteName} must finish " +
+                        "outside the map boundary.";
+                    return false;
+                }
+
+                for (var index = 0; index < definition.Route.Length - 1; index++)
+                {
+                    if (!AmbientSceneNoGoMap.IsSegmentClear(
+                            definition.Route[index],
+                            definition.Route[index + 1],
+                            AmbientNpcFootprint,
+                            AmbientNoGoClearance))
+                    {
+                        failure =
+                            $"Ambient route {definition.RouteName} crosses " +
+                            $"a Scene 2 no-go zone at segment {index + 1}.";
+                        return false;
+                    }
+                }
+
+                foreach (var targetRoute in protectedTargetRoutes)
+                {
+                    if (!RoutesShareSegment(definition.Route, targetRoute))
+                    {
+                        continue;
+                    }
+
+                    failure =
+                        $"Ambient route {definition.RouteName} overlaps an " +
+                        "authored target route segment.";
+                    return false;
+                }
+
+                if (definition.RouteName != "ambient.performer-viewer" &&
+                    MinimumDistanceToRoute(
+                        PerformerPosition,
+                        definition.Route) < 0.58f)
+                {
+                    failure =
+                        $"Ambient route {definition.RouteName} passes too " +
+                        "close to the street performer.";
+                    return false;
+                }
+            }
+
+            if (openingActors != 2)
+            {
+                failure =
+                    "Exactly two ambient decoys must be visible when Scene 2 starts.";
+                return false;
+            }
+
+            var npc34 = Array.Find(
+                AmbientNpcDefinitions,
+                item => string.Equals(
+                    item.SpriteId,
+                    "npc-34",
+                    StringComparison.OrdinalIgnoreCase));
+            if (npc34 == null ||
+                npc34.SpawnTime > 0.1f ||
+                npc34.Route.Length < 2 ||
+                npc34.Route[0].x <= 8.36f ||
+                IsOutsideSceneCamera(npc34.Route[1]))
+            {
+                failure =
+                    "NPC 34 must spawn as gameplay begins just outside the " +
+                    "right edge, then immediately walk into the visible map.";
+                return false;
+            }
+
+            var viewer = Array.Find(
+                AmbientNpcDefinitions,
+                item => item.RouteName == "ambient.performer-viewer");
+            if (viewer == null || viewer.PausePointIndex < 0 ||
+                viewer.Route[viewer.PausePointIndex].x >= PerformerPosition.x ||
+                viewer.Route[viewer.PausePointIndex].y >= PerformerPosition.y)
+            {
+                failure =
+                    "The temporary viewer must stop at the performer's lower-left.";
+                return false;
+            }
+
+            var briefPhone = Array.Find(
+                AmbientNpcDefinitions,
+                item => item.Cue == AmbientNpcCue.BriefPhone);
+            if (briefPhone == null ||
+                Mathf.Abs(
+                    briefPhone.PauseDuration -
+                    AmbientBriefPhoneDuration -
+                    AmbientPhoneStowDuration) > 0.001f)
+            {
+                failure =
+                    "The brief phone checker must expose the phone for two " +
+                    "seconds, then play the complete stow action.";
+                return false;
+            }
+
+            for (var firstIndex = 0;
+                 firstIndex < AmbientNpcDefinitions.Length;
+                 firstIndex++)
+            {
+                for (var secondIndex = firstIndex + 1;
+                     secondIndex < AmbientNpcDefinitions.Length;
+                     secondIndex++)
+                {
+                    if (RoutesShareSegment(
+                            AmbientNpcDefinitions[firstIndex].Route,
+                            AmbientNpcDefinitions[secondIndex].Route))
+                    {
+                        failure =
+                            $"Ambient routes " +
+                            $"{AmbientNpcDefinitions[firstIndex].RouteName} and " +
+                            $"{AmbientNpcDefinitions[secondIndex].RouteName} " +
+                            "must not overlap.";
+                        return false;
+                    }
+                }
+            }
+
+            for (var time = 0f; time < SceneDuration; time += 0.25f)
+            {
+                for (var firstIndex = 0;
+                     firstIndex < AmbientNpcDefinitions.Length;
+                     firstIndex++)
+                {
+                    if (!TryEvaluateAmbientNpc(
+                            AmbientNpcDefinitions[firstIndex],
+                            time,
+                            out var firstPosition,
+                            out _,
+                            out _,
+                            out _,
+                            out _))
+                    {
+                        continue;
+                    }
+
+                    for (var secondIndex = firstIndex + 1;
+                         secondIndex < AmbientNpcDefinitions.Length;
+                         secondIndex++)
+                    {
+                        if (TryEvaluateAmbientNpc(
+                                AmbientNpcDefinitions[secondIndex],
+                                time,
+                                out var secondPosition,
+                                out _,
+                                out _,
+                                out _,
+                                out _) &&
+                            PrototypeMovementModule.PersonalSpaceOverlaps(
+                                firstPosition,
+                                secondPosition,
+                                0.58f))
+                        {
+                            failure =
+                                $"Ambient actors {firstIndex + 1} and " +
+                                $"{secondIndex + 1} overlap at {time:0.00}s.";
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        private static bool IsOutsideSceneCamera(Vector3 point) =>
+            Mathf.Abs(point.x) > 8.36f ||
+            Mathf.Abs(point.y) > 4.705f;
+
+        private static bool RoutesShareSegment(
+            IReadOnlyList<Vector3> first,
+            IReadOnlyList<Vector3> second)
+        {
+            for (var firstIndex = 0; firstIndex < first.Count - 1; firstIndex++)
+            {
+                var firstA = first[firstIndex];
+                var firstB = first[firstIndex + 1];
+                for (var secondIndex = 0;
+                     secondIndex < second.Count - 1;
+                     secondIndex++)
+                {
+                    var secondA = second[secondIndex];
+                    var secondB = second[secondIndex + 1];
+                    var firstHorizontal =
+                        Mathf.Abs(firstA.y - firstB.y) <= 0.001f;
+                    var secondHorizontal =
+                        Mathf.Abs(secondA.y - secondB.y) <= 0.001f;
+                    if (firstHorizontal != secondHorizontal)
+                    {
+                        continue;
+                    }
+
+                    if (firstHorizontal)
+                    {
+                        if (Mathf.Abs(firstA.y - secondA.y) > 0.001f)
+                        {
+                            continue;
+                        }
+                        if (IntervalsOverlap(
+                                firstA.x,
+                                firstB.x,
+                                secondA.x,
+                                secondB.x))
+                        {
+                            return true;
+                        }
+                    }
+                    else
+                    {
+                        if (Mathf.Abs(firstA.x - secondA.x) > 0.001f)
+                        {
+                            continue;
+                        }
+                        if (IntervalsOverlap(
+                                firstA.y,
+                                firstB.y,
+                                secondA.y,
+                                secondB.y))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static float MinimumDistanceToRoute(
+            Vector3 point,
+            IReadOnlyList<Vector3> route)
+        {
+            var minimum = float.PositiveInfinity;
+            for (var index = 0; index < route.Count - 1; index++)
+            {
+                var start = (Vector2)route[index];
+                var end = (Vector2)route[index + 1];
+                var segment = end - start;
+                var denominator = segment.sqrMagnitude;
+                var progress = denominator <= 0.000001f
+                    ? 0f
+                    : Mathf.Clamp01(
+                        Vector2.Dot((Vector2)point - start, segment) /
+                        denominator);
+                var closest = start + segment * progress;
+                minimum = Mathf.Min(
+                    minimum,
+                    Vector2.Distance(point, closest));
+            }
+
+            return minimum;
+        }
+
+        private static bool IntervalsOverlap(
+            float firstA,
+            float firstB,
+            float secondA,
+            float secondB)
+        {
+            var minimum = Mathf.Max(
+                Mathf.Min(firstA, firstB),
+                Mathf.Min(secondA, secondB));
+            var maximum = Mathf.Min(
+                Mathf.Max(firstA, firstB),
+                Mathf.Max(secondA, secondB));
+            return maximum - minimum > 0.02f;
         }
 
         private static bool IsCardinalRoute(IReadOnlyList<Vector3> route)
@@ -4380,7 +5449,9 @@ namespace MineNow.Prototype
             GUILayout.Label(
                 "Cast: T1 backpack-04 | T2 totebag-08 | T3 npc-24 | friend npc-27");
             GUILayout.Label(
-                "Retained civilians only: three targets, performer, and npc-27");
+                "Ambient decoys: npc-25-jacket, npc-11, npc-23-jacket, " +
+                "npc-14, npc-25-jacket, npc-12, npc-34, npc-07, " +
+                "npc-23-jacket (late reuse)");
             GUILayout.Label($"Clock: {_sceneElapsed:0.00} / {SceneDuration:0}s");
             GUILayout.Label($"Flow: {_flow}   Stars: {_stars}");
             GUILayout.Label(

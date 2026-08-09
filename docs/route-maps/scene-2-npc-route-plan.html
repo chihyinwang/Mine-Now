@@ -1,0 +1,1613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Scene2 Npc Route Plan</title>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
+</head>
+<body>
+<iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="Scene2 Npc Route Plan" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;Scene2 Npc Route Plan&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(26 28 31 / 49.4%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 14px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: var(--primary);
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans: -apple-system, system-ui, &quot;Segoe UI&quot;, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 430;
+  --font-weight-medium: 500;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --radius: var(--border-radius-lg, 12.5px);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html &gt; body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: 5px;
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-normal);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: pointer;
+  font-weight: var(--font-weight-medium, 500);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+
+b,
+strong,
+th {
+  font-weight: var(--font-weight-medium);
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table-responsive &gt; .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead th {
+  padding-block: 8px;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 6px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align=&quot;right&quot;]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align=&quot;center&quot;]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: superellipse(1.5);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+#widget &gt; :not(.card) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--popover-foreground);
+  background: var(--popover);
+  box-shadow: none;
+  font-size: var(--font-size-tooltip);
+  line-height: var(--line-height-tooltip);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.viz-badge {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: var(--font-weight-medium);
+}
+
+small,
+.text-small,
+.viz-badge {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+.btn {
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn-primary {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: padding-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: padding-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background: var(--secondary);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  padding: 0;
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  min-height: 26px;
+  margin-right: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: 28px;
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: superellipse(1.5);
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 72px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 32px 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+    linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 10px) 50%;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-select:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-check {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  border-color: var(--input);
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background-color: var(--secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 2px solid var(--primary);
+  background:
+    radial-gradient(circle, var(--primary-foreground) 0 2.5px, transparent 3px),
+    var(--primary);
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--primary);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: 0;
+  accent-color: var(--primary);
+  background: linear-gradient(
+      color-mix(in srgb, var(--foreground) 7%, transparent),
+      color-mix(in srgb, var(--foreground) 7%, transparent)
+    )
+    center / 100% 2px no-repeat;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-webkit-slider-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+    [aria-pressed=&quot;true&quot;],
+    [aria-selected=&quot;true&quot;],
+    .is-selected
+  ) {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: 16px !important;
+  height: 16px !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;scene2-npc-route-plan-v2&quot;&gt;
+  &lt;h2&gt;Scene 2 NPC 路線規劃圖 · Unity V7&lt;/h2&gt;
+  &lt;div class=&quot;route-legend&quot; aria-label=&quot;路線圖例&quot;&gt;
+    &lt;span&gt;&lt;i class=&quot;legend-target-old&quot;&gt;&lt;/i&gt;T1 保留&lt;/span&gt;
+    &lt;span&gt;&lt;i class=&quot;legend-target-new&quot;&gt;&lt;/i&gt;T2／T3 新配置&lt;/span&gt;
+    &lt;span&gt;&lt;i class=&quot;legend-support&quot;&gt;&lt;/i&gt;表演者／咖啡朋友&lt;/span&gt;
+    &lt;span&gt;&lt;i class=&quot;legend-nogo&quot;&gt;&lt;/i&gt;No-go zone&lt;/span&gt;
+    &lt;span&gt;&lt;i class=&quot;legend-alert&quot;&gt;&lt;/i&gt;手機可見、保持警覺&lt;/span&gt;
+    &lt;span&gt;&lt;i class=&quot;legend-distracted&quot;&gt;&lt;/i&gt;無手機、分心&lt;/span&gt;
+    &lt;span&gt;&lt;i class=&quot;legend-short&quot;&gt;&lt;/i&gt;手機＋極短分心&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;route-map-wrap&quot;&gt;
+    &lt;svg role=&quot;img&quot; aria-labelledby=&quot;scene2-map-title-v2 scene2-map-desc-v2&quot;&gt;
+      &lt;title id=&quot;scene2-map-title-v2&quot;&gt;Scene 2 第七版目標、家具與路人路線規劃&lt;/title&gt;
+      &lt;desc id=&quot;scene2-map-desc-v2&quot;&gt;T3 的正式與舊版 fallback context 都鎖定白框 case-v2 手機。npc-34 在遊戲開始後零點零五秒從右邊界外出生，第一段路線直接走入畫面，填補開場右側空間。桌椅與 T3 下方出口沿用第六版。&lt;/desc&gt;
+    &lt;/svg&gt;
+  &lt;/div&gt;
+  &lt;h3&gt;時間重疊（秒）&lt;/h3&gt;
+  &lt;div class=&quot;route-timeline-wrap&quot;&gt;
+    &lt;svg role=&quot;img&quot; aria-label=&quot;Target 機會窗口與其他 NPC 出現時間的重疊&quot;&gt;&lt;/svg&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;route-picker viz-row&quot; aria-label=&quot;選擇角色路線&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;route-detail card&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+  #scene2-npc-route-plan-v2 {
+    color: var(--foreground);
+    background: transparent;
+    width: 100%;
+  }
+  #scene2-npc-route-plan-v2 h2 {
+    margin: 0 0 10px;
+    font-weight: 500;
+  }
+  #scene2-npc-route-plan-v2 h3 {
+    margin: 14px 0 6px;
+    font-weight: 500;
+  }
+  #scene2-npc-route-plan-v2 .route-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-bottom: 8px;
+  }
+  #scene2-npc-route-plan-v2 .route-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #scene2-npc-route-plan-v2 .route-legend i {
+    width: 18px;
+    height: 4px;
+    display: inline-block;
+    background: var(--border);
+  }
+  #scene2-npc-route-plan-v2 .legend-target-old {
+    background: var(--red);
+    opacity: .55;
+  }
+  #scene2-npc-route-plan-v2 .legend-target-new { background: var(--red); }
+  #scene2-npc-route-plan-v2 .legend-support { background: var(--purple); }
+  #scene2-npc-route-plan-v2 .legend-nogo {
+    background: var(--destructive);
+    opacity: .38;
+  }
+  #scene2-npc-route-plan-v2 .legend-alert { background: var(--blue); }
+  #scene2-npc-route-plan-v2 .legend-distracted { background: var(--green); }
+  #scene2-npc-route-plan-v2 .legend-short { background: var(--orange); }
+  #scene2-npc-route-plan-v2 .route-map-wrap,
+  #scene2-npc-route-plan-v2 .route-timeline-wrap {
+    width: 100%;
+  }
+  #scene2-npc-route-plan-v2 svg {
+    width: 100%;
+    display: block;
+  }
+  #scene2-npc-route-plan-v2 .route-picker {
+    margin-top: 10px;
+  }
+  #scene2-npc-route-plan-v2 .route-detail {
+    margin-top: 8px;
+  }
+  #scene2-npc-route-plan-v2 svg text {
+    fill: var(--foreground);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  #scene2-npc-route-plan-v2 svg .map-label,
+  #scene2-npc-route-plan-v2 svg .axis-label {
+    fill: var(--muted-foreground);
+  }
+  @media (max-width: 520px) {
+    #scene2-npc-route-plan-v2 .route-legend {
+      gap: 5px 10px;
+    }
+  }
+&lt;/style&gt;
+
+&lt;script&gt;
+(() =&gt; {
+  const root = document.getElementById(&#x27;scene2-npc-route-plan-v2&#x27;);
+  const mapWrap = root.querySelector(&#x27;.route-map-wrap&#x27;);
+  const mapSvg = mapWrap.querySelector(&#x27;svg&#x27;);
+  const timelineWrap = root.querySelector(&#x27;.route-timeline-wrap&#x27;);
+  const timelineSvg = timelineWrap.querySelector(&#x27;svg&#x27;);
+  const picker = root.querySelector(&#x27;.route-picker&#x27;);
+  const detail = root.querySelector(&#x27;.route-detail&#x27;);
+  const ns = &#x27;http://www.w3.org/2000/svg&#x27;;
+  const domain = { minX: -10.8, maxX: 10.8, minY: -5.8, maxY: 5.0 };
+  const colors = {
+    target: &#x27;var(--red)&#x27;,
+    support: &#x27;var(--purple)&#x27;,
+    alert: &#x27;var(--blue)&#x27;,
+    distracted: &#x27;var(--green)&#x27;,
+    short: &#x27;var(--orange)&#x27;
+  };
+  const items = [
+    {
+      id: &#x27;T1&#x27;, actor: &#x27;target-backpack-04&#x27;, title: &#x27;櫥窗 Target（保留）&#x27;, tone: &#x27;target&#x27;,
+      spawn: &#x27;0 秒&#x27;, timing: &#x27;機會 9–21、30–68 秒&#x27;, state: &#x27;位置與節奏不變&#x27;,
+      note: &#x27;仍在左上商店區；作為玩家熟悉的第一個機會。&#x27;, dash: &#x27;7 5&#x27;,
+      values: [[-8.8,.05],[-7,.05],[-7,1.35],[-3.8,1.35],[-.8,1.35],[8.8,1.35],[10.6,1.35]]
+    },
+    {
+      id: &#x27;T2&#x27;, actor: &#x27;target-totebag-08&#x27;, title: &#x27;表演 Target（新位置）&#x27;, tone: &#x27;target&#x27;,
+      spawn: &#x27;30 秒，由右側外圍進場&#x27;, timing: &#x27;機會約 53.3–74.3 秒&#x27;, state: &#x27;全程水平、只由右往左；動畫順序不變&#x27;,
+      note: &#x27;原路線向下 1.50；表演者向左 1.15、向下 1.50，因此 notice、dance、happy-walk 節點也全部向左 1.15。時機重算為：30 WALK → 52 NOTICE → 53.3 HAPPY WALK → 60.8 DANCE → 66.8 HAPPY WALK → 74.3 RECOVER → 76.3 ALERT／EXIT。&#x27;,
+      values: [[10.6,-.5],[1.5,-.5],[1.27,-.5],[-.53,-.5],[-2.33,-.5],[-10.6,-.5]]
+    },
+    {
+      id: &#x27;T3&#x27;, actor: &#x27;npc-24&#x27;, title: &#x27;咖啡 Target（左上桌組）&#x27;, tone: &#x27;target&#x27;,
+      spawn: &#x27;64 秒，由南側中央走進來&#x27;, timing: &#x27;坐下約 82 秒；機會約 86–106 秒；約 119.7 秒離場&#x27;, state: &#x27;只使用白框 case-v2 手機；事件後從地圖下方離開&#x27;,
+      note: &#x27;左上桌中心 (3.25, -0.95)，T3 座位約 (2.67, -1.22)。進場由南側直上再向右；離場先向左到中央通道 x=1.90，再向南走出地圖。正式 context 與舊 Tabletop fallback 都解析到 phone-handheld-back-case-v2。&#x27;,
+      values: [[1.2,-5.5],[1.2,-1.22],[2.67,-1.22],[1.9,-1.22],[1.9,-5.5]]
+    },
+    {
+      id: &#x27;FR&#x27;, actor: &#x27;npc-27&#x27;, title: &#x27;T3 咖啡朋友&#x27;, tone: &#x27;support&#x27;,
+      spawn: &#x27;25 秒，由右側外圍進場&#x27;, timing: &#x27;約 40 秒坐好；等待 T3 至 86 秒&#x27;, state: &#x27;無手機；跟左上桌向左 120 px&#x27;,
+      note: &#x27;朋友座位約 (3.83, -1.22)，與 T3 座位保持同一個 Y。進場、坐下與離場節點都跟著左上桌調整。&#x27;, dash: &#x27;5 4&#x27;,
+      values: [[10.6,-.65],[3.83,-.65],[3.83,-1.22],[3.83,-.65],[10.6,-.65]]
+    },
+    {
+      id: &#x27;P&#x27;, actor: &#x27;street-performer-01&#x27;, title: &#x27;街頭表演者（新位置）&#x27;, tone: &#x27;support&#x27;,
+      spawn: &#x27;15 秒，由南側中央偏左進場&#x27;, timing: &#x27;約 25 秒抵達並開始表演&#x27;, state: &#x27;位置由 (-0.35, 0.05) 平移到 (-1.50, -1.45)&#x27;,
+      note: &#x27;表演者位移 Δ(-1.15, -1.50)；T2 的四個分心／動作節點使用完全相同的位移，保留原本相對位置。&#x27;, dash: &#x27;5 4&#x27;,
+      values: [[-1.5,-5.5],[-1.5,-1.45]]
+    },
+    {
+      id: &#x27;A&#x27;, actor: &#x27;npc-25-jacket&#x27;, title: &#x27;警覺通勤者&#x27;, tone: &#x27;alert&#x27;,
+      spawn: &#x27;0 秒（已在畫面內）&#x27;, timing: &#x27;約 0–8 秒&#x27;, state: &#x27;手機可見、保持警覺&#x27;,
+      note: &#x27;因應新的下排桌組，改從桌椅左側中央通道走入南巷，不穿過家具。&#x27;,
+      values: [[1.9,-2.05],[1.55,-2.05],[1.55,-5.5]]
+    },
+    {
+      id: &#x27;B&#x27;, actor: &#x27;npc-11&#x27;, title: &#x27;臨時觀眾&#x27;, tone: &#x27;distracted&#x27;,
+      spawn: &#x27;0 秒（已在畫面內）&#x27;, timing: &#x27;約 0–64 秒；停留 8 秒&#x27;, state: &#x27;無手機；停在新表演點左下方&#x27;,
+      note: &#x27;用較慢的一次性路線，約 24 秒才抵達觀看點，與表演者開始演奏的時間對齊。&#x27;,
+      values: [[-8,-.2],[-8,-1.85],[-3.55,-1.85],[-3.55,-.9],[-10.6,-.9]]
+    },
+    {
+      id: &#x27;C&#x27;, actor: &#x27;npc-23-jacket&#x27;, title: &#x27;短暫看手機者&#x27;, tone: &#x27;short&#x27;,
+      spawn: &#x27;18 秒，由右側外圍進場&#x27;, timing: &#x27;約 18–40 秒；手機只拿出 2 秒&#x27;, state: &#x27;極短分心後立即收手機&#x27;,
+      note: &#x27;跨過 T1 第一窗口結尾與第二窗口開頭；路線移到桌列上方，避免穿過新家具。&#x27;,
+      values: [[10.6,.05],[7.1,.05],[7.1,.35],[7.1,.05],[10.6,.05]]
+    },
+    {
+      id: &#x27;D&#x27;, actor: &#x27;npc-14&#x27;, title: &#x27;找座位的人&#x27;, tone: &#x27;distracted&#x27;,
+      spawn: &#x27;34 秒，由右側外圍進場&#x27;, timing: &#x27;約 34–60 秒；停留 6 秒&#x27;, state: &#x27;無手機；從下方查看最右桌組&#x27;,
+      note: &#x27;只使用走路與既有 Idle；停在桌列右下方，不進入桌椅 no-go zone。&#x27;,
+      values: [[10.6,-1.92],[7.75,-1.92],[7.75,-2.12],[10.6,-2.12]]
+    },
+    {
+      id: &#x27;E&#x27;, actor: &#x27;npc-25-jacket（延後重複）&#x27;, title: &#x27;警覺趕路者&#x27;, tone: &#x27;alert&#x27;,
+      spawn: &#x27;58 秒，由南側外圍進場&#x27;, timing: &#x27;約 58–94 秒&#x27;, state: &#x27;手機可見、保持警覺&#x27;,
+      note: &#x27;同時覆蓋 T2 後半與 T3 進場；從南側直上後沿表演區上方往西，不貼近表演者。&#x27;,
+      values: [[0,-5.5],[0,0],[-10.6,0]]
+    },
+    {
+      id: &#x27;F&#x27;, actor: &#x27;npc-12&#x27;, title: &#x27;橫越廣場的路人（新增）&#x27;, tone: &#x27;distracted&#x27;,
+      spawn: &#x27;8 秒，由左側外圍進場&#x27;, timing: &#x27;約 8–55 秒&#x27;, state: &#x27;無手機；純走路，不停留&#x27;,
+      note: &#x27;在上方中央由左往右一次性橫越，和 T1 兩段機會重疊，但不接觸 Target 路線。只需要現有 walk。&#x27;,
+      values: [[-10.6,.25],[10.6,.25]]
+    },
+    {
+      id: &#x27;G&#x27;, actor: &#x27;npc-07&#x27;, title: &#x27;短暫停步的路人（新增）&#x27;, tone: &#x27;distracted&#x27;,
+      spawn: &#x27;48 秒，由左側外圍進場&#x27;, timing: &#x27;約 48–87 秒；停留 5 秒&#x27;, state: &#x27;無手機；走路＋既有 Idle&#x27;,
+      note: &#x27;沿表演者下方往東，在左下短停後由中央南側離場；與表演點保留 0.65 單位，不需要新增動作。&#x27;,
+      values: [[-10.6,-2.1],[-5.6,-2.1],[-2.4,-2.1],[-.6,-2.1],[-.6,-5.5]]
+    },
+    {
+      id: &#x27;H&#x27;, actor: &#x27;npc-23-jacket（延後重複）&#x27;, title: &#x27;警覺手機路人（新增）&#x27;, tone: &#x27;alert&#x27;,
+      spawn: &#x27;80 秒，由右側外圍進場&#x27;, timing: &#x27;約 80–119 秒&#x27;, state: &#x27;手機可見、保持警覺；純走路&#x27;,
+      note: &#x27;水平穿越畫面上方，整段主路線都在可見地圖內，只有出生與離場點在外圍；覆蓋 T3 窗口。&#x27;,
+      values: [[10.6,.65],[-10.6,.65]]
+    },
+    {
+      id: &#x27;I&#x27;, actor: &#x27;npc-34&#x27;, title: &#x27;右側短停路人（新增）&#x27;, tone: &#x27;distracted&#x27;,
+      spawn: &#x27;0.05 秒，由右側邊界外立即進場&#x27;, timing: &#x27;約 0–18.5 秒；停留 4 秒&#x27;, state: &#x27;無手機；開場直接填入右側可見區&#x27;,
+      note: &#x27;出生點 (8.70, 0.95) 在右邊界外，下一點 (7.10, 0.95) 已在畫面內；短停後向下換道，再由右側離場。暫時使用方向 Idle，不新增走路動畫。&#x27;,
+      values: [[8.7,.95],[7.1,.95],[7.1,.8],[10.6,.8]]
+    }
+  ];
+  const timeline = [
+    { id: &#x27;T1&#x27;, label: &#x27;T1&#x27;, tone: &#x27;target&#x27;, bars: [[9.5,20.7],[30,67.9]] },
+    { id: &#x27;T2&#x27;, label: &#x27;T2&#x27;, tone: &#x27;target&#x27;, bars: [[53.3,74.3]] },
+    { id: &#x27;T3&#x27;, label: &#x27;T3&#x27;, tone: &#x27;target&#x27;, bars: [[86,106]] },
+    { id: &#x27;FR&#x27;, label: &#x27;朋友&#x27;, tone: &#x27;support&#x27;, bars: [[25,106]] },
+    { id: &#x27;P&#x27;, label: &#x27;表演者&#x27;, tone: &#x27;support&#x27;, bars: [[15,113]] },
+    { id: &#x27;A&#x27;, label: &#x27;A&#x27;, tone: &#x27;alert&#x27;, bars: [[0,8]] },
+    { id: &#x27;B&#x27;, label: &#x27;B&#x27;, tone: &#x27;distracted&#x27;, bars: [[0,64]] },
+    { id: &#x27;C&#x27;, label: &#x27;C&#x27;, tone: &#x27;short&#x27;, bars: [[18,40]] },
+    { id: &#x27;D&#x27;, label: &#x27;D&#x27;, tone: &#x27;distracted&#x27;, bars: [[34,60]] },
+    { id: &#x27;E&#x27;, label: &#x27;E&#x27;, tone: &#x27;alert&#x27;, bars: [[58,96]] },
+    { id: &#x27;F&#x27;, label: &#x27;F&#x27;, tone: &#x27;distracted&#x27;, bars: [[8,55]] },
+    { id: &#x27;G&#x27;, label: &#x27;G&#x27;, tone: &#x27;distracted&#x27;, bars: [[48,87]] },
+    { id: &#x27;H&#x27;, label: &#x27;H&#x27;, tone: &#x27;alert&#x27;, bars: [[80,119]] },
+    { id: &#x27;I&#x27;, label: &#x27;I&#x27;, tone: &#x27;distracted&#x27;, bars: [[.05,18.5]] }
+  ];
+  const cafeTableCenters = [[3.25,-.95],[6.1,-.95],[3.25,-1.85],[6.1,-1.85]];
+  const t2Route = items.find(item =&gt; item.id === &#x27;T2&#x27;).values;
+  const t2IsHorizontalRightToLeft = t2Route.every((point, index) =&gt;
+    Math.abs(point[1] + .5) &lt; .0001 &amp;&amp;
+    (index === 0 || point[0] &lt; t2Route[index - 1][0]));
+  const t3Seat = items.find(item =&gt; item.id === &#x27;T3&#x27;).values[2];
+  const friendSeat = items.find(item =&gt; item.id === &#x27;FR&#x27;).values[2];
+  const npc34Route = items.find(item =&gt; item.id === &#x27;I&#x27;).values;
+  if (!t2IsHorizontalRightToLeft) {
+    throw new Error(&#x27;T2 proposal must remain horizontal and right-to-left.&#x27;);
+  }
+  if (Math.abs(t3Seat[1] - friendSeat[1]) &gt; .0001) {
+    throw new Error(&#x27;T3 and friend seats must remain horizontally aligned.&#x27;);
+  }
+  if (npc34Route[0][0] &lt;= 8.36 || npc34Route[1][0] &gt; 8.36) {
+    throw new Error(&#x27;NPC 34 must begin outside the right edge and immediately enter the visible map.&#x27;);
+  }
+  const tablesFormDiceFour =
+    Math.abs(cafeTableCenters[0][1] - cafeTableCenters[1][1]) &lt; .0001 &amp;&amp;
+    Math.abs(cafeTableCenters[2][1] - cafeTableCenters[3][1]) &lt; .0001 &amp;&amp;
+    Math.abs(cafeTableCenters[0][0] - cafeTableCenters[2][0]) &lt; .0001 &amp;&amp;
+    Math.abs(cafeTableCenters[1][0] - cafeTableCenters[3][0]) &lt; .0001 &amp;&amp;
+    cafeTableCenters[1][0] &gt; cafeTableCenters[0][0] &amp;&amp;
+    cafeTableCenters[0][1] &gt; cafeTableCenters[2][1];
+  if (!tablesFormDiceFour) {
+    throw new Error(&#x27;Cafe table sets must form a two-by-two dice-four arrangement.&#x27;);
+  }
+  if (Math.abs(cafeTableCenters[0][0] - 3.25) &gt; .0001 ||
+      Math.abs(cafeTableCenters[2][0] - 3.25) &gt; .0001) {
+    throw new Error(&#x27;Both left-column table settings must move left by 120 map pixels.&#x27;);
+  }
+  let selectedId = &#x27;T3&#x27;;
+  let mapRouteElements = new Map();
+  let timelineElements = new Map();
+
+  const make = (tag, attrs = {}) =&gt; {
+    const element = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([key, value]) =&gt; element.setAttribute(key, value));
+    return element;
+  };
+  const addText = (parent, value, x, y, className = &#x27;&#x27;, anchor = &#x27;start&#x27;) =&gt; {
+    const element = make(&#x27;text&#x27;, { x, y, class: className, &#x27;text-anchor&#x27;: anchor });
+    element.textContent = value;
+    parent.appendChild(element);
+    return element;
+  };
+  const clear = element =&gt; {
+    while (element.firstChild) element.removeChild(element.firstChild);
+  };
+
+  const drawMap = () =&gt; {
+    clear(mapSvg);
+    mapRouteElements = new Map();
+    const width = Math.max(320, Math.round(mapWrap.clientWidth || 736));
+    const height = width &lt; 520 ? 430 : 470;
+    mapSvg.setAttribute(&#x27;viewBox&#x27;, `0 0 ${width} ${height}`);
+    mapSvg.style.height = `${height}px`;
+    const frame = { x: 18, y: 18, width: width - 36, height: height - 36 };
+    const sx = x =&gt; frame.x + (x - domain.minX) / (domain.maxX - domain.minX) * frame.width;
+    const sy = y =&gt; frame.y + (domain.maxY - y) / (domain.maxY - domain.minY) * frame.height;
+    const rectFor = (x1, y1, x2, y2) =&gt; ({
+      x: sx(Math.min(x1, x2)),
+      y: sy(Math.max(y1, y2)),
+      width: sx(Math.max(x1, x2)) - sx(Math.min(x1, x2)),
+      height: sy(Math.min(y1, y2)) - sy(Math.max(y1, y2))
+    });
+    const routePoints = values =&gt; values.map(([x, y]) =&gt; `${sx(x)},${sy(y)}`).join(&#x27; &#x27;);
+
+    mapSvg.appendChild(make(&#x27;rect&#x27;, {
+      ...rectFor(-8.36,-4.705,8.36,4.705),
+      fill: &#x27;var(--card)&#x27;, stroke: &#x27;var(--border)&#x27;, &#x27;stroke-width&#x27;: 1.5
+    }));
+    mapSvg.appendChild(make(&#x27;rect&#x27;, {
+      ...rectFor(-2.1,-4.705,2.1,-2.55),
+      fill: &#x27;var(--background)&#x27;, stroke: &#x27;var(--border)&#x27;, &#x27;stroke-dasharray&#x27;: &#x27;5 5&#x27;
+    }));
+    const zones = [
+      [-8.36,1.72,8.36,4.705],
+      [-8.36,-4.705,-2.25,-2.55],
+      [2.2,-4.705,8.36,-2.55],
+      [-7.95,1.52,-4.05,2.42],
+      [2.67,-1.37,3.83,-.77],
+      [5.52,-1.37,6.68,-.77],
+      [2.67,-2.27,3.83,-1.67],
+      [5.52,-2.27,6.68,-1.67]
+    ];
+    zones.forEach(zone =&gt; mapSvg.appendChild(make(&#x27;rect&#x27;, {
+      ...rectFor(...zone), fill: &#x27;var(--destructive)&#x27;, opacity: .13,
+      stroke: &#x27;var(--destructive)&#x27;, &#x27;stroke-width&#x27;: 1
+    })));
+
+    [[4.45,-.95],[4.45,-1.85]].forEach(([x,y]) =&gt; {
+      mapSvg.appendChild(make(&#x27;rect&#x27;, {
+        ...rectFor(x-.58,y-.42,x+.58,y+.18), fill: &#x27;none&#x27;,
+        stroke: &#x27;var(--muted-foreground)&#x27;, &#x27;stroke-width&#x27;: 1.5,
+        &#x27;stroke-dasharray&#x27;: &#x27;4 4&#x27;, opacity: .7
+      }));
+      mapSvg.appendChild(make(&#x27;line&#x27;, {
+        x1: sx(x), y1: sy(y), x2: sx(3.25), y2: sy(y),
+        stroke: &#x27;var(--muted-foreground)&#x27;, &#x27;stroke-width&#x27;: 1.5,
+        &#x27;stroke-dasharray&#x27;: &#x27;4 4&#x27;
+      }));
+    });
+    addText(mapSvg, &#x27;左欄 −120 px&#x27;, sx(3.85), sy(-2.38), &#x27;map-label&#x27;, &#x27;middle&#x27;);
+    cafeTableCenters.forEach(([x,y], index) =&gt; {
+      const isTargetSet = index === 0;
+      const stroke = isTargetSet ? &#x27;var(--destructive)&#x27; : &#x27;var(--purple)&#x27;;
+      mapSvg.appendChild(make(&#x27;rect&#x27;, {
+        ...rectFor(x-.28,y-.18,x+.28,y+.12),
+        fill: stroke, opacity: isTargetSet ? .42 : .25,
+        stroke, &#x27;stroke-width&#x27;: isTargetSet ? 2 : 1.5
+      }));
+      [x-.58,x+.58].forEach(chairX =&gt; mapSvg.appendChild(make(&#x27;rect&#x27;, {
+        ...rectFor(chairX-.17,y-.42,chairX+.17,y-.14),
+        fill: stroke, opacity: .3, stroke, &#x27;stroke-width&#x27;: 1.5
+      })));
+      addText(mapSvg, String(index + 1), sx(x), sy(y+.38), &#x27;map-label&#x27;, &#x27;middle&#x27;);
+    });
+    addText(mapSvg, &#x27;T3 使用左上組 · 右欄不動&#x27;, sx(4.675), sy(-2.48), &#x27;map-label&#x27;, &#x27;middle&#x27;);
+    mapSvg.appendChild(make(&#x27;circle&#x27;, {
+      cx: sx(-.35), cy: sy(.05), r: 6, fill: &#x27;none&#x27;,
+      stroke: &#x27;var(--muted-foreground)&#x27;, &#x27;stroke-dasharray&#x27;: &#x27;3 3&#x27;
+    }));
+    addText(mapSvg, &#x27;原表演點&#x27;, sx(-.35), sy(.05) - 10, &#x27;map-label&#x27;, &#x27;middle&#x27;);
+    mapSvg.appendChild(make(&#x27;circle&#x27;, {
+      cx: sx(-1.5), cy: sy(-1.45), r: 7, fill: &#x27;var(--purple)&#x27;, opacity: .3,
+      stroke: &#x27;var(--purple)&#x27;, &#x27;stroke-width&#x27;: 2
+    }));
+    addText(mapSvg, &#x27;新表演點 Δ(-1.15, -1.50)&#x27;, sx(-1.5), sy(-1.45) - 10, &#x27;&#x27;, &#x27;middle&#x27;);
+
+    const stealAreas = [
+      [&#x27;T1&#x27;,-5.8,1.35],[&#x27;T2&#x27;,-.53,-.5],[&#x27;T3&#x27;,2.67,-1.22]
+    ];
+    stealAreas.forEach(([label,x,y]) =&gt; {
+      mapSvg.appendChild(make(&#x27;circle&#x27;, {
+        cx: sx(x), cy: sy(y), r: 15, fill: &#x27;var(--red)&#x27;, opacity: .1,
+        stroke: &#x27;var(--red)&#x27;, &#x27;stroke-width&#x27;: 1.5
+      }));
+      addText(mapSvg, label, sx(x), sy(y) + 4, &#x27;&#x27;, &#x27;middle&#x27;);
+    });
+    addText(mapSvg, &#x27;NOTICE&#x27;, sx(1.5), sy(-.5) - 10, &#x27;map-label&#x27;, &#x27;middle&#x27;);
+    addText(mapSvg, &#x27;DANCE&#x27;, sx(-.53), sy(-.5) - 10, &#x27;map-label&#x27;, &#x27;middle&#x27;);
+    addText(mapSvg, &#x27;HAPPY END&#x27;, sx(-2.33), sy(-.5) + 18, &#x27;map-label&#x27;, &#x27;middle&#x27;);
+
+    items.forEach(item =&gt; {
+      const group = make(&#x27;g&#x27;, { &#x27;data-route&#x27;: item.id });
+      group.appendChild(make(&#x27;polyline&#x27;, {
+        points: routePoints(item.values), fill: &#x27;none&#x27;, stroke: colors[item.tone],
+        &#x27;stroke-width&#x27;: 3, &#x27;stroke-linejoin&#x27;: &#x27;round&#x27;, &#x27;stroke-linecap&#x27;: &#x27;round&#x27;,
+        &#x27;stroke-dasharray&#x27;: item.dash || &#x27;&#x27;
+      }));
+      item.values.forEach(([x,y], index) =&gt; {
+        group.appendChild(make(&#x27;circle&#x27;, {
+          cx: sx(x), cy: sy(y), r: index === 0 ? 4.5 : 2.7,
+          fill: index === 0 ? colors[item.tone] : &#x27;var(--background)&#x27;,
+          stroke: colors[item.tone], &#x27;stroke-width&#x27;: 1.5
+        }));
+      });
+      const first = item.values[0];
+      const beginsAtRight = first[0] &gt; 8;
+      addText(
+        group,
+        item.id,
+        sx(first[0]) + (beginsAtRight ? -6 : 6),
+        sy(first[1]) - 6,
+        &#x27;&#x27;,
+        beginsAtRight ? &#x27;end&#x27; : &#x27;start&#x27;);
+      mapSvg.appendChild(group);
+      mapRouteElements.set(item.id, group);
+    });
+    if (width &gt;= 520) {
+      addText(mapSvg, &#x27;左側入口&#x27;, sx(-10.55), sy(.05) - 7, &#x27;map-label&#x27;);
+      addText(mapSvg, &#x27;右側入口&#x27;, sx(8.55), sy(.05) - 7, &#x27;map-label&#x27;);
+      addText(mapSvg, &#x27;南側中央入口&#x27;, sx(.2), sy(-5.3), &#x27;map-label&#x27;, &#x27;middle&#x27;);
+    }
+    applySelection();
+  };
+
+  const drawTimeline = () =&gt; {
+    clear(timelineSvg);
+    timelineElements = new Map();
+    const width = Math.max(320, Math.round(timelineWrap.clientWidth || 736));
+    const rowHeight = 20;
+    const top = 25;
+    const left = width &lt; 520 ? 42 : 54;
+    const right = 12;
+    const plotWidth = width - left - right;
+    const height = top + timeline.length * rowHeight + 32;
+    const tx = seconds =&gt; left + seconds / 120 * plotWidth;
+    timelineSvg.setAttribute(&#x27;viewBox&#x27;, `0 0 ${width} ${height}`);
+    timelineSvg.style.height = `${height}px`;
+    const ticks = width &lt; 520 ? [0,40,80,120] : [0,20,40,60,80,100,120];
+    ticks.forEach(tick =&gt; {
+      timelineSvg.appendChild(make(&#x27;line&#x27;, {
+        x1: tx(tick), y1: top - 8, x2: tx(tick), y2: height - 26,
+        stroke: &#x27;var(--border)&#x27;, &#x27;stroke-width&#x27;: 1
+      }));
+      addText(timelineSvg, String(tick), tx(tick), 13, &#x27;axis-label&#x27;, &#x27;middle&#x27;);
+    });
+    timeline.forEach((lane, index) =&gt; {
+      const y = top + index * rowHeight;
+      const group = make(&#x27;g&#x27;, { &#x27;data-timeline-route&#x27;: lane.id });
+      addText(group, lane.label, left - 7, y + 11, &#x27;&#x27;, &#x27;end&#x27;);
+      lane.bars.forEach(([start,end]) =&gt; {
+        group.appendChild(make(&#x27;rect&#x27;, {
+          x: tx(start), y: y + 2, width: Math.max(2, tx(end) - tx(start)), height: 12,
+          fill: colors[lane.tone], opacity: lane.tone === &#x27;target&#x27; ? .9 : .68
+        }));
+      });
+      timelineSvg.appendChild(group);
+      timelineElements.set(lane.id, group);
+    });
+    addText(timelineSvg, &#x27;Scene time（秒）&#x27;, left + plotWidth / 2, height - 5, &#x27;axis-label&#x27;, &#x27;middle&#x27;);
+    applySelection();
+  };
+
+  const applySelection = () =&gt; {
+    items.forEach(item =&gt; {
+      const selected = item.id === selectedId;
+      const route = mapRouteElements.get(item.id);
+      if (route) {
+        route.style.opacity = selected ? &#x27;1&#x27; : &#x27;.24&#x27;;
+        const line = route.querySelector(&#x27;polyline&#x27;);
+        if (line) line.setAttribute(&#x27;stroke-width&#x27;, selected ? &#x27;5&#x27; : &#x27;3&#x27;);
+      }
+      const lane = timelineElements.get(item.id);
+      if (lane) lane.style.opacity = selected ? &#x27;1&#x27; : &#x27;.3&#x27;;
+      const button = picker.querySelector(`[data-select-route=&quot;${item.id}&quot;]`);
+      if (button) button.setAttribute(&#x27;aria-pressed&#x27;, selected ? &#x27;true&#x27; : &#x27;false&#x27;);
+    });
+  };
+
+  const selectRoute = id =&gt; {
+    selectedId = id;
+    const item = items.find(candidate =&gt; candidate.id === id);
+    detail.textContent = `${item.id} · ${item.actor} · ${item.title}｜${item.spawn}｜${item.timing}｜${item.state}。${item.note}`;
+    applySelection();
+  };
+
+  items.forEach(item =&gt; {
+    const button = document.createElement(&#x27;button&#x27;);
+    button.type = &#x27;button&#x27;;
+    button.className = &#x27;btn&#x27;;
+    button.dataset.selectRoute = item.id;
+    button.setAttribute(&#x27;aria-pressed&#x27;, &#x27;false&#x27;);
+    button.textContent = `${item.id} ${item.title}`;
+    button.addEventListener(&#x27;click&#x27;, () =&gt; selectRoute(item.id));
+    picker.appendChild(button);
+  });
+
+  const redraw = () =&gt; {
+    drawMap();
+    drawTimeline();
+  };
+  new ResizeObserver(redraw).observe(root);
+  redraw();
+  selectRoute(&#x27;T3&#x27;);
+})();
+&lt;/script&gt;
+
+&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+
+  const getTrigger = (target) =&gt;
+    target?.nodeType === Node.ELEMENT_NODE
+      ? target.closest(&quot;[data-tooltip]&quot;)
+      : null;
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const clearOpenTimeout = () =&gt; {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) =&gt; {
+    clearOpenTimeout();
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
+      updatePosition(trigger, floating);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) =&gt; {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() &lt; skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() =&gt; {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handleLeave = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const destroy = () =&gt; {
+    closeTooltip(false);
+    document.removeEventListener(&quot;pointerover&quot;, handlePointerOpen);
+    document.removeEventListener(&quot;pointerout&quot;, handleLeave);
+    document.removeEventListener(&quot;focusin&quot;, handleFocusIn);
+    document.removeEventListener(&quot;focusout&quot;, handleLeave);
+    document.removeEventListener(&quot;keydown&quot;, handleKeyDown);
+    document.removeEventListener(&quot;contextmenu&quot;, handleContextMenu);
+    tooltip = null;
+  };
+
+  document.addEventListener(&quot;pointerover&quot;, handlePointerOpen);
+  document.addEventListener(&quot;pointerout&quot;, handleLeave);
+  document.addEventListener(&quot;focusin&quot;, handleFocusIn);
+  document.addEventListener(&quot;focusout&quot;, handleLeave);
+  document.addEventListener(&quot;keydown&quot;, handleKeyDown);
+  document.addEventListener(&quot;contextmenu&quot;, handleContextMenu);
+  window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-lucide&quot; async src=&quot;https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+</body>
+</html>

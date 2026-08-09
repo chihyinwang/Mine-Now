@@ -119,11 +119,6 @@ namespace MineNow.Prototype
             RoadBlockerPatrolLeft;
         private static readonly Vector3 RoadBlockerEntry =
             new(-PhoneSnatchScene4RiderGeometry.ExitX, -2.75f, 0f);
-        internal static readonly Vector3 AmbientRouteStart =
-            new(12.2f, -3.35f, 0f);
-        internal static readonly Vector3 AmbientRouteEnd =
-            new(-12.2f, -3.35f, 0f);
-        internal const float AmbientRouteInitialOffset = 0f;
         private static readonly Vector3 TripBlockerStandby = new(-2.6f, 2.92f, 0f);
         private static readonly Vector3 TripBlockerEntry = new(-10.6f, 2.92f, 0f);
         private static readonly PrototypeSceneRouteMap SceneRouteMap =
@@ -170,6 +165,8 @@ namespace MineNow.Prototype
             public bool Missed;
             public bool AttentionInitialized;
             public bool IsAmbient;
+            public int AmbientDefinitionIndex = -1;
+            public Vector2 AmbientFocusDirection;
             public float ReactionAt;
             public Vector3 ReactionPosition;
             public Vector3 ReactionDestination;
@@ -178,11 +175,9 @@ namespace MineNow.Prototype
         private sealed class AmbientWalker
         {
             public CandidateSlot Candidate;
-            public Vector3 Start;
-            public Vector3 End;
-            public float Speed;
-            public float Offset;
+            public int DefinitionIndex;
             public float YieldDelay;
+            public float BlockedDuration;
             public float LastSceneElapsed;
         }
 
@@ -287,16 +282,12 @@ namespace MineNow.Prototype
                         new("Runner.Respawn", RunnerRespawn),
                         new("Runner.Home", RunnerHome),
                         new("Runner.PatrolEnd", RunnerPatrolEnd)),
-                    new PrototypeNamedRoute(
-                        "ambient.lower-pavement",
-                        "ambient group",
-                        PrototypeRouteRole.Ambient,
-                        0f,
-                        PhoneSnatchScene4MovementTiming.PedestrianSpeed,
-                        "依 scenario",
-                        "Looping pedestrians yield to NPCs and blockers, not the operative",
-                        new("LowerPavement.EastEntry", AmbientRouteStart),
-                        new("LowerPavement.WestExit", AmbientRouteEnd)),
+                    CreateAmbientNamedRoute(0),
+                    CreateAmbientNamedRoute(1),
+                    CreateAmbientNamedRoute(2),
+                    CreateAmbientNamedRoute(3),
+                    CreateAmbientNamedRoute(4),
+                    CreateAmbientNamedRoute(5),
                     new PrototypeNamedRoute(
                         "special.road-blocker",
                         "road blocker",
@@ -394,6 +385,48 @@ namespace MineNow.Prototype
                 });
         }
 
+        private static PrototypeNamedRoute CreateAmbientNamedRoute(int index)
+        {
+            var definition = PhoneSnatchScene4Scenario.Ambient(index);
+            var points = new PrototypeRoutePoint[definition.Path.Length];
+            for (var pointIndex = 0;
+                 pointIndex < definition.Path.Length;
+                 pointIndex++)
+            {
+                var stopSeconds = 0f;
+                if (pointIndex < definition.Path.Length - 1 &&
+                    Vector3.Distance(
+                        definition.Path[pointIndex].Position,
+                        definition.Path[pointIndex + 1].Position) <= 0.001f)
+                {
+                    stopSeconds =
+                        definition.Path[pointIndex + 1].Time -
+                        definition.Path[pointIndex].Time;
+                }
+                points[pointIndex] = new PrototypeRoutePoint(
+                    $"Ambient.{definition.Id}.{pointIndex + 1}",
+                    definition.Path[pointIndex].Position,
+                    stopSeconds,
+                    definition.FocusDirection,
+                    "Authored one-shot pavement route");
+            }
+
+            var phoneState = definition.PhoneStart < 0f
+                ? "無手機"
+                : definition.PhoneEnd - definition.PhoneStart <= 2.01f
+                    ? "手機可見 2 秒"
+                    : "手機可見／保持警覺";
+            return new PrototypeNamedRoute(
+                $"ambient-{definition.Id.ToLowerInvariant()}",
+                definition.SpriteId,
+                PrototypeRouteRole.Ambient,
+                definition.ActiveStart,
+                PhoneSnatchScene4MovementTiming.PedestrianSpeed,
+                phoneState,
+                "One-shot route; yields to occupied foot areas on the narrow pavement",
+                points);
+        }
+
         public void Initialize(Transform root, PhoneSnatchScene4Audio audio)
         {
             _audio = audio;
@@ -406,7 +439,7 @@ namespace MineNow.Prototype
             BuildRider(root);
             BuildRunnerAndBlocker(root);
             BuildTrafficIncident(root);
-            BuildAmbientWalkers();
+            BuildAmbientWalkers(root);
 
             var canvas = PrototypeUIFactory.CreateCanvas();
             canvas.transform.SetParent(root, false);
@@ -786,12 +819,19 @@ namespace MineNow.Prototype
             return car;
         }
 
-        private void BuildAmbientWalkers()
+        private void BuildAmbientWalkers(Transform root)
         {
+            for (var index = 0;
+                 index < PhoneSnatchScene4Scenario.AmbientIdentityCount;
+                 index++)
+            {
+                AddAmbientWalker(root, index);
+            }
+
             Debug.Assert(
                 _ambientWalkers.Count ==
                 PhoneSnatchScene4Scenario.AmbientIdentityCount,
-                "Scene 4 must not create ambient walkers.");
+                "Scene 4 must create all six authored ambient civilians.");
         }
 
         private static TutorialGeometryPerson CreateAgentPerson(
@@ -827,33 +867,29 @@ namespace MineNow.Prototype
 
         private void AddAmbientWalker(
             Transform root,
-            string name,
-            Vector3 start,
-            Vector3 end,
-            float speed,
-            float offset,
-            Color color,
-            string spriteId)
+            int definitionIndex)
         {
+            var definition =
+                PhoneSnatchScene4Scenario.Ambient(definitionIndex);
             var candidate = CreateCandidate(
                 root,
-                name,
-                start,
-                color,
+                definition.Name,
+                definition.InitialPosition,
+                definition.Color,
                 false,
                 ReactionKind.Cry,
-                spriteId,
-                true,
-                false);
+                definition.SpriteId,
+                definition.ReuseScene1Walking,
+                false,
+                definition.SupportsPhone);
             candidate.IsAmbient = true;
+            candidate.AmbientDefinitionIndex = definitionIndex;
+            candidate.AmbientFocusDirection = definition.FocusDirection;
             candidate.Person.ClearActionLabel();
             _ambientWalkers.Add(new AmbientWalker
             {
                 Candidate = candidate,
-                Start = start,
-                End = end,
-                Speed = speed,
-                Offset = offset
+                DefinitionIndex = definitionIndex
             });
         }
 
@@ -963,8 +999,8 @@ namespace MineNow.Prototype
             foreach (var walker in _ambientWalkers)
             {
                 walker.YieldDelay = 0f;
+                walker.BlockedDuration = 0f;
                 walker.LastSceneElapsed = 0f;
-                walker.Candidate.Person.gameObject.SetActive(true);
             }
 
             SetFlow(FlowState.Observe);
@@ -1340,9 +1376,11 @@ namespace MineNow.Prototype
             SetPersonLabelRotation(candidate.Person, Quaternion.identity);
             candidate.Person.SetPhoneAttachmentVisible(true);
 
-            var focusDirection = ScenarioDefaultFacing(
-                candidate.ScenarioId,
-                defaultAction);
+            var focusDirection = candidate.IsAmbient
+                ? candidate.AmbientFocusDirection
+                : ScenarioDefaultFacing(
+                    candidate.ScenarioId,
+                    defaultAction);
             var walking = wasActive &&
                 Vector3.Distance(position, previousPosition) > 0.001f;
             var travelDirection = CardinalDirection(
@@ -1677,9 +1715,11 @@ namespace MineNow.Prototype
             candidate.Person.SetCarryingPhone(
                 candidate.PhoneInHand && !usesSpritePhone);
             candidate.Person.SetAngry(candidate.Missed);
-            var attentionDirection = candidate == _target2
-                ? Vector2.left
-                : Vector2.down;
+            var attentionDirection = candidate.IsAmbient
+                ? candidate.AmbientFocusDirection
+                : candidate == _target2
+                    ? Vector2.left
+                    : Vector2.down;
             var immediate = !candidate.AttentionInitialized;
 
             switch (candidate.Stage)
@@ -2121,33 +2161,30 @@ namespace MineNow.Prototype
         {
             foreach (var walker in _ambientWalkers)
             {
-                var distance = Vector3.Distance(walker.Start, walker.End);
-                var travelDuration = distance / Mathf.Max(0.01f, walker.Speed);
                 var deltaTime = Mathf.Max(
                     0f,
                     _sceneElapsed - walker.LastSceneElapsed);
                 walker.LastSceneElapsed = _sceneElapsed;
-                var cycleDuration = travelDuration + 4f;
-                var routeTime = AmbientRouteTime(
-                    _sceneElapsed,
-                    walker.Offset,
-                    walker.YieldDelay,
-                    cycleDuration);
-                if (routeTime >= travelDuration)
+                var authoredTime = Mathf.Max(
+                    0f,
+                    _sceneElapsed - walker.YieldDelay);
+                var frame = PhoneSnatchScene4Scenario.EvaluateAmbient(
+                    walker.DefinitionIndex,
+                    authoredTime);
+                if (!frame.Active)
                 {
+                    walker.BlockedDuration = 0f;
                     SetInactive(walker.Candidate);
                     continue;
                 }
 
-                var proposedPosition = Vector3.Lerp(
-                    walker.Start,
-                    walker.End,
-                    Mathf.InverseLerp(0f, travelDuration, routeTime));
-                if (ShouldAmbientWalkerYield(
+                if (walker.Candidate.Active &&
+                    ShouldAmbientWalkerYield(
                         walker.Candidate,
-                        proposedPosition))
+                        frame.Position))
                 {
                     walker.YieldDelay += deltaTime;
+                    walker.BlockedDuration += deltaTime;
                     if (!walker.Candidate.Active)
                     {
                         SetInactive(walker.Candidate);
@@ -2157,43 +2194,22 @@ namespace MineNow.Prototype
                     SetCandidate(
                         walker.Candidate,
                         walker.Candidate.Person.transform.position,
-                        CandidateStage.Alert,
-                        false,
-                        "WAITING FOR CLEAR FOOTPATH");
-                    var routeDirection = walker.End - walker.Start;
-                    walker.Candidate.Person.SetFacing(routeDirection, true);
-                    walker.Candidate.SpriteActor?.SetMotion(
-                        routeDirection,
-                        false,
-                        true);
+                        frame.Stage,
+                        frame.PhoneInHand,
+                        walker.BlockedDuration >= 1.5f
+                            ? "GIVING WAY ON NARROW PAVEMENT"
+                            : "WAITING FOR CLEAR FOOTPATH");
                     ApplyCandidateVisuals(walker.Candidate);
                     continue;
                 }
 
-                var wasActive = walker.Candidate.Active;
+                walker.BlockedDuration = 0f;
                 SetCandidate(
                     walker.Candidate,
-                    proposedPosition,
-                    CandidateStage.Alert,
-                    false,
-                    "PASSING THROUGH");
-                if (!ShouldUseSouthAnchorForAmbientPlacement(wasActive))
-                {
-                    walker.Candidate.Person.SetFacing(
-                        walker.End - walker.Start,
-                        true);
-                }
-                else
-                {
-                    // P-scrub/reset placement has no movement delta. Show the
-                    // same stable South anchor as any other genuine stop,
-                    // instead of retaining a side-view walk/idle frame.
-                    walker.Candidate.Person.SetFacing(Vector2.down, true);
-                    walker.Candidate.SpriteActor?.SetMotion(
-                        Vector2.down,
-                        false,
-                        true);
-                }
+                    frame.Position,
+                    frame.Stage,
+                    frame.PhoneInHand,
+                    frame.DefaultAction);
                 ApplyCandidateVisuals(walker.Candidate);
             }
         }
@@ -2232,7 +2248,8 @@ namespace MineNow.Prototype
                 }
             }
 
-            return FootAreaOverlapsActiveAgent(proposedPosition, _roadBlocker) ||
+            return FootAreaOverlapsActiveAgent(proposedPosition, _runner) ||
+                   FootAreaOverlapsActiveAgent(proposedPosition, _roadBlocker) ||
                    FootAreaOverlapsActiveAgent(proposedPosition, _tripBlocker);
         }
 
@@ -3489,6 +3506,7 @@ namespace MineNow.Prototype
             foreach (var walker in _ambientWalkers)
             {
                 walker.YieldDelay = 0f;
+                walker.BlockedDuration = 0f;
                 walker.LastSceneElapsed = time;
             }
 

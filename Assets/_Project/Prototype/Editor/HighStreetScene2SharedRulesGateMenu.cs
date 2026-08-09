@@ -37,7 +37,7 @@ namespace MineNow.Prototype.Editor
                      {
                          PrototypePhoneContext.HalfExposedHighContrastV3,
                          PrototypePhoneContext.PocketSideHighContrastV4,
-                         PrototypePhoneContext.Tabletop
+                         Scene2SpriteActor.Npc24TablePhoneContext
                      })
             {
                 var assets = PrototypePhoneAssetCatalog.Load(context);
@@ -63,6 +63,21 @@ namespace MineNow.Prototype.Editor
                         return false;
                     }
                 }
+            }
+
+            var target3Phone = PrototypePhoneAssetCatalog.Load(
+                Scene2SpriteActor.Npc24TablePhoneContext);
+            if (target3Phone.Phone?.texture == null ||
+                target3Phone.Phone.texture.name !=
+                    "phone-handheld-back-case-v2" ||
+                target3Phone.Highlight?.texture == null ||
+                target3Phone.Highlight.texture.name !=
+                    "phone-handheld-back-case-v2-highlight")
+            {
+                failure =
+                    "Target 3 must load the white-border case-v2 phone and " +
+                    "matching highlight texture at runtime.";
+                return false;
             }
 
             failure = string.Empty;

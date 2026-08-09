@@ -31,6 +31,10 @@ namespace MineNow.Prototype
             {
                 return false;
             }
+            if (!ValidateAmbientCrowdSpacing(out failure))
+            {
+                return false;
+            }
 
             if (TheftWindowEvaluator.EvaluateAtTheft(true, true) !=
                     TheftWindowResult.Success ||
@@ -455,12 +459,6 @@ namespace MineNow.Prototype
                 UnityEngine.Mathf.Abs(blockerEntry.x) <
                     PhoneSnatchScene4RiderGeometry.CameraHalfWidth ||
                 blockerEntered.x <= blockerEntry.x ||
-                PhoneSnatchScene4Controller.NpcFootAreasOverlap(
-                    new UnityEngine.Vector3(
-                        0f,
-                        PhoneSnatchScene4Controller.AmbientRouteStart.y,
-                        0f),
-                    new UnityEngine.Vector3(0f, blockerEntry.y, 0f)) ||
                 UnityEngine.Mathf.Abs(
                     PhoneSnatchScene4Controller.RiderInitialX) <
                     PhoneSnatchScene4RiderGeometry.CameraHalfWidth)
@@ -964,12 +962,13 @@ namespace MineNow.Prototype
                 return false;
             }
 
-            if (PhoneSnatchScene4Scenario.AmbientIdentityCount != 0 ||
-                PhoneSnatchScene4Scenario.AmbientIdentityCount + 1 >
+            if (PhoneSnatchScene4Scenario.AmbientIdentityCount != 6 ||
+                PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount != 2 ||
+                PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount + 1 >
                     PhoneSnatchScene4Scenario.Segment(0).PopulationCap ||
-                PhoneSnatchScene4Scenario.AmbientIdentityCount + 3 >
+                PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount + 3 >
                     PhoneSnatchScene4Scenario.Segment(1).PopulationCap ||
-                PhoneSnatchScene4Scenario.AmbientIdentityCount + 3 >
+                PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount + 3 >
                     PhoneSnatchScene4Scenario.Segment(2).PopulationCap)
             {
                 failure =
@@ -1666,59 +1665,56 @@ namespace MineNow.Prototype
                 previousRider = rider;
             }
 
-            var ambientDistance = UnityEngine.Vector3.Distance(
-                PhoneSnatchScene4Controller.AmbientRouteStart,
-                PhoneSnatchScene4Controller.AmbientRouteEnd);
-            var ambientTravelDuration = ambientDistance /
-                PhoneSnatchScene4MovementTiming.PedestrianSpeed;
-            var ambientCycleDuration = ambientTravelDuration + 4f;
-            var previousAmbientActive = false;
-            var previousAmbientPosition =
-                PhoneSnatchScene4Controller.AmbientRouteStart;
-            for (var sceneTime = 0f;
-                 sceneTime <= ambientCycleDuration + 0.1f;
-                 sceneTime += sampleStep)
+            for (var ambientIndex = 0;
+                 ambientIndex < PhoneSnatchScene4Scenario.AmbientIdentityCount;
+                 ambientIndex++)
             {
-                var routeTime = PhoneSnatchScene4Controller.AmbientRouteTime(
-                    sceneTime,
-                    PhoneSnatchScene4Controller.AmbientRouteInitialOffset,
-                    0f,
-                    ambientCycleDuration);
-                var active = routeTime < ambientTravelDuration;
-                var position = UnityEngine.Vector3.Lerp(
-                    PhoneSnatchScene4Controller.AmbientRouteStart,
-                    PhoneSnatchScene4Controller.AmbientRouteEnd,
-                    UnityEngine.Mathf.InverseLerp(
-                        0f,
-                        ambientTravelDuration,
-                        routeTime));
-                if (active &&
-                    !previousAmbientActive &&
-                    UnityEngine.Mathf.Abs(position.x) < horizontalBoundary)
+                var definition =
+                    PhoneSnatchScene4Scenario.Ambient(ambientIndex);
+                var previousAmbient =
+                    PhoneSnatchScene4CandidateFrame.Hidden();
+                var hasPreviousAmbient = false;
+                for (var sceneTime = 0f;
+                     sceneTime <= PhoneSnatchScene4Scenario.AuthoredDuration;
+                     sceneTime += sampleStep)
                 {
-                    violations.Add(
-                        $"ambient walker appears at x={position.x:0.00}");
-                }
-                if (!active &&
-                    previousAmbientActive &&
-                    UnityEngine.Mathf.Abs(previousAmbientPosition.x) <
-                        horizontalBoundary)
-                {
-                    violations.Add(
-                        "ambient walker disappears before reaching an edge");
-                }
-                if (active && previousAmbientActive &&
-                    UnityEngine.Vector3.Distance(
-                        previousAmbientPosition,
-                        position) >
-                    PhoneSnatchScene4MovementTiming.PedestrianSpeed *
-                    sampleStep + 0.08f)
-                {
-                    violations.Add("ambient walker jumps while visible");
-                }
+                    var ambient = PhoneSnatchScene4Scenario.EvaluateAmbient(
+                        ambientIndex,
+                        sceneTime);
+                    if (ambient.Active &&
+                        (!hasPreviousAmbient || !previousAmbient.Active) &&
+                        definition.ActiveStart > 0f &&
+                        UnityEngine.Mathf.Abs(ambient.Position.x) <
+                            horizontalBoundary)
+                    {
+                        violations.Add(
+                            $"ambient {definition.Id} appears at " +
+                            $"x={ambient.Position.x:0.00}");
+                    }
+                    if (!ambient.Active &&
+                        hasPreviousAmbient &&
+                        previousAmbient.Active &&
+                        UnityEngine.Mathf.Abs(previousAmbient.Position.x) <
+                            horizontalBoundary)
+                    {
+                        violations.Add(
+                            $"ambient {definition.Id} disappears before " +
+                            "reaching an edge");
+                    }
+                    if (ambient.Active && previousAmbient.Active &&
+                        UnityEngine.Vector3.Distance(
+                            previousAmbient.Position,
+                            ambient.Position) >
+                        PhoneSnatchScene4MovementTiming.PedestrianSpeed *
+                        sampleStep + 0.08f)
+                    {
+                        violations.Add(
+                            $"ambient {definition.Id} jumps while visible");
+                    }
 
-                previousAmbientActive = active;
-                previousAmbientPosition = position;
+                    previousAmbient = ambient;
+                    hasPreviousAmbient = true;
+                }
             }
 
             if (violations.Count > 0)
@@ -1928,6 +1924,123 @@ namespace MineNow.Prototype
                 $"Operative {startingPosition} reached {operativePosition}; " +
                 $"contact was {lastContact}.";
             return false;
+        }
+
+        private static bool ValidateAmbientCrowdSpacing(out string failure)
+        {
+            var flow = new PhoneSnatchScene4FlowOrchestrator();
+            for (var sceneTime = 0f;
+                 sceneTime <= PhoneSnatchScene4Scenario.AuthoredDuration;
+                 sceneTime += 0.1f)
+            {
+                flow.SeekAuthoredTime(sceneTime);
+                var ambientFrames =
+                    new PhoneSnatchScene4CandidateFrame[
+                        PhoneSnatchScene4Scenario.AmbientIdentityCount];
+                var activeCount = 0;
+                for (var ambientIndex = 0;
+                     ambientIndex < ambientFrames.Length;
+                     ambientIndex++)
+                {
+                    ambientFrames[ambientIndex] =
+                        PhoneSnatchScene4Scenario.EvaluateAmbient(
+                            ambientIndex,
+                            sceneTime);
+                    if (ambientFrames[ambientIndex].Active)
+                    {
+                        activeCount++;
+                    }
+                }
+                if (activeCount >
+                    PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount)
+                {
+                    failure =
+                        $"Scene 4 has {activeCount} ambient civilians at " +
+                        $"{sceneTime:0.0}s.";
+                    return false;
+                }
+
+                for (var first = 0;
+                     first < ambientFrames.Length;
+                     first++)
+                {
+                    if (!ambientFrames[first].Active)
+                    {
+                        continue;
+                    }
+                    for (var second = first + 1;
+                         second < ambientFrames.Length;
+                         second++)
+                    {
+                        if (!ambientFrames[second].Active ||
+                            !PhoneSnatchScene4Controller.NpcFootAreasOverlap(
+                                ambientFrames[first].Position,
+                                ambientFrames[second].Position))
+                        {
+                            continue;
+                        }
+
+                        failure =
+                            $"Scene 4 ambient " +
+                            $"{PhoneSnatchScene4Scenario.Ambient(first).Id} " +
+                            $"overlaps " +
+                            $"{PhoneSnatchScene4Scenario.Ambient(second).Id} " +
+                            $"at {sceneTime:0.0}s.";
+                        return false;
+                    }
+
+                    for (var candidateIndex = 0;
+                         candidateIndex <
+                            PhoneSnatchScene4Scenario.CandidateCount;
+                         candidateIndex++)
+                    {
+                        var candidateId =
+                            (PhoneSnatchScene4CandidateId)candidateIndex;
+                        var candidate = PhoneSnatchScene4Scenario.Evaluate(
+                            candidateId,
+                            flow.SegmentIndex,
+                            flow.SegmentElapsed,
+                            flow.Phase,
+                            flow.TransitionElapsed);
+                        if (!candidate.Active ||
+                            !PhoneSnatchScene4Controller.NpcFootAreasOverlap(
+                                ambientFrames[first].Position,
+                                candidate.Position))
+                        {
+                            continue;
+                        }
+
+                        failure =
+                            $"Scene 4 ambient " +
+                            $"{PhoneSnatchScene4Scenario.Ambient(first).Id} " +
+                            $"overlaps {candidateId} at {sceneTime:0.0}s.";
+                        return false;
+                    }
+
+                    var runner = PhoneSnatchScene4Controller.
+                        RunnerPatrolPositionForScenario(sceneTime, out _);
+                    var rider = PhoneSnatchScene4Controller.RiderPatrolPosition(
+                        PhoneSnatchScene4Controller.RiderInitialX,
+                        sceneTime,
+                        out _);
+                    if (PhoneSnatchScene4Controller.NpcFootAreasOverlap(
+                            ambientFrames[first].Position,
+                            runner) ||
+                        PhoneSnatchScene4Controller.NpcFootAreasOverlap(
+                            ambientFrames[first].Position,
+                            rider))
+                    {
+                        failure =
+                            $"Scene 4 ambient " +
+                            $"{PhoneSnatchScene4Scenario.Ambient(first).Id} " +
+                            $"overlaps an operative at {sceneTime:0.0}s.";
+                        return false;
+                    }
+                }
+            }
+
+            failure = string.Empty;
+            return true;
         }
 
         private static bool ValidateScenarioFootSpacing(out string failure)

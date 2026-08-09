@@ -17,6 +17,8 @@ namespace MineNow.Prototype
         private const float VisibleHeight = 1.67f;
         private const float RuntimeCanvasHeight = 2.05f;
         internal const float PerformerScaleMultiplier = 1.4f * 0.85f * 0.9f;
+        public const PrototypePhoneContext Npc24TablePhoneContext =
+            PrototypePhoneContext.TabletopWhiteBorderV2;
         private const float PerformerCanvasHeight =
             RuntimeCanvasHeight * PerformerScaleMultiplier;
         private const float FramesPerSecond = 10f;
@@ -694,7 +696,7 @@ namespace MineNow.Prototype
             float targetCanvasHeight)
         {
             var assets = PrototypePhoneAssetCatalog.Load(
-                PrototypePhoneContext.Tabletop);
+                Npc24TablePhoneContext);
             if (assets.IsValid)
             {
                 _person.SetPhoneSpriteAssets(assets.Phone, assets.Highlight);

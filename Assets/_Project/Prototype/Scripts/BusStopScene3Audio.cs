@@ -3,6 +3,14 @@ using UnityEngine;
 
 namespace MineNow.Prototype
 {
+    internal enum BusMotionPhase
+    {
+        Absent,
+        Approaching,
+        Stopped,
+        Departing
+    }
+
     /// <summary>
     /// Owns Scene 3's audio presentation. The controller reports semantic
     /// gameplay events; this component owns clip choice, source setup, and mix.
@@ -11,13 +19,16 @@ namespace MineNow.Prototype
     {
         private const string CommonAudioRoot = "Prototype/Audio/Common/";
         private const string SceneAudioRoot = "Prototype/Audio/Scene3/";
-        private const float AmbienceVolume = 0.26f;
-        private const float SummaryAmbienceVolume = 0.14f;
+        private const float MusicVolume = 0.09f;
+        private const float AmbienceVolume = 0.36f;
+        private const float SummaryMusicVolume = 0.045f;
+        private const float SummaryAmbienceVolume = 0.18f;
+        private const float ArrivalDoorCueTime = 6f;
 
-        private static readonly float[] BusDepartureTimes = { 24f, 62f, 116f };
-
+        private AudioSource _musicSource;
         private AudioSource _ambienceSource;
-        private AudioSource _busSource;
+        private AudioSource _busArrivalSource;
+        private AudioSource _busIdleSource;
         private AudioSource _busDepartureSource;
         private AudioSource _movementSource;
         private AudioSource _interactionSource;
@@ -25,7 +36,9 @@ namespace MineNow.Prototype
         private AudioSource _uiSource;
         private AudioSource _summaryAccentSource;
 
+        private AudioClip _music;
         private AudioClip _ambience;
+        private AudioClip _busArrival;
         private AudioClip _busIdle;
         private AudioClip _busDeparture;
         private AudioClip _footsteps;
@@ -40,8 +53,7 @@ namespace MineNow.Prototype
         private AudioClip _sceneClear;
 
         private Coroutine _interactionStopRoutine;
-        private float _previousSceneTime;
-        private bool _busWasActive;
+        private BusMotionPhase _busPhase = BusMotionPhase.Absent;
         private bool _initialized;
 
         public void Initialize()
@@ -52,18 +64,22 @@ namespace MineNow.Prototype
             }
 
             _initialized = true;
+            _musicSource = CreateSource("Scene 3 Tension Music", true, MusicVolume);
             _ambienceSource = CreateSource("Scene 3 Road Ambience", true, AmbienceVolume);
-            _busSource = CreateSource("Scene 3 Bus Engine", true, 0.13f);
-            _busDepartureSource = CreateSource("Scene 3 Bus Departure", false, 0.24f);
+            _busArrivalSource = CreateSource("Scene 3 Bus Arrival", false, 0.3f);
+            _busIdleSource = CreateSource("Scene 3 Bus Idle", true, 0.23f);
+            _busDepartureSource = CreateSource("Scene 3 Bus Departure", false, 0.28f);
             _movementSource = CreateSource("Scene 3 Footsteps", true, 0.17f);
             _interactionSource = CreateSource("Scene 3 Theft Interaction", false, 0.28f);
             _gameplaySource = CreateSource("Scene 3 Gameplay SFX", false, 0.38f);
             _uiSource = CreateSource("Scene 3 UI SFX", false, 0.48f);
             _summaryAccentSource = CreateSource("Scene 3 Summary Accent", false, 0.36f);
 
-            _ambience = LoadSceneClip("london_quiet_road_CC0");
-            _busIdle = LoadSceneClip("bus_idle_depart_CC0");
-            _busDeparture = LoadSceneClip("bus_air_brake_depart_CC0");
+            _music = LoadCommonClip("intervention_no_melody_CC_BY_4_0");
+            _ambience = LoadSceneClip("urban_traffic_loop_CC0");
+            _busArrival = LoadSceneClip("bus_arrival_door_CC0");
+            _busIdle = LoadSceneClip("bus_idle_loop_CC0");
+            _busDeparture = LoadSceneClip("bus_accelerate_depart_CC0");
             _footsteps = LoadCommonClip("footsteps_concrete_CC0");
             _fabricRustle = LoadCommonClip("fabric_rustle_CC0");
             _phoneHandling = LoadCommonClip("phone_handling_CC0");
@@ -75,8 +91,8 @@ namespace MineNow.Prototype
             _fullMastery = LoadCommonClip("full_mastery_sting_CC0");
             _sceneClear = LoadCommonClip("scene_clear_two_note_CC0");
 
+            _musicSource.clip = _music;
             _ambienceSource.clip = _ambience;
-            _busSource.clip = _busIdle;
             ResetForGameplay();
         }
 
@@ -91,51 +107,69 @@ namespace MineNow.Prototype
             _interactionStopRoutine = null;
             StopFootsteps();
             StopInteraction();
-            _busSource.Stop();
-            _busDepartureSource.Stop();
+            StopBusSources();
             _gameplaySource.Stop();
             _summaryAccentSource.Stop();
             _summaryAccentSource.pitch = 1f;
+            _musicSource.volume = MusicVolume;
             _ambienceSource.volume = AmbienceVolume;
-            _previousSceneTime = 0f;
-            _busWasActive = false;
+            _busPhase = BusMotionPhase.Absent;
+            EnsureLoopPlaying(_musicSource);
             EnsureLoopPlaying(_ambienceSource);
         }
 
-        public void UpdateWorld(float sceneTime, bool busActive)
+        internal void UpdateWorld(
+            BusMotionPhase phase,
+            float phaseElapsed,
+            float phaseDuration,
+            float busPositionX)
         {
             if (!_initialized)
             {
                 return;
             }
 
-            if (busActive != _busWasActive)
+            UpdateBusPan(phase, busPositionX);
+            if (phase == _busPhase)
             {
-                if (busActive)
-                {
-                    _busSource.time = 0f;
-                    _busSource.Play();
-                }
-                else
-                {
-                    _busSource.Stop();
-                }
-                _busWasActive = busActive;
+                return;
             }
 
-            if (sceneTime >= _previousSceneTime)
+            _busPhase = phase;
+            switch (phase)
             {
-                foreach (var departureTime in BusDepartureTimes)
-                {
-                    if (_previousSceneTime < departureTime &&
-                        sceneTime >= departureTime)
-                    {
-                        PlayOneShot(_busDepartureSource, _busDeparture, 0.88f);
-                    }
-                }
+                case BusMotionPhase.Approaching:
+                    StopBusSources();
+                    var arrivalOffset = Mathf.Max(
+                        0f,
+                        ArrivalDoorCueTime - Mathf.Max(0f, phaseDuration));
+                    PlayClipAt(
+                        _busArrivalSource,
+                        _busArrival,
+                        arrivalOffset + Mathf.Max(0f, phaseElapsed),
+                        false);
+                    break;
+                case BusMotionPhase.Stopped:
+                    _busDepartureSource.Stop();
+                    PlayClipAt(
+                        _busIdleSource,
+                        _busIdle,
+                        Mathf.Max(0f, phaseElapsed),
+                        true);
+                    break;
+                case BusMotionPhase.Departing:
+                    _busArrivalSource.Stop();
+                    _busIdleSource.Stop();
+                    PlayClipAt(
+                        _busDepartureSource,
+                        _busDeparture,
+                        Mathf.Max(0f, phaseElapsed),
+                        false);
+                    break;
+                default:
+                    StopBusSources();
+                    break;
             }
-
-            _previousSceneTime = sceneTime;
         }
 
         public void PlayStart() => PlayOneShot(_uiSource, _uiConfirm, 0.82f);
@@ -198,7 +232,8 @@ namespace MineNow.Prototype
         {
             StopFootsteps();
             StopInteraction();
-            _busSource.Stop();
+            StopBusSources();
+            _musicSource.volume = SummaryMusicVolume;
             _ambienceSource.volume = SummaryAmbienceVolume;
             if (stars <= 0)
             {
@@ -212,6 +247,46 @@ namespace MineNow.Prototype
                 _summaryAccentSource,
                 stars >= 3 ? _fullMastery : _sceneClear,
                 stars >= 3 ? 0.8f : 0.76f);
+        }
+
+        private void StopBusSources()
+        {
+            _busArrivalSource?.Stop();
+            _busIdleSource?.Stop();
+            _busDepartureSource?.Stop();
+        }
+
+        private void UpdateBusPan(BusMotionPhase phase, float busPositionX)
+        {
+            var pan = phase == BusMotionPhase.Absent
+                ? 0f
+                : Mathf.Clamp(busPositionX / 10.5f, -1f, 1f) * 0.35f;
+            _busArrivalSource.panStereo = pan;
+            _busIdleSource.panStereo = pan;
+            _busDepartureSource.panStereo = pan;
+        }
+
+        private static void PlayClipAt(
+            AudioSource source,
+            AudioClip clip,
+            float playbackOffset,
+            bool loop)
+        {
+            if (source == null || clip == null)
+            {
+                return;
+            }
+
+            source.Stop();
+            source.clip = clip;
+            source.loop = loop;
+            source.time = loop
+                ? Mathf.Repeat(playbackOffset, Mathf.Max(0.01f, clip.length))
+                : Mathf.Clamp(
+                    playbackOffset,
+                    0f,
+                    Mathf.Max(0f, clip.length - 0.01f));
+            source.Play();
         }
 
         public void StopInteraction()

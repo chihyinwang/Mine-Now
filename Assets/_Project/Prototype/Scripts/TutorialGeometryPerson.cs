@@ -903,6 +903,17 @@ namespace MineNow.Prototype
             }
         }
 
+        public void SetPhoneSpriteLocalRotation(float degrees)
+        {
+            if (_phoneSpriteVisual == null)
+            {
+                return;
+            }
+
+            _phoneSpriteVisual.transform.localRotation =
+                Quaternion.Euler(0f, 0f, degrees);
+        }
+
         public void SetPhoneSpriteFrameSockets(Vector3[] localPositions)
         {
             SetPhoneSpriteFrameSockets(localPositions, null);

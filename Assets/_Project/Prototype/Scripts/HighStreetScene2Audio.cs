@@ -11,12 +11,16 @@ namespace MineNow.Prototype
     {
         private const string CommonAudioRoot = "Prototype/Audio/Common/";
         private const string SceneAudioRoot = "Prototype/Audio/Scene2/";
-        private const float AmbienceVolume = 0.31f;
+        private const float MusicVolume = 0.09f;
+        private const float MusicDuringBuskerVolume = 0.06f;
+        private const float AmbienceVolume = 0.36f;
         private const float BuskerVolume = 0.18f;
-        private const float SummaryAmbienceVolume = 0.15f;
+        private const float SummaryMusicVolume = 0.045f;
+        private const float SummaryAmbienceVolume = 0.18f;
         private const float SummaryBuskerVolume = 0.065f;
         private const float BuskerFadeDuration = 0.65f;
 
+        private AudioSource _musicSource;
         private AudioSource _ambienceSource;
         private AudioSource _buskerSource;
         private AudioSource _movementSource;
@@ -26,6 +30,7 @@ namespace MineNow.Prototype
         private AudioSource _uiSource;
         private AudioSource _summaryAccentSource;
 
+        private AudioClip _music;
         private AudioClip _ambience;
         private AudioClip _busker;
         private AudioClip _chairMovement;
@@ -54,8 +59,12 @@ namespace MineNow.Prototype
             }
 
             _initialized = true;
+            _musicSource = CreateSource(
+                "Scene 2 Tension Music",
+                true,
+                MusicVolume);
             _ambienceSource = CreateSource(
-                "Scene 2 Pedestrian High Street Ambience",
+                "Scene 2 Distant City Walla Ambience",
                 true,
                 AmbienceVolume);
             _buskerSource = CreateSource(
@@ -87,7 +96,8 @@ namespace MineNow.Prototype
                 false,
                 0.36f);
 
-            _ambience = LoadSceneClip("high_street_pedestrian_CC0");
+            _music = LoadCommonClip("intervention_no_melody_CC_BY_4_0");
+            _ambience = LoadSceneClip("glasgow_city_walla_loop_CC0");
             _busker = LoadSceneClip("folk_guitar_busker_CC0");
             _chairMovement = LoadSceneClip("cafe_chair_movement_CC0");
             _phoneOnTable = LoadSceneClip("phone_on_table_CC0");
@@ -102,6 +112,7 @@ namespace MineNow.Prototype
             _fullMastery = LoadCommonClip("full_mastery_sting_CC0");
             _sceneClear = LoadCommonClip("scene_clear_two_note_CC0");
 
+            _musicSource.clip = _music;
             _ambienceSource.clip = _ambience;
             _buskerSource.clip = _busker;
             ResetForGameplay();
@@ -123,10 +134,12 @@ namespace MineNow.Prototype
             _gameplaySource.Stop();
             _summaryAccentSource.Stop();
             _summaryAccentSource.pitch = 1f;
+            _musicSource.volume = MusicVolume;
             _ambienceSource.volume = AmbienceVolume;
             _buskerSource.Stop();
             _buskerSource.volume = 0f;
             _buskerPlaying = false;
+            EnsureLoopPlaying(_musicSource);
             EnsureLoopPlaying(_ambienceSource);
         }
 
@@ -142,10 +155,22 @@ namespace MineNow.Prototype
 
             if (playing == _buskerPlaying)
             {
-                if (immediate && playing)
+                if (immediate)
                 {
-                    StartBuskerAt(playbackOffset);
-                    _buskerSource.volume = BuskerVolume;
+                    if (playing)
+                    {
+                        StartBuskerAt(playbackOffset);
+                        _buskerSource.volume = BuskerVolume;
+                    }
+                    else
+                    {
+                        _buskerSource.Stop();
+                        _buskerSource.volume = 0f;
+                    }
+
+                    _musicSource.volume = playing
+                        ? MusicDuringBuskerVolume
+                        : MusicVolume;
                 }
                 return;
             }
@@ -165,6 +190,9 @@ namespace MineNow.Prototype
             if (immediate)
             {
                 _buskerSource.volume = playing ? BuskerVolume : 0f;
+                _musicSource.volume = playing
+                    ? MusicDuringBuskerVolume
+                    : MusicVolume;
                 if (!playing)
                 {
                     _buskerSource.Stop();
@@ -174,7 +202,8 @@ namespace MineNow.Prototype
 
             _buskerFadeRoutine = StartCoroutine(FadeBusker(
                 playing ? BuskerVolume : 0f,
-                !playing));
+                !playing,
+                playing ? MusicDuringBuskerVolume : MusicVolume));
         }
 
         public void PlayStart() =>
@@ -269,6 +298,7 @@ namespace MineNow.Prototype
                 _buskerFadeRoutine = null;
             }
 
+            _musicSource.volume = SummaryMusicVolume;
             _ambienceSource.volume = SummaryAmbienceVolume;
             _buskerSource.volume = _buskerSource.isPlaying
                 ? SummaryBuskerVolume
@@ -299,21 +329,32 @@ namespace MineNow.Prototype
             }
         }
 
-        private IEnumerator FadeBusker(float targetVolume, bool stopAtEnd)
+        private IEnumerator FadeBusker(
+            float targetVolume,
+            bool stopAtEnd,
+            float targetMusicVolume)
         {
             var startVolume = _buskerSource.volume;
+            var startMusicVolume = _musicSource.volume;
             var elapsed = 0f;
             while (elapsed < BuskerFadeDuration)
             {
                 elapsed += Time.unscaledDeltaTime;
+                var progress = Mathf.Clamp01(
+                    elapsed / BuskerFadeDuration);
                 _buskerSource.volume = Mathf.Lerp(
                     startVolume,
                     targetVolume,
-                    Mathf.Clamp01(elapsed / BuskerFadeDuration));
+                    progress);
+                _musicSource.volume = Mathf.Lerp(
+                    startMusicVolume,
+                    targetMusicVolume,
+                    progress);
                 yield return null;
             }
 
             _buskerSource.volume = targetVolume;
+            _musicSource.volume = targetMusicVolume;
             if (stopAtEnd)
             {
                 _buskerSource.Stop();
