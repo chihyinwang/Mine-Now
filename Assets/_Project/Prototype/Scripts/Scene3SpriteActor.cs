@@ -40,10 +40,16 @@ namespace MineNow.Prototype
             SceneCharacterVisibleHeight * RuntimeFrameSize / 86f;
         private const float ThiefWalkingStealCanvasHeight =
             SceneCharacterVisibleHeight * RuntimeFrameSize / 132f;
+        internal const float ThiefCafeActionCanvasHeight =
+            SceneCharacterVisibleHeight * RuntimeFrameSize / 117f;
         private const float ThiefStandingStealFramesPerSecond = 12f;
         private const float ThiefWalkingStealFramesPerSecond = 10f;
+        internal const float ThiefCafeActionFramesPerSecond = 12f;
         private const int ThiefStandingStealFrameCount = 41;
         private const int ThiefWalkingStealFrameCount = 50;
+        internal const int ThiefCafeTalkingFrameCount = 8;
+        internal const int ThiefCafeStealPaperFrameCount = 42;
+        private const int DefaultThiefCafeNewspaperSortingOrder = 34;
         private const float RuntimeAnchorYFromTop = 138f;
         private const float PocketPhoneHeight = 0.14f;
         private const float PocketSidePhoneHeight = 0.22f;
@@ -58,6 +64,8 @@ namespace MineNow.Prototype
         private const string Thief03Root = "Prototype/Art/Thief03";
         private const string Thief03Scene134Root =
             "Prototype/Art/Thief03Scene134";
+        private const string Thief03Scene2Root =
+            "Prototype/Art/Thief03Scene2";
 
         private enum CardinalDirection
         {
@@ -82,6 +90,9 @@ namespace MineNow.Prototype
         private bool _motionWalking;
         private float _lastWalkingSignalTime = float.NegativeInfinity;
         private Vector2 _phoneSocketPreviewPixelOffset;
+        private SpriteRenderer _thiefCafeNewspaperRenderer;
+        private int _thiefCafeNewspaperSortingOrder =
+            DefaultThiefCafeNewspaperSortingOrder;
 
         public string SpriteId => _spriteId;
         public bool SupportsPhone => _supportsPhone;
@@ -186,6 +197,11 @@ namespace MineNow.Prototype
             if (_person == null)
             {
                 return;
+            }
+
+            if (_usesThief03)
+            {
+                HideThiefCafeNewspaperOverlay();
             }
 
             if (_supportsPhone)
@@ -467,6 +483,172 @@ namespace MineNow.Prototype
                 true);
         }
 
+        public bool PlayThiefCafeTalkingSouth()
+        {
+            if (_person == null || !_usesThief03)
+            {
+                return false;
+            }
+
+            const string resourcePath =
+                Thief03Scene2Root + "/TalkingSouth/Loop";
+            var frames = LoadFrames(resourcePath, true);
+            if (!IsNamedClip(
+                    frames,
+                    ThiefCafeTalkingFrameCount,
+                    "talk_loop_"))
+            {
+                Debug.LogError(
+                    "[Scene3SpriteActor] TalkingSouth must use the approved " +
+                    $"{ThiefCafeTalkingFrameCount}-frame cafe clip.");
+                return false;
+            }
+
+            _currentDirection = CardinalDirection.South;
+            _currentClipKey = "thief-cafe-talking:south";
+            _motionWalking = false;
+            HideThiefCafeNewspaperOverlay();
+            _person.SetFacing(Vector2.down, true);
+            _person.SetSpriteFlipX(false);
+            _person.SetSpriteClipAtHeight(
+                frames,
+                ThiefCafeActionFramesPerSecond,
+                ThiefCafeActionCanvasHeight,
+                true,
+                0,
+                true);
+            return true;
+        }
+
+        public bool SetThiefCafeStealPaperSouthProgress(
+            float normalizedProgress)
+        {
+            if (_person == null || !_usesThief03)
+            {
+                return false;
+            }
+
+            const string resourcePath =
+                Thief03Scene2Root + "/StealPaperSouth/Action";
+            var frames = LoadFrames(resourcePath, true);
+            const string overlayResourcePath =
+                Thief03Scene2Root + "/StealPaperSouthOverlay/Action";
+            var overlayFrames = LoadFrames(overlayResourcePath, true);
+            if (!IsNamedClip(
+                    frames,
+                    ThiefCafeStealPaperFrameCount,
+                    "steal_paper_") ||
+                !IsNamedClip(
+                    overlayFrames,
+                    ThiefCafeStealPaperFrameCount,
+                    "newspaper_overlay_"))
+            {
+                Debug.LogError(
+                    "[Scene3SpriteActor] StealPaperSouth and its foreground " +
+                    "newspaper overlay must both use the approved " +
+                    $"{ThiefCafeStealPaperFrameCount}-frame cafe clip.");
+                return false;
+            }
+
+            var frameIndex = Mathf.Min(
+                Mathf.FloorToInt(
+                    Mathf.Clamp01(normalizedProgress) * frames.Length),
+                frames.Length - 1);
+            _currentDirection = CardinalDirection.South;
+            _currentClipKey = $"thief-cafe-steal-paper:south:{frameIndex}";
+            _motionWalking = false;
+            _person.SetFacing(Vector2.down, true);
+            _person.SetSpriteFlipX(false);
+            _person.SetSpriteClipAtHeight(
+                frames,
+                ThiefCafeActionFramesPerSecond,
+                ThiefCafeActionCanvasHeight,
+                false,
+                frameIndex,
+                false);
+            ShowThiefCafeNewspaperOverlay(overlayFrames[frameIndex]);
+            return true;
+        }
+
+        public void SetThiefCafeNewspaperSortingOrder(int sortingOrder)
+        {
+            _thiefCafeNewspaperSortingOrder = sortingOrder;
+            if (_thiefCafeNewspaperRenderer != null)
+            {
+                _thiefCafeNewspaperRenderer.sortingOrder = sortingOrder;
+            }
+        }
+
+        private void ShowThiefCafeNewspaperOverlay(Sprite frame)
+        {
+            if (frame == null)
+            {
+                HideThiefCafeNewspaperOverlay();
+                return;
+            }
+
+            if (_thiefCafeNewspaperRenderer == null)
+            {
+                var overlay = new GameObject(
+                    "Cafe Newspaper Foreground Overlay");
+                overlay.transform.SetParent(transform, false);
+                _thiefCafeNewspaperRenderer =
+                    overlay.AddComponent<SpriteRenderer>();
+            }
+
+            _thiefCafeNewspaperRenderer.sprite = frame;
+            _thiefCafeNewspaperRenderer.sortingOrder =
+                _thiefCafeNewspaperSortingOrder;
+            var spriteHeight = Mathf.Max(0.01f, frame.bounds.size.y);
+            _thiefCafeNewspaperRenderer.transform.localPosition = Vector3.zero;
+            _thiefCafeNewspaperRenderer.transform.localScale = Vector3.one *
+                (ThiefCafeActionCanvasHeight / spriteHeight);
+            _thiefCafeNewspaperRenderer.enabled = true;
+        }
+
+        private void HideThiefCafeNewspaperOverlay()
+        {
+            if (_thiefCafeNewspaperRenderer != null)
+            {
+                _thiefCafeNewspaperRenderer.enabled = false;
+            }
+        }
+
+        internal static Vector2 ThiefCafeFramePixelOffset(
+            Vector2 pixelFromTopLeft)
+        {
+            var worldUnitsPerPixel =
+                ThiefCafeActionCanvasHeight / RuntimeFrameSize;
+            return new Vector2(
+                (pixelFromTopLeft.x - RuntimeFrameSize * 0.5f) *
+                    worldUnitsPerPixel,
+                (RuntimeAnchorYFromTop - pixelFromTopLeft.y) *
+                    worldUnitsPerPixel);
+        }
+
+        private static bool IsNamedClip(
+            Sprite[] frames,
+            int expectedCount,
+            string framePrefix)
+        {
+            if (frames == null || frames.Length != expectedCount)
+            {
+                return false;
+            }
+
+            for (var index = 0; index < frames.Length; index++)
+            {
+                if (frames[index] == null ||
+                    !frames[index].name.EndsWith(
+                        $"{framePrefix}{index:00}"))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         private bool SetThiefStealProgress(
             Vector2 targetDirection,
             float normalizedProgress,
@@ -476,6 +658,8 @@ namespace MineNow.Prototype
             {
                 return false;
             }
+
+            HideThiefCafeNewspaperOverlay();
 
             var resolved = targetDirection.x >= 0f
                 ? CardinalDirection.East

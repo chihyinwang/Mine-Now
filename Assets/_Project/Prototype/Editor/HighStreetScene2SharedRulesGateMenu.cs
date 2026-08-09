@@ -133,6 +133,45 @@ namespace MineNow.Prototype.Editor
                 }
             }
 
+            var thiefCafeClips = new[]
+            {
+                ("TalkingSouth/Loop", 8),
+                ("StealPaperSouth/Action", 42),
+                ("StealPaperSouthOverlay/Action", 42)
+            };
+            foreach (var (suffix, expectedCount) in thiefCafeClips)
+            {
+                var path = $"Prototype/Art/Thief03Scene2/{suffix}";
+                var textures = Resources.LoadAll<Texture2D>(path);
+                if (textures.Length != expectedCount)
+                {
+                    failure =
+                        $"Resources/{path} requires {expectedCount} frames; " +
+                        $"found {textures.Length}.";
+                    return false;
+                }
+
+                foreach (var texture in textures)
+                {
+                    var assetPath = AssetDatabase.GetAssetPath(texture);
+                    if (AssetImporter.GetAtPath(assetPath) is not
+                        TextureImporter importer ||
+                        importer.alphaSource !=
+                        TextureImporterAlphaSource.FromInput ||
+                        !importer.alphaIsTransparency ||
+                        importer.filterMode != FilterMode.Point ||
+                        importer.mipmapEnabled ||
+                        importer.textureCompression !=
+                        TextureImporterCompression.Uncompressed)
+                    {
+                        failure =
+                            $"{assetPath} must preserve input alpha and use " +
+                            "Point filtering, no mipmaps, and no compression.";
+                        return false;
+                    }
+                }
+            }
+
             failure = string.Empty;
             return true;
         }

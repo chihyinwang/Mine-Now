@@ -25,6 +25,8 @@ namespace MineNow.Prototype.Editor
             "Assets/_Project/Prototype/Resources/Prototype/Art/Scene3Cast";
         private const string Thief03Scene134Root =
             "Assets/_Project/Prototype/Resources/Prototype/Art/Thief03Scene134";
+        private const string Thief03Scene2Root =
+            "Assets/_Project/Prototype/Resources/Prototype/Art/Thief03Scene2";
         private const string PhoneRoot =
             "Assets/_Project/Prototype/Resources/Prototype/Art/Phone";
         private const string JobReportSnapshotRoot =
@@ -61,6 +63,7 @@ namespace MineNow.Prototype.Editor
                 StreetPerformerRoot,
                 Scene3CastRoot,
                 Thief03Scene134Root,
+                Thief03Scene2Root,
                 PhoneRoot
             };
             var frameCount = 0;
@@ -119,6 +122,7 @@ namespace MineNow.Prototype.Editor
                    path.StartsWith(StreetPerformerRoot) ||
                    path.StartsWith(Scene3CastRoot) ||
                    path.StartsWith(Thief03Scene134Root) ||
+                   path.StartsWith(Thief03Scene2Root) ||
                    path.StartsWith(PhoneRoot);
         }
 
