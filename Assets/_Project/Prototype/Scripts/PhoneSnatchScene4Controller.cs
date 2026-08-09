@@ -1829,12 +1829,12 @@ namespace MineNow.Prototype
             {
                 return;
             }
+            var departureWaypoint = RoadBlockerDepartureWaypoint(
+                _roadBlocker.transform.position,
+                _roadBlockerLeavingRight);
             MovePersonCardinalAvoidingNpc(
                 _roadBlocker,
-                new Vector3(
-                    _roadBlockerLeavingRight ? 11.2f : -11.2f,
-                    _roadBlocker.transform.position.y,
-                    0f),
+                departureWaypoint,
                 BlockerSpeed * Time.deltaTime,
                 _roadBlockerSpriteActor,
                 _target2 != null &&
@@ -1858,6 +1858,23 @@ namespace MineNow.Prototype
             {
                 _activeBlocker = null;
             }
+        }
+
+        internal static Vector3 RoadBlockerDepartureWaypoint(
+            Vector3 current,
+            bool leaveRight)
+        {
+            var laneY = RoadBlockerPatrolLeft.y;
+            if (Mathf.Abs(current.y - laneY) > 0.02f)
+            {
+                // Clear the victim's walking lane before beginning the long
+                // east/west exit. Otherwise target 2 can stand up into the
+                // same footprint and make the accomplice repeatedly stop and
+                // resume, which reads as a stuttering walk animation.
+                return new Vector3(current.x, laneY, 0f);
+            }
+
+            return new Vector3(leaveRight ? 11.2f : -11.2f, laneY, 0f);
         }
 
         private void HoldRoadBlockerPatrolSouthAnchor()
@@ -4010,9 +4027,17 @@ namespace MineNow.Prototype
                 : previous;
             person.transform.position = next;
             var movement = next - previous;
-            var facing = CardinalDirection(movement, Vector2.left);
+            var intendedMovement = proposed - previous;
+            var hasWalkingIntent = HasNpcWalkingIntent(
+                previous,
+                proposed);
+            var facing = CardinalDirection(
+                movement.sqrMagnitude > 0.000001f
+                    ? movement
+                    : intendedMovement,
+                Vector2.left);
             person.SetFacing(facing);
-            if (movement.sqrMagnitude > 0.000001f)
+            if (hasWalkingIntent)
             {
                 spriteActor?.SetMotion(facing, true);
             }
@@ -4021,6 +4046,11 @@ namespace MineNow.Prototype
                 spriteActor?.SetIdleAnchor(facing);
             }
         }
+
+        internal static bool HasNpcWalkingIntent(
+            Vector3 previous,
+            Vector3 proposed) =>
+            (proposed - previous).sqrMagnitude > 0.000001f;
 
         private static Vector2 CardinalDirection(
             Vector3 delta,

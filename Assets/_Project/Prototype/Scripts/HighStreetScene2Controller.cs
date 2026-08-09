@@ -4113,6 +4113,18 @@ namespace MineNow.Prototype
             _selectedCivilian = null;
             _activeTarget = target;
             _activePerson = target.Person;
+            if (opportunityIndex == 2)
+            {
+                // Match the real Send path before taking the report image.
+                // The phone anchor changes with the seated sprite, so deriving
+                // a screenshot-only contact point before resetting/capturing
+                // it is what placed thief-03 in the wrong position.
+                ResetCafePhoneToTable();
+                CaptureCafePhoneAnchor();
+                _cafeAttemptContact = ResolveCafeAttemptContact(
+                    ContactPoint(target, target.Person));
+                _cafeAttemptContactValid = true;
+            }
             target.Person.SetSelected(false);
             target.Person.SetAwarenessVisible(false);
             switch (opportunityIndex)
@@ -4147,7 +4159,9 @@ namespace MineNow.Prototype
             }
             ApplyTargetVisuals(target);
 
-            _thief.transform.position = ContactPoint(target, target.Person);
+            _thief.transform.position = opportunityIndex == 2
+                ? ActiveAttemptContactPoint()
+                : ContactPoint(target, target.Person);
             _thief.SetFacing(
                 opportunityIndex == 2
                     ? Vector2.down
@@ -4158,9 +4172,15 @@ namespace MineNow.Prototype
             _thief.SetActionLabel("REACHING");
             if (opportunityIndex == 2)
             {
+                _stealElapsed = CafeTalkingDuration +
+                    (CafePaperCoverFrameIndex + 0.5f) /
+                    Scene3SpriteActor.ThiefCafeStealPaperFrameCount *
+                    CafeStealPaperDuration;
                 _thiefSpriteActor?.SetThiefCafeStealPaperSouthProgress(
                     (CafePaperCoverFrameIndex + 0.5f) /
                     Scene3SpriteActor.ThiefCafeStealPaperFrameCount);
+                target.Person.SetPhoneExposed(
+                    CafePhoneVisibleDuringSteal(_stealElapsed));
                 _thief.SetWorldSortingOrder(CafeThiefBodySortingOrder);
                 _thiefSpriteActor?.SetThiefCafeNewspaperSortingOrder(
                     CafePaperSortingOrder);
@@ -4183,13 +4203,13 @@ namespace MineNow.Prototype
             {
                 0 => Target1Window + new Vector3(0f, 0.7f, 0f),
                 1 => PerformerPosition,
-                _ => CafeFriendSeat
+                _ => target.Person.transform.position + Vector3.left * 0.12f
             };
             var focusLabel = opportunityIndex switch
             {
                 0 => "ATTENTION: SHOP WINDOW",
                 1 => "ATTENTION: PERFORMER",
-                _ => "ATTENTION: CONVERSATION"
+                _ => "TARGET / PHONE OWNER"
             };
 
             Time.timeScale = 0f;
@@ -4217,20 +4237,28 @@ namespace MineNow.Prototype
             CreateAnnotationCircle(
                 root.transform,
                 focusAnnotationPosition,
-                opportunityIndex == 0 ? 0.38f : 0.68f,
-                blue);
-            TutorialGeometryFactory.Line(
-                "Attention Sightline",
-                root.transform,
-                new[]
+                opportunityIndex switch
                 {
-                    targetPosition + Vector3.up * 0.62f,
-                    focusAnnotationPosition
+                    0 => 0.38f,
+                    2 => 0.36f,
+                    _ => 0.68f
                 },
-                new Color(blue.r, blue.g, blue.b, 0.9f),
-                0.027f,
-                246,
-                false);
+                blue);
+            if (opportunityIndex != 2)
+            {
+                TutorialGeometryFactory.Line(
+                    "Attention Sightline",
+                    root.transform,
+                    new[]
+                    {
+                        targetPosition + Vector3.up * 0.62f,
+                        focusAnnotationPosition
+                    },
+                    new Color(blue.r, blue.g, blue.b, 0.9f),
+                    0.027f,
+                    246,
+                    false);
+            }
 
             var phoneLabelOffset = opportunityIndex switch
             {
@@ -4242,14 +4270,16 @@ namespace MineNow.Prototype
             {
                 0 => new Vector3(0f, 1.04f, 0f),
                 1 => new Vector3(-0.75f, 1.55f, 0f),
-                _ => new Vector3(1.15f, 1.35f, 0f)
+                _ => new Vector3(-0.85f, 1.35f, 0f)
             };
             CreateAnnotationLabel(
                 root.transform,
                 phonePosition + phoneLabelOffset,
-                "EXPOSED PHONE",
+                opportunityIndex == 2
+                    ? "PHONE UNDER NEWSPAPER"
+                    : "EXPOSED PHONE",
                 yellow,
-                1.95f);
+                opportunityIndex == 2 ? 3.2f : 1.95f);
             CreateAnnotationLabel(
                 root.transform,
                 focusAnnotationPosition + focusLabelOffset,

@@ -111,7 +111,8 @@ namespace MineNow.Prototype
             Vector2 anchoredPosition,
             Vector2 size,
             Color background,
-            Action callback)
+            Action callback,
+            Color? labelColor = null)
         {
             var buttonObject = CreateRectObject(
                 parent,
@@ -145,7 +146,7 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 Vector2.zero,
                 Vector2.zero,
-                Color.white);
+                labelColor ?? Color.white);
             var labelRect = labelText.rectTransform;
             labelRect.offsetMin = Vector2.zero;
             labelRect.offsetMax = Vector2.zero;

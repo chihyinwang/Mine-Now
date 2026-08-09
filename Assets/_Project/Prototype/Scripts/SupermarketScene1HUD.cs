@@ -23,19 +23,18 @@ namespace MineNow.Prototype
                 new PrototypeGameplayHUDDefinition
                 {
                     ObjectPrefix = "Scene 1",
-                    SceneTitle = "SCENE 1  •  SUPERMARKET",
+                    SceneTitle = "01 / SUPERMARKET",
                     ProgressPhase = AttemptPhase.Stealing,
                     ProgressLabel = "STEALING…",
                     InstructionForPhase = InstructionFor,
                     Intro = new PrototypeGameplayHUDIntroDefinition
                     {
+                        Kicker = "SCENE 01  ·  BRIEFING",
                         Title = "YOUR FIRST JOB",
                         Body =
-                            "Your thief is ready, waiting for your signal.\n\n" +
-                            "Your goal is simple: steal three phones and earn " +
-                            "★★★—one star for each successful theft.\n\n" +
-                            "Remember: When a phone is exposed and its owner is " +
-                            "distracted, send your thief!"
+                            "Find three exposed phones. Send your thief only when " +
+                            "the owner is distracted.",
+                        Objective = "STEAL THREE PHONES"
                     }
                 },
                 send,

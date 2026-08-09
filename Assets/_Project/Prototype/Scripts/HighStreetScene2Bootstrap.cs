@@ -8,10 +8,21 @@ namespace MineNow.Prototype
         private const string SceneName = "Scene2HighStreet";
         private const string RuntimeRootName = "[PROTOTYPE] Scene 2 High Street";
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BuildScene()
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void RegisterSceneLoadHandler()
         {
-            if (SceneManager.GetActiveScene().name != SceneName ||
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode loadMode)
+        {
+            BuildScene(scene);
+        }
+
+        private static void BuildScene(Scene scene)
+        {
+            if (scene.name != SceneName ||
                 GameObject.Find(RuntimeRootName) != null)
             {
                 return;

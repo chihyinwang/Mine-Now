@@ -922,9 +922,32 @@ namespace MineNow.Prototype
                 return false;
             }
 
-            if (!ValidateNaturalAbortBranch(1, out failure) ||
-                !ValidateNaturalAbortBranch(2, out failure))
+            if (!ValidateNaturalAbortBranch(1, out failure))
             {
+                return false;
+            }
+
+            var target3Segment = PhoneSnatchScene4Scenario.Segment(2);
+            var target3OpenLate = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target3,
+                2,
+                target3Segment.FirstWindowEnd - 0.01f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            var target3Recovered = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.Target3,
+                2,
+                target3Segment.RecoveryEnd + 0.01f,
+                PhoneSnatchScene4FlowPhase.Segment,
+                0f);
+            if (target3Segment.HasSecondWindow ||
+                target3OpenLate.Stage !=
+                    PhoneSnatchScene4CandidateStage.Open ||
+                target3Recovered.Stage !=
+                    PhoneSnatchScene4CandidateStage.Alert)
+            {
+                failure =
+                    "Scene 4 target 3 must present exactly one 360-to-45-to-360 attention cycle.";
                 return false;
             }
 
@@ -1181,6 +1204,49 @@ namespace MineNow.Prototype
             {
                 failure =
                     "Scene 4 non-rider movement did not preserve a cardinal route leg.";
+                return false;
+            }
+
+            if (!PhoneSnatchScene4Controller.HasNpcWalkingIntent(
+                    UnityEngine.Vector3.zero,
+                    UnityEngine.Vector3.left * 0.02f) ||
+                PhoneSnatchScene4Controller.HasNpcWalkingIntent(
+                    UnityEngine.Vector3.zero,
+                    UnityEngine.Vector3.zero))
+            {
+                failure =
+                    "Scene 4 blocked accomplice movement must keep the active " +
+                    "walk clip instead of restarting idle and walk every frame.";
+                return false;
+            }
+
+            var blockerTripPosition =
+                new UnityEngine.Vector3(1.4f, -2.32f, 0f);
+            var blockerLaneWaypoint =
+                PhoneSnatchScene4Controller.RoadBlockerDepartureWaypoint(
+                    blockerTripPosition,
+                    false);
+            var blockerWestExit =
+                PhoneSnatchScene4Controller.RoadBlockerDepartureWaypoint(
+                    blockerLaneWaypoint,
+                    false);
+            var blockerEastExit =
+                PhoneSnatchScene4Controller.RoadBlockerDepartureWaypoint(
+                    blockerLaneWaypoint,
+                    true);
+            if (UnityEngine.Mathf.Abs(
+                    blockerLaneWaypoint.x - blockerTripPosition.x) > 0.001f ||
+                blockerLaneWaypoint.y >= blockerTripPosition.y ||
+                blockerWestExit.x >= -10.6f ||
+                blockerEastExit.x <= 10.6f ||
+                UnityEngine.Mathf.Abs(
+                    blockerWestExit.y - blockerLaneWaypoint.y) > 0.001f ||
+                UnityEngine.Mathf.Abs(
+                    blockerEastExit.y - blockerLaneWaypoint.y) > 0.001f)
+            {
+                failure =
+                    "Scene 4 accomplice must clear target 2's walking lane " +
+                    "before a continuous east/west departure.";
                 return false;
             }
 

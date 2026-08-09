@@ -23,21 +23,18 @@ namespace MineNow.Prototype
                 new PrototypeGameplayHUDDefinition
                 {
                     ObjectPrefix = "Scene 2",
-                    SceneTitle = "SCENE 2  •  HIGH STREET",
+                    SceneTitle = "02 / HIGH STREET",
                     ProgressPhase = AttemptPhase.Stealing,
                     ProgressLabel = "STEALING…",
                     InstructionForPhase = InstructionFor,
                     Intro = new PrototypeGameplayHUDIntroDefinition
                     {
+                        Kicker = "SCENE 02  ·  BRIEFING",
                         Title = "MAKE THE CALL",
                         Body =
-                            "Your thief is in position, waiting for your signal.\n\n" +
-                            "The high street never stops moving. A distraction may last " +
-                            "only seconds—but that is enough if the phone is exposed.\n\n" +
-                            "Find the target. Make the call.",
-                        Pointer = "◇  YOUR THIEF",
-                        CardPosition = new Vector2(0f, 15f),
-                        PointerPosition = new Vector2(0f, -200f)
+                            "Find a distracted target. Send your thief when the phone " +
+                            "becomes exposed.",
+                        Objective = "STEAL THREE PHONES"
                     }
                 },
                 send,
@@ -131,14 +128,14 @@ namespace MineNow.Prototype
                         InterventionOpportunityId.Scene2TalkingAtCafe,
                         "HIGH STREET  •  03",
                         "CAFÉ TABLE",
-                        "The target left the phone on the table while talking with a " +
-                        "friend. Your thief used the conversation to approach from " +
-                        "behind and lift it from the tabletop.",
-                        "The target left the phone on the table while talking with a " +
-                        "friend. Your thief could have approached from behind and " +
-                        "taken it while the conversation continued.",
+                        "While the target talked with a friend, your thief laid a " +
+                        "newspaper over the exposed phone. The paper concealed the " +
+                        "reach as the thief slipped the phone off the table.",
+                        "While the target talked with a friend, the exposed phone " +
+                        "could have been covered with a newspaper and slipped off " +
+                        "the table under that concealment.",
                         "cafe-table-annotated",
-                        "The thief reaches for the table while the target talks with a friend.")
+                        "The thief covers the phone with a newspaper before slipping it away.")
                 });
         }
 

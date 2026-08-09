@@ -10,7 +10,7 @@ namespace MineNow.Prototype
 {
     public sealed class BusStopScene3Controller : MonoBehaviour
     {
-        private const float SceneDuration = 125f;
+        private const float SceneDuration = 110f;
         private const float PersonScale = 0.58f;
         private const float ApproachSpeed = 1.4f;
         private const float RetreatSpeed = 2.15f;
@@ -27,6 +27,18 @@ namespace MineNow.Prototype
         private const float FootAreaDepth = 0.5f;
         private const float ThiefNoGoClearance = 0.12f;
         private const float ThiefSafeLaneY = -2.45f;
+        private const float RetreatStallReleaseDuration = 0.35f;
+        private const float Event2PocketContactDistance = 0.32f;
+        private const float Event2TargetAppearTime = 44f;
+        private const float Event2TargetArrivalTime = 51f;
+        private const float Event2LookingForBusStartTime =
+            Event2TargetArrivalTime + 5f;
+        private const float Event2DistractionStartTime =
+            Event2LookingForBusStartTime;
+        private const float Event2OpenStartTime = 60f;
+        private const float Event2OpenEndTime = 88f;
+        private const float Event2TargetDepartureTime = 91f;
+        private const float Event2TargetDisappearTime = 94f;
         private const float FalseConversationStart = 52.1f;
         private const float Npc23PhoneHiddenTime =
             FalseConversationStart + 13f / 8f;
@@ -56,7 +68,7 @@ namespace MineNow.Prototype
             new NoGoZone(
                 "RIGHT PLANTER",
                 Rect.MinMaxRect(7.65f, 0.5f, 8.85f, 1.8f)));
-        private static readonly float AccompliceClearsQueueTime = 92.3f;
+        private static readonly float AccompliceClearsQueueTime = 102.3f;
         private static readonly float FirstQueueMoveTime =
             AccompliceClearsQueueTime + 2f;
 
@@ -77,7 +89,12 @@ namespace MineNow.Prototype
         private static readonly Vector3 BoardingPartner = BusFrontDoorApproach;
         private static readonly Vector3 Event1TargetAnchor = new(3.2f, -0.15f, 0f);
         private static readonly Vector3 Event1DecoyAnchor = new(4.35f, 0.65f, 0f);
-        private static readonly Vector3 Event2TargetAnchor = new(5.6f, -0.35f, 0f);
+        // npc-26 waits at the right edge of the authored waiting area. This
+        // leaves room for the upcoming bus-checking animation without placing
+        // the character back in the through-pedestrian lane.
+        private static readonly Vector3 Event2TargetAnchor = new(4.1f, 1.05f, 0f);
+        private static readonly Vector3 Event2SafeAnchor =
+            new(-2.65f, -1.35f, 0f);
         private static readonly Vector3 Event2HandAnchor = new(-1.35f, -0.05f, 0f);
         private static readonly Vector3 Event2HiddenAnchor = new(-1.65f, -1.05f, 0f);
         private static readonly Vector3 AccompliceExitCorner =
@@ -196,6 +213,7 @@ namespace MineNow.Prototype
         private float _sceneElapsed;
         private float _arrivalElapsed;
         private float _stealElapsed;
+        private float _retreatStallElapsed;
         private float _feedbackUntil;
         private int _stars;
         private bool _introActive;
@@ -420,6 +438,7 @@ namespace MineNow.Prototype
                 -1,
                 new Vector3(3.2f, -1.2f, 0f));
             ConfigureCandidateSprite(_warmDecoy, "npc-10", true, false);
+            _warmDecoy.Person.SetFocusCardSide(PrototypeFocusCardSide.East);
 
             _event1Target = CreateCandidate(
                 root,
@@ -451,7 +470,7 @@ namespace MineNow.Prototype
                 new Color(0.62f, 0.48f, 0.82f, 1f),
                 true,
                 1,
-                new Vector3(-2.65f, -1.35f, 0f));
+                Event2SafeAnchor);
             ConfigureCandidateSprite(
                 _event2Target,
                 "npc-26-jacket",
@@ -915,6 +934,7 @@ namespace MineNow.Prototype
             _sceneElapsed = 0f;
             _arrivalElapsed = 0f;
             _stealElapsed = 0f;
+            _retreatStallElapsed = 0f;
             _feedbackUntil = 0f;
             _stars = 0;
             _endAfterRetreat = false;
@@ -1116,11 +1136,11 @@ namespace MineNow.Prototype
             }
             else if (Keyboard.current.f9Key.wasPressedThisFrame)
             {
-                SeekToTime(110f);
+                SeekToTime(104f);
             }
             else if (Keyboard.current.f10Key.wasPressedThisFrame)
             {
-                SeekToTime(124f);
+                SeekToTime(109f);
             }
             else if (Keyboard.current.sKey.wasPressedThisFrame)
             {
@@ -1342,19 +1362,27 @@ namespace MineNow.Prototype
 
         private void UpdateEvent2()
         {
-            if (_sceneElapsed < 44f || _sceneElapsed >= 94f)
+            if (_sceneElapsed < Event2TargetAppearTime ||
+                _sceneElapsed >= Event2TargetDisappearTime)
             {
-                SetInactive(_event2Target, _sceneElapsed >= 94f);
+                SetInactive(
+                    _event2Target,
+                    _sceneElapsed >= Event2TargetDisappearTime);
             }
             else
             {
-                var targetStage = StageFor(_sceneElapsed, 57.5f, 60f, 88f, 91f);
+                var targetStage = StageFor(
+                    _sceneElapsed,
+                    Event2DistractionStartTime,
+                    Event2OpenStartTime,
+                    Event2OpenEndTime,
+                    Event2TargetDepartureTime);
                 var targetPosition = EventPosition(
                     _sceneElapsed,
-                    44f,
-                    51f,
-                    91f,
-                    94f,
+                    Event2TargetAppearTime,
+                    Event2TargetArrivalTime,
+                    Event2TargetDepartureTime,
+                    Event2TargetDisappearTime,
                     new Vector3(SceneRight, Event2TargetAnchor.y, 0f),
                     Event2TargetAnchor,
                     new Vector3(SceneRight, Event2TargetAnchor.y, 0f));
@@ -1366,8 +1394,11 @@ namespace MineNow.Prototype
                     _event2Target.Secured
                         ? PhoneStage.Stolen
                         : PhoneStage.Exposed,
-                    Vector2.left,
-                    EventAction(targetStage));
+                    Vector2.right,
+                    targetStage is CandidateStage.Narrowing or
+                        CandidateStage.Open or CandidateStage.Recovering
+                        ? "LOOKING FOR BUS / PHONE IN POCKET"
+                        : "WAITING FOR BUS / PHONE IN POCKET");
             }
 
             UpdateNpc23FalseDistraction();
@@ -1495,7 +1526,7 @@ namespace MineNow.Prototype
                 64f,
                 75f,
                 FirstQueueMoveTime,
-                104f,
+                114f,
                 CandidateStage.Alert,
                 PhoneStage.Exposed);
             UpdateQueueCandidate(
@@ -1505,7 +1536,7 @@ namespace MineNow.Prototype
                 67f,
                 76f,
                 FirstQueueMoveTime + 1.2f,
-                106f,
+                116f,
                 queueStage,
                 PhoneStage.Hidden);
             UpdateQueueCandidate(
@@ -1515,7 +1546,7 @@ namespace MineNow.Prototype
                 70f,
                 77f,
                 FirstQueueMoveTime + 2.4f,
-                108f,
+                118f,
                 CandidateStage.Alert,
                 PhoneStage.Exposed);
             UpdateQueueCandidate(
@@ -1525,7 +1556,7 @@ namespace MineNow.Prototype
                 73f,
                 78f,
                 FirstQueueMoveTime + 3.6f,
-                110f,
+                120f,
                 queueStage,
                 _event3Target.Secured ? PhoneStage.Stolen : PhoneStage.Exposed);
         }
@@ -1823,25 +1854,20 @@ namespace MineNow.Prototype
                 : candidate.AttentionDirection;
 
             if (!walking &&
-                candidate.SpriteId == "npc-26-jacket" &&
-                candidate.Phone == PhoneStage.Exposed)
+                candidate == _event2Target &&
+                IsEvent2LookingForBusTime(_sceneElapsed))
             {
-                var usingPhoneClip = candidate.Stage switch
-                {
-                    CandidateStage.Narrowing => "Start",
-                    CandidateStage.Open => "Loop",
-                    CandidateStage.Recovering => "Stop",
-                    _ => string.Empty
-                };
-                if (!string.IsNullOrEmpty(usingPhoneClip) &&
-                    candidate.SpriteActor.PlayAction(
-                        "UsingPhoneWest",
-                        usingPhoneClip,
-                        Vector2.left,
-                        candidate.Stage == CandidateStage.Open))
+                if (candidate.SpriteActor.PlayAction(
+                        "LookingForBusEast",
+                        "Loop",
+                        Vector2.right,
+                        true))
                 {
                     return;
                 }
+
+                candidate.SpriteActor.SetMotion(Vector2.right, false);
+                return;
             }
 
             if (!walking && candidate.SpriteId == "npc-23-jacket")
@@ -2080,7 +2106,7 @@ namespace MineNow.Prototype
                 focus = BoardingPartner + Vector3.up;
                 action = "MOVING TO FRONT DOOR";
             }
-            else if (_sceneElapsed < 91.4f)
+            else if (_sceneElapsed < 101.4f)
             {
                 position = BoardingPartner;
                 focus = BoardingPartner + Vector3.up;
@@ -2091,7 +2117,7 @@ namespace MineNow.Prototype
             {
                 position = WalkPath(
                     _sceneElapsed,
-                    91.4f,
+                    101.4f,
                     BoardingPartner,
                     AccompliceExitCorner,
                     AccompliceExitLane,
@@ -2495,7 +2521,7 @@ namespace MineNow.Prototype
             _thief.SetCarryingPhone(false);
             _audio?.StopInteraction();
             _audio?.PlayCancel();
-            _returnAnchor = TheftAttemptPositioning.ShortAbortDestination(
+            _returnAnchor = ReachableRetreatDestination(
                 _thief.transform.position,
                 _activeTarget != null
                     ? _activeTarget.Person.transform.position
@@ -2634,8 +2660,9 @@ namespace MineNow.Prototype
             _thief.SetCarryingPhone(true);
             _audio?.PlayPhoneSecured();
             _endAfterRetreat = ShouldCompleteAfterRetreat(_stars);
-            _returnAnchor = TheftAttemptPositioning.ShortAbortDestination(
+            _returnAnchor = ReachableAuthoredRetreatDestination(
                 _thief.transform.position,
+                _activeTarget.SafeAnchor,
                 _activeTarget.Person.transform.position);
             BeginRetreat($"EVENT {_activeTarget.EventIndex + 1} SECURED  ★", StarColor);
         }
@@ -2678,6 +2705,7 @@ namespace MineNow.Prototype
             _selectedCandidate = null;
             _hud.SetActionTarget(null);
             _thief.SetActionLabel("RETREATING TO SAFETY");
+            _retreatStallElapsed = 0f;
             _audio?.StartFootsteps();
             SetFlow(FlowState.Retreating);
             ShowFeedback(feedback, color, 3f);
@@ -2685,10 +2713,31 @@ namespace MineNow.Prototype
 
         private void UpdateRetreat()
         {
+            var previous = _thief.transform.position;
             MoveThiefToward(_returnAnchor, RetreatSpeed);
-            if (Vector3.Distance(_thief.transform.position, _returnAnchor) > 0.03f)
+            var remaining = Vector3.Distance(
+                _thief.transform.position,
+                _returnAnchor);
+            if (remaining > 0.03f)
             {
-                return;
+                var moved = Vector3.Distance(
+                    previous,
+                    _thief.transform.position);
+                _retreatStallElapsed = moved <= 0.0001f
+                    ? _retreatStallElapsed + Time.deltaTime
+                    : 0f;
+                if (_retreatStallElapsed < RetreatStallReleaseDuration)
+                {
+                    return;
+                }
+
+                // A moving scene should never permanently lock selection just
+                // because an authored retreat point became unreachable. The
+                // thief holds the nearest safe position and Observe resumes.
+                Debug.LogWarning(
+                    "[BusStopScene3] Retreat route stalled; releasing input " +
+                    "from the nearest reachable position.");
+                _returnAnchor = _thief.transform.position;
             }
 
             _thief.transform.position = _returnAnchor;
@@ -2711,6 +2760,83 @@ namespace MineNow.Prototype
             {
                 SetFlow(FlowState.Observe);
             }
+        }
+
+        private static Vector3 ReachableRetreatDestination(
+            Vector3 actorPosition,
+            Vector3 targetPosition)
+        {
+            var desired = TheftAttemptPositioning.ShortAbortDestination(
+                actorPosition,
+                targetPosition);
+            if (IsReachableRetreatDestination(actorPosition, desired))
+            {
+                return desired;
+            }
+
+            var away = actorPosition - targetPosition;
+            away.z = 0f;
+            if (away.sqrMagnitude <= 0.0001f)
+            {
+                away = Vector3.down;
+            }
+
+            const float retreatDistance = 0.82f;
+            var horizontal = actorPosition + new Vector3(
+                Mathf.Sign(away.x) * retreatDistance,
+                0f,
+                0f);
+            var vertical = actorPosition + new Vector3(
+                0f,
+                Mathf.Sign(away.y) * retreatDistance,
+                0f);
+            if (Mathf.Abs(away.y) > Mathf.Abs(away.x))
+            {
+                (horizontal, vertical) = (vertical, horizontal);
+            }
+
+            if (IsReachableRetreatDestination(actorPosition, horizontal))
+            {
+                return horizontal;
+            }
+            if (IsReachableRetreatDestination(actorPosition, vertical))
+            {
+                return vertical;
+            }
+
+            return actorPosition;
+        }
+
+        private static Vector3 ReachableAuthoredRetreatDestination(
+            Vector3 actorPosition,
+            Vector3 authoredSafeAnchor,
+            Vector3 targetPosition)
+        {
+            return IsReachableRetreatDestination(
+                    actorPosition,
+                    authoredSafeAnchor)
+                ? authoredSafeAnchor
+                : ReachableRetreatDestination(actorPosition, targetPosition);
+        }
+
+        private static bool IsReachableRetreatDestination(
+            Vector3 actorPosition,
+            Vector3 destination)
+        {
+            if (SceneNoGoMap.TryFindZone(
+                    destination,
+                    ThiefFootprint,
+                    ThiefNoGoClearance,
+                    out _))
+            {
+                return false;
+            }
+
+            return Vector3.Distance(actorPosition, destination) <= 0.0001f ||
+                   Vector3.Distance(
+                       actorPosition,
+                       SelectThiefWaypoint(actorPosition, destination)) >
+                   0.0001f;
         }
 
         private void MoveThiefToward(Vector3 destination, float speed)
@@ -2850,6 +2976,16 @@ namespace MineNow.Prototype
 
         private Vector3 ContactPoint(CandidateSlot candidate)
         {
+            if (candidate == _event2Target)
+            {
+                var pocketContact = candidate.Person.transform.position +
+                    Vector3.left * Event2PocketContactDistance;
+                if (IsReachableThiefContact(pocketContact))
+                {
+                    return pocketContact;
+                }
+            }
+
             var facing = candidate.Person.Facing.sqrMagnitude > 0.001f
                 ? candidate.Person.Facing.normalized
                 : Vector2.up;
@@ -2999,6 +3135,10 @@ namespace MineNow.Prototype
             }
             return CandidateStage.Departing;
         }
+
+        private static bool IsEvent2LookingForBusTime(float time) =>
+            time >= Event2LookingForBusStartTime &&
+            time < Event2TargetDepartureTime;
 
         private static Vector3 EventPosition(
             float time,
@@ -3364,6 +3504,95 @@ namespace MineNow.Prototype
                 failure =
                     "Only three secured opportunities may end Scene 3 early " +
                     "after the thief retreats.";
+                return false;
+            }
+
+            if (Mathf.Abs(SceneDuration - 110f) > 0.001f ||
+                Mathf.Abs(AccompliceClearsQueueTime - 102.3f) > 0.001f ||
+                Mathf.Abs(FirstQueueMoveTime - 104.3f) > 0.001f)
+            {
+                failure =
+                    "Scene 3 must end fifteen seconds earlier while the " +
+                    "accomplice keeps searching ten seconds longer and the " +
+                    "queue waits two seconds before moving.";
+                return false;
+            }
+
+            if (Mathf.Abs(
+                    Event2LookingForBusStartTime -
+                    (Event2TargetArrivalTime + 5f)) > 0.001f ||
+                Mathf.Abs(
+                    Event2DistractionStartTime -
+                    Event2LookingForBusStartTime) > 0.001f ||
+                IsEvent2LookingForBusTime(
+                    Event2LookingForBusStartTime - 0.01f) ||
+                !IsEvent2LookingForBusTime(
+                    Event2LookingForBusStartTime) ||
+                StageFor(
+                    Event2DistractionStartTime - 0.01f,
+                    Event2DistractionStartTime,
+                    Event2OpenStartTime,
+                    Event2OpenEndTime,
+                    Event2TargetDepartureTime) != CandidateStage.Alert ||
+                StageFor(
+                    Event2DistractionStartTime,
+                    Event2DistractionStartTime,
+                    Event2OpenStartTime,
+                    Event2OpenEndTime,
+                    Event2TargetDepartureTime) != CandidateStage.Narrowing)
+            {
+                failure =
+                    "Scene 3 target 2 must wait at the authored anchor for " +
+                    "five seconds, then start its looking-for-bus animation " +
+                    "and narrowing attention on the same frame.";
+                return false;
+            }
+
+            var warmAbort = ReachableRetreatDestination(
+                ThiefStart,
+                WarmDecoyAnchor);
+            if (!IsReachableRetreatDestination(ThiefStart, warmAbort))
+            {
+                failure =
+                    "Scene 3 npc-10 Abort must always resolve to a reachable " +
+                    "retreat point so civilian selection cannot stay locked.";
+                return false;
+            }
+
+            var pocketContact = Event2TargetAnchor +
+                Vector3.left * Event2PocketContactDistance;
+            if (pocketContact.x >= Event2TargetAnchor.x ||
+                SceneNoGoMap.TryFindZone(
+                    pocketContact,
+                    ThiefFootprint,
+                    ThiefNoGoClearance,
+                    out _) ||
+                (SelectThiefWaypoint(ThiefStart, pocketContact) - ThiefStart)
+                .sqrMagnitude <= 0.000001f)
+            {
+                failure =
+                    "Scene 3 target 2 pocket contact must remain reachable on " +
+                    "the target's left side.";
+                return false;
+            }
+
+            if (SceneNoGoMap.TryFindZone(
+                    Event2SafeAnchor,
+                    ThiefFootprint,
+                    ThiefNoGoClearance,
+                    out _) ||
+                !IsReachableRetreatDestination(
+                    pocketContact,
+                    Event2SafeAnchor) ||
+                ReachableAuthoredRetreatDestination(
+                    pocketContact,
+                    Event2SafeAnchor,
+                    Event2TargetAnchor) != Event2SafeAnchor)
+            {
+                failure =
+                    "Scene 3 target 2 success must return thief-03 to the " +
+                    "authored pavement safe anchor instead of stopping in " +
+                    "the road.";
                 return false;
             }
 

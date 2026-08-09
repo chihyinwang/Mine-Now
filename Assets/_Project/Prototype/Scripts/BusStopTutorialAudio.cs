@@ -11,8 +11,8 @@ namespace MineNow.Prototype
     {
         private const string CommonAudioRoot = "Prototype/Audio/Common/";
         private const string StreetAudioRoot = "Prototype/Audio/Scene3/";
-        private const float AmbienceVolume = 0.32f;
-        private const float FinalTestMusicVolume = 0.03f;
+        private const float AmbienceVolume = 0.78f;
+        private const float FinalTestMusicVolume = 0.08f;
         private const float MusicFadeDuration = 1.2f;
 
         private AudioSource _ambienceSource;

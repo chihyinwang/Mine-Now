@@ -983,6 +983,26 @@ namespace MineNow.Prototype
                 height,
                 out _,
                 out var visibility);
+            if (sockets.Length == 0)
+            {
+                var alias = PhoneSocketAnimationAlias(
+                    _spriteId,
+                    animationName);
+                if (!string.Equals(
+                        alias,
+                        animationName,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    sockets = PrototypePhoneSocketCatalog.LocalPositions(
+                        _spriteId,
+                        alias,
+                        frameCount,
+                        CanvasHeight,
+                        height,
+                        out _,
+                        out visibility);
+                }
+            }
             if (sockets.Length == 0 &&
                 animationName.StartsWith("idle/", StringComparison.Ordinal))
             {
@@ -1053,6 +1073,19 @@ namespace MineNow.Prototype
                 sockets[0],
                 PhoneSortingOrder);
             _person.SetPhoneSpriteFrameSockets(sockets, visibility);
+        }
+
+        public static string PhoneSocketAnimationAlias(
+            string spriteId,
+            string animationName)
+        {
+            return spriteId == "npc-26-jacket" &&
+                   string.Equals(
+                       animationName,
+                       "action/LookingForBusEast/Loop",
+                       StringComparison.OrdinalIgnoreCase)
+                ? "idle/east/Idle"
+                : animationName;
         }
 
         private float PhoneHeight()

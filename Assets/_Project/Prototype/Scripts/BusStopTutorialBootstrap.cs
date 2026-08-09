@@ -8,10 +8,21 @@ namespace MineNow.Prototype
         private const string TutorialSceneName = "TutorialScene";
         private const string RuntimeRootName = "[PROTOTYPE] Bus Stop Tutorial";
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void BuildTutorial()
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void RegisterSceneLoadHandler()
         {
-            if (SceneManager.GetActiveScene().name != TutorialSceneName ||
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode loadMode)
+        {
+            BuildTutorial(scene);
+        }
+
+        private static void BuildTutorial(Scene scene)
+        {
+            if (scene.name != TutorialSceneName ||
                 GameObject.Find(RuntimeRootName) != null)
             {
                 return;

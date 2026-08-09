@@ -290,7 +290,9 @@ namespace MineNow.Prototype
             Segment3TargetPhoneRaiseStart +
             Segment3TargetPhoneRevealFrame / 10f;
         public const float Segment3IncidentCrowdEnd = 24.8f;
-        public const float Segment3SecondNarrowingStart = 19.2f;
+        public const float Segment3CombinedWindowEnd = 20.2f;
+        public const float Segment3RecoveryEnd =
+            Segment3CombinedWindowEnd + AttentionTransitionDuration;
 
         internal static readonly Vector3 Segment3TargetStop =
             new(1.45f, 2.62f, 0f);
@@ -372,9 +374,9 @@ namespace MineNow.Prototype
                 7,
                 3f,
                 10.2f,
-                13.2f,
-                19.2f,
-                21.6f,
+                Segment3CombinedWindowEnd,
+                Segment3RecoveryEnd,
+                -1f,
                 24.6f,
                 35f)
         };
@@ -455,18 +457,34 @@ namespace MineNow.Prototype
                 return false;
             }
 
-            for (var index = 1; index < Segments.Length; index++)
+            var target2Segment = Segments[1];
+            if (!target2Segment.HasAbortTest ||
+                target2Segment.RecoveryEnd - target2Segment.FirstWindowEnd < 6f ||
+                !(target2Segment.RecoveryEnd <
+                      target2Segment.SecondWindowStart &&
+                  target2Segment.SecondWindowStart <
+                      target2Segment.FinalWindowEnd))
             {
-                var segment = Segments[index];
-                if (!segment.HasAbortTest ||
-                    segment.RecoveryEnd - segment.FirstWindowEnd < 6f ||
-                    !(segment.RecoveryEnd < segment.SecondWindowStart &&
-                      segment.SecondWindowStart < segment.FinalWindowEnd))
-                {
-                    failure =
-                        $"Scene 4 segment {index + 1} must provide a natural six-second recovery/Abort event before its second window.";
-                    return false;
-                }
+                failure =
+                    "Scene 4 segment 2 must provide a natural six-second " +
+                    "recovery/Abort event before its second window.";
+                return false;
+            }
+
+            var target3Segment = Segments[2];
+            if (target3Segment.HasSecondWindow ||
+                Mathf.Abs(
+                    target3Segment.FirstWindowEnd -
+                    target3Segment.FirstWindowStart - 10f) > 0.001f ||
+                Mathf.Abs(
+                    target3Segment.RecoveryEnd -
+                    target3Segment.FirstWindowEnd -
+                    AttentionTransitionDuration) > 0.001f)
+            {
+                failure =
+                    "Scene 4 target 3 must use one continuous ten-second " +
+                    "45-degree window followed by one return to 360 degrees.";
+                return false;
             }
 
             var thirdImpactTime = Segment3IncidentImpactTime;
@@ -524,7 +542,7 @@ namespace MineNow.Prototype
                     PhoneSnatchScene4CandidateStage.Open ||
                 secondIncidentWitness.PhoneInHand ||
                 Segment3DistractedStop.x - Segment3TargetStop.x < 1.2f ||
-                Segment3SecondNarrowingStart >= Segment3IncidentCrowdEnd ||
+                target3Segment.RecoveryEnd >= Segment3IncidentCrowdEnd ||
                 Segments[2].FinalWindowEnd > Segment3IncidentCrowdEnd)
             {
                 failure =
@@ -943,19 +961,9 @@ namespace MineNow.Prototype
                 stage = PhoneSnatchScene4CandidateStage.Recovering;
                 phoneInHand = true;
             }
-            else if (time < Segment3SecondNarrowingStart)
-            {
-                stage = PhoneSnatchScene4CandidateStage.Alert;
-                phoneInHand = true;
-            }
-            else if (time < Segment(2).SecondWindowStart)
-            {
-                stage = PhoneSnatchScene4CandidateStage.Narrowing;
-                phoneInHand = true;
-            }
             else if (time < Segment(2).FinalWindowEnd)
             {
-                stage = PhoneSnatchScene4CandidateStage.Open;
+                stage = PhoneSnatchScene4CandidateStage.Alert;
                 phoneInHand = true;
             }
             else

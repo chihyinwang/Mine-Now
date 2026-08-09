@@ -265,7 +265,15 @@ namespace MineNow.Prototype
         {
             if (Cache.TryGetValue(context, out var cached))
             {
-                return cached;
+                // Entering and leaving Play Mode can destroy the dynamically
+                // created sprites while the static cache survives when domain
+                // reload is disabled. Never return those stale Unity objects.
+                if (cached.IsValid && cached.Highlight != null)
+                {
+                    return cached;
+                }
+
+                Cache.Remove(context);
             }
 
             var resources = ResourcesFor(context);

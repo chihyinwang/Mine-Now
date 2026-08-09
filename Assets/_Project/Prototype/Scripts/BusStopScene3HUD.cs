@@ -27,21 +27,19 @@ namespace MineNow.Prototype
                 new PrototypeGameplayHUDDefinition
                 {
                     ObjectPrefix = "Scene 3",
-                    SceneTitle = "SCENE 3  •  BUS STOP TEAMWORK",
+                    SceneTitle = "03 / BUS STOP",
                     ProgressPhase = AttemptPhase.Stealing,
                     ProgressLabel = "STEALING…",
                     InstructionForPhase = InstructionFor,
                     Intro = new PrototypeGameplayHUDIntroDefinition
                     {
-                        Title = "USE YOUR ACCOMPLICE",
+                        Kicker = "SCENE 03  ·  BRIEFING",
+                        Title = "YOU HAVE AN ACCOMPLICE",
                         Body =
-                            "Your accomplice is in position, ready to draw attention away.\n\n" +
-                            "They can create an opening—but the whole bus stop is in play. " +
-                            "Look for anyone distracted with an exposed phone.\n\n" +
-                            "Pick the target. Send your thief.",
-                        Pointer = "◇  ACCOMPLICE",
-                        CardPosition = new Vector2(0f, 15f),
-                        PointerPosition = new Vector2(445f, 95f)
+                            "Your accomplice will create a distraction.\n" +
+                            "Carefully observe every pedestrian nearby, then send your " +
+                            "thief when someone is distracted and their phone is exposed.",
+                        Objective = "STEAL THREE PHONES"
                     }
                 },
                 send,

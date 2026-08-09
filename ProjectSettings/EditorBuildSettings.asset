@@ -6,14 +6,26 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_Project/Prototype/Scenes/CoreLoopPrototype.unity
-    guid: 0ba9f957f25dc4b9fac3b694eb494f4c
+    path: Assets/_Project/Prototype/Scenes/MainMenu.unity
+    guid: 89972e410e148a6c2c5d9fc870d31f68
   - enabled: 1
     path: Assets/_Project/Prototype/Scenes/TutorialScene.unity
     guid: 3ef6d59862d044259c9faf77e89d54ad
   - enabled: 1
     path: Assets/_Project/Prototype/Scenes/Scene1Supermarket.unity
     guid: 7041071163df4727b18b75d2b54819c6
+  - enabled: 1
+    path: Assets/_Project/Prototype/Scenes/Scene2HighStreet.unity
+    guid: faf851d21b4ae4efeace3b3ac8105512
+  - enabled: 1
+    path: Assets/_Project/Prototype/Scenes/Scene3BusStop.unity
+    guid: 46f0d85df89843c5b544ba4d94ae0a31
+  - enabled: 1
+    path: Assets/_Project/Prototype/Scenes/Scene4PhoneSnatch.unity
+    guid: 5d3f1cb28fba4bfcb0980f8d8c4a2df1
+  - enabled: 1
+    path: Assets/_Project/Prototype/Scenes/CoreLoopPrototype.unity
+    guid: 0ba9f957f25dc4b9fac3b694eb494f4c
   - enabled: 1
     path: Assets/_Project/NpcWander/Scenes/NpcWanderBusMap.unity
     guid: c82ea761f5db4304b2ad9be5e265a0b4
@@ -29,15 +41,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/LowFiFlowPrototype/Scenes/LowFiFlow_03_Advanced.unity
     guid: a4d304f314bc4bc8841c733dc53df441
-  - enabled: 1
-    path: Assets/_Project/Prototype/Scenes/Scene2HighStreet.unity
-    guid: faf851d21b4ae4efeace3b3ac8105512
-  - enabled: 1
-    path: Assets/_Project/Prototype/Scenes/Scene3BusStop.unity
-    guid: 46f0d85df89843c5b544ba4d94ae0a31
-  - enabled: 1
-    path: Assets/_Project/Prototype/Scenes/Scene4PhoneSnatch.unity
-    guid: 5d3f1cb28fba4bfcb0980f8d8c4a2df1
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

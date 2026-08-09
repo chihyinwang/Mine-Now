@@ -27,7 +27,7 @@ namespace MineNow.Prototype
                 new PrototypeGameplayHUDDefinition
                 {
                     ObjectPrefix = "Scene 4",
-                    SceneTitle = "SCENE 4  •  PHONE SNATCHING",
+                    SceneTitle = "04 / PHONE SNATCHING",
                     SendLabel = "SNATCH PHONE",
                     ShowInstructionBar = false,
                     ProgressPhase = AttemptPhase.Approaching,
@@ -35,13 +35,13 @@ namespace MineNow.Prototype
                     ProgressColor = new Color(1f, 0.62f, 0.18f, 1f),
                     Intro = new PrototypeGameplayHUDIntroDefinition
                     {
-                        Title = "SNATCH IT!",
+                        Kicker = "SCENE 04  ·  BRIEFING",
+                        Title = "SNATCH IT",
                         Body =
-                            "Your runner and rider are in position, waiting for your signal.\n\n" +
-                            "This job moves fast. A phone within reach can disappear in " +
-                            "seconds—but only when its owner is distracted.\n\n" +
-                            "Pick the target. Send them in.",
-                        CardPosition = new Vector2(0f, 15f)
+                            "Your runner and rider are in position, waiting for your signal.\n" +
+                            "Pick a distracted target and give the signal before the " +
+                            "opening closes.",
+                        Objective = "SNATCH THREE PHONES"
                     }
                 },
                 send,
