@@ -297,7 +297,8 @@ namespace MineNow.Prototype
             bool reverse = false,
             bool preservePersonFacing = false,
             Vector2 authoredFacing = default,
-            float targetCanvasHeight = RuntimeCanvasHeight)
+            float targetCanvasHeight = RuntimeCanvasHeight,
+            float framesPerSecond = FramesPerSecond)
         {
             if (_person == null || _performer)
             {
@@ -323,7 +324,7 @@ namespace MineNow.Prototype
             var clipKey =
                 $"action:{actionFolder}:{resolved}:{authored}:" +
                 $"{clipFolder}:{loop}:{reverse}:{preservePersonFacing}:" +
-                $"{targetCanvasHeight:F3}";
+                $"{targetCanvasHeight:F3}:{framesPerSecond:F3}";
             if (!force && clipKey == _currentClipKey)
             {
                 return true;
@@ -353,12 +354,13 @@ namespace MineNow.Prototype
             _person.SetSpriteVisualLocalPosition(
                 _spriteId == "npc-27" &&
                 (actionFolder == "seated-wait" ||
-                 actionFolder == "seated-talk")
+                 actionFolder == "seated-talk" ||
+                 actionFolder == "seated-look-at-thief")
                     ? new Vector3(Npc27SeatedVisualOffsetX, 0f, 0f)
                     : Vector3.zero);
             _person.SetSpriteClipAtHeight(
                 frames,
-                FramesPerSecond,
+                framesPerSecond,
                 targetCanvasHeight,
                 true,
                 0,

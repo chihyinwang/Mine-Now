@@ -71,11 +71,15 @@ namespace MineNow.Prototype
         private static readonly float AccompliceClearsQueueTime = 102.3f;
         private static readonly float FirstQueueMoveTime =
             AccompliceClearsQueueTime + 2f;
+        private const float QueueFullyFormedTime = 78f;
         private const float Event3TargetDistractionStartTime = 81.5f;
         private const float Event3TargetOpenStartTime = 84f;
         private static readonly float Event3TargetBoardStartTime =
             FirstQueueMoveTime + 3.6f;
-        private const float AccompliceSearchStartTime = 73.4f;
+        private const float AccompliceQueueCutInStartTime =
+            QueueFullyFormedTime;
+        private const float AccompliceSearchStartTime =
+            Event3TargetDistractionStartTime;
         private const float AccompliceSearchEndTime = 101.4f;
 
         private static readonly Vector3 ThiefStart = new(2.5f, -3.35f, 0f);
@@ -84,6 +88,8 @@ namespace MineNow.Prototype
         private static readonly Vector3 WarmDecoyAnchor = new(4.75f, 0.2f, 0f);
         private static readonly Vector3 Event1Partner = new(2.05f, -0.15f, 0f);
         private static readonly Vector3 Event2Partner = new(-0.1f, -0.55f, 0f);
+        private static readonly Vector3 AccompliceQueueCutInStandby =
+            new(-2.75f, -0.55f, 0f);
         private static readonly Vector3 BusFrontDoorApproach =
             new(BusStopCentreX - 1.55f, 0.75f, 0f);
         private static readonly Vector3 BusFrontDoorInside =
@@ -406,16 +412,33 @@ namespace MineNow.Prototype
                         new("Bus.FrontDoorApproach", BusFrontDoorApproach),
                         new("Bus.FrontDoorInside", BusFrontDoorInside)),
                     Route(
-                        "special.accomplice-board-bus",
+                        "special.accomplice-cut-in",
                         "npc-15",
                         PrototypeRouteRole.Special,
-                        AccompliceClearsQueueTime,
-                        "Clears the queue before boarding through the front door",
-                        new("Accomplice.Standby", AccompliceStandby),
-                        new("Accomplice.ExitLane", AccompliceExitLane),
-                        new("Accomplice.ExitCorner", AccompliceExitCorner),
+                        AccompliceQueueCutInStartTime,
+                        "Waits for the queue to form, cuts across its front, " +
+                        "then searches for the travel card",
+                        new("Accomplice.Event2Partner", Event2Partner),
+                        new(
+                            "Accomplice.CutInStandby",
+                            AccompliceQueueCutInStandby),
+                        new(
+                            "Accomplice.CutInNorthTurn",
+                            new Vector3(
+                                AccompliceQueueCutInStandby.x,
+                                BoardingPartner.y,
+                                0f)),
+                        new("Bus.FrontDoorApproach", BusFrontDoorApproach)),
+                    Route(
+                        "special.accomplice-clear-queue",
+                        "npc-15",
+                        PrototypeRouteRole.Special,
+                        AccompliceSearchEndTime,
+                        "Leaves the front of the queue before the line advances",
                         new("Bus.FrontDoorApproach", BusFrontDoorApproach),
-                        new("Bus.FrontDoorInside", BusFrontDoorInside)),
+                        new("Accomplice.ExitCorner", AccompliceExitCorner),
+                        new("Accomplice.ExitLane", AccompliceExitLane),
+                        new("Accomplice.Standby", AccompliceStandby)),
                     Route(
                         "thief.safe-lane-template",
                         "thief-03",
@@ -1575,7 +1598,7 @@ namespace MineNow.Prototype
                 new Vector3(-7.7f, QueueTargetAnchor.y, 0f),
                 QueueTargetAnchor,
                 73f,
-                78f,
+                QueueFullyFormedTime,
                 Event3TargetBoardStartTime,
                 120f,
                 Event3TargetStageAt(_sceneElapsed),
@@ -2113,19 +2136,23 @@ namespace MineNow.Prototype
                 action = "ASKING DIRECTIONS";
                 talking = true;
             }
+            else if (_sceneElapsed < AccompliceQueueCutInStartTime)
+            {
+                position = WalkBetween(
+                    Event2Partner,
+                    AccompliceQueueCutInStandby,
+                    68f,
+                    _sceneElapsed);
+                focus = AccompliceQueueCutInStandby;
+                action = position == AccompliceQueueCutInStandby
+                    ? "WAITING NEAR QUEUE"
+                    : "MOVING NEAR QUEUE";
+            }
             else if (_sceneElapsed < AccompliceSearchStartTime)
             {
-                position = WalkPath(
-                    _sceneElapsed,
-                    68f,
-                    Event2Partner,
-                    new Vector3(
-                        BoardingPartner.x,
-                        Event2Partner.y,
-                        0f),
-                    BoardingPartner);
-                focus = BoardingPartner + Vector3.up;
-                action = "MOVING TO FRONT DOOR";
+                position = AccompliceQueueCutInPositionAt(_sceneElapsed);
+                focus = BoardingPartner;
+                action = "CUTTING INTO QUEUE";
             }
             else if (_sceneElapsed < AccompliceSearchEndTime)
             {
@@ -2229,6 +2256,17 @@ namespace MineNow.Prototype
 
         internal static bool ShouldLoopAccompliceSearch(bool reaching) =>
             reaching;
+
+        private static Vector3 AccompliceQueueCutInPositionAt(float time) =>
+            WalkPath(
+                time,
+                AccompliceQueueCutInStartTime,
+                AccompliceQueueCutInStandby,
+                new Vector3(
+                    AccompliceQueueCutInStandby.x,
+                    BoardingPartner.y,
+                    0f),
+                BoardingPartner);
 
         private static Vector2 Event1TargetFacingFor(CandidateStage stage) =>
             stage == CandidateStage.Narrowing ||
@@ -3602,6 +3640,34 @@ namespace MineNow.Prototype
                     "Scene 3 must end fifteen seconds earlier while the " +
                     "accomplice keeps searching ten seconds longer and the " +
                     "queue waits two seconds before moving.";
+                return false;
+            }
+
+            var cutInStart =
+                AccompliceQueueCutInPositionAt(AccompliceQueueCutInStartTime);
+            var justBeforeCutInArrival = AccompliceQueueCutInPositionAt(
+                AccompliceSearchStartTime - 0.01f);
+            var cutInArrival =
+                AccompliceQueueCutInPositionAt(AccompliceSearchStartTime);
+            if (Mathf.Abs(QueueFullyFormedTime - 78f) > 0.001f ||
+                Mathf.Abs(
+                    AccompliceQueueCutInStartTime -
+                    QueueFullyFormedTime) > 0.001f ||
+                Mathf.Abs(
+                    AccompliceSearchStartTime -
+                    Event3TargetDistractionStartTime) > 0.001f ||
+                Vector3.Distance(
+                    cutInStart,
+                    AccompliceQueueCutInStandby) > 0.001f ||
+                Vector3.Distance(
+                    justBeforeCutInArrival,
+                    BoardingPartner) <= 0.001f ||
+                Vector3.Distance(cutInArrival, BoardingPartner) > 0.001f)
+            {
+                failure =
+                    "Scene 3's queue must finish forming before npc-15 cuts " +
+                    "to the front and starts searching for the travel card " +
+                    "on the same frame as target 3's distraction.";
                 return false;
             }
 

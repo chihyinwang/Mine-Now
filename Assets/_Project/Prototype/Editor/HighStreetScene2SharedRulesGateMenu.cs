@@ -103,6 +103,7 @@ namespace MineNow.Prototype.Editor
                 ("npc-24/runtime/take-a-seat/east/frames/Action", 27),
                 ("npc-24/runtime/seated-place-on-table/east/frames/Action", 29),
                 ("npc-24/runtime/seated-talk/east/frames/Loop", 24),
+                ("npc-24/runtime/seated-turn-to-thief/east/frames/Action", 4),
                 ("npc-24/runtime/wait-and-block/east/frames/Loop", 27),
                 ("npc-27/runtime/walking/west/frames/Loop", 10),
                 ("npc-27/runtime/walking/east/frames/Loop", 10),
@@ -115,6 +116,7 @@ namespace MineNow.Prototype.Editor
                 ("npc-27/runtime/take-a-seat/west/frames/Action", 31),
                 ("npc-27/runtime/seated-wait/west/frames/Loop", 10),
                 ("npc-27/runtime/seated-talk/west/frames/Loop", 30),
+                ("npc-27/runtime/seated-look-at-thief/west/frames/Hold", 1),
                 ("street-performer-01/runtime/walking/north/frames/Loop", 12),
                 ("street-performer-01/runtime/put-down-guitar/south/frames/Action", 72),
                 ("street-performer-01/runtime/playing-guitar/south/frames/Loop", 72)
@@ -217,6 +219,40 @@ namespace MineNow.Prototype.Editor
                             "Point filtering, no mipmaps, and no compression.";
                         return false;
                     }
+                }
+            }
+
+            const string thiefRunningPath =
+                "Prototype/Art/Thief03Scene4/RunningWest/Loop";
+            const int thiefRunningFrameCount = 10;
+            var thiefRunningTextures =
+                Resources.LoadAll<Texture2D>(thiefRunningPath);
+            if (thiefRunningTextures.Length != thiefRunningFrameCount)
+            {
+                failure =
+                    $"Resources/{thiefRunningPath} requires " +
+                    $"{thiefRunningFrameCount} " +
+                    $"frames; found {thiefRunningTextures.Length}.";
+                return false;
+            }
+
+            foreach (var texture in thiefRunningTextures)
+            {
+                var assetPath = AssetDatabase.GetAssetPath(texture);
+                if (AssetImporter.GetAtPath(assetPath) is not
+                    TextureImporter importer ||
+                    importer.alphaSource !=
+                    TextureImporterAlphaSource.FromInput ||
+                    !importer.alphaIsTransparency ||
+                    importer.filterMode != FilterMode.Point ||
+                    importer.mipmapEnabled ||
+                    importer.textureCompression !=
+                    TextureImporterCompression.Uncompressed)
+                {
+                    failure =
+                        $"{assetPath} must preserve input alpha and use " +
+                        "Point filtering, no mipmaps, and no compression.";
+                    return false;
                 }
             }
 

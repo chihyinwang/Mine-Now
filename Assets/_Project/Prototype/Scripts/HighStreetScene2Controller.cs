@@ -23,6 +23,13 @@ namespace MineNow.Prototype
         private const float TargetSlowWalkSpeed = 0.24f;
         private const float ApproachSpeed = 1.4f;
         private const float RetreatSpeed = 2.15f;
+        private const float CafeSuccessRunSpeed = 2.8f;
+        private const float CafeSuccessWalkDistance = 1.4f;
+        private const float StandardSuccessRetreatDistance = 1.4f;
+        private const float StandardSuccessRetreatPathFraction = 0.7f;
+        // Stop inside the visible left edge (x = -8.36) so the complete thief
+        // remains beside the left flower bed after the westbound cafe escape.
+        private const float CafeSuccessRunDestinationX = -7f;
         private const float ArrivalPause = 0.3f;
         private const int ThiefWalkingStealFrameCount = 50;
         private const float ThiefWalkingStealFramesPerSecond = 10f;
@@ -93,9 +100,11 @@ namespace MineNow.Prototype
         private const int CafeTableSortingOrder = 31;
         private const int CafePhoneSortingOrder = 32;
         private const int CafePaperSortingOrder = 34;
+        private const int CafeCarriedPhoneSortingOrder = 35;
         private const int CafePaperCoverFrameIndex = 28;
-        // Authored cue timing is one-based: frame 32 is array index 31.
-        private const int CafePhoneDisappearFrame = 32;
+        // Authored cue timing is one-based: the phone disappears only when the
+        // final steal-paper frame (array index 41) is reached.
+        private const int CafePhoneDisappearFrame = 42;
         private const float CafePaperPhoneCoverPixelX = 87f;
         private const float CafeOriginalPaperCoverPixelY = 143f;
         private const float CafeRequestedDownShiftPixels = 10f;
@@ -193,6 +202,43 @@ namespace MineNow.Prototype
                 CafePaperPhoneCoverPixelX,
                 CafeOriginalPaperCoverPixelY -
                 CafeRequestedDownShiftPixels);
+        // Measured paper-centre sockets on the newspaper overlay for authored
+        // frames 28–40. Keeping the phone at the opaque centre makes the phone
+        // and pink highlight read as travelling on the retracting paper rather
+        // than floating beside it. Frame 41 hides the phone after the paper has
+        // returned to the thief.
+        private static readonly Vector2[] CafePaperPhoneCarryPixels =
+        {
+            new(73f, 122f),
+            new(73f, 122f),
+            new(72f, 122f),
+            new(69f, 121f),
+            new(56f, 118f),
+            new(41f, 110f),
+            new(30f, 102f),
+            new(27f, 95f),
+            new(26f, 95f),
+            new(32f, 101f),
+            new(44f, 109f),
+            new(54f, 112f),
+            new(57f, 113f)
+        };
+        private static readonly Rect[] CafePaperPhoneCarryBounds =
+        {
+            new(40f, 94f, 66f, 57f),
+            new(39f, 94f, 67f, 55f),
+            new(39f, 93f, 65f, 56f),
+            new(37f, 95f, 63f, 54f),
+            new(32f, 94f, 52f, 47f),
+            new(23f, 88f, 35f, 42f),
+            new(9f, 77f, 42f, 47f),
+            new(6f, 71f, 41f, 48f),
+            new(6f, 71f, 42f, 47f),
+            new(13f, 79f, 39f, 44f),
+            new(26f, 89f, 35f, 39f),
+            new(37f, 94f, 34f, 35f),
+            new(41f, 95f, 33f, 35f)
+        };
         private static readonly Vector3 CafeThiefStageOffset = new(
             -CafeRequestedLeftShiftPixels * MapPixelWorld,
             CafeRequestedUpShiftPixels * MapPixelWorld,
@@ -607,6 +653,8 @@ namespace MineNow.Prototype
         private bool _introActive;
         private bool _debugVisible;
         private bool _endAfterRetreat;
+        private bool _cafeSuccessRunLeft;
+        private bool _cafeSuccessRunPhaseStarted;
         private bool _npcNamesVisible;
         private bool _cafeFriendSitAudioPlayed;
         private bool _target3SitAudioPlayed;
@@ -617,6 +665,9 @@ namespace MineNow.Prototype
         private Vector3 _returnAnchor = ThiefStart;
         private Vector3[] _thiefRoute = Array.Empty<Vector3>();
         private int _thiefRouteIndex;
+        private Vector3 _attemptApproachStart;
+        private Vector3[] _attemptApproachRoute = Array.Empty<Vector3>();
+        private Vector3 _cafeSuccessWalkAnchor;
         private Vector3 _cafePhoneAnchorWorld;
         private bool _cafePhoneAnchorValid;
         private Vector3 _cafeAttemptContact;
@@ -1049,6 +1100,8 @@ namespace MineNow.Prototype
             _feedbackUntil = 0f;
             _stars = 0;
             _endAfterRetreat = false;
+            _cafeSuccessRunLeft = false;
+            _cafeSuccessRunPhaseStarted = false;
             _cafeFriendSitAudioPlayed = false;
             _target3SitAudioPlayed = false;
             _target3PhonePlacedAudioPlayed = false;
@@ -1061,6 +1114,7 @@ namespace MineNow.Prototype
             _returnAnchor = ThiefStart;
             _thiefMoveAxis = PrototypeMovementAxis.Horizontal;
             ClearThiefRoute();
+            ClearAttemptApproachRoute();
             ClearCafeAttemptRoute();
 
             _thief.gameObject.SetActive(true);
@@ -1165,6 +1219,8 @@ namespace MineNow.Prototype
             _feedbackUntil = 0f;
             _stars = 0;
             _endAfterRetreat = false;
+            _cafeSuccessRunLeft = false;
+            _cafeSuccessRunPhaseStarted = false;
 
             if (_selectedTarget != null)
             {
@@ -1185,6 +1241,7 @@ namespace MineNow.Prototype
             _returnAnchor = ThiefStart;
             _thiefMoveAxis = PrototypeMovementAxis.Horizontal;
             ClearThiefRoute();
+            ClearAttemptApproachRoute();
             _thief.gameObject.SetActive(true);
             _thief.transform.position = ThiefStart;
             _thief.SetFacing(Vector2.up, true);
@@ -1953,6 +2010,19 @@ namespace MineNow.Prototype
                 target.Person.SetTalking(true, target.AttentionDirection);
                 target.Person.SetActionLabel("PLACING PHONE ON TABLE / CHATTING");
             }
+            else if (IsCafeConversationReactionActive())
+            {
+                target.Stage = TargetStage.Open;
+                target.AttentionDirection =
+                    (_thief.transform.position - target.Person.transform.position)
+                    .normalized;
+                ApplyTargetFacing(
+                    target,
+                    DistractionMovementPolicy.StopAndFaceFocus);
+                target.Person.SetTalking(false, target.AttentionDirection);
+                target.Person.SetActionLabel(
+                    "LISTENING TO THIEF / PHONE ON TABLE");
+            }
             else if (target.Secured &&
                      _sceneElapsed < Target3StandAnimationTime)
             {
@@ -2024,6 +2094,18 @@ namespace MineNow.Prototype
                     "Action",
                     false,
                     targetCanvasHeight: Npc24SeatedCanvasHeight);
+            }
+            else if (IsCafeConversationReactionActive())
+            {
+                target.SpriteActor?.PlayRuntimeAction(
+                    "seated-turn-to-thief",
+                    Vector2.right,
+                    "Action",
+                    false,
+                    preservePersonFacing: true,
+                    authoredFacing: Vector2.right,
+                    targetCanvasHeight: Npc24SeatedCanvasHeight,
+                    framesPerSecond: 8f);
             }
             else if (target.Secured &&
                      _sceneElapsed < Target3StandAnimationTime)
@@ -2565,6 +2647,29 @@ namespace MineNow.Prototype
                     partnerDirection);
                 _target3CafeFriend.SetActionLabel("WAITING AT CAFE TABLE");
             }
+            else if (IsCafeConversationReactionActive())
+            {
+                var thiefDirection =
+                    (Vector2)(_thief.transform.position -
+                              _target3CafeFriend.transform.position);
+                _target3CafeFriend.SetTalking(false, thiefDirection);
+                _target3CafeFriend.SetFacing(thiefDirection);
+                _target3CafeFriendSpriteActor?.PlayRuntimeAction(
+                    "seated-look-at-thief",
+                    Vector2.left,
+                    "Hold",
+                    false,
+                    preservePersonFacing: true,
+                    authoredFacing: Vector2.left,
+                    targetCanvasHeight: Npc27SeatedCanvasHeight);
+                ApplyDecoyCue(
+                    _target3CafeFriend,
+                    false,
+                    true,
+                    thiefDirection);
+                _target3CafeFriend.SetActionLabel(
+                    "LISTENING TO THIEF / NO PHONE");
+            }
             else if (_sceneElapsed < Target3CloseTime)
             {
                 _target3CafeFriend.SetTalking(true, partnerDirection);
@@ -2674,8 +2779,9 @@ namespace MineNow.Prototype
                  _flow == FlowState.Stealing))
             {
                 // Keep the body behind the tabletop so the feet are occluded.
-                // A separately extracted newspaper-and-hand overlay stays
-                // above the table, phone, and highlight without layer pops.
+                // The newspaper first covers the tabletop phone; once the
+                // carry begins, UpdateCafePhoneDuringSteal raises the moving
+                // phone and pink highlight over this paper order.
                 _thief.SetWorldSortingOrder(CafeThiefBodySortingOrder);
                 _thiefSpriteActor?.SetThiefCafeNewspaperSortingOrder(
                     CafePaperSortingOrder);
@@ -2977,6 +3083,10 @@ namespace MineNow.Prototype
                         }
                         _audio?.StartTheft();
                         SetFlow(FlowState.Stealing);
+                        if (IsCafeStealSequence())
+                        {
+                            BeginCafeConversationReaction();
+                        }
                         ResolveActiveTheft(false);
                     }
                     break;
@@ -3014,15 +3124,7 @@ namespace MineNow.Prototype
                             _thiefSpriteActor?.
                                 SetThiefCafeStealPaperSouthProgress(
                                     paperProgress);
-                            if (!CafePhoneVisibleDuringSteal(
-                                    _stealElapsed))
-                            {
-                                // Apply the visual event in the same Update
-                                // that selects steal-paper frame 32; waiting
-                                // for the next timeline refresh causes a
-                                // visible one-frame phone flash.
-                                _activePerson.SetPhoneExposed(false);
-                            }
+                            UpdateCafePhoneDuringSteal(_stealElapsed);
                         }
                     }
                     else
@@ -3050,6 +3152,33 @@ namespace MineNow.Prototype
         private bool IsCafeStealSequence()
         {
             return _activeTarget != null && _activeTarget.Index == 2;
+        }
+
+        private bool IsCafeConversationReactionActive() =>
+            _flow == FlowState.Stealing && IsCafeStealSequence();
+
+        private void BeginCafeConversationReaction()
+        {
+            var target = _targets[2];
+            target.SpriteActor?.PlayRuntimeAction(
+                "seated-turn-to-thief",
+                Vector2.right,
+                "Action",
+                false,
+                force: true,
+                preservePersonFacing: true,
+                authoredFacing: Vector2.right,
+                targetCanvasHeight: Npc24SeatedCanvasHeight,
+                framesPerSecond: 8f);
+            _target3CafeFriendSpriteActor?.PlayRuntimeAction(
+                "seated-look-at-thief",
+                Vector2.left,
+                "Hold",
+                false,
+                force: true,
+                preservePersonFacing: true,
+                authoredFacing: Vector2.left,
+                targetCanvasHeight: Npc27SeatedCanvasHeight);
         }
 
         private Vector2 ActiveStealFacing()
@@ -3098,6 +3227,7 @@ namespace MineNow.Prototype
         private void ConfigureThiefApproachRoute(Vector3 contact)
         {
             ClearThiefRoute();
+            _attemptApproachStart = _thief.transform.position;
             if (IsCafeStealSequence())
             {
                 _cafeApproachStart = _thief.transform.position;
@@ -3118,6 +3248,7 @@ namespace MineNow.Prototype
                     _thief.transform.position,
                     contact);
             }
+            _attemptApproachRoute = (Vector3[])_thiefRoute.Clone();
 
             if (_thiefRoute.Length > 0)
             {
@@ -3150,17 +3281,45 @@ namespace MineNow.Prototype
                 return true;
             }
 
+            var frameIndex = CafeStealPaperFrameIndex(stealElapsed);
+            return frameIndex < CafePhoneDisappearFrame - 1;
+        }
+
+        private static int CafeStealPaperFrameIndex(float stealElapsed)
+        {
             var paperElapsed = Mathf.Max(
                 0f,
                 stealElapsed - CafeTalkingDuration);
             var paperProgress = Mathf.Clamp01(
                 paperElapsed / CafeStealPaperDuration);
-            var frameIndex = Mathf.Min(
+            return Mathf.Min(
                 Mathf.FloorToInt(
                     paperProgress *
                     Scene3SpriteActor.ThiefCafeStealPaperFrameCount),
                 Scene3SpriteActor.ThiefCafeStealPaperFrameCount - 1);
-            return frameIndex < CafePhoneDisappearFrame - 1;
+        }
+
+        private static Vector2 CafePhoneCarryPixel(int frameIndex)
+        {
+            var carryIndex = Mathf.Clamp(
+                frameIndex - CafePaperCoverFrameIndex,
+                0,
+                CafePaperPhoneCarryPixels.Length - 1);
+            return CafePaperPhoneCarryPixels[carryIndex];
+        }
+
+        private static Vector3 CafePhoneCarryWorldPosition(
+            Vector3 thiefWorld,
+            int frameIndex)
+        {
+            var carryOffset =
+                Scene3SpriteActor.ThiefCafeFramePixelOffset(
+                    CafePhoneCarryPixel(frameIndex));
+            var carriedPhoneOffset = carryOffset * PersonScale;
+            return thiefWorld + new Vector3(
+                carriedPhoneOffset.x,
+                carriedPhoneOffset.y,
+                0f);
         }
 
         private static Vector3[] BuildCafeThiefApproachRoute(
@@ -3335,6 +3494,16 @@ namespace MineNow.Prototype
                     _returnAnchor,
                     _cafeAttemptEntry);
             }
+            else if (_activeTarget != null && _activeTarget.Index < 2)
+            {
+                _thiefRoute = BuildShortApproachBacktrackRoute(
+                    _thief.transform.position,
+                    _attemptApproachStart,
+                    _attemptApproachRoute,
+                    StandardSuccessRetreatDistance,
+                    out var safeAnchor);
+                _returnAnchor = safeAnchor;
+            }
             else
             {
                 _thiefRoute = new[] { _returnAnchor };
@@ -3374,6 +3543,90 @@ namespace MineNow.Prototype
                 returnAnchor);
             return route.ToArray();
         }
+
+        private static Vector3[] BuildShortApproachBacktrackRoute(
+            Vector3 current,
+            Vector3 approachStart,
+            IReadOnlyList<Vector3> approachRoute,
+            float maximumDistance,
+            out Vector3 safeAnchor)
+        {
+            var reverseCandidates = new List<Vector3>();
+            for (var index = approachRoute.Count - 1; index >= 0; index--)
+            {
+                if (reverseCandidates.Count == 0 ||
+                    Vector3.Distance(reverseCandidates[^1], approachRoute[index]) >
+                    0.02f)
+                {
+                    reverseCandidates.Add(approachRoute[index]);
+                }
+            }
+            if (reverseCandidates.Count == 0 ||
+                Vector3.Distance(reverseCandidates[^1], approachStart) > 0.02f)
+            {
+                reverseCandidates.Add(approachStart);
+            }
+
+            var totalDistance = 0f;
+            var measureCursor = current;
+            foreach (var candidate in reverseCandidates)
+            {
+                totalDistance += Vector3.Distance(measureCursor, candidate);
+                measureCursor = candidate;
+            }
+
+            // Scene 1 retreats to a nearby named safe anchor instead of the
+            // SEND origin. Scene 2 targets move, so derive that same concept
+            // from the just-completed approach: backtrack no more than 1.4
+            // units and never consume the complete return path.
+            var retreatDistance = Mathf.Min(
+                maximumDistance,
+                totalDistance * StandardSuccessRetreatPathFraction);
+            var route = new List<Vector3>();
+            var cursor = current;
+            var remaining = retreatDistance;
+            foreach (var candidate in reverseCandidates)
+            {
+                var segmentDistance = Vector3.Distance(cursor, candidate);
+                if (segmentDistance <= 0.02f)
+                {
+                    cursor = candidate;
+                    continue;
+                }
+
+                if (remaining >= segmentDistance - 0.0001f)
+                {
+                    route.Add(candidate);
+                    cursor = candidate;
+                    remaining -= segmentDistance;
+                    if (remaining <= 0.0001f)
+                    {
+                        break;
+                    }
+                    continue;
+                }
+
+                var partial = Vector3.MoveTowards(
+                    cursor,
+                    candidate,
+                    remaining);
+                if (Vector3.Distance(cursor, partial) > 0.02f)
+                {
+                    route.Add(partial);
+                    cursor = partial;
+                }
+                break;
+            }
+
+            safeAnchor = route.Count > 0 ? route[^1] : current;
+            return route.ToArray();
+        }
+
+        private static Vector3 CafeSuccessWalkDestination(Vector3 start) =>
+            start + Vector3.left * CafeSuccessWalkDistance;
+
+        private static Vector3 CafeSuccessRunDestination(Vector3 start) =>
+            new(CafeSuccessRunDestinationX, start.y, start.z);
 
         private bool MoveThiefAlongRoute(
             Vector3 fallbackDestination,
@@ -3421,6 +3674,14 @@ namespace MineNow.Prototype
         {
             _thiefRoute = Array.Empty<Vector3>();
             _thiefRouteIndex = 0;
+        }
+
+        private void ClearAttemptApproachRoute()
+        {
+            _attemptApproachStart = Vector3.zero;
+            _attemptApproachRoute = Array.Empty<Vector3>();
+            _cafeSuccessWalkAnchor = Vector3.zero;
+            _cafeSuccessRunPhaseStarted = false;
         }
 
         private void ClearCafeAttemptRoute()
@@ -3513,8 +3774,55 @@ namespace MineNow.Prototype
             {
                 phone.localPosition = CafeTablePhoneLocal;
             }
+            _targets[2].Person.SetPhoneSpriteSortingOrder(
+                CafePhoneSortingOrder);
 
             _cafePhoneAnchorValid = false;
+        }
+
+        private void UpdateCafePhoneDuringSteal(float stealElapsed)
+        {
+            if (_activePerson == null)
+            {
+                return;
+            }
+
+            var visible = CafePhoneVisibleDuringSteal(stealElapsed);
+            _activePerson.SetPhoneExposed(visible);
+            if (!visible)
+            {
+                _activePerson.SetPhoneHighlight(false);
+                return;
+            }
+
+            _activePerson.SetPhoneHighlight(true);
+            var frameIndex = CafeStealPaperFrameIndex(stealElapsed);
+            if (frameIndex < CafePaperCoverFrameIndex)
+            {
+                _activePerson.SetPhoneSpriteSortingOrder(
+                    CafePhoneSortingOrder);
+                return;
+            }
+
+            if (!_cafePhoneAnchorValid)
+            {
+                CaptureCafePhoneAnchor();
+            }
+
+            var phone = FindDescendant(
+                _activePerson.transform,
+                "Accessible Phone Sprite");
+            if (phone != null && _cafePhoneAnchorValid)
+            {
+                phone.position = CafePhoneCarryWorldPosition(
+                    _thief.transform.position,
+                    frameIndex);
+            }
+
+            // Once covered, keep the carried phone and pink highlight above
+            // the newspaper while their shared socket follows every frame.
+            _activePerson.SetPhoneSpriteSortingOrder(
+                CafeCarriedPhoneSortingOrder);
         }
 
         private bool HasPickpocketablePhone()
@@ -3571,6 +3879,7 @@ namespace MineNow.Prototype
                 return;
             }
 
+            var cafeSuccessRunLeft = IsCafeStealSequence();
             if (_activeTarget != null)
             {
                 _activeTarget.Secured = true;
@@ -3597,7 +3906,8 @@ namespace MineNow.Prototype
                 _activeTarget != null
                     ? $"TARGET {_activeTarget.Index + 1} SECURED  ★"
                     : "PHONE SECURED  ★",
-                StarColor);
+                StarColor,
+                cafeSuccessRunLeft: cafeSuccessRunLeft);
         }
 
         private void ResolveCaught()
@@ -3637,7 +3947,8 @@ namespace MineNow.Prototype
         private void BeginRetreat(
             string feedback,
             Color color,
-            bool directShortRetreat = false)
+            bool directShortRetreat = false,
+            bool cafeSuccessRunLeft = false)
         {
             if (IsCafeStealSequence())
             {
@@ -3657,29 +3968,89 @@ namespace MineNow.Prototype
             _selectedTarget = null;
             _selectedCivilian = null;
             _hud.SetActionTarget(null);
-            _thief.SetActionLabel("RETREATING TO SAFETY");
+            _cafeSuccessRunLeft = cafeSuccessRunLeft;
             _audio?.StartFootsteps();
-            ConfigureThiefRetreatRoute(directShortRetreat);
+            if (_cafeSuccessRunLeft)
+            {
+                _cafeSuccessRunPhaseStarted = false;
+                _cafeSuccessWalkAnchor = CafeSuccessWalkDestination(
+                    _thief.transform.position);
+                _returnAnchor = CafeSuccessRunDestination(
+                    _thief.transform.position);
+                ClearThiefRoute();
+                _thiefMoveAxis = PrototypeMovementAxis.Horizontal;
+                _thief.SetFacing(Vector2.left, true);
+                _thiefSpriteActor?.SetMotion(Vector2.left, true, true);
+                _thief.SetActionLabel("PHONE SECURED / WALKING LEFT");
+            }
+            else
+            {
+                _thief.SetActionLabel("RETREATING TO SAFETY");
+                ConfigureThiefRetreatRoute(directShortRetreat);
+            }
             SetFlow(FlowState.Retreating);
             ShowFeedback(feedback, color, 3f);
         }
 
         private void UpdateRetreat()
         {
-            if (!MoveThiefAlongRoute(
+            if (_cafeSuccessRunLeft)
+            {
+                if (!_cafeSuccessRunPhaseStarted &&
+                    Vector3.Distance(
+                        _thief.transform.position,
+                        _cafeSuccessWalkAnchor) > 0.03f)
+                {
+                    _thief.SetFacing(Vector2.left, true);
+                    _thiefSpriteActor?.SetMotion(Vector2.left, true);
+                    _thief.transform.position = Vector3.MoveTowards(
+                        _thief.transform.position,
+                        _cafeSuccessWalkAnchor,
+                        ApproachSpeed * Time.deltaTime);
+                    return;
+                }
+
+                if (!_cafeSuccessRunPhaseStarted)
+                {
+                    _thief.transform.position = _cafeSuccessWalkAnchor;
+                    _cafeSuccessRunPhaseStarted = true;
+                }
+                _thief.SetFacing(Vector2.left, true);
+                _thiefSpriteActor?.PlayThiefScene4RunningWest();
+                _thief.SetActionLabel("RUNNING TO LEFT FLOWER BED");
+                _thief.transform.position = Vector3.MoveTowards(
+                    _thief.transform.position,
                     _returnAnchor,
-                    RetreatSpeed,
-                    0.03f))
+                    CafeSuccessRunSpeed * Time.deltaTime);
+                if (Vector3.Distance(
+                        _thief.transform.position,
+                        _returnAnchor) > 0.03f)
+                {
+                    return;
+                }
+            }
+            else if (!MoveThiefAlongRoute(
+                         _returnAnchor,
+                         RetreatSpeed,
+                         0.03f))
             {
                 return;
             }
 
+            var stoppedAfterCafeRun = _cafeSuccessRunLeft;
             _thief.transform.position = _returnAnchor;
             _thief.SetReaching(false);
             _thief.SetCarryingPhone(false);
-            _thief.SetFacing(Vector2.down, true);
-            _thiefSpriteActor?.SetIdleAnchor(Vector2.down);
-            _thief.SetActionLabel("SAFE POSITION");
+            var stoppedFacing = stoppedAfterCafeRun
+                ? Vector2.left
+                : Vector2.down;
+            _thief.SetFacing(stoppedFacing, true);
+            _thiefSpriteActor?.SetIdleAnchor(stoppedFacing);
+            _thief.SetActionLabel(
+                stoppedAfterCafeRun
+                    ? "STOPPED AT MAP LEFT"
+                    : "SAFE POSITION");
+            _cafeSuccessRunLeft = false;
             _audio?.StopFootsteps();
             if (_activePerson != null)
             {
@@ -3687,6 +4058,7 @@ namespace MineNow.Prototype
             }
             _activeTarget = null;
             _activePerson = null;
+            ClearAttemptApproachRoute();
             ClearCafeAttemptRoute();
 
             if (_endAfterRetreat || _sceneElapsed >= SceneDuration)
@@ -3961,6 +4333,18 @@ namespace MineNow.Prototype
                 cafeRightStart,
                 CafeTargetSeat.x,
                 CafeTableContact);
+            var cafeSuccessWalkEnd = CafeSuccessWalkDestination(
+                CafeTableContact);
+            var cafeSuccessWalkRoute = new[]
+            {
+                CafeTableContact,
+                cafeSuccessWalkEnd
+            };
+            var cafeSuccessRunRoute = new[]
+            {
+                cafeSuccessWalkEnd,
+                CafeSuccessRunDestination(CafeTableContact)
+            };
 
             var routes = new List<PrototypeNamedRoute>
             {
@@ -4045,7 +4429,25 @@ namespace MineNow.Prototype
                         ApproachSpeed,
                         "steal 時取得手機",
                         "Right of Target 3: point 2 -> point 3 -> point 4; do not cross the table",
-                        Points("CafeThiefRight", cafeRightRoute))
+                        Points("CafeThiefRight", cafeRightRoute)),
+                    new PrototypeNamedRoute(
+                        "thief.cafe-success-walk-left",
+                        "thief-03",
+                        PrototypeRouteRole.Thief,
+                        0f,
+                        ApproachSpeed,
+                        "成功後攜帶手機",
+                        "Walk the first 1.4 units due west before accelerating",
+                        Points("CafeThiefSuccessWalk", cafeSuccessWalkRoute)),
+                    new PrototypeNamedRoute(
+                        "thief.cafe-success-run-left",
+                        "thief-03",
+                        PrototypeRouteRole.Thief,
+                        0f,
+                        CafeSuccessRunSpeed,
+                        "成功後攜帶手機",
+                        "Run from the walk handoff to the right side of the left flower bed",
+                        Points("CafeThiefSuccessRun", cafeSuccessRunRoute))
             };
 
             foreach (var definition in AmbientNpcDefinitions)
@@ -4413,6 +4815,25 @@ namespace MineNow.Prototype
                 CafeTableContact - CafeThiefStageOffset +
                 (Vector3)Scene3SpriteActor.ThiefCafeFramePixelOffset(
                     CafePaperPhoneCoverPixel) * PersonScale;
+            var paperSocketAtFullCoverWorld = CafeTableContact +
+                (Vector3)Scene3SpriteActor.ThiefCafeFramePixelOffset(
+                    CafePhoneCarryPixel(CafePaperCoverFrameIndex)) *
+                PersonScale;
+            var carriedPhoneAtFullCoverWorld =
+                CafePhoneCarryWorldPosition(
+                    CafeTableContact,
+                    CafePaperCoverFrameIndex);
+            if (Vector3.Distance(
+                    carriedPhoneAtFullCoverWorld,
+                    paperSocketAtFullCoverWorld) > 0.0001f ||
+                CafeCarriedPhoneSortingOrder <= CafePaperSortingOrder)
+            {
+                failure =
+                    "The Target 3 phone must remain centred on the newspaper " +
+                    "socket and above the newspaper layer throughout the " +
+                    "carry animation.";
+                return false;
+            }
             if (Vector3.Distance(
                     authoredPhoneWorld,
                     reconstructedPhoneWorld) > 0.0001f ||
@@ -4442,18 +4863,118 @@ namespace MineNow.Prototype
                 return false;
             }
 
-            var frame31Elapsed = CafeTalkingDuration +
-                (CafePhoneDisappearFrame - 1.5f) /
-                Scene3SpriteActor.ThiefCafeActionFramesPerSecond;
-            var frame32Elapsed = CafeTalkingDuration +
-                (CafePhoneDisappearFrame - 0.5f) /
-                Scene3SpriteActor.ThiefCafeActionFramesPerSecond;
-            if (!CafePhoneVisibleDuringSteal(frame31Elapsed) ||
-                CafePhoneVisibleDuringSteal(frame32Elapsed))
+            var expectedCarrySocketCount =
+                CafePhoneDisappearFrame - 1 - CafePaperCoverFrameIndex;
+            if (CafePaperPhoneCarryPixels.Length !=
+                    expectedCarrySocketCount ||
+                CafePaperPhoneCarryBounds.Length !=
+                    CafePaperPhoneCarryPixels.Length ||
+                Vector2.Distance(
+                    CafePaperPhoneCarryPixels[0],
+                    CafePaperPhoneCarryPixels[^1]) < 1f)
             {
                 failure =
-                    "The Target 3 tabletop phone must remain visible on " +
-                    "steal-paper frame 31 and disappear on frame 32.";
+                    "The Target 3 phone must begin at the full-cover paper " +
+                    "socket and follow one authored socket per visible " +
+                    "retraction frame.";
+                return false;
+            }
+
+            var paperUnitsPerPixel =
+                Scene3SpriteActor.ThiefCafeActionCanvasHeight / 160f;
+            var phoneHalfWidthPixels =
+                TabletopPhoneSourceHeight / paperUnitsPerPixel * 0.5f;
+            var phoneHalfHeightPixels =
+                TabletopPhoneSourceHeight *
+                (TabletopPhoneTextureWidth / TabletopPhoneTextureHeight) /
+                paperUnitsPerPixel * 0.5f;
+            for (var frame = 0;
+                 frame < CafePaperPhoneCarryPixels.Length;
+                 frame++)
+            {
+                var socket = CafePaperPhoneCarryPixels[frame];
+                var bounds = CafePaperPhoneCarryBounds[frame];
+                if (socket.x - phoneHalfWidthPixels < bounds.xMin ||
+                    socket.x + phoneHalfWidthPixels > bounds.xMax ||
+                    socket.y - phoneHalfHeightPixels < bounds.yMin ||
+                    socket.y + phoneHalfHeightPixels > bounds.yMax)
+                {
+                    failure =
+                        $"Target 3 phone leaves the newspaper bounds on " +
+                        $"carry frame {CafePaperCoverFrameIndex + frame}.";
+                    return false;
+                }
+            }
+
+            var frameBeforeDisappearElapsed = CafeTalkingDuration +
+                (CafePhoneDisappearFrame - 1.5f) /
+                Scene3SpriteActor.ThiefCafeActionFramesPerSecond;
+            var disappearFrameElapsed = CafeTalkingDuration +
+                (CafePhoneDisappearFrame - 0.5f) /
+                Scene3SpriteActor.ThiefCafeActionFramesPerSecond;
+            if (!CafePhoneVisibleDuringSteal(
+                    frameBeforeDisappearElapsed) ||
+                CafePhoneVisibleDuringSteal(disappearFrameElapsed) ||
+                CafePhoneDisappearFrame !=
+                    Scene3SpriteActor.ThiefCafeStealPaperFrameCount)
+            {
+                failure =
+                    "The Target 3 phone must remain visible through the " +
+                    "newspaper retraction and disappear only on the final " +
+                    "steal-paper frame.";
+                return false;
+            }
+
+            var cafeWalkStart = CafeTableContact;
+            var cafeWalkEnd = CafeSuccessWalkDestination(cafeWalkStart);
+            var cafeRunEnd = CafeSuccessRunDestination(cafeWalkStart);
+            if (cafeWalkEnd.x >= cafeWalkStart.x ||
+                Mathf.Abs(cafeWalkEnd.y - cafeWalkStart.y) > 0.0001f ||
+                Mathf.Abs(
+                    Vector3.Distance(cafeWalkStart, cafeWalkEnd) -
+                    CafeSuccessWalkDistance) > 0.0001f ||
+                cafeRunEnd.x >= cafeWalkEnd.x ||
+                Mathf.Abs(cafeRunEnd.y - cafeWalkEnd.y) > 0.0001f ||
+                Mathf.Abs(cafeRunEnd.x - CafeSuccessRunDestinationX) > 0.0001f ||
+                cafeRunEnd.x <= -8.36f ||
+                cafeRunEnd.x < -7.01f ||
+                cafeRunEnd.x > -6.8f ||
+                CafeSuccessRunSpeed <= RetreatSpeed)
+            {
+                failure =
+                    "After securing Target 3, the thief must first walk 1.4 " +
+                    "units west, then run to the right side of the left " +
+                    "flower bed and stop there.";
+                return false;
+            }
+
+            var standardApproachStart = Vector3.zero;
+            var standardApproachRoute = new[]
+            {
+                new Vector3(3f, 0f, 0f),
+                new Vector3(3f, 2f, 0f)
+            };
+            var standardRetreatRoute = BuildShortApproachBacktrackRoute(
+                standardApproachRoute[^1],
+                standardApproachStart,
+                standardApproachRoute,
+                StandardSuccessRetreatDistance,
+                out var standardSafeAnchor);
+            if (standardRetreatRoute.Length == 0 ||
+                Vector3.Distance(
+                    standardApproachRoute[^1],
+                    standardSafeAnchor) >
+                    StandardSuccessRetreatDistance + 0.0001f ||
+                Vector3.Distance(standardSafeAnchor, standardApproachStart) <
+                    0.02f ||
+                Vector3.Distance(
+                    standardSafeAnchor,
+                    new Vector3(3f, 0.6f, 0f)) > 0.0001f)
+            {
+                failure =
+                    "Target 1 and 2 success retreats must backtrack no more " +
+                    "than 1.4 units along the approach route and stop before " +
+                    "the original SEND position.";
                 return false;
             }
 
@@ -4593,7 +5114,7 @@ namespace MineNow.Prototype
                 return false;
             }
 
-            var cafeLayerOrders = new float[]
+            var cafeCoverLayerOrders = new float[]
             {
                 CafeThiefBodySortingOrder,
                 CafeTableSortingOrder,
@@ -4601,12 +5122,21 @@ namespace MineNow.Prototype
                 CafePhoneSortingOrder + 1,
                 CafePaperSortingOrder
             };
-            if (!StrictlyIncreasing(cafeLayerOrders))
+            var cafeCarryLayerOrders = new float[]
+            {
+                CafeThiefBodySortingOrder,
+                CafeTableSortingOrder,
+                CafePaperSortingOrder,
+                CafeCarriedPhoneSortingOrder,
+                CafeCarriedPhoneSortingOrder + 1
+            };
+            if (!StrictlyIncreasing(cafeCoverLayerOrders) ||
+                !StrictlyIncreasing(cafeCarryLayerOrders))
             {
                 failure =
-                    "Cafe layers must remain body < table < phone/highlight " +
-                    "< newspaper overlay so feet and paper can occlude " +
-                    "independently without a runtime layer switch.";
+                    "Cafe layers must place the newspaper over the tabletop " +
+                    "phone at first cover, then place the carried phone and " +
+                    "pink highlight above the newspaper.";
                 return false;
             }
 

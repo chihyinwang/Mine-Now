@@ -1004,7 +1004,8 @@ namespace MineNow.Prototype
             _target1FindingPhoneFrames = LoadBackgroundNpcFrames(
                 Target1FindingPhoneResourceRoot,
                 npcId,
-                "finding-phone-east");
+                "finding-phone-east",
+                FilterMode.Bilinear);
             _target1WalkingUnhappyStartFrames = LoadBackgroundNpcFrames(
                 Target1WalkingUnhappyStartResourceRoot,
                 npcId,
@@ -1926,7 +1927,8 @@ namespace MineNow.Prototype
         private static Sprite[] LoadBackgroundNpcFrames(
             string resourcePath,
             string npcId,
-            string clipName)
+            string clipName,
+            FilterMode filterMode = FilterMode.Point)
         {
             var textures = Resources.LoadAll<Texture2D>(resourcePath);
             Array.Sort(
@@ -1944,7 +1946,7 @@ namespace MineNow.Prototype
             for (var index = 0; index < textures.Length; index++)
             {
                 var texture = textures[index];
-                texture.filterMode = FilterMode.Point;
+                texture.filterMode = filterMode;
                 texture.wrapMode = TextureWrapMode.Clamp;
                 var sprite = Sprite.Create(
                     texture,

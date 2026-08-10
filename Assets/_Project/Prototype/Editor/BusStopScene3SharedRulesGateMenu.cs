@@ -35,10 +35,10 @@ namespace MineNow.Prototype.Editor
                 "Prototype/Art/Scene3Cast/npc-26-jacket/Actions/" +
                 "LookingForBusEast/Loop";
             var frames = Resources.LoadAll<Texture2D>(resourcePath);
-            if (frames.Length != 35)
+            if (frames.Length != 62)
             {
                 failure =
-                    $"Resources/{resourcePath} requires 35 approved frames; " +
+                    $"Resources/{resourcePath} requires 62 approved frames; " +
                     $"found {frames.Length}.";
                 return false;
             }
