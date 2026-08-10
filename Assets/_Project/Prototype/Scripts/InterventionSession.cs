@@ -21,7 +21,7 @@ namespace MineNow.Prototype
         Scene2WatchingPerformer,
         Scene2TalkingAtCafe,
         Scene3AnsweringDirections,
-        Scene3JoiningConversation,
+        Scene3WatchingForBus,
         Scene3BoardingBus,
         Scene4WaitingByKerb,
         Scene4WalkingByKerb,
@@ -85,7 +85,7 @@ namespace MineNow.Prototype
                 InterventionSceneId.Scene3BusStop,
                 1),
             new(
-                InterventionOpportunityId.Scene3JoiningConversation,
+                InterventionOpportunityId.Scene3WatchingForBus,
                 InterventionSceneId.Scene3BusStop,
                 2),
             new(

@@ -100,6 +100,74 @@ namespace MineNow.Prototype
         }
     }
 
+    /// <summary>
+    /// Font-independent result mark. The display font does not contain a
+    /// reliable check glyph on every platform, so drawing the two strokes
+    /// directly avoids the missing-glyph square seen in the report.
+    /// </summary>
+    internal sealed class PrototypeJobReportStatusMark : MaskableGraphic
+    {
+        private const float StrokeWidth = 3.4f;
+        private bool _secured;
+
+        public void SetSecured(bool secured)
+        {
+            _secured = secured;
+            SetVerticesDirty();
+        }
+
+        protected override void OnPopulateMesh(VertexHelper vertexHelper)
+        {
+            vertexHelper.Clear();
+            if (_secured)
+            {
+                AddStroke(
+                    vertexHelper,
+                    new Vector2(-7.5f, -0.5f),
+                    new Vector2(-2f, -6f));
+                AddStroke(
+                    vertexHelper,
+                    new Vector2(-2f, -6f),
+                    new Vector2(8.5f, 6.5f));
+                return;
+            }
+
+            AddStroke(
+                vertexHelper,
+                new Vector2(-6.5f, -6.5f),
+                new Vector2(6.5f, 6.5f));
+            AddStroke(
+                vertexHelper,
+                new Vector2(-6.5f, 6.5f),
+                new Vector2(6.5f, -6.5f));
+        }
+
+        private void AddStroke(
+            VertexHelper vertexHelper,
+            Vector2 start,
+            Vector2 end)
+        {
+            var direction = (end - start).normalized;
+            var normal = new Vector2(-direction.y, direction.x) *
+                         (StrokeWidth * 0.5f);
+            var first = vertexHelper.currentVertCount;
+            AddVertex(vertexHelper, start - normal);
+            AddVertex(vertexHelper, start + normal);
+            AddVertex(vertexHelper, end + normal);
+            AddVertex(vertexHelper, end - normal);
+            vertexHelper.AddTriangle(first, first + 1, first + 2);
+            vertexHelper.AddTriangle(first, first + 2, first + 3);
+        }
+
+        private void AddVertex(VertexHelper vertexHelper, Vector2 position)
+        {
+            var vertex = UIVertex.simpleVert;
+            vertex.position = position;
+            vertex.color = color;
+            vertexHelper.AddVert(vertex);
+        }
+    }
+
     internal sealed class PrototypeJobReportCardDefinition
     {
         public string Identity = string.Empty;
@@ -173,7 +241,7 @@ namespace MineNow.Prototype
         private PrototypeStarRow _scoreStars;
         private TextMeshProUGUI _progressCount;
         private Image _statusMarker;
-        private TextMeshProUGUI _statusMarkerGlyph;
+        private PrototypeJobReportStatusMark _statusMarkerGlyph;
         private TextMeshProUGUI _status;
         private TextMeshProUGUI _detailTitle;
         private TextMeshProUGUI _heading;
@@ -553,18 +621,22 @@ namespace MineNow.Prototype
                     new Vector2(28f, 28f),
                     MissedColor)
                 .GetComponent<Image>();
-            _statusMarkerGlyph = CreateStyledText(
-                _statusMarker.transform,
+            var statusGlyphObject = new GameObject(
                 "Glyph",
-                "×",
-                20,
-                TextAnchor.MiddleCenter,
-                new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f),
-                Vector2.zero,
-                new Vector2(28f, 28f),
-                OverlayColor,
-                FontStyle.Bold);
+                typeof(RectTransform),
+                typeof(PrototypeJobReportStatusMark));
+            var statusGlyphRect =
+                statusGlyphObject.GetComponent<RectTransform>();
+            statusGlyphRect.SetParent(_statusMarker.transform, false);
+            statusGlyphRect.anchorMin = Vector2.zero;
+            statusGlyphRect.anchorMax = Vector2.one;
+            statusGlyphRect.offsetMin = Vector2.zero;
+            statusGlyphRect.offsetMax = Vector2.zero;
+            _statusMarkerGlyph =
+                statusGlyphObject.GetComponent<PrototypeJobReportStatusMark>();
+            _statusMarkerGlyph.color = OverlayColor;
+            _statusMarkerGlyph.raycastTarget = false;
+            _statusMarkerGlyph.SetSecured(false);
             _status = CreateStyledText(
                 parent,
                 "Status",
@@ -652,13 +724,13 @@ namespace MineNow.Prototype
                 retryLevel,
                 TextColor,
                 out _);
-            var retryOutline = retryButton.gameObject.AddComponent<Outline>();
-            retryOutline.effectColor = new Color(
-                TextColor.r,
-                TextColor.g,
-                TextColor.b,
-                0.44f);
-            retryOutline.effectDistance = new Vector2(1f, -1f);
+            CreateInsetButtonBorder(
+                retryButton.transform,
+                new Color(
+                    TextColor.r,
+                    TextColor.g,
+                    TextColor.b,
+                    0.72f));
             _primaryButton = PrototypeUIFactory.CreateTextMeshProButton(
                 parent,
                 $"{objectPrefix} Next Job Button",
@@ -669,6 +741,26 @@ namespace MineNow.Prototype
                 Advance,
                 OverlayColor,
                 out _primaryButtonLabel);
+        }
+
+        private static void CreateInsetButtonBorder(
+            Transform parent,
+            Color color)
+        {
+            var borderObject = new GameObject(
+                "Inset Border",
+                typeof(RectTransform),
+                typeof(CanvasRenderer));
+            var borderRect = borderObject.GetComponent<RectTransform>();
+            borderRect.SetParent(parent, false);
+            StretchToParent(borderRect);
+
+            var border = borderObject.AddComponent<PrototypeJobReportShape>();
+            border.color = Color.clear;
+            border.BorderColor = color;
+            border.BorderThickness = 1.5f;
+            border.CornerCut = 0f;
+            border.raycastTarget = false;
         }
 
         private void SelectOpportunity(int index)
@@ -714,7 +806,7 @@ namespace MineNow.Prototype
                           InterventionOpportunityStatus.Secured;
             var accent = secured ? SecuredColor : MissedColor;
             _statusMarker.color = accent;
-            _statusMarkerGlyph.text = secured ? "✓" : "×";
+            _statusMarkerGlyph.SetSecured(secured);
             _status.text = secured ? "PHONE SECURED" : "MISSED OPPORTUNITY";
             _status.color = accent;
             _detailTitle.text =

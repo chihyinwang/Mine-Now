@@ -36,8 +36,12 @@ namespace MineNow.Prototype
         internal const float RiderEscapeSpeed = RiderInterceptSpeed;
         internal const float Target2RiderGuardLeftX = -1.5f;
         internal const float Target2RiderGuardRightX = 4.55f;
-        internal const float RiderCrewMarkerHeight = 1.69f;
-        internal const float RunnerCrewMarkerHeight = 1.98f;
+        internal static readonly float RiderCrewMarkerHeight =
+            PrototypeCrewMarkerLayout.LocalHeightAboveVisibleTop(
+                (138f - 9f) / 160f *
+                Scene4RiderSpriteActor.TargetCanvasHeight,
+                1f,
+                PrototypeCrewRole.Operative);
         internal const float RiderInitialX =
             -PhoneSnatchScene4RiderGeometry.ExitX;
         private const float RunnerEscapeSpeed = 3.8f;
@@ -75,7 +79,7 @@ namespace MineNow.Prototype
         private const string Target3DepartureAction = "RunningCryingWest";
         private const float Target3ShockDuration = 1.9f;
         private const float Target3CryDuration = 2.5f;
-        private const float RoadBlockerPatrolPauseDuration = 0.75f;
+        internal const float RoadBlockerLookoutPauseDuration = 0.75f;
         internal const int BlueIncidentCrashContactFrame = 33;
         internal const int RedIncidentCrashContactFrame = 19;
         internal const float BlueIncidentCrashPresentationScale = 1.375f;
@@ -110,14 +114,14 @@ namespace MineNow.Prototype
         private static readonly Vector3 RunnerPatrolEnd = new(0.2f, 2.6f, 0f);
         internal static float RunnerEntryDuration =>
             Vector3.Distance(RunnerRespawn, RunnerHome) / RunnerPatrolSpeed;
-        private static readonly Vector3 RoadBlockerPatrolLeft =
-            new(-7.2f, -2.75f, 0f);
-        private static readonly Vector3 RoadBlockerPatrolRight =
-            new(-6.1f, -2.75f, 0f);
+        private static readonly Vector3 RoadBlockerStaging =
+            new(-7.2f, -2.44f, 0f);
+        private static readonly Vector3 RoadBlockerLookout =
+            new(-4.2f, -2.44f, 0f);
         private static readonly Vector3 RoadBlockerStandby =
-            RoadBlockerPatrolLeft;
+            RoadBlockerStaging;
         private static readonly Vector3 RoadBlockerEntry =
-            new(-PhoneSnatchScene4RiderGeometry.ExitX, -2.75f, 0f);
+            new(-PhoneSnatchScene4RiderGeometry.ExitX, -2.44f, 0f);
         private static readonly Vector3 TripBlockerStandby = new(-2.6f, 2.92f, 0f);
         private static readonly Vector3 TripBlockerEntry = new(-10.6f, 2.92f, 0f);
         private static readonly PrototypeSceneRouteMap SceneRouteMap =
@@ -234,8 +238,6 @@ namespace MineNow.Prototype
         private bool _roadBlockerLeaving;
         private bool _roadBlockerRetired;
         private bool _roadBlockerLeavingRight;
-        private bool _roadBlockerPatrolMovingRight = true;
-        private float _roadBlockerPatrolPauseUntil;
         private bool _tripBlockerStaging;
         private bool _tripBlockerReady;
         private bool _introActive;
@@ -294,10 +296,10 @@ namespace MineNow.Prototype
                         0f,
                         BlockerSpeed,
                         "收起",
-                        "Scenario-controlled blocker patrol",
+                        "One-shot staging-to-lookout walk; never reverses into a short patrol",
                         new("RoadBlocker.Entry", RoadBlockerEntry),
-                        new("RoadBlocker.Left", RoadBlockerPatrolLeft),
-                        new("RoadBlocker.Right", RoadBlockerPatrolRight)),
+                        new("RoadBlocker.Staging", RoadBlockerStaging),
+                        new("RoadBlocker.Lookout", RoadBlockerLookout)),
                     new PrototypeNamedRoute(
                         "special.trip-blocker-entry",
                         "trip blocker",
@@ -684,9 +686,8 @@ namespace MineNow.Prototype
             _runnerSpriteActor =
                 _runner.gameObject.AddComponent<Scene3SpriteActor>();
             _runnerSpriteActor.InitializeThief03(_runner, false);
-            _runner.SetCrewRole(
-                PrototypeCrewRole.Operative,
-                RunnerCrewMarkerHeight);
+            _runner.SetCrewRoleAboveVisibleSprite(
+                PrototypeCrewRole.Operative);
             CreateSpriteNameLabel(_runner.transform, "thief-03");
             _runnerOperative = new PrototypeGeometryTheftOperative(_runner);
 
@@ -991,8 +992,6 @@ namespace MineNow.Prototype
             _roadBlockerLeaving = false;
             _roadBlockerRetired = false;
             _roadBlockerLeavingRight = false;
-            _roadBlockerPatrolMovingRight = true;
-            _roadBlockerPatrolPauseUntil = 0f;
             _blockerStandPoint = Vector3.zero;
 
             foreach (var walker in _ambientWalkers)
@@ -1067,9 +1066,6 @@ namespace MineNow.Prototype
                 if (!_roadBlockerRetired)
                 {
                     _roadBlocker.gameObject.SetActive(true);
-                    _roadBlockerPatrolMovingRight = true;
-                    _roadBlockerPatrolPauseUntil =
-                        _sceneElapsed + RoadBlockerPatrolPauseDuration;
                 }
                 _tripBlocker.gameObject.SetActive(false);
                 _tripBlockerStaging = false;
@@ -1814,35 +1810,22 @@ namespace MineNow.Prototype
                 _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Segment &&
                 _sceneFlow.SegmentIndex == 1)
             {
-                if (_sceneElapsed < _roadBlockerPatrolPauseUntil)
-                {
-                    HoldRoadBlockerPatrolSouthAnchor();
-                    return;
-                }
-
-                var patrolDestination = _roadBlockerPatrolMovingRight
-                    ? RoadBlockerPatrolRight
-                    : RoadBlockerPatrolLeft;
-                MovePersonCardinalAvoidingNpc(
+                var lookoutPosition = RoadBlockerLookoutPosition(
+                    _sceneFlow.SegmentElapsed);
+                MovePersonCardinal(
                     _roadBlocker,
-                    patrolDestination,
+                    lookoutPosition,
                     BlockerSpeed * Time.deltaTime,
                     _roadBlockerSpriteActor);
-                _roadBlocker.SetActionLabel("PACING LEFT PAVEMENT");
-                if (Vector3.Distance(
-                        _roadBlocker.transform.position,
-                        patrolDestination) <= 0.02f)
+                var movingToLookout = RoadBlockerLookoutIsMoving(
+                    _sceneFlow.SegmentElapsed);
+                _roadBlocker.SetActionLabel(
+                    movingToLookout
+                        ? "WALKING TO LOOKOUT"
+                        : "WAITING AT LOOKOUT");
+                if (!movingToLookout)
                 {
-                    _roadBlocker.transform.position = patrolDestination;
-                    _roadBlockerPatrolMovingRight =
-                        !_roadBlockerPatrolMovingRight;
-                    _roadBlockerPatrolPauseUntil =
-                        _sceneElapsed + RoadBlockerPatrolPauseDuration;
-                    // The endpoint is already stationary in this Update.
-                    // Switch to the canonical South idle immediately instead
-                    // of leaving one horizontal walk frame frozen until the
-                    // next Update.
-                    HoldRoadBlockerPatrolSouthAnchor();
+                    HoldRoadBlockerLookoutSouthAnchor();
                 }
                 return;
             }
@@ -1895,7 +1878,7 @@ namespace MineNow.Prototype
             Vector3 current,
             bool leaveRight)
         {
-            var laneY = RoadBlockerPatrolLeft.y;
+            var laneY = RoadBlockerStaging.y;
             if (Mathf.Abs(current.y - laneY) > 0.02f)
             {
                 // Clear the victim's walking lane before beginning the long
@@ -1908,7 +1891,31 @@ namespace MineNow.Prototype
             return new Vector3(leaveRight ? 11.2f : -11.2f, laneY, 0f);
         }
 
-        private void HoldRoadBlockerPatrolSouthAnchor()
+        internal static Vector3 RoadBlockerLookoutPosition(
+            float segmentElapsed)
+        {
+            var walkingElapsed = Mathf.Max(
+                0f,
+                segmentElapsed - RoadBlockerLookoutPauseDuration);
+            return PrototypeMovementModule.StepRouteSegment(
+                RoadBlockerStaging,
+                RoadBlockerLookout,
+                walkingElapsed * BlockerSpeed);
+        }
+
+        internal static bool RoadBlockerLookoutIsMoving(
+            float segmentElapsed)
+        {
+            if (segmentElapsed <= RoadBlockerLookoutPauseDuration)
+            {
+                return false;
+            }
+
+            return RoadBlockerLookoutPosition(segmentElapsed) !=
+                   RoadBlockerLookout;
+        }
+
+        private void HoldRoadBlockerLookoutSouthAnchor()
         {
             _roadBlocker.SetFacing(Vector2.down, true);
             _roadBlockerSpriteActor?.SetMotion(
@@ -3575,22 +3582,35 @@ namespace MineNow.Prototype
                 _roadBlockerLeaving = false;
                 _roadBlockerRetired = false;
                 _roadBlockerLeavingRight = false;
-                _roadBlockerPatrolMovingRight = true;
-                _roadBlockerPatrolPauseUntil = 0f;
             }
             else
             {
+                var lookoutPosition = RoadBlockerLookoutPosition(
+                    _sceneFlow.SegmentElapsed);
                 ResetBlocker(
                     _roadBlocker,
                     _roadBlockerSpriteActor,
-                    RoadBlockerStandby,
-                    "WAITING");
+                    lookoutPosition,
+                    RoadBlockerLookoutIsMoving(
+                        _sceneFlow.SegmentElapsed)
+                        ? "WALKING TO LOOKOUT"
+                        : "WAITING AT LOOKOUT");
                 _roadBlockerLeaving = false;
                 _roadBlockerRetired = false;
                 _roadBlockerLeavingRight = false;
-                _roadBlockerPatrolMovingRight = true;
-                _roadBlockerPatrolPauseUntil =
-                    time + RoadBlockerPatrolPauseDuration;
+                if (RoadBlockerLookoutIsMoving(
+                        _sceneFlow.SegmentElapsed))
+                {
+                    _roadBlocker.SetFacing(Vector2.right, true);
+                    _roadBlockerSpriteActor?.SetMotion(
+                        Vector2.right,
+                        true,
+                        true);
+                }
+                else
+                {
+                    HoldRoadBlockerLookoutSouthAnchor();
+                }
             }
             ResetBlocker(
                 _tripBlocker,

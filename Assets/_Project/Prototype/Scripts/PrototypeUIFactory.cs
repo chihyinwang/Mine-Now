@@ -7,6 +7,118 @@ using UnityEngine.UI;
 
 namespace MineNow.Prototype
 {
+    /// <summary>
+    /// One interaction treatment for runtime-created prototype buttons.
+    /// Button colours can vary by hierarchy (primary/secondary), but hover,
+    /// keyboard focus, and press motion must read the same everywhere.
+    /// </summary>
+    internal sealed class PrototypeButtonHoverFeedback : MonoBehaviour,
+        IPointerEnterHandler,
+        IPointerExitHandler,
+        IPointerDownHandler,
+        IPointerUpHandler,
+        ISelectHandler,
+        IDeselectHandler
+    {
+        private const float HoverScale = 1.04f;
+        private const float PressedScale = 0.98f;
+        private const float ResponseSpeed = 22f;
+        private const float HoverLighten = 0.26f;
+        private const float PressDarken = 0.18f;
+
+        private RectTransform _rect;
+        private Image _background;
+        private Color _baseColor;
+        private bool _pointerInside;
+        private bool _selected;
+        private bool _pressed;
+
+        public void Initialize(Image background, Color baseColor)
+        {
+            _rect = transform as RectTransform;
+            _background = background;
+            _baseColor = baseColor;
+            ApplyImmediate();
+        }
+
+        private void Update()
+        {
+            if (_rect == null || _background == null)
+            {
+                return;
+            }
+
+            var engaged = _pointerInside || _selected;
+            var targetScale = _pressed
+                ? PressedScale
+                : engaged
+                    ? HoverScale
+                    : 1f;
+            var targetColor = _pressed
+                ? Color.Lerp(_baseColor, Color.black, PressDarken)
+                : engaged
+                    ? Color.Lerp(_baseColor, Color.white, HoverLighten)
+                    : _baseColor;
+            var blend = 1f - Mathf.Exp(-ResponseSpeed * Time.unscaledDeltaTime);
+            _rect.localScale = Vector3.Lerp(
+                _rect.localScale,
+                Vector3.one * targetScale,
+                blend);
+            _background.color = Color.Lerp(
+                _background.color,
+                targetColor,
+                blend);
+        }
+
+        public void OnPointerEnter(PointerEventData eventData) =>
+            _pointerInside = true;
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            _pointerInside = false;
+            _pressed = false;
+            if (EventSystem.current != null &&
+                EventSystem.current.currentSelectedGameObject == gameObject)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+        }
+
+        public void OnPointerDown(PointerEventData eventData) =>
+            _pressed = true;
+
+        public void OnPointerUp(PointerEventData eventData) =>
+            _pressed = false;
+
+        public void OnSelect(BaseEventData eventData) => _selected = true;
+
+        public void OnDeselect(BaseEventData eventData)
+        {
+            _selected = false;
+            _pressed = false;
+        }
+
+        private void OnDisable()
+        {
+            _pointerInside = false;
+            _selected = false;
+            _pressed = false;
+            ApplyImmediate();
+        }
+
+        private void ApplyImmediate()
+        {
+            if (_rect != null)
+            {
+                _rect.localScale = Vector3.one;
+            }
+            if (_background != null)
+            {
+                _background.color = _baseColor;
+            }
+        }
+    }
+
     internal static class PrototypeUIFactory
     {
         private static Font _font;
@@ -166,13 +278,10 @@ namespace MineNow.Prototype
 
             var button = buttonObject.AddComponent<Button>();
             button.targetGraphic = image;
-            var colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1.08f, 1.08f, 1.08f, 1f);
-            colors.pressedColor = new Color(0.72f, 0.72f, 0.72f, 1f);
-            colors.selectedColor = Color.white;
-            button.colors = colors;
+            button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => callback?.Invoke());
+            buttonObject.AddComponent<PrototypeButtonHoverFeedback>()
+                .Initialize(image, background);
 
             var labelText = CreateText(
                 buttonObject.transform,
@@ -217,13 +326,10 @@ namespace MineNow.Prototype
 
             var button = buttonObject.AddComponent<Button>();
             button.targetGraphic = image;
-            var colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1.08f, 1.08f, 1.08f, 1f);
-            colors.pressedColor = new Color(0.82f, 0.82f, 0.82f, 1f);
-            colors.selectedColor = Color.white;
-            button.colors = colors;
+            button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => callback?.Invoke());
+            buttonObject.AddComponent<PrototypeButtonHoverFeedback>()
+                .Initialize(image, background);
 
             labelText = CreateTextMeshPro(
                 buttonObject.transform,
@@ -239,9 +345,11 @@ namespace MineNow.Prototype
                 labelColor);
             labelText.textWrappingMode = TextWrappingModes.NoWrap;
             labelText.overflowMode = TextOverflowModes.Truncate;
-            labelText.fontStyle = FontStyles.Normal;
-            labelText.fontWeight = FontWeight.Regular;
-            labelText.characterSpacing = 1.2f;
+            // Scene-opening Start and Job Report actions share one readable
+            // action-button treatment instead of drifting per scene.
+            labelText.fontStyle = FontStyles.Bold;
+            labelText.fontWeight = FontWeight.Bold;
+            labelText.characterSpacing = 0.8f;
             var labelRect = labelText.rectTransform;
             labelRect.offsetMin = Vector2.zero;
             labelRect.offsetMax = Vector2.zero;

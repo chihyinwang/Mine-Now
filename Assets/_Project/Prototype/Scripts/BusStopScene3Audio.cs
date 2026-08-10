@@ -30,6 +30,7 @@ namespace MineNow.Prototype
         private AudioSource _busArrivalSource;
         private AudioSource _busIdleSource;
         private AudioSource _busDepartureSource;
+        private AudioSource _queueReactionSource;
         private AudioSource _movementSource;
         private AudioSource _interactionSource;
         private AudioSource _gameplaySource;
@@ -41,6 +42,9 @@ namespace MineNow.Prototype
         private AudioClip _busArrival;
         private AudioClip _busIdle;
         private AudioClip _busDeparture;
+        private AudioClip _queueAnnoyedNpc25;
+        private AudioClip _queueAnnoyedNpc28;
+        private AudioClip _queueAnnoyedNpc13;
         private AudioClip _footsteps;
         private AudioClip _fabricRustle;
         private AudioClip _phoneHandling;
@@ -69,6 +73,10 @@ namespace MineNow.Prototype
             _busArrivalSource = CreateSource("Scene 3 Bus Arrival", false, 0.3f);
             _busIdleSource = CreateSource("Scene 3 Bus Idle", true, 0.23f);
             _busDepartureSource = CreateSource("Scene 3 Bus Departure", false, 0.28f);
+            _queueReactionSource = CreateSource(
+                "Scene 3 Queue Reactions",
+                false,
+                0.336f);
             _movementSource = CreateSource("Scene 3 Footsteps", true, 0.17f);
             _interactionSource = CreateSource("Scene 3 Theft Interaction", false, 0.28f);
             _gameplaySource = CreateSource("Scene 3 Gameplay SFX", false, 0.38f);
@@ -80,6 +88,9 @@ namespace MineNow.Prototype
             _busArrival = LoadSceneClip("bus_arrival_door_CC0");
             _busIdle = LoadSceneClip("bus_idle_loop_CC0");
             _busDeparture = LoadSceneClip("bus_accelerate_depart_CC0");
+            _queueAnnoyedNpc25 = LoadSceneClip("queue_annoyed_npc25_CC0");
+            _queueAnnoyedNpc28 = LoadSceneClip("queue_annoyed_npc28_CC0");
+            _queueAnnoyedNpc13 = LoadSceneClip("queue_annoyed_npc13_CC0");
             _footsteps = LoadCommonClip("footsteps_concrete_CC0");
             _fabricRustle = LoadCommonClip("fabric_rustle_CC0");
             _phoneHandling = LoadCommonClip("phone_handling_CC0");
@@ -108,6 +119,7 @@ namespace MineNow.Prototype
             StopFootsteps();
             StopInteraction();
             StopBusSources();
+            _queueReactionSource.Stop();
             _gameplaySource.Stop();
             _summaryAccentSource.Stop();
             _summaryAccentSource.pitch = 1f;
@@ -228,11 +240,41 @@ namespace MineNow.Prototype
             PlayOneShot(_uiSource, _uiError, 0.82f);
         }
 
+        internal void PlayQueueAnnoyance(string spriteId, float worldX)
+        {
+            AudioClip clip;
+            float volumeScale;
+            switch (spriteId)
+            {
+                case "npc-25-jacket":
+                    clip = _queueAnnoyedNpc25;
+                    volumeScale = 0.7f;
+                    break;
+                case "npc-28-coat":
+                    clip = _queueAnnoyedNpc28;
+                    volumeScale = 0.68f;
+                    break;
+                case "npc-13":
+                    clip = _queueAnnoyedNpc13;
+                    volumeScale = 0.58f;
+                    break;
+                default:
+                    return;
+            }
+
+            _queueReactionSource.panStereo = Mathf.Clamp(
+                worldX / 10.5f,
+                -1f,
+                1f) * 0.3f;
+            PlayOneShot(_queueReactionSource, clip, volumeScale);
+        }
+
         public void EnterSummary(int stars)
         {
             StopFootsteps();
             StopInteraction();
             StopBusSources();
+            _queueReactionSource.Stop();
             _musicSource.volume = SummaryMusicVolume;
             _ambienceSource.volume = SummaryAmbienceVolume;
             if (stars <= 0)

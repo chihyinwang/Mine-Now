@@ -15,6 +15,7 @@ namespace MineNow.Prototype
         private const float ApproachSpeed = 1.4f;
         private const float RetreatSpeed = 2.15f;
         private const float NpcWalkSpeed = 1.4f;
+        private const float AccompliceQueueRunSpeed = 1.8f;
         private const float SceneLeft = -9f;
         private const float SceneRight = 9f;
         private const float BusStopCentreX = -4.8f;
@@ -26,6 +27,8 @@ namespace MineNow.Prototype
         private const float FootAreaWidth = 1.05f;
         private const float FootAreaDepth = 0.5f;
         private const float ThiefNoGoClearance = 0.12f;
+        private static readonly Vector3 Event3ContactOffset =
+            new(0.48f, -0.28f, 0f);
         private const float ThiefSafeLaneY = -2.45f;
         private const float RetreatStallReleaseDuration = 0.35f;
         private const float Event2PocketContactDistance = 0.32f;
@@ -52,6 +55,10 @@ namespace MineNow.Prototype
         private static readonly Color WarningColor = new(1f, 0.62f, 0.2f, 1f);
         private static readonly Vector2 ThiefFootprint =
             new(FootAreaWidth, FootAreaDepth);
+        private static readonly Rect BusStopSignNoGoRect =
+            Rect.MinMaxRect(-2.95f, 0.05f, -2.25f, 2.1f);
+        private static readonly NoGoMap AccompliceQueueNoGoMap = new(
+            new NoGoZone("BUS STOP SIGN", BusStopSignNoGoRect));
         private static readonly NoGoMap SceneNoGoMap = new(
             new NoGoZone(
                 "BUS STOP SHELTER",
@@ -72,15 +79,23 @@ namespace MineNow.Prototype
         private static readonly float FirstQueueMoveTime =
             AccompliceClearsQueueTime + 2f;
         private const float QueueFullyFormedTime = 78f;
+        private const float QueueAdvanceStartTime = 75f;
+        private const float QueueAdvanceStartInterval = 0.5f;
+        private const float QueueAdvanceDuration = 1f;
+        private const float QueueAdvanceDistance = 0.4f;
+        private const float AccompliceQueueBlockArrivalTime =
+            QueueAdvanceStartTime + QueueAdvanceDuration;
         private const float Event3TargetDistractionStartTime = 81.5f;
         private const float Event3TargetOpenStartTime = 84f;
         private static readonly float Event3TargetBoardStartTime =
             FirstQueueMoveTime + 3.6f;
-        private const float AccompliceQueueCutInStartTime =
-            QueueFullyFormedTime;
-        private const float AccompliceSearchStartTime =
-            Event3TargetDistractionStartTime;
+        private static readonly float AccompliceSearchStartTime =
+            AccompliceQueueBlockArrivalTime +
+            Scene3SpriteActor.UnhappyCutInLineDurationSeconds(
+                "npc-25-jacket");
         private const float AccompliceSearchEndTime = 101.4f;
+        private static readonly float QueueRecurringAngerStartTime =
+            AccompliceSearchStartTime + 2f;
 
         private static readonly Vector3 ThiefStart = new(2.5f, -3.35f, 0f);
         private static readonly Vector3 AccompliceStandby = new(4.3f, -2.15f, 0f);
@@ -88,8 +103,10 @@ namespace MineNow.Prototype
         private static readonly Vector3 WarmDecoyAnchor = new(4.75f, 0.2f, 0f);
         private static readonly Vector3 Event1Partner = new(2.05f, -0.15f, 0f);
         private static readonly Vector3 Event2Partner = new(-0.1f, -0.55f, 0f);
-        private static readonly Vector3 AccompliceQueueCutInStandby =
-            new(-2.75f, -0.55f, 0f);
+        private static readonly Vector3 AccompliceQueueWaitAnchor =
+            new(-2.6f, -0.55f, 0f);
+        private static readonly Vector3 AccompliceQueueLeftTurn =
+            new(-4.45f, -0.55f, 0f);
         private static readonly Vector3 BusFrontDoorApproach =
             new(BusStopCentreX - 1.55f, 0.75f, 0f);
         private static readonly Vector3 BusFrontDoorInside =
@@ -98,13 +115,16 @@ namespace MineNow.Prototype
             new(BusStopCentreX + 1.55f, 1.75f, 0f);
         private static readonly Vector3 BusRearDoorExit =
             new(BusStopCentreX + 1.55f, 0.75f, 0f);
-        private static readonly Vector3 BoardingPartner = BusFrontDoorApproach;
+        private static readonly Vector3 BoardingPartner =
+            new(BusFrontDoorApproach.x, 1.1f, 0f);
         private static readonly Vector3 Event1TargetAnchor = new(3.2f, -0.15f, 0f);
         private static readonly Vector3 Event1DecoyAnchor = new(4.35f, 0.65f, 0f);
         // npc-26 waits at the right edge of the authored waiting area. This
         // leaves room for the upcoming bus-checking animation without placing
         // the character back in the through-pedestrian lane.
         private static readonly Vector3 Event2TargetAnchor = new(4.1f, 1.05f, 0f);
+        private static readonly Vector3 Event2BusArrivalFocus =
+            new(7.05f, 1.05f, 0f);
         private static readonly Vector3 Event2SafeAnchor =
             new(-2.65f, -1.35f, 0f);
         private static readonly Vector3 Event2HandAnchor = new(-1.35f, -0.05f, 0f);
@@ -118,12 +138,42 @@ namespace MineNow.Prototype
         private static readonly Vector3 QueueRearAnchor = new(-6.35f, -1.45f, 0f);
         private static readonly Vector3 QueueMiddleAnchor = new(-6.35f, -0.65f, 0f);
         private static readonly Vector3 QueueFrontAnchor = new(-6.35f, 0.15f, 0f);
+        private static readonly Vector3 QueueFrontAdvancedAnchor =
+            QueueFrontAnchor + Vector3.up * QueueAdvanceDistance;
+        private static readonly Vector3 QueueMiddleAdvancedAnchor =
+            QueueMiddleAnchor + Vector3.up * QueueAdvanceDistance;
+        private static readonly Vector3 QueueRearAdvancedAnchor =
+            QueueRearAnchor + Vector3.up * QueueAdvanceDistance;
+        private static readonly Vector3 QueueTargetAdvancedAnchor =
+            QueueTargetAnchor + Vector3.up * QueueAdvanceDistance;
+        private static readonly Vector3 AccompliceQueueBlockAnchor =
+            BoardingPartner;
+        private static readonly Vector3 AccompliceQueueNorthTurn =
+            new(
+                AccompliceQueueLeftTurn.x,
+                AccompliceQueueBlockAnchor.y,
+                0f);
+        private static readonly float AccompliceQueueRunStartTime =
+            AccompliceQueueBlockArrivalTime -
+            CardinalDistance(
+                AccompliceQueueNorthTurn,
+                AccompliceQueueBlockAnchor) /
+            AccompliceQueueRunSpeed;
+        private static readonly float AccompliceQueueCutInStartTime =
+            AccompliceQueueRunStartTime -
+            (CardinalDistance(
+                 AccompliceQueueWaitAnchor,
+                 AccompliceQueueLeftTurn) +
+             CardinalDistance(
+                 AccompliceQueueLeftTurn,
+                 AccompliceQueueNorthTurn)) /
+            NpcWalkSpeed;
         private static readonly PrototypeSceneRouteMap SceneRouteMap =
             CreateRouteMap();
         private static readonly InterventionOpportunityId[] Scene3Opportunities =
         {
             InterventionOpportunityId.Scene3AnsweringDirections,
-            InterventionOpportunityId.Scene3JoiningConversation,
+            InterventionOpportunityId.Scene3WatchingForBus,
             InterventionOpportunityId.Scene3BoardingBus
         };
 
@@ -172,6 +222,7 @@ namespace MineNow.Prototype
             public bool Active;
             public bool Secured;
             public bool Missed;
+            public bool QueueAngerWasPlaying;
         }
 
         private sealed class AmbientWalker
@@ -280,6 +331,14 @@ namespace MineNow.Prototype
                     QueueMiddleAnchor,
                     QueueRearAnchor,
                     QueueTargetAnchor
+                },
+                new[]
+                {
+                    AccompliceQueueBlockAnchor,
+                    QueueFrontAdvancedAnchor,
+                    QueueMiddleAdvancedAnchor,
+                    QueueRearAdvancedAnchor,
+                    QueueTargetAdvancedAnchor
                 }
             };
 
@@ -403,12 +462,17 @@ namespace MineNow.Prototype
                         "queue.boarding-line",
                         "queue targets / npc-15",
                         PrototypeRouteRole.Queue,
-                        FirstQueueMoveTime,
-                        "Each person advances only after the person ahead clears",
+                        QueueAdvanceStartTime,
+                        "The queue shuffles forward two steps at 0.5-second " +
+                        "intervals, then stops behind npc-15 before boarding",
                         new("Queue.Target", QueueTargetAnchor),
                         new("Queue.Rear", QueueRearAnchor),
                         new("Queue.Middle", QueueMiddleAnchor),
                         new("Queue.Front", QueueFrontAnchor),
+                        new("Queue.TargetAdvanced", QueueTargetAdvancedAnchor),
+                        new("Queue.RearAdvanced", QueueRearAdvancedAnchor),
+                        new("Queue.MiddleAdvanced", QueueMiddleAdvancedAnchor),
+                        new("Queue.FrontAdvanced", QueueFrontAdvancedAnchor),
                         new("Bus.FrontDoorApproach", BusFrontDoorApproach),
                         new("Bus.FrontDoorInside", BusFrontDoorInside)),
                     Route(
@@ -416,26 +480,29 @@ namespace MineNow.Prototype
                         "npc-15",
                         PrototypeRouteRole.Special,
                         AccompliceQueueCutInStartTime,
-                        "Waits for the queue to form, cuts across its front, " +
-                        "then searches for the travel card",
+                        "Waits below the bus-stop sign, walks left then north " +
+                        "around it, and runs the final west segment at 1.8 " +
+                        "units/second to arrive exactly when npc-25 stops",
                         new("Accomplice.Event2Partner", Event2Partner),
                         new(
-                            "Accomplice.CutInStandby",
-                            AccompliceQueueCutInStandby),
+                            "Accomplice.BelowBusStopSign",
+                            AccompliceQueueWaitAnchor),
+                        new(
+                            "Accomplice.LeftOfBusStopSign",
+                            AccompliceQueueLeftTurn),
                         new(
                             "Accomplice.CutInNorthTurn",
-                            new Vector3(
-                                AccompliceQueueCutInStandby.x,
-                                BoardingPartner.y,
-                                0f)),
-                        new("Bus.FrontDoorApproach", BusFrontDoorApproach)),
+                            AccompliceQueueNorthTurn),
+                        new(
+                            "Accomplice.QueueBlock",
+                            AccompliceQueueBlockAnchor)),
                     Route(
                         "special.accomplice-clear-queue",
                         "npc-15",
                         PrototypeRouteRole.Special,
                         AccompliceSearchEndTime,
                         "Leaves the front of the queue before the line advances",
-                        new("Bus.FrontDoorApproach", BusFrontDoorApproach),
+                        new("Accomplice.QueueBlock", AccompliceQueueBlockAnchor),
                         new("Accomplice.ExitCorner", AccompliceExitCorner),
                         new("Accomplice.ExitLane", AccompliceExitLane),
                         new("Accomplice.Standby", AccompliceStandby)),
@@ -451,6 +518,9 @@ namespace MineNow.Prototype
                 },
                 new[]
                 {
+                    new PrototypeRouteZone(
+                        "BusStop.Sign",
+                        BusStopSignNoGoRect),
                     new PrototypeRouteZone("BusStop.Shelter", Rect.MinMaxRect(-1.75f, 0f, 3.05f, 2.15f)),
                     new PrototypeRouteZone("Building.LowerLeft", Rect.MinMaxRect(-9.5f, -5.2f, -3.2f, -3f)),
                     new PrototypeRouteZone("Building.LowerRight", Rect.MinMaxRect(3.2f, -5.2f, 9.5f, -3f)),
@@ -676,7 +746,8 @@ namespace MineNow.Prototype
                 _thief.gameObject.AddComponent<Scene3SpriteActor>();
             _thiefSpriteActor.InitializeThief03(_thief, false);
             CreateNpcNameLabel(_thief, "thief-03");
-            _thief.SetCrewRole(PrototypeCrewRole.Operative);
+            _thief.SetCrewRoleAboveVisibleSprite(
+                PrototypeCrewRole.Operative);
             _thief.EnsureClickCollider();
 
             BuildAmbientFlow(root);
@@ -985,6 +1056,7 @@ namespace MineNow.Prototype
                 candidate.Active = false;
                 candidate.Secured = false;
                 candidate.Missed = false;
+                candidate.QueueAngerWasPlaying = false;
                 candidate.Person.gameObject.SetActive(false);
                 candidate.Person.SetSelected(false);
                 candidate.Person.SetPhoneExposed(false);
@@ -1616,12 +1688,20 @@ namespace MineNow.Prototype
             CandidateStage stage,
             PhoneStage phone)
         {
+            var advanceStart = QueueAdvanceStartTimeFor(candidate.SpriteId);
+            var boardingAnchor = anchor + Vector3.up * QueueAdvanceDistance;
             var boardingDistance =
                 CardinalDistance(
-                    anchor,
-                    new Vector3(BusFrontDoorApproach.x, anchor.y, 0f)) +
+                    boardingAnchor,
+                    new Vector3(
+                        BusFrontDoorApproach.x,
+                        boardingAnchor.y,
+                        0f)) +
                 CardinalDistance(
-                    new Vector3(BusFrontDoorApproach.x, anchor.y, 0f),
+                    new Vector3(
+                        BusFrontDoorApproach.x,
+                        boardingAnchor.y,
+                        0f),
                     BusFrontDoorApproach) +
                 CardinalDistance(BusFrontDoorApproach, BusFrontDoorInside);
             var actualBoardEnd = Mathf.Min(
@@ -1653,7 +1733,7 @@ namespace MineNow.Prototype
             {
                 position = waitingAnchor;
             }
-            else if (_sceneElapsed < queueTime)
+            else if (_sceneElapsed < advanceStart)
             {
                 position = WalkBetween(
                     waitingAnchor,
@@ -1663,27 +1743,46 @@ namespace MineNow.Prototype
             }
             else if (_sceneElapsed < boardStart)
             {
-                position = anchor;
+                position = QueueAdvancePositionAt(
+                    anchor,
+                    boardingAnchor,
+                    advanceStart,
+                    _sceneElapsed);
             }
             else
             {
                 position = WalkPath(
                     _sceneElapsed,
                     boardStart,
-                    anchor,
-                    new Vector3(BusFrontDoorApproach.x, anchor.y, 0f),
+                    boardingAnchor,
+                    new Vector3(
+                        BusFrontDoorApproach.x,
+                        boardingAnchor.y,
+                        0f),
                     BusFrontDoorApproach,
                     BusFrontDoorInside);
             }
 
             var effectiveStage = stage;
+            var angryAboutCutIn = IsQueueCutInAngryPlayback(
+                candidate,
+                _sceneElapsed);
+            if (angryAboutCutIn && !candidate.QueueAngerWasPlaying)
+            {
+                _audio?.PlayQueueAnnoyance(
+                    candidate.SpriteId,
+                    position.x);
+            }
+            candidate.QueueAngerWasPlaying = angryAboutCutIn;
             SetCandidate(
                 candidate,
                 position,
                 effectiveStage,
                 phone,
                 Vector2.up,
-                effectiveStage == CandidateStage.Open
+                angryAboutCutIn
+                    ? "ANGRY ABOUT CUT-IN"
+                    : effectiveStage == CandidateStage.Open
                     ? phone == PhoneStage.Exposed
                         ? "DISTRACTED"
                         : "DISTRACTED / NO PHONE"
@@ -1693,6 +1792,99 @@ namespace MineNow.Prototype
                             ? "PHONE EXPOSED / ALERT"
                             : "WAITING");
         }
+
+        internal static float QueueAdvanceStartTimeFor(string spriteId) =>
+            spriteId switch
+            {
+                "npc-25-jacket" => QueueAdvanceStartTime,
+                "npc-13" =>
+                    QueueAdvanceStartTime + QueueAdvanceStartInterval,
+                "npc-28-coat" =>
+                    QueueAdvanceStartTime + QueueAdvanceStartInterval * 2f,
+                "target-totebag-02" =>
+                    QueueAdvanceStartTime + QueueAdvanceStartInterval * 3f,
+                _ => float.PositiveInfinity
+            };
+
+        private static Vector3 QueueAdvancePositionAt(
+            Vector3 start,
+            Vector3 end,
+            float startTime,
+            float time)
+        {
+            var progress = Mathf.InverseLerp(
+                startTime,
+                startTime + QueueAdvanceDuration,
+                time);
+            return Vector3.Lerp(start, end, progress);
+        }
+
+        private bool IsQueueCutInAngryPlayback(
+            CandidateSlot candidate,
+            float time)
+        {
+            if (candidate == null)
+            {
+                return false;
+            }
+
+            if (candidate == _queueFrontDecoy &&
+                IsInitialQueueFrontAngerTime(time))
+            {
+                return true;
+            }
+
+            return IsRecurringQueueAngerTime(candidate.SpriteId, time);
+        }
+
+        internal static bool IsInitialQueueFrontAngerTime(float time)
+        {
+            var start = AccompliceQueueBlockArrivalTime;
+            return time >= start &&
+                   time < start +
+                   Scene3SpriteActor.UnhappyCutInLineDurationSeconds(
+                       "npc-25-jacket");
+        }
+
+        internal static bool IsRecurringQueueAngerTime(
+            string spriteId,
+            float time)
+        {
+            var offset = QueueAngerStartOffset(spriteId);
+            var idleGap = QueueAngerIdleGap(spriteId);
+            var duration =
+                Scene3SpriteActor.UnhappyCutInLineDurationSeconds(spriteId);
+            if (duration <= 0f || idleGap <= 0f)
+            {
+                return false;
+            }
+
+            var localTime = time - QueueRecurringAngerStartTime - offset;
+            if (localTime < 0f || time >= AccompliceClearsQueueTime)
+            {
+                return false;
+            }
+
+            return Mathf.Repeat(localTime, duration + idleGap) < duration;
+        }
+
+        private static float QueueAngerStartOffset(string spriteId) =>
+            spriteId switch
+            {
+                "npc-13" => 0f,
+                "npc-25-jacket" => 0.6f,
+                "npc-28-coat" => 1.2f,
+                _ => float.PositiveInfinity
+            };
+
+        internal static float QueueAngerIdleGap(string spriteId) =>
+            spriteId switch
+            {
+                "npc-13" => 1f,
+                "npc-25-jacket" => 2f,
+                "npc-28-coat" => 3f,
+                _ => 0f
+            };
 
         private void UpdateAlightingPassengers()
         {
@@ -1830,6 +2022,7 @@ namespace MineNow.Prototype
         {
             candidate.Active = false;
             candidate.Stage = CandidateStage.Hidden;
+            candidate.QueueAngerWasPlaying = false;
             candidate.Person.SetAttention(
                 false,
                 candidate.AttentionDirection,
@@ -1896,6 +2089,17 @@ namespace MineNow.Prototype
             var facing = walking
                 ? ((Vector2)candidate.MotionDirection).normalized
                 : candidate.AttentionDirection;
+
+            if (!walking &&
+                IsQueueCutInAngryPlayback(candidate, _sceneElapsed) &&
+                candidate.SpriteActor.PlayAction(
+                    Scene3SpriteActor.QueueCutInAngerActionFolder,
+                    "Action",
+                    Vector2.up,
+                    false))
+            {
+                return;
+            }
 
             if (!walking &&
                 candidate == _event2Target &&
@@ -2140,24 +2344,28 @@ namespace MineNow.Prototype
             {
                 position = WalkBetween(
                     Event2Partner,
-                    AccompliceQueueCutInStandby,
+                    AccompliceQueueWaitAnchor,
                     68f,
                     _sceneElapsed);
-                focus = AccompliceQueueCutInStandby;
-                action = position == AccompliceQueueCutInStandby
-                    ? "WAITING NEAR QUEUE"
-                    : "MOVING NEAR QUEUE";
+                focus = AccompliceQueueWaitAnchor;
+                action = position == AccompliceQueueWaitAnchor
+                    ? "WAITING BELOW BUS STOP SIGN"
+                    : "MOVING BELOW BUS STOP SIGN";
             }
             else if (_sceneElapsed < AccompliceSearchStartTime)
             {
                 position = AccompliceQueueCutInPositionAt(_sceneElapsed);
-                focus = BoardingPartner;
-                action = "CUTTING INTO QUEUE";
+                focus = AccompliceQueueBlockAnchor;
+                action = _sceneElapsed < AccompliceQueueRunStartTime
+                    ? "CUTTING INTO QUEUE"
+                    : _sceneElapsed < AccompliceQueueBlockArrivalTime
+                        ? "RUNNING TO FRONT"
+                        : "BLOCKING THE QUEUE";
             }
             else if (_sceneElapsed < AccompliceSearchEndTime)
             {
-                position = BoardingPartner;
-                focus = BoardingPartner + Vector3.up;
+                position = AccompliceQueueBlockAnchor;
+                focus = AccompliceQueueBlockAnchor + Vector3.up;
                 action = "SEARCHING FOR TRAVEL CARD";
                 reaching = true;
             }
@@ -2166,7 +2374,7 @@ namespace MineNow.Prototype
                 position = WalkPath(
                     _sceneElapsed,
                     AccompliceSearchEndTime,
-                    BoardingPartner,
+                    AccompliceQueueBlockAnchor,
                     AccompliceExitCorner,
                     AccompliceExitLane,
                     AccompliceStandby);
@@ -2240,6 +2448,21 @@ namespace MineNow.Prototype
                 }
             }
 
+            var runningQueueCutIn =
+                _sceneElapsed >= AccompliceQueueRunStartTime &&
+                _sceneElapsed < AccompliceSearchStartTime &&
+                moveDelta.x < -MotionSqrEpsilon &&
+                Mathf.Abs(moveDelta.y) <= MotionSqrEpsilon;
+            if (runningQueueCutIn &&
+                _accompliceSpriteActor.PlayAction(
+                    Scene3SpriteActor.AccompliceQueueRunActionFolder,
+                    "Loop",
+                    Vector2.left,
+                    true))
+            {
+                return;
+            }
+
             if (moveDelta.sqrMagnitude > MotionSqrEpsilon)
             {
                 _accompliceSpriteActor.SetMotion(
@@ -2257,16 +2480,24 @@ namespace MineNow.Prototype
         internal static bool ShouldLoopAccompliceSearch(bool reaching) =>
             reaching;
 
-        private static Vector3 AccompliceQueueCutInPositionAt(float time) =>
-            WalkPath(
-                time,
-                AccompliceQueueCutInStartTime,
-                AccompliceQueueCutInStandby,
-                new Vector3(
-                    AccompliceQueueCutInStandby.x,
-                    BoardingPartner.y,
-                    0f),
-                BoardingPartner);
+        private static Vector3 AccompliceQueueCutInPositionAt(float time)
+        {
+            if (time < AccompliceQueueRunStartTime)
+            {
+                return WalkPath(
+                    time,
+                    AccompliceQueueCutInStartTime,
+                    AccompliceQueueWaitAnchor,
+                    AccompliceQueueLeftTurn,
+                    AccompliceQueueNorthTurn);
+            }
+
+            return CardinalPositionAtDistance(
+                AccompliceQueueNorthTurn,
+                AccompliceQueueBlockAnchor,
+                Mathf.Max(0f, time - AccompliceQueueRunStartTime) *
+                AccompliceQueueRunSpeed);
+        }
 
         private static Vector2 Event1TargetFacingFor(CandidateStage stage) =>
             stage == CandidateStage.Narrowing ||
@@ -3079,6 +3310,17 @@ namespace MineNow.Prototype
                 ThiefNoGoClearance);
         }
 
+        private static bool IsAccompliceQueueSegmentClear(
+            Vector3 start,
+            Vector3 end)
+        {
+            return AccompliceQueueNoGoMap.IsSegmentClear(
+                start,
+                end,
+                ThiefFootprint,
+                ThiefNoGoClearance);
+        }
+
         private static void ApplyWorldDepthSorting(
             TutorialGeometryPerson person)
         {
@@ -3100,6 +3342,16 @@ namespace MineNow.Prototype
                 if (IsReachableThiefContact(pocketContact))
                 {
                     return pocketContact;
+                }
+            }
+
+            if (candidate == _event3Target)
+            {
+                var lowerRightContact =
+                    Event3ContactPoint(candidate.Person.transform.position);
+                if (IsReachableThiefContact(lowerRightContact))
+                {
+                    return lowerRightContact;
                 }
             }
 
@@ -3136,6 +3388,9 @@ namespace MineNow.Prototype
                 ? inFront
                 : targetPosition;
         }
+
+        internal static Vector3 Event3ContactPoint(Vector3 targetPosition) =>
+            targetPosition + Event3ContactOffset;
 
         private bool IsReachableThiefContact(Vector3 contact)
         {
@@ -3645,29 +3900,144 @@ namespace MineNow.Prototype
 
             var cutInStart =
                 AccompliceQueueCutInPositionAt(AccompliceQueueCutInStartTime);
+            var runStart = AccompliceQueueCutInPositionAt(
+                AccompliceQueueRunStartTime);
             var justBeforeCutInArrival = AccompliceQueueCutInPositionAt(
-                AccompliceSearchStartTime - 0.01f);
+                AccompliceQueueBlockArrivalTime - 0.01f);
             var cutInArrival =
-                AccompliceQueueCutInPositionAt(AccompliceSearchStartTime);
+                AccompliceQueueCutInPositionAt(
+                    AccompliceQueueBlockArrivalTime + 0.01f);
             if (Mathf.Abs(QueueFullyFormedTime - 78f) > 0.001f ||
+                Mathf.Abs(QueueAdvanceStartTime - 75f) > 0.001f ||
+                Mathf.Abs(QueueAdvanceStartInterval - 0.5f) > 0.001f ||
+                Mathf.Abs(QueueAdvanceDuration - 1f) > 0.001f ||
+                Mathf.Abs(QueueAdvanceDistance - 0.4f) > 0.001f ||
+                Mathf.Abs(AccompliceQueueRunSpeed - 1.8f) > 0.001f ||
+                AccompliceQueueRunSpeed <= NpcWalkSpeed ||
+                AccompliceQueueRunSpeed > NpcWalkSpeed * 1.35f ||
                 Mathf.Abs(
-                    AccompliceQueueCutInStartTime -
-                    QueueFullyFormedTime) > 0.001f ||
+                    QueueAdvanceStartTimeFor("npc-25-jacket") - 75f) >
+                    0.001f ||
+                Mathf.Abs(
+                    QueueAdvanceStartTimeFor("npc-13") - 75.5f) > 0.001f ||
+                Mathf.Abs(
+                    QueueAdvanceStartTimeFor("npc-28-coat") - 76f) >
+                    0.001f ||
+                Mathf.Abs(
+                    QueueAdvanceStartTimeFor("target-totebag-02") - 76.5f) >
+                    0.001f ||
+                AccompliceQueueCutInStartTime >=
+                    QueueAdvanceStartTime ||
+                AccompliceQueueRunStartTime <=
+                    AccompliceQueueCutInStartTime ||
+                AccompliceQueueRunStartTime >=
+                    AccompliceQueueBlockArrivalTime ||
+                Mathf.Abs(
+                    AccompliceQueueBlockArrivalTime -
+                    (QueueAdvanceStartTime + QueueAdvanceDuration)) > 0.001f ||
+                Mathf.Abs(
+                    Event3TargetDistractionStartTime - 81.5f) > 0.001f ||
                 Mathf.Abs(
                     AccompliceSearchStartTime -
-                    Event3TargetDistractionStartTime) > 0.001f ||
+                    (AccompliceQueueBlockArrivalTime +
+                     Scene3SpriteActor.UnhappyCutInLineDurationSeconds(
+                         "npc-25-jacket"))) > 0.001f ||
                 Vector3.Distance(
                     cutInStart,
-                    AccompliceQueueCutInStandby) > 0.001f ||
+                    AccompliceQueueWaitAnchor) > 0.001f ||
+                Vector3.Distance(
+                    runStart,
+                    AccompliceQueueNorthTurn) > 0.001f ||
                 Vector3.Distance(
                     justBeforeCutInArrival,
-                    BoardingPartner) <= 0.001f ||
-                Vector3.Distance(cutInArrival, BoardingPartner) > 0.001f)
+                    AccompliceQueueBlockAnchor) <= 0.001f ||
+                Vector3.Distance(
+                    cutInArrival,
+                    AccompliceQueueBlockAnchor) > 0.001f ||
+                !IsAccompliceQueueSegmentClear(
+                    AccompliceQueueWaitAnchor,
+                    AccompliceQueueLeftTurn) ||
+                !IsAccompliceQueueSegmentClear(
+                    AccompliceQueueLeftTurn,
+                    AccompliceQueueNorthTurn) ||
+                !IsAccompliceQueueSegmentClear(
+                    AccompliceQueueNorthTurn,
+                    AccompliceQueueBlockAnchor) ||
+                FootAreasOverlap(
+                    QueueFrontAdvancedAnchor,
+                    AccompliceQueueBlockAnchor) ||
+                FootAreasOverlap(
+                    QueueFrontAdvancedAnchor,
+                    QueueMiddleAdvancedAnchor) ||
+                FootAreasOverlap(
+                    QueueMiddleAdvancedAnchor,
+                    QueueRearAdvancedAnchor) ||
+                FootAreasOverlap(
+                    QueueRearAdvancedAnchor,
+                    QueueTargetAdvancedAnchor) ||
+                Vector3.Distance(
+                    QueueAdvancePositionAt(
+                        QueueFrontAnchor,
+                        QueueFrontAdvancedAnchor,
+                        QueueAdvanceStartTime,
+                        QueueAdvanceStartTime),
+                    QueueFrontAnchor) > 0.001f ||
+                Vector3.Distance(
+                    QueueAdvancePositionAt(
+                        QueueFrontAnchor,
+                        QueueFrontAdvancedAnchor,
+                        QueueAdvanceStartTime,
+                        QueueAdvanceStartTime + QueueAdvanceDuration),
+                    QueueFrontAdvancedAnchor) > 0.001f)
             {
                 failure =
-                    "Scene 3's queue must finish forming before npc-15 cuts " +
-                    "to the front and starts searching for the travel card " +
-                    "on the same frame as target 3's distraction.";
+                    "Scene 3's queue must make equal two-step advances at " +
+                    "0.5-second intervals; npc-15 must wait below the bus-stop " +
+                    "sign, walk left/north around it, then run West at a " +
+                    "moderately faster speed and reach the non-overlapping " +
+                    "block point exactly when npc-25 stops. " +
+                    "Target 3 keeps its authored 81.5-second distraction.";
+                return false;
+            }
+
+            foreach (var spriteId in new[]
+                     {
+                         "npc-13",
+                         "npc-25-jacket",
+                         "npc-28-coat"
+                     })
+            {
+                var start = QueueRecurringAngerStartTime +
+                            QueueAngerStartOffset(spriteId);
+                var duration =
+                    Scene3SpriteActor.UnhappyCutInLineDurationSeconds(
+                        spriteId);
+                var idleGap = QueueAngerIdleGap(spriteId);
+                if (!IsRecurringQueueAngerTime(spriteId, start + 0.01f) ||
+                    IsRecurringQueueAngerTime(
+                        spriteId,
+                        start + duration + 0.01f) ||
+                    !IsRecurringQueueAngerTime(
+                        spriteId,
+                        start + duration + idleGap + 0.01f))
+                {
+                    failure =
+                        $"Scene 3 {spriteId} must play the cut-in anger " +
+                        $"action, rest for {idleGap:0.#} seconds, then replay.";
+                    return false;
+                }
+            }
+
+            if (!IsInitialQueueFrontAngerTime(
+                    AccompliceQueueBlockArrivalTime + 0.01f) ||
+                IsInitialQueueFrontAngerTime(
+                    AccompliceQueueBlockArrivalTime +
+                    Scene3SpriteActor.UnhappyCutInLineDurationSeconds(
+                        "npc-25-jacket") + 0.01f))
+            {
+                failure =
+                    "Scene 3 npc-25 must react once immediately after the " +
+                    "blocked forward step, before npc-15 starts searching.";
                 return false;
             }
 
@@ -3828,6 +4198,17 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            var event3Contact = Event3ContactPoint(QueueTargetAnchor);
+            if (event3Contact.x <= QueueTargetAnchor.x ||
+                event3Contact.y >= QueueTargetAnchor.y ||
+                !IsThiefSegmentClear(ThiefStart, event3Contact))
+            {
+                failure =
+                    "Scene 3 target 3 theft contact must stay reachable at " +
+                    "the target's lower-right, not directly beside them.";
+                return false;
+            }
+
             if (SceneNoGoMap.TryFindZone(
                     Event2SafeAnchor,
                     ThiefFootprint,
@@ -3928,13 +4309,13 @@ namespace MineNow.Prototype
             var focusPosition = opportunityIndex switch
             {
                 0 => Event1Partner,
-                1 => Event2Partner,
+                1 => Event2BusArrivalFocus,
                 _ => BoardingPartner
             };
             var focusLabel = opportunityIndex switch
             {
                 0 => "ATTENTION: DIRECTIONS",
-                1 => "ATTENTION: STREET ACTIVITY",
+                1 => "ATTENTION: CHECKING FOR BUS",
                 _ => "ATTENTION: BOARDING"
             };
 

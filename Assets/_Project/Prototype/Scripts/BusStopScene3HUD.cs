@@ -119,19 +119,19 @@ namespace MineNow.Prototype
                         "The thief reaches from behind while the target answers the accomplice."),
                     BuildReportCard(
                         session,
-                        InterventionOpportunityId.Scene3JoiningConversation,
+                        InterventionOpportunityId.Scene3WatchingForBus,
                         "BUS STOP  •  02",
-                        "STREET DISTRACTION",
-                        "Your accomplice stopped nearby pedestrians to ask for " +
-                        "directions, drawing the target's attention across the " +
-                        "stop. With the phone still visible in their hand, your " +
-                        "thief used the distraction to approach from behind.",
-                        "Your accomplice stopped nearby pedestrians to ask for " +
-                        "directions, drawing the target's attention across the " +
-                        "stop. With the phone still visible in their hand, your " +
-                        "thief could have approached from behind.",
+                        "WATCHING FOR THE BUS",
+                        "The target turned toward the road to check whether the " +
+                        "bus was arriving. Their attention stayed to the right " +
+                        "while the phone remained exposed in the jacket pocket, " +
+                        "letting your thief approach from the left.",
+                        "The target turned toward the road to check whether the " +
+                        "bus was arriving. Their attention stayed to the right " +
+                        "while the phone remained exposed in the jacket pocket. " +
+                        "Your thief could have approached from the left.",
                         "street-distraction-annotated",
-                        "The thief approaches while the target watches the accomplice question pedestrians."),
+                        "The thief approaches while the target checks the road to the right for the arriving bus."),
                     BuildReportCard(
                         session,
                         InterventionOpportunityId.Scene3BoardingBus,

@@ -643,10 +643,9 @@ namespace MineNow.Prototype
                 PersonScale);
             _thiefMover.Person = _thief;
             ConfigureThief();
-            _thief.SetFocusVisualBounds(
-                new Vector2(0f, SceneCharacterVisibleHeight * 0.5f),
-                new Vector2(0.76f, SceneCharacterVisibleHeight));
-            _thief.SetCrewRole(PrototypeCrewRole.Operative);
+            _thief.SetCrewRoleAboveVisibleSprite(
+                PrototypeCrewRole.Operative,
+                SceneCharacterVisibleHeight);
             _thief.EnsureClickCollider();
 
             _checkoutPayingShopper = CreatePerson(

@@ -19,15 +19,27 @@ namespace MineNow.Prototype.Editor
         private static readonly Vector3[] CameraPositions =
         {
             new(2.8f, -0.2f, -10f),
-            new(2.7f, -0.3f, -10f),
+            new(4.85f, 0.65f, -10f),
             new(-4.2f, -0.35f, -10f)
         };
 
-        private static readonly float[] CameraSizes = { 2.6f, 2.6f, 2.4f };
+        private static readonly float[] CameraSizes = { 2.6f, 2.35f, 2.4f };
 
         [MenuItem(
             "Tools/Mine Now/Capture Scene 3 Job Report Snapshots %#j")]
         public static void Capture()
+        {
+            CaptureSnapshots(new[] { 0, 1, 2 });
+        }
+
+        [MenuItem(
+            "Tools/Mine Now/Capture Scene 3 Target 2 Job Report Snapshot")]
+        public static void CaptureTarget2()
+        {
+            CaptureSnapshots(new[] { 1 });
+        }
+
+        private static void CaptureSnapshots(int[] opportunityIndexes)
         {
             if (!Application.isPlaying)
             {
@@ -51,7 +63,7 @@ namespace MineNow.Prototype.Editor
 
             try
             {
-                for (var index = 0; index < FileNames.Length; index++)
+                foreach (var index in opportunityIndexes)
                 {
                     var annotations =
                         controller.PrepareJobReportSnapshot(index);
@@ -73,8 +85,13 @@ namespace MineNow.Prototype.Editor
             AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
             PrototypePixelArtImportSettings.ApplyJobReportSnapshotSettings();
             Debug.Log(
-                "[BusStopScene3] Captured three authored 1920x1080 Job " +
-                "Report snapshots with phone and attention annotations.");
+                opportunityIndexes.Length == 1
+                    ? "[BusStopScene3] Captured the authored Target 2 " +
+                      "1920x1080 Job Report snapshot with phone and " +
+                      "attention annotations."
+                    : "[BusStopScene3] Captured three authored 1920x1080 " +
+                      "Job Report snapshots with phone and attention " +
+                      "annotations.");
         }
 
         [MenuItem("Tools/Mine Now/Preview Scene 3 Job Report")]

@@ -17,6 +17,10 @@ namespace MineNow.Prototype
         private const float MotionStopGraceDuration = 0.12f;
         private const float DirectionSqrEpsilon = 0.0000000001f;
         private const float ActionFramesPerSecond = 10f;
+        public const float AccompliceQueueRunFramesPerSecond = 12f;
+        public const string AccompliceQueueRunActionFolder = "RunningWest";
+        public const string QueueCutInAngerActionFolder =
+            "UnhappyCutInLineNorth";
         private const float RuntimeFrameSize = 160f;
         private const float SceneCharacterVisibleHeight = 1.67f;
         internal const float Npc32VisiblePixelHeight = 131.4f;
@@ -188,6 +192,9 @@ namespace MineNow.Prototype
             _usesThief03 = true;
 
             _person.SetWorldLabelsVisible(showWorldLabels);
+            // Thief03 is sprite-authored. Never reveal the prototype geometry
+            // phone when SetCarryingPhone(true) runs after a successful theft.
+            _person.SetGeometryPhoneVisualsVisible(false);
             var initialFrames = LoadThiefFrames(
                 CardinalDirection.East,
                 false);
@@ -384,7 +391,7 @@ namespace MineNow.Prototype
             _person.SetSpriteClipAtHeight(
                 frames,
                 ActionFramesPerSecondFor(actionFolder),
-                CanvasHeight,
+                ActionCanvasHeightFor(actionFolder),
                 true,
                 0,
                 loop);
@@ -438,7 +445,7 @@ namespace MineNow.Prototype
             _person.SetSpriteClipAtHeight(
                 frames,
                 1f,
-                CanvasHeight,
+                ActionCanvasHeightFor(actionFolder),
                 false,
                 frameIndex,
                 false);
@@ -1318,10 +1325,26 @@ namespace MineNow.Prototype
                 : DefaultWalkFramesPerSecond;
         }
 
+        internal static int UnhappyCutInLineFrameCount(string spriteId) =>
+            spriteId switch
+            {
+                "npc-13" => 23,
+                "npc-25-jacket" => 26,
+                "npc-28-coat" => 22,
+                _ => 0
+            };
+
+        internal static float UnhappyCutInLineDurationSeconds(
+            string spriteId) =>
+            UnhappyCutInLineFrameCount(spriteId) / ActionFramesPerSecond;
+
         private float ActionFramesPerSecondFor(string actionFolder)
         {
             if (actionFolder.StartsWith(
                     "UsingPhoneWest",
+                    StringComparison.OrdinalIgnoreCase) ||
+                actionFolder.StartsWith(
+                    AccompliceQueueRunActionFolder,
                     StringComparison.OrdinalIgnoreCase) ||
                 actionFolder.StartsWith(
                     "WalkingWithPhoneWest",
@@ -1352,6 +1375,16 @@ namespace MineNow.Prototype
                 StringComparison.OrdinalIgnoreCase)
                 ? 12f
                 : ActionFramesPerSecond;
+        }
+
+        private float ActionCanvasHeightFor(string actionFolder)
+        {
+            return _spriteId == "npc-15" &&
+                   actionFolder.StartsWith(
+                       AccompliceQueueRunActionFolder,
+                       StringComparison.OrdinalIgnoreCase)
+                ? MotionCanvasHeight(CardinalDirection.West, true)
+                : CanvasHeight;
         }
 
         private float MotionCanvasHeight(

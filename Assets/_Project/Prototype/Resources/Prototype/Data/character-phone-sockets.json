@@ -1751,6 +1751,19 @@
           ]
         },
         {
+          "animationName": "action/UnhappyCutInLineNorth/Action",
+          "phonePositions": [
+            {
+              "x": 64,
+              "y": 80,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
+            "scene3"
+          ]
+        },
+        {
           "animationName": "walking/south/Loop",
           "phonePositions": [
             {
@@ -1992,6 +2005,19 @@
           ],
           "usedInScenes": [
             "scene1",
+            "scene3"
+          ]
+        },
+        {
+          "animationName": "action/UnhappyCutInLineNorth/Action",
+          "phonePositions": [
+            {
+              "x": 64,
+              "y": 78,
+              "visible": true
+            }
+          ],
+          "usedInScenes": [
             "scene3"
           ]
         },

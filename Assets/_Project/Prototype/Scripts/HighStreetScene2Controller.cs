@@ -91,11 +91,6 @@ namespace MineNow.Prototype
             SceneDuration - PerformerPutDownDuration - PerformerCompletionHold;
         private const float CardinalTurnTolerance = 0.035f;
         private const float NpcNameLabelY = 2.2f;
-        // Thief clips use different transparent canvas heights even though the
-        // visible character stays the same size. Keep the crew marker tied to
-        // that authored visible height so it does not jump between idle,
-        // walking, and stealing clips.
-        private const float ThiefCrewMarkerHeight = 1.9f;
         private const int CafeThiefBodySortingOrder = 30;
         private const int CafeTableSortingOrder = 31;
         private const int CafePhoneSortingOrder = 32;
@@ -802,9 +797,8 @@ namespace MineNow.Prototype
             _thiefSpriteActor =
                 _thief.gameObject.AddComponent<Scene3SpriteActor>();
             _thiefSpriteActor.InitializeThief03(_thief, false);
-            _thief.SetCrewRole(
-                PrototypeCrewRole.Operative,
-                ThiefCrewMarkerHeight);
+            _thief.SetCrewRoleAboveVisibleSprite(
+                PrototypeCrewRole.Operative);
             _thief.EnsureClickCollider();
             _thief.SetGeometryPhoneVisualsVisible(false);
             CreateNpcNameLabel(_thief, "thief-03");

@@ -176,6 +176,34 @@ namespace MineNow.Prototype
     }
 
     /// <summary>
+    /// Shared layout rule for every player-aligned marker. Scenes provide the
+    /// visible top of an actor, while this rule owns the world-space clearance
+    /// between that head and the bottom tip of the marker.
+    /// </summary>
+    internal static class PrototypeCrewMarkerLayout
+    {
+        internal const float StandardThiefVisibleHeight = 1.67f;
+        internal const float HeadToMarkerTipWorldGap = 0.115f;
+        internal const float OperativeHalfHeight = 0.11f;
+        internal const float AccompliceHalfHeight = 0.14f;
+
+        internal static float LocalHeightAboveVisibleTop(
+            float localVisibleTop,
+            float ownerWorldScale,
+            PrototypeCrewRole role,
+            float markerScale = 1f)
+        {
+            var halfHeight = role == PrototypeCrewRole.Accomplice
+                ? AccompliceHalfHeight
+                : OperativeHalfHeight;
+            return Mathf.Max(0f, localVisibleTop) +
+                   HeadToMarkerTipWorldGap /
+                   Mathf.Max(0.01f, Mathf.Abs(ownerWorldScale)) +
+                   halfHeight * Mathf.Max(0.01f, markerScale);
+        }
+    }
+
+    /// <summary>
     /// Small, non-verbal marker for player-aligned crew members.
     /// Operatives use a filled orange down-triangle; accomplices use an
     /// outlined amber diamond. It remains still unless a scene explicitly
@@ -1167,7 +1195,25 @@ namespace MineNow.Prototype
             }
 
             _crewMarkerHeightOverride = markerHeight;
-            _crewMarker.Initialize(role, CrewMarkerHeight());
+            _crewMarker.Initialize(role, CrewMarkerHeight(role));
+        }
+
+        public void SetCrewRoleAboveVisibleSprite(
+            PrototypeCrewRole role,
+            float localVisibleHeight =
+                PrototypeCrewMarkerLayout.StandardThiefVisibleHeight,
+            float localVisibleWidth = 0.76f)
+        {
+            var visibleHeight = Mathf.Max(0.1f, localVisibleHeight);
+            SetFocusVisualBounds(
+                new Vector2(0f, visibleHeight * 0.5f),
+                new Vector2(localVisibleWidth, visibleHeight));
+            SetCrewRole(
+                role,
+                PrototypeCrewMarkerLayout.LocalHeightAboveVisibleTop(
+                    visibleHeight,
+                    transform.lossyScale.y,
+                    role));
         }
 
         public void PulseCrewMarker()
@@ -1410,7 +1456,8 @@ namespace MineNow.Prototype
             }
         }
 
-        private float CrewMarkerHeight()
+        private float CrewMarkerHeight(
+            PrototypeCrewRole? roleOverride = null)
         {
             if (_crewMarkerHeightOverride > 0f)
             {
@@ -1419,7 +1466,10 @@ namespace MineNow.Prototype
 
             if (!TryGetFocusVisualBounds(out var worldBounds))
             {
-                return 1.62f;
+                return PrototypeCrewMarkerLayout.LocalHeightAboveVisibleTop(
+                    PrototypeCrewMarkerLayout.StandardThiefVisibleHeight,
+                    transform.lossyScale.y,
+                    roleOverride ?? PrototypeCrewRole.Operative);
             }
 
             var worldTop = new Vector3(
@@ -1428,7 +1478,14 @@ namespace MineNow.Prototype
                 transform.position.z);
             var localTop = transform.InverseTransformPoint(worldTop).y;
             var worldScale = Mathf.Max(0.01f, Mathf.Abs(transform.lossyScale.y));
-            return localTop + 0.18f / worldScale;
+            var role = roleOverride ??
+                       (_crewMarker != null
+                           ? _crewMarker.Role
+                           : PrototypeCrewRole.Operative);
+            return PrototypeCrewMarkerLayout.LocalHeightAboveVisibleTop(
+                localTop,
+                worldScale,
+                role);
         }
 
         private void UpdateCrewMarkerHeight()

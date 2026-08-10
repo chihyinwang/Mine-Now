@@ -274,6 +274,7 @@ namespace MineNow.Prototype
         private ThiefCardinalDirection _thiefDirection;
         private bool _thiefDirectionInitialized;
         private bool _thiefWalking;
+        private bool _finalTestPreviewPrepared;
 
         public void Initialize(Transform root, BusStopTutorialAudio audio)
         {
@@ -602,7 +603,8 @@ namespace MineNow.Prototype
             _chatFriend.SetRoleLabelVisible(false);
             _thief.SetRoleLabelVisible(true);
             _thief.SetRoleLabelLocalHeight(TutorialThiefRoleLabelHeight);
-            _thief.SetCrewRole(PrototypeCrewRole.Operative);
+            _thief.SetCrewRoleAboveVisibleSprite(
+                PrototypeCrewRole.Operative);
             _chatFriend.EnsureClickCollider();
             _thief.EnsureClickCollider();
             SetThiefMotion(Vector2.right, false, true);
@@ -644,6 +646,7 @@ namespace MineNow.Prototype
             _chatEnding = false;
             _chatFriendLeaving = false;
             _finalTestTarget = null;
+            _finalTestPreviewPrepared = false;
             _hud.SetTutorialHeading("TUTORIAL");
 
             _signTarget.gameObject.SetActive(true);
@@ -1434,12 +1437,14 @@ namespace MineNow.Prototype
         private void PrepareFinalTestIntro()
         {
             _audio?.EnterFinalTest();
-            _signTarget.gameObject.SetActive(false);
-            _replacement.gameObject.SetActive(false);
-            _chatTarget.gameObject.SetActive(false);
-            _chatFriend.gameObject.SetActive(false);
-            _thief.gameObject.SetActive(false);
+            PrepareFinalTestCast();
+            _finalTestPreviewPrepared = FinalTestCastMatchesPreviewAnchors();
+            Debug.Assert(
+                _finalTestPreviewPrepared,
+                "Final-test candidates, conversation partner, and thief must " +
+                "be visible at their gameplay anchors before CONTINUE.");
             _hud.SetActionTarget(null);
+            SetPhase(AttemptPhase.Observe, string.Empty);
             _hud.SetTutorialHeading("ONE FINAL TEST");
             SetDebugMoment("16  ONE FINAL TEST");
             PauseForContinue(
@@ -1463,11 +1468,14 @@ namespace MineNow.Prototype
             _hud.SetSendEnabled(true);
             _hud.SetTutorialHeading("ONE FINAL TEST");
 
-            ConfigureFinalAlertCandidate();
-            ConfigureFinalNoPhoneCandidate();
-            ConfigureFinalSuccessCandidate();
-            ConfigureFinalConversationPartner();
-            ResetThief();
+            var reusePreviewCast =
+                _finalTestPreviewPrepared &&
+                FinalTestCastMatchesPreviewAnchors();
+            _finalTestPreviewPrepared = false;
+            if (!reusePreviewCast)
+            {
+                PrepareFinalTestCast();
+            }
 
             SetPhase(AttemptPhase.Observe, string.Empty);
             _hud.SetTutorialMessage(
@@ -1476,6 +1484,39 @@ namespace MineNow.Prototype
             _hud.SetContinueVisible(false);
             SetDebugMoment("17  FINAL TEST — CHOOSE A TARGET");
             ChangeBeat(TutorialBeat.FinalTestSelection);
+        }
+
+        private void PrepareFinalTestCast()
+        {
+            ConfigureFinalAlertCandidate();
+            ConfigureFinalNoPhoneCandidate();
+            ConfigureFinalSuccessCandidate();
+            ConfigureFinalConversationPartner();
+            ResetThief();
+        }
+
+        private bool FinalTestCastMatchesPreviewAnchors()
+        {
+            return _signTarget.gameObject.activeSelf &&
+                   _replacement.gameObject.activeSelf &&
+                   _chatTarget.gameObject.activeSelf &&
+                   _chatFriend.gameObject.activeSelf &&
+                   _thief.gameObject.activeSelf &&
+                   Vector3.Distance(
+                       _signTarget.transform.position,
+                       FinalAlertPosition) <= 0.001f &&
+                   Vector3.Distance(
+                       _replacement.transform.position,
+                       FinalNoPhonePosition) <= 0.001f &&
+                   Vector3.Distance(
+                       _chatTarget.transform.position,
+                       FinalSuccessPosition) <= 0.001f &&
+                   Vector3.Distance(
+                       _chatFriend.transform.position,
+                       FinalConversationPartnerPosition) <= 0.001f &&
+                   Vector3.Distance(
+                       _thief.transform.position,
+                       ThiefStartPosition) <= 0.001f;
         }
 
         private void ConfigureFinalAlertCandidate()
@@ -1779,6 +1820,21 @@ namespace MineNow.Prototype
                     "Final test must resolve exposed+alert as Caught, " +
                     "distracted+no-phone as No Phone, and " +
                     "exposed+distracted as Success.";
+                return false;
+            }
+
+            if (FinalAlertPosition.x >= FinalNoPhonePosition.x ||
+                FinalNoPhonePosition.x >= FinalSuccessPosition.x ||
+                FinalSuccessPosition.x >=
+                    FinalConversationPartnerPosition.x ||
+                Mathf.Abs(
+                    FinalAlertPosition.y - FinalNoPhonePosition.y) > 0.001f ||
+                Mathf.Abs(
+                    FinalNoPhonePosition.y - FinalSuccessPosition.y) > 0.001f)
+            {
+                failure =
+                    "Final-test briefing actors must be laid out at the same " +
+                    "ordered gameplay anchors used after CONTINUE.";
                 return false;
             }
 

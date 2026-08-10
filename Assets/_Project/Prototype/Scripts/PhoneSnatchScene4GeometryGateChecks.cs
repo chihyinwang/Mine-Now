@@ -1341,6 +1341,31 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            var blockerLookoutStart =
+                PhoneSnatchScene4Controller.RoadBlockerLookoutPosition(0f);
+            var blockerLookoutMoving =
+                PhoneSnatchScene4Controller.RoadBlockerLookoutPosition(
+                    PhoneSnatchScene4Controller.
+                        RoadBlockerLookoutPauseDuration + 1f);
+            var blockerLookoutEnd =
+                PhoneSnatchScene4Controller.RoadBlockerLookoutPosition(30f);
+            if (PhoneSnatchScene4Controller.RoadBlockerLookoutIsMoving(0f) ||
+                !PhoneSnatchScene4Controller.RoadBlockerLookoutIsMoving(
+                    PhoneSnatchScene4Controller.
+                        RoadBlockerLookoutPauseDuration + 1f) ||
+                PhoneSnatchScene4Controller.RoadBlockerLookoutIsMoving(30f) ||
+                blockerLookoutMoving.x <= blockerLookoutStart.x ||
+                blockerLookoutEnd.x <= blockerLookoutMoving.x ||
+                PhoneSnatchScene4Controller.RoadBlockerLookoutPosition(60f) !=
+                    blockerLookoutEnd)
+            {
+                failure =
+                    "Scene 4 npc-15 must make one continuous walk to the " +
+                    "lookout and hold there; a short reversing patrol reads " +
+                    "as repeated stutter.";
+                return false;
+            }
+
             var blockerTripPosition =
                 new UnityEngine.Vector3(1.4f, -2.32f, 0f);
             var blockerLaneWaypoint =
@@ -1857,7 +1882,8 @@ namespace MineNow.Prototype
         {
             const float step = 0.02f;
             var target = targetStart;
-            var blocker = new UnityEngine.Vector3(-7.2f, -2.75f, 0f);
+            var blocker =
+                PhoneSnatchScene4Controller.RoadBlockerLookoutPosition(30f);
             var tripLaneY = target.y - 0.38f;
             for (var elapsed = 0f; elapsed <= 12f; elapsed += step)
             {
