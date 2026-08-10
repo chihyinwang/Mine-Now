@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Scene2 Npc Route Plan</title>
+<title>Scene 2 Late Crowd Route Plan</title>
 <style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
 </head>
 <body>
-<iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="Scene2 Npc Route Plan" srcdoc="&lt;!doctype html&gt;
+<iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="Scene 2 Late Crowd Route Plan" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
 &lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
 &lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
-&lt;title&gt;Scene2 Npc Route Plan&lt;/title&gt;
+&lt;title&gt;Scene 2 Late Crowd Route Plan&lt;/title&gt;
 &lt;style&gt;:root {
   color-scheme: light dark;
   background-color: var(
@@ -888,495 +888,698 @@ svg.lucide {
 html&gt;body{padding:0}&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
-&lt;div id=&quot;scene2-npc-route-plan-v2&quot;&gt;
-  &lt;h2&gt;Scene 2 NPC 路線規劃圖 · Unity V8&lt;/h2&gt;
-  &lt;div class=&quot;route-legend&quot; aria-label=&quot;路線圖例&quot;&gt;
-    &lt;span&gt;&lt;i class=&quot;legend-target-old&quot;&gt;&lt;/i&gt;T1 保留&lt;/span&gt;
-    &lt;span&gt;&lt;i class=&quot;legend-target-new&quot;&gt;&lt;/i&gt;T2／T3 新配置&lt;/span&gt;
-    &lt;span&gt;&lt;i class=&quot;legend-support&quot;&gt;&lt;/i&gt;表演者／咖啡朋友&lt;/span&gt;
-    &lt;span&gt;&lt;i class=&quot;legend-nogo&quot;&gt;&lt;/i&gt;No-go zone&lt;/span&gt;
-    &lt;span&gt;&lt;i class=&quot;legend-alert&quot;&gt;&lt;/i&gt;手機可見、保持警覺&lt;/span&gt;
-    &lt;span&gt;&lt;i class=&quot;legend-distracted&quot;&gt;&lt;/i&gt;無手機、分心&lt;/span&gt;
-    &lt;span&gt;&lt;i class=&quot;legend-short&quot;&gt;&lt;/i&gt;手機＋極短分心&lt;/span&gt;
+&lt;div id=&quot;scene2-late-crowd-v9&quot;&gt;
+  &lt;h2&gt;Scene 2 NPC 路線規劃 · V9&lt;/h2&gt;
+
+  &lt;div class=&quot;viz-controls&quot;&gt;
+    &lt;label class=&quot;form-label&quot; for=&quot;scene2-v9-time&quot;&gt;
+      時間 &lt;span data-time-label&gt;1:45&lt;/span&gt;
+      &lt;input id=&quot;scene2-v9-time&quot; class=&quot;form-range&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;120&quot; step=&quot;1&quot; value=&quot;105&quot;&gt;
+    &lt;/label&gt;
+    &lt;label class=&quot;form-label&quot; for=&quot;scene2-v9-route&quot;&gt;
+      強調路線
+      &lt;select id=&quot;scene2-v9-route&quot; class=&quot;form-select&quot;&gt;&lt;/select&gt;
+    &lt;/label&gt;
   &lt;/div&gt;
-  &lt;div class=&quot;route-map-wrap&quot;&gt;
-    &lt;svg role=&quot;img&quot; aria-labelledby=&quot;scene2-map-title-v2 scene2-map-desc-v2&quot;&gt;
-      &lt;title id=&quot;scene2-map-title-v2&quot;&gt;Scene 2 第八版目標、家具與路人路線規劃&lt;/title&gt;
-      &lt;desc id=&quot;scene2-map-desc-v2&quot;&gt;npc-34 使用已核准的四方向走路動畫，遊戲開始後從右邊界外進場並由南側離開。npc-14 從南側進場，在地圖中央面向北方使用 canonical idle anchor 停留二十秒，再向西離場。其餘 Target、家具與路人配置沿用第七版。&lt;/desc&gt;
+
+  &lt;div class=&quot;route-v9-legend&quot; aria-label=&quot;角色狀態圖例&quot;&gt;
+    &lt;span&gt;&lt;i data-tone=&quot;target&quot;&gt;&lt;/i&gt;Target&lt;/span&gt;
+    &lt;span&gt;&lt;i data-tone=&quot;support&quot;&gt;&lt;/i&gt;固定情境角色&lt;/span&gt;
+    &lt;span&gt;&lt;i data-tone=&quot;alert&quot;&gt;&lt;/i&gt;有手機／保持警覺&lt;/span&gt;
+    &lt;span&gt;&lt;i data-tone=&quot;distracted&quot;&gt;&lt;/i&gt;無手機／分心&lt;/span&gt;
+    &lt;span&gt;&lt;i data-tone=&quot;brief&quot;&gt;&lt;/i&gt;手機窗口極短&lt;/span&gt;
+    &lt;span&gt;&lt;i data-tone=&quot;nogo&quot;&gt;&lt;/i&gt;No-Go Zone&lt;/span&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;route-v9-map-wrap&quot;&gt;
+    &lt;svg role=&quot;img&quot; aria-labelledby=&quot;scene2-v9-map-title scene2-v9-map-desc&quot;&gt;
+      &lt;title id=&quot;scene2-v9-map-title&quot;&gt;Scene 2 NPC 路線與指定時間的人員分布&lt;/title&gt;
+      &lt;desc id=&quot;scene2-v9-map-desc&quot;&gt;NPC14 在中央等待後改向右離場。七十五秒起，NPC23 先補中央，NPC34 接著從下方進入；NPC11 補左側、NPC12 補右側，所有後加入者都從地圖外圍進入。&lt;/desc&gt;
     &lt;/svg&gt;
   &lt;/div&gt;
-  &lt;h3&gt;時間重疊（秒）&lt;/h3&gt;
-  &lt;div class=&quot;route-timeline-wrap&quot;&gt;
-    &lt;svg role=&quot;img&quot; aria-label=&quot;Target 機會窗口與其他 NPC 出現時間的重疊&quot;&gt;&lt;/svg&gt;
+
+  &lt;div class=&quot;route-v9-detail card&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+
+  &lt;h3&gt;0:00–2:00 人流時間軸&lt;/h3&gt;
+  &lt;div class=&quot;route-v9-timeline-wrap&quot;&gt;
+    &lt;svg role=&quot;img&quot; aria-label=&quot;Scene 2 Target、固定情境角色與干擾 NPC 的出現時間&quot;&gt;&lt;/svg&gt;
   &lt;/div&gt;
-  &lt;div class=&quot;route-picker viz-row&quot; aria-label=&quot;選擇角色路線&quot;&gt;&lt;/div&gt;
-  &lt;div class=&quot;route-detail card&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+
+  &lt;div class=&quot;route-v9-rules text-small&quot; aria-label=&quot;規劃檢查&quot;&gt;
+    &lt;span&gt;✓ 新加入者由外圍進場&lt;/span&gt;
+    &lt;span&gt;✓ 1:25 後左／中／右／下均有人流&lt;/span&gt;
+    &lt;span&gt;✓ 路線不共線、不穿越 Target 路線&lt;/span&gt;
+    &lt;span&gt;✓ 不穿越建築、桌椅與 No-Go Zone&lt;/span&gt;
+    &lt;span&gt;✓ 僅重用既有非 Target NPC&lt;/span&gt;
+  &lt;/div&gt;
 &lt;/div&gt;
 
 &lt;style&gt;
-  #scene2-npc-route-plan-v2 {
+  #scene2-late-crowd-v9 {
+    display: grid;
+    gap: 14px;
     color: var(--foreground);
-    background: transparent;
-    width: 100%;
   }
-  #scene2-npc-route-plan-v2 h2 {
-    margin: 0 0 10px;
-    font-weight: 500;
+
+  #scene2-late-crowd-v9 .viz-controls {
+    align-items: end;
   }
-  #scene2-npc-route-plan-v2 h3 {
-    margin: 14px 0 6px;
-    font-weight: 500;
+
+  #scene2-late-crowd-v9 .form-label {
+    min-width: min(260px, 100%);
   }
-  #scene2-npc-route-plan-v2 .route-legend {
+
+  #scene2-late-crowd-v9 .route-v9-legend,
+  #scene2-late-crowd-v9 .route-v9-rules {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 14px;
-    margin-bottom: 8px;
+    gap: 8px 16px;
   }
-  #scene2-npc-route-plan-v2 .route-legend span {
+
+  #scene2-late-crowd-v9 .route-v9-legend span,
+  #scene2-late-crowd-v9 .route-v9-rules span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
-  #scene2-npc-route-plan-v2 .route-legend i {
-    width: 18px;
-    height: 4px;
-    display: inline-block;
-    background: var(--border);
+
+  #scene2-late-crowd-v9 .route-v9-legend i {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--foreground);
   }
-  #scene2-npc-route-plan-v2 .legend-target-old {
-    background: var(--red);
-    opacity: .55;
-  }
-  #scene2-npc-route-plan-v2 .legend-target-new { background: var(--red); }
-  #scene2-npc-route-plan-v2 .legend-support { background: var(--purple); }
-  #scene2-npc-route-plan-v2 .legend-nogo {
-    background: var(--destructive);
-    opacity: .38;
-  }
-  #scene2-npc-route-plan-v2 .legend-alert { background: var(--blue); }
-  #scene2-npc-route-plan-v2 .legend-distracted { background: var(--green); }
-  #scene2-npc-route-plan-v2 .legend-short { background: var(--orange); }
-  #scene2-npc-route-plan-v2 .route-map-wrap,
-  #scene2-npc-route-plan-v2 .route-timeline-wrap {
+
+  #scene2-late-crowd-v9 [data-tone=&quot;target&quot;] { background: var(--red) !important; }
+  #scene2-late-crowd-v9 [data-tone=&quot;support&quot;] { background: var(--purple) !important; }
+  #scene2-late-crowd-v9 [data-tone=&quot;alert&quot;] { background: var(--blue) !important; }
+  #scene2-late-crowd-v9 [data-tone=&quot;distracted&quot;] { background: var(--green) !important; }
+  #scene2-late-crowd-v9 [data-tone=&quot;brief&quot;] { background: var(--orange) !important; }
+  #scene2-late-crowd-v9 [data-tone=&quot;nogo&quot;] { background: var(--muted-foreground) !important; }
+
+  #scene2-late-crowd-v9 .route-v9-map-wrap,
+  #scene2-late-crowd-v9 .route-v9-timeline-wrap {
     width: 100%;
+    min-width: 0;
   }
-  #scene2-npc-route-plan-v2 svg {
-    width: 100%;
+
+  #scene2-late-crowd-v9 svg {
     display: block;
+    width: 100%;
+    color: var(--foreground);
+    overflow: visible;
   }
-  #scene2-npc-route-plan-v2 .route-picker {
-    margin-top: 10px;
+
+  #scene2-late-crowd-v9 .route-v9-detail {
+    display: grid;
+    gap: 4px;
   }
-  #scene2-npc-route-plan-v2 .route-detail {
-    margin-top: 8px;
+
+  #scene2-late-crowd-v9 .route-v9-detail strong {
+    font-weight: 500;
   }
-  #scene2-npc-route-plan-v2 svg text {
+
+  #scene2-late-crowd-v9 .route-v9-detail-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+
+  #scene2-late-crowd-v9 .route-v9-map-label,
+  #scene2-late-crowd-v9 .route-v9-timeline-label {
     fill: var(--foreground);
     font-size: 12px;
-    font-weight: 400;
   }
-  #scene2-npc-route-plan-v2 svg .map-label,
-  #scene2-npc-route-plan-v2 svg .axis-label {
+
+  #scene2-late-crowd-v9 .route-v9-muted-label {
     fill: var(--muted-foreground);
+    font-size: 11px;
   }
-  @media (max-width: 520px) {
-    #scene2-npc-route-plan-v2 .route-legend {
-      gap: 5px 10px;
-    }
-    #scene2-npc-route-plan-v2 .wide-map-label {
-      display: none;
-    }
+
+  #scene2-late-crowd-v9 .route-v9-route {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity 160ms ease, stroke-width 160ms ease;
+  }
+
+  #scene2-late-crowd-v9 .route-v9-route[data-selected=&quot;false&quot;] {
+    opacity: .18;
+    stroke-width: 1.5;
+  }
+
+  #scene2-late-crowd-v9 .route-v9-route[data-selected=&quot;true&quot;] {
+    opacity: 1;
+    stroke-width: 4;
+  }
+
+  #scene2-late-crowd-v9 .route-v9-actor {
+    cursor: pointer;
+  }
+
+  #scene2-late-crowd-v9 .route-v9-actor circle {
+    stroke: var(--background);
+    stroke-width: 2;
+  }
+
+  #scene2-late-crowd-v9 .route-v9-actor text {
+    fill: var(--foreground);
+    font-size: 11px;
+    font-weight: 500;
+    paint-order: stroke;
+    stroke: var(--background);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+
+  #scene2-late-crowd-v9 .route-v9-map-frame {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1.5;
+  }
+
+  #scene2-late-crowd-v9 .route-v9-nogo {
+    fill: color-mix(in srgb, var(--muted-foreground) 18%, transparent);
+    stroke: var(--muted-foreground);
+    stroke-width: 1;
+  }
+
+  #scene2-late-crowd-v9 .route-v9-table {
+    fill: color-mix(in srgb, var(--yellow) 16%, transparent);
+    stroke: var(--yellow);
+    stroke-width: 1;
+  }
+
+  #scene2-late-crowd-v9 .route-v9-timeline-bg {
+    fill: color-mix(in srgb, var(--muted) 65%, transparent);
+  }
+
+  #scene2-late-crowd-v9 .route-v9-time-guide {
+    stroke: var(--foreground);
+    stroke-width: 1.5;
+  }
+
+  #scene2-late-crowd-v9 .route-v9-tick {
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #scene2-late-crowd-v9 .route-v9-route { transition: none; }
   }
 &lt;/style&gt;
 
 &lt;script&gt;
 (() =&gt; {
-  const root = document.getElementById(&#x27;scene2-npc-route-plan-v2&#x27;);
-  const mapWrap = root.querySelector(&#x27;.route-map-wrap&#x27;);
+  const root = document.getElementById(&#x27;scene2-late-crowd-v9&#x27;);
+  const mapWrap = root.querySelector(&#x27;.route-v9-map-wrap&#x27;);
   const mapSvg = mapWrap.querySelector(&#x27;svg&#x27;);
-  const timelineWrap = root.querySelector(&#x27;.route-timeline-wrap&#x27;);
+  const timelineWrap = root.querySelector(&#x27;.route-v9-timeline-wrap&#x27;);
   const timelineSvg = timelineWrap.querySelector(&#x27;svg&#x27;);
-  const picker = root.querySelector(&#x27;.route-picker&#x27;);
-  const detail = root.querySelector(&#x27;.route-detail&#x27;);
+  const timeInput = root.querySelector(&#x27;#scene2-v9-time&#x27;);
+  const timeLabel = root.querySelector(&#x27;[data-time-label]&#x27;);
+  const routeSelect = root.querySelector(&#x27;#scene2-v9-route&#x27;);
+  const detail = root.querySelector(&#x27;.route-v9-detail&#x27;);
   const ns = &#x27;http://www.w3.org/2000/svg&#x27;;
-  const domain = { minX: -10.8, maxX: 10.8, minY: -5.8, maxY: 5.0 };
-  const colors = {
+  const camera = { minX: -8.36, maxX: 8.36, minY: -4.705, maxY: 4.705 };
+  const domain = { minX: -9.15, maxX: 9.15, minY: -5.05, maxY: 5.0 };
+  const noGo = [
+    { label: &#x27;商店建築&#x27;, x1: -8.36, y1: 1.72, x2: 8.36, y2: 4.705 },
+    { label: &#x27;左下建築&#x27;, x1: -8.36, y1: -4.705, x2: -2.25, y2: -2.55 },
+    { label: &#x27;右下建築&#x27;, x1: 2.2, y1: -4.705, x2: 8.36, y2: -2.55 }
+  ];
+  const tables = [[3.25, -.95], [6.1, -.95], [3.25, -1.85], [6.1, -1.85]];
+  const blockedZones = [
+    ...noGo,
+    ...tables.map(([x, y], index) =&gt; ({
+      label: `桌 ${index + 1}`,
+      x1: x - .58,
+      y1: y - .42,
+      x2: x + .58,
+      y2: y + .18
+    }))
+  ];
+  const tones = {
     target: &#x27;var(--red)&#x27;,
     support: &#x27;var(--purple)&#x27;,
     alert: &#x27;var(--blue)&#x27;,
     distracted: &#x27;var(--green)&#x27;,
-    short: &#x27;var(--orange)&#x27;
-  };
-  const items = [
-    {
-      id: &#x27;T1&#x27;, actor: &#x27;target-backpack-04&#x27;, title: &#x27;櫥窗 Target（保留）&#x27;, tone: &#x27;target&#x27;,
-      spawn: &#x27;0 秒&#x27;, timing: &#x27;機會 9–21、30–68 秒&#x27;, state: &#x27;位置與節奏不變&#x27;,
-      note: &#x27;仍在左上商店區；作為玩家熟悉的第一個機會。&#x27;, dash: &#x27;7 5&#x27;,
-      values: [[-8.8,.05],[-7,.05],[-7,1.35],[-3.8,1.35],[-.8,1.35],[8.8,1.35],[10.6,1.35]]
-    },
-    {
-      id: &#x27;T2&#x27;, actor: &#x27;target-totebag-08&#x27;, title: &#x27;表演 Target（新位置）&#x27;, tone: &#x27;target&#x27;,
-      spawn: &#x27;30 秒，由右側外圍進場&#x27;, timing: &#x27;機會約 53.3–74.3 秒&#x27;, state: &#x27;全程水平、只由右往左；動畫順序不變&#x27;,
-      note: &#x27;原路線向下 1.50；表演者向左 1.15、向下 1.50，因此 notice、dance、happy-walk 節點也全部向左 1.15。時機重算為：30 WALK → 52 NOTICE → 53.3 HAPPY WALK → 60.8 DANCE → 66.8 HAPPY WALK → 74.3 RECOVER → 76.3 ALERT／EXIT。&#x27;,
-      values: [[10.6,-.5],[1.5,-.5],[1.27,-.5],[-.53,-.5],[-2.33,-.5],[-10.6,-.5]]
-    },
-    {
-      id: &#x27;T3&#x27;, actor: &#x27;npc-24&#x27;, title: &#x27;咖啡 Target（左上桌組）&#x27;, tone: &#x27;target&#x27;,
-      spawn: &#x27;64 秒，由南側中央走進來&#x27;, timing: &#x27;坐下約 82 秒；機會約 86–106 秒；約 119.7 秒離場&#x27;, state: &#x27;只使用白框 case-v2 手機；事件後從地圖下方離開&#x27;,
-      note: &#x27;左上桌中心 (3.25, -0.95)，T3 座位約 (2.67, -1.22)。進場由南側直上再向右；離場先向左到中央通道 x=1.90，再向南走出地圖。偷竊時手機與粉紅高亮在報紙前方逐幀跟隨，最後一幀才消失；成功後小偷套用 Scene 4 RunningWest，向左跑 1.4 world units 後停住。正式 context 與舊 Tabletop fallback 都解析到 phone-handheld-back-case-v2。&#x27;,
-      values: [[1.2,-5.5],[1.2,-1.22],[2.67,-1.22],[1.9,-1.22],[1.9,-5.5]]
-    },
-    {
-      id: &#x27;FR&#x27;, actor: &#x27;npc-27&#x27;, title: &#x27;T3 咖啡朋友&#x27;, tone: &#x27;support&#x27;,
-      spawn: &#x27;25 秒，由右側外圍進場&#x27;, timing: &#x27;約 40 秒坐好；等待 T3 至 86 秒&#x27;, state: &#x27;無手機；跟左上桌向左 120 px&#x27;,
-      note: &#x27;朋友座位約 (3.83, -1.22)，與 T3 座位保持同一個 Y。進場、坐下與離場節點都跟著左上桌調整。&#x27;, dash: &#x27;5 4&#x27;,
-      values: [[10.6,-.65],[3.83,-.65],[3.83,-1.22],[3.83,-.65],[10.6,-.65]]
-    },
-    {
-      id: &#x27;P&#x27;, actor: &#x27;street-performer-01&#x27;, title: &#x27;街頭表演者（新位置）&#x27;, tone: &#x27;support&#x27;,
-      spawn: &#x27;15 秒，由南側中央偏左進場&#x27;, timing: &#x27;約 25 秒抵達並開始表演&#x27;, state: &#x27;位置由 (-0.35, 0.05) 平移到 (-1.50, -1.45)&#x27;,
-      note: &#x27;表演者位移 Δ(-1.15, -1.50)；T2 的四個分心／動作節點使用完全相同的位移，保留原本相對位置。&#x27;, dash: &#x27;5 4&#x27;,
-      values: [[-1.5,-5.5],[-1.5,-1.45]]
-    },
-    {
-      id: &#x27;A&#x27;, actor: &#x27;npc-25-jacket&#x27;, title: &#x27;警覺通勤者&#x27;, tone: &#x27;alert&#x27;,
-      spawn: &#x27;0 秒（已在畫面內）&#x27;, timing: &#x27;約 0–8 秒&#x27;, state: &#x27;手機可見、保持警覺&#x27;,
-      note: &#x27;因應新的下排桌組，改從桌椅左側中央通道走入南巷，不穿過家具。&#x27;,
-      values: [[1.9,-2.05],[1.55,-2.05],[1.55,-5.5]]
-    },
-    {
-      id: &#x27;B&#x27;, actor: &#x27;npc-11&#x27;, title: &#x27;臨時觀眾&#x27;, tone: &#x27;distracted&#x27;,
-      spawn: &#x27;0 秒（已在畫面內）&#x27;, timing: &#x27;約 0–64 秒；停留 8 秒&#x27;, state: &#x27;無手機；停在新表演點左下方&#x27;,
-      note: &#x27;用較慢的一次性路線，約 24 秒才抵達觀看點，與表演者開始演奏的時間對齊。&#x27;,
-      values: [[-8,-.2],[-8,-1.85],[-3.55,-1.85],[-3.55,-.9],[-10.6,-.9]]
-    },
-    {
-      id: &#x27;C&#x27;, actor: &#x27;npc-23-jacket&#x27;, title: &#x27;短暫看手機者&#x27;, tone: &#x27;short&#x27;,
-      spawn: &#x27;18 秒，由右側外圍進場&#x27;, timing: &#x27;約 18–40 秒；手機只拿出 2 秒&#x27;, state: &#x27;極短分心後立即收手機&#x27;,
-      note: &#x27;跨過 T1 第一窗口結尾與第二窗口開頭；路線移到桌列上方，避免穿過新家具。&#x27;,
-      values: [[10.6,.05],[7.1,.05],[7.1,.35],[7.1,.05],[10.6,.05]]
-    },
-    {
-      id: &#x27;D&#x27;, actor: &#x27;npc-14&#x27;, title: &#x27;中央等候的路人&#x27;, tone: &#x27;distracted&#x27;,
-      spawn: &#x27;34 秒，由南側外圍進場&#x27;, timing: &#x27;約 34–90.7 秒；中央停留 20 秒&#x27;, state: &#x27;無手機；停下時鎖定 North canonical Idle&#x27;,
-      note: &#x27;沿 x=0.75 從南側走到地圖中央 (0.75, 0.75)，約 47 秒抵達後面向 North 等候 20 秒；約 67 秒轉向西側一次性離場。走路沿用既有 walk cycle，停下不再卡抬腳 frame。&#x27;,
-      values: [[.75,-5.5],[.75,.75],[-10.6,.75]]
-    },
-    {
-      id: &#x27;E&#x27;, actor: &#x27;npc-25-jacket（延後重複）&#x27;, title: &#x27;警覺趕路者&#x27;, tone: &#x27;alert&#x27;,
-      spawn: &#x27;58 秒，由南側外圍進場&#x27;, timing: &#x27;約 58–94 秒&#x27;, state: &#x27;手機可見、保持警覺&#x27;,
-      note: &#x27;同時覆蓋 T2 後半與 T3 進場；從南側直上後沿表演區上方往西，不貼近表演者。&#x27;,
-      values: [[0,-5.5],[0,0],[-10.6,0]]
-    },
-    {
-      id: &#x27;F&#x27;, actor: &#x27;npc-12&#x27;, title: &#x27;橫越廣場的路人（新增）&#x27;, tone: &#x27;distracted&#x27;,
-      spawn: &#x27;8 秒，由左側外圍進場&#x27;, timing: &#x27;約 8–55 秒&#x27;, state: &#x27;無手機；純走路，不停留&#x27;,
-      note: &#x27;在上方中央由左往右一次性橫越，和 T1 兩段機會重疊，但不接觸 Target 路線。只需要現有 walk。&#x27;,
-      values: [[-10.6,.25],[10.6,.25]]
-    },
-    {
-      id: &#x27;G&#x27;, actor: &#x27;npc-07&#x27;, title: &#x27;短暫停步的路人（新增）&#x27;, tone: &#x27;distracted&#x27;,
-      spawn: &#x27;48 秒，由左側外圍進場&#x27;, timing: &#x27;約 48–87 秒；停留 5 秒&#x27;, state: &#x27;無手機；走路＋既有 Idle&#x27;,
-      note: &#x27;沿表演者下方往東，在左下短停後由中央南側離場；與表演點保留 0.65 單位，不需要新增動作。&#x27;,
-      values: [[-10.6,-2.1],[-5.6,-2.1],[-2.4,-2.1],[-.6,-2.1],[-.6,-5.5]]
-    },
-    {
-      id: &#x27;H&#x27;, actor: &#x27;npc-23-jacket（延後重複）&#x27;, title: &#x27;警覺手機路人（新增）&#x27;, tone: &#x27;alert&#x27;,
-      spawn: &#x27;80 秒，由右側外圍進場&#x27;, timing: &#x27;約 80–119 秒&#x27;, state: &#x27;手機可見、保持警覺；純走路&#x27;,
-      note: &#x27;水平穿越畫面上方，整段主路線都在可見地圖內，只有出生與離場點在外圍；覆蓋 T3 窗口。&#x27;,
-      values: [[10.6,.65],[-10.6,.65]]
-    },
-    {
-      id: &#x27;I&#x27;, actor: &#x27;npc-34&#x27;, title: &#x27;右側進場、南側離場路人&#x27;, tone: &#x27;distracted&#x27;,
-      spawn: &#x27;0.05 秒，由右側邊界外立即進場&#x27;, timing: &#x27;約 0–31 秒；不中途停留&#x27;, state: &#x27;無手機；使用已核准四方向 walk cycle&#x27;,
-      note: &#x27;出生點 (8.70, 0.95) 在右邊界外，下一點 (7.10, 0.95) 已在畫面內；穿過上方廣場後在 (0.30, 0.80) 轉向南側，由中央南巷離開。&#x27;,
-      values: [[8.7,.95],[7.1,.95],[7.1,.8],[.3,.8],[.3,-5.5]]
-    }
-  ];
-  const timeline = [
-    { id: &#x27;T1&#x27;, label: &#x27;T1&#x27;, tone: &#x27;target&#x27;, bars: [[9.5,20.7],[30,67.9]] },
-    { id: &#x27;T2&#x27;, label: &#x27;T2&#x27;, tone: &#x27;target&#x27;, bars: [[53.3,74.3]] },
-    { id: &#x27;T3&#x27;, label: &#x27;T3&#x27;, tone: &#x27;target&#x27;, bars: [[86,106]] },
-    { id: &#x27;FR&#x27;, label: &#x27;朋友&#x27;, tone: &#x27;support&#x27;, bars: [[25,106]] },
-    { id: &#x27;P&#x27;, label: &#x27;表演者&#x27;, tone: &#x27;support&#x27;, bars: [[15,113]] },
-    { id: &#x27;A&#x27;, label: &#x27;A&#x27;, tone: &#x27;alert&#x27;, bars: [[0,8]] },
-    { id: &#x27;B&#x27;, label: &#x27;B&#x27;, tone: &#x27;distracted&#x27;, bars: [[0,64]] },
-    { id: &#x27;C&#x27;, label: &#x27;C&#x27;, tone: &#x27;short&#x27;, bars: [[18,40]] },
-    { id: &#x27;D&#x27;, label: &#x27;D&#x27;, tone: &#x27;distracted&#x27;, bars: [[34,90.7]] },
-    { id: &#x27;E&#x27;, label: &#x27;E&#x27;, tone: &#x27;alert&#x27;, bars: [[58,96]] },
-    { id: &#x27;F&#x27;, label: &#x27;F&#x27;, tone: &#x27;distracted&#x27;, bars: [[8,55]] },
-    { id: &#x27;G&#x27;, label: &#x27;G&#x27;, tone: &#x27;distracted&#x27;, bars: [[48,87]] },
-    { id: &#x27;H&#x27;, label: &#x27;H&#x27;, tone: &#x27;alert&#x27;, bars: [[80,119]] },
-    { id: &#x27;I&#x27;, label: &#x27;I&#x27;, tone: &#x27;distracted&#x27;, bars: [[.05,31]] }
-  ];
-  const cafeTableCenters = [[3.25,-.95],[6.1,-.95],[3.25,-1.85],[6.1,-1.85]];
-  const t2Route = items.find(item =&gt; item.id === &#x27;T2&#x27;).values;
-  const t2IsHorizontalRightToLeft = t2Route.every((point, index) =&gt;
-    Math.abs(point[1] + .5) &lt; .0001 &amp;&amp;
-    (index === 0 || point[0] &lt; t2Route[index - 1][0]));
-  const t3Seat = items.find(item =&gt; item.id === &#x27;T3&#x27;).values[2];
-  const friendSeat = items.find(item =&gt; item.id === &#x27;FR&#x27;).values[2];
-  const npc34Route = items.find(item =&gt; item.id === &#x27;I&#x27;).values;
-  if (!t2IsHorizontalRightToLeft) {
-    throw new Error(&#x27;T2 proposal must remain horizontal and right-to-left.&#x27;);
-  }
-  if (Math.abs(t3Seat[1] - friendSeat[1]) &gt; .0001) {
-    throw new Error(&#x27;T3 and friend seats must remain horizontally aligned.&#x27;);
-  }
-  const npc14Route = items.find(item =&gt; item.id === &#x27;D&#x27;).values;
-  if (npc34Route[0][0] &lt;= 8.36 || npc34Route[1][0] &gt; 8.36 || npc34Route.at(-1)[1] &gt;= -4.705) {
-    throw new Error(&#x27;NPC 34 must enter immediately from the right and finish below the south edge.&#x27;);
-  }
-  if (npc14Route[0][1] &gt;= -4.705 || Math.abs(npc14Route[1][0]) &gt; 1 || Math.abs(npc14Route[1][1]) &gt; 1) {
-    throw new Error(&#x27;NPC 14 must enter from the south and wait near map centre.&#x27;);
-  }
-  const tablesFormDiceFour =
-    Math.abs(cafeTableCenters[0][1] - cafeTableCenters[1][1]) &lt; .0001 &amp;&amp;
-    Math.abs(cafeTableCenters[2][1] - cafeTableCenters[3][1]) &lt; .0001 &amp;&amp;
-    Math.abs(cafeTableCenters[0][0] - cafeTableCenters[2][0]) &lt; .0001 &amp;&amp;
-    Math.abs(cafeTableCenters[1][0] - cafeTableCenters[3][0]) &lt; .0001 &amp;&amp;
-    cafeTableCenters[1][0] &gt; cafeTableCenters[0][0] &amp;&amp;
-    cafeTableCenters[0][1] &gt; cafeTableCenters[2][1];
-  if (!tablesFormDiceFour) {
-    throw new Error(&#x27;Cafe table sets must form a two-by-two dice-four arrangement.&#x27;);
-  }
-  if (Math.abs(cafeTableCenters[0][0] - 3.25) &gt; .0001 ||
-      Math.abs(cafeTableCenters[2][0] - 3.25) &gt; .0001) {
-    throw new Error(&#x27;Both left-column table settings must move left by 120 map pixels.&#x27;);
-  }
-  let selectedId = &#x27;T3&#x27;;
-  let mapRouteElements = new Map();
-  let timelineElements = new Map();
-
-  const make = (tag, attrs = {}) =&gt; {
-    const element = document.createElementNS(ns, tag);
-    Object.entries(attrs).forEach(([key, value]) =&gt; element.setAttribute(key, value));
-    return element;
-  };
-  const addText = (parent, value, x, y, className = &#x27;&#x27;, anchor = &#x27;start&#x27;) =&gt; {
-    const element = make(&#x27;text&#x27;, { x, y, class: className, &#x27;text-anchor&#x27;: anchor });
-    element.textContent = value;
-    parent.appendChild(element);
-    return element;
-  };
-  const clear = element =&gt; {
-    while (element.firstChild) element.removeChild(element.firstChild);
+    brief: &#x27;var(--orange)&#x27;
   };
 
-  const drawMap = () =&gt; {
-    clear(mapSvg);
-    mapRouteElements = new Map();
-    const width = Math.max(320, Math.round(mapWrap.clientWidth || 736));
-    const height = width &lt; 520 ? 430 : 470;
-    mapSvg.setAttribute(&#x27;viewBox&#x27;, `0 0 ${width} ${height}`);
-    mapSvg.style.height = `${height}px`;
-    const frame = { x: 18, y: 18, width: width - 36, height: height - 36 };
-    const sx = x =&gt; frame.x + (x - domain.minX) / (domain.maxX - domain.minX) * frame.width;
-    const sy = y =&gt; frame.y + (domain.maxY - y) / (domain.maxY - domain.minY) * frame.height;
-    const rectFor = (x1, y1, x2, y2) =&gt; ({
-      x: sx(Math.min(x1, x2)),
-      y: sy(Math.max(y1, y2)),
-      width: sx(Math.max(x1, x2)) - sx(Math.min(x1, x2)),
-      height: sy(Math.min(y1, y2)) - sy(Math.max(y1, y2))
-    });
-    const routePoints = values =&gt; values.map(([x, y]) =&gt; `${sx(x)},${sy(y)}`).join(&#x27; &#x27;);
-
-    mapSvg.appendChild(make(&#x27;rect&#x27;, {
-      ...rectFor(-8.36,-4.705,8.36,4.705),
-      fill: &#x27;var(--card)&#x27;, stroke: &#x27;var(--border)&#x27;, &#x27;stroke-width&#x27;: 1.5
-    }));
-    mapSvg.appendChild(make(&#x27;rect&#x27;, {
-      ...rectFor(-2.1,-4.705,2.1,-2.55),
-      fill: &#x27;var(--background)&#x27;, stroke: &#x27;var(--border)&#x27;, &#x27;stroke-dasharray&#x27;: &#x27;5 5&#x27;
-    }));
-    const zones = [
-      [-8.36,1.72,8.36,4.705],
-      [-8.36,-4.705,-2.25,-2.55],
-      [2.2,-4.705,8.36,-2.55],
-      [-7.95,1.52,-4.05,2.42],
-      [2.67,-1.37,3.83,-.77],
-      [5.52,-1.37,6.68,-.77],
-      [2.67,-2.27,3.83,-1.67],
-      [5.52,-2.27,6.68,-1.67]
-    ];
-    zones.forEach(zone =&gt; mapSvg.appendChild(make(&#x27;rect&#x27;, {
-      ...rectFor(...zone), fill: &#x27;var(--destructive)&#x27;, opacity: .13,
-      stroke: &#x27;var(--destructive)&#x27;, &#x27;stroke-width&#x27;: 1
-    })));
-
-    [[4.45,-.95],[4.45,-1.85]].forEach(([x,y]) =&gt; {
-      mapSvg.appendChild(make(&#x27;rect&#x27;, {
-        ...rectFor(x-.58,y-.42,x+.58,y+.18), fill: &#x27;none&#x27;,
-        stroke: &#x27;var(--muted-foreground)&#x27;, &#x27;stroke-width&#x27;: 1.5,
-        &#x27;stroke-dasharray&#x27;: &#x27;4 4&#x27;, opacity: .7
-      }));
-      mapSvg.appendChild(make(&#x27;line&#x27;, {
-        x1: sx(x), y1: sy(y), x2: sx(3.25), y2: sy(y),
-        stroke: &#x27;var(--muted-foreground)&#x27;, &#x27;stroke-width&#x27;: 1.5,
-        &#x27;stroke-dasharray&#x27;: &#x27;4 4&#x27;
-      }));
-    });
-    addText(mapSvg, &#x27;左欄 −120 px&#x27;, sx(3.85), sy(-2.38), &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
-    cafeTableCenters.forEach(([x,y], index) =&gt; {
-      const isTargetSet = index === 0;
-      const stroke = isTargetSet ? &#x27;var(--destructive)&#x27; : &#x27;var(--purple)&#x27;;
-      mapSvg.appendChild(make(&#x27;rect&#x27;, {
-        ...rectFor(x-.28,y-.18,x+.28,y+.12),
-        fill: stroke, opacity: isTargetSet ? .42 : .25,
-        stroke, &#x27;stroke-width&#x27;: isTargetSet ? 2 : 1.5
-      }));
-      [x-.58,x+.58].forEach(chairX =&gt; mapSvg.appendChild(make(&#x27;rect&#x27;, {
-        ...rectFor(chairX-.17,y-.42,chairX+.17,y-.14),
-        fill: stroke, opacity: .3, stroke, &#x27;stroke-width&#x27;: 1.5
-      })));
-      addText(mapSvg, String(index + 1), sx(x), sy(y+.38), &#x27;map-label&#x27;, &#x27;middle&#x27;);
-    });
-    addText(mapSvg, &#x27;T3 使用左上組 · 右欄不動&#x27;, sx(4.675), sy(-2.48), &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
-    mapSvg.appendChild(make(&#x27;circle&#x27;, {
-      cx: sx(-.35), cy: sy(.05), r: 6, fill: &#x27;none&#x27;,
-      stroke: &#x27;var(--muted-foreground)&#x27;, &#x27;stroke-dasharray&#x27;: &#x27;3 3&#x27;
-    }));
-    addText(mapSvg, &#x27;原表演點&#x27;, sx(-.35), sy(.05) - 10, &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
-    mapSvg.appendChild(make(&#x27;circle&#x27;, {
-      cx: sx(-1.5), cy: sy(-1.45), r: 7, fill: &#x27;var(--purple)&#x27;, opacity: .3,
-      stroke: &#x27;var(--purple)&#x27;, &#x27;stroke-width&#x27;: 2
-    }));
-    addText(mapSvg, &#x27;新表演點 Δ(-1.15, -1.50)&#x27;, sx(-1.5), sy(-1.45) - 10, &#x27;wide-map-label&#x27;, &#x27;middle&#x27;);
-
-    const stealAreas = [
-      [&#x27;T1&#x27;,-5.8,1.35],[&#x27;T2&#x27;,-.53,-.5],[&#x27;T3&#x27;,2.67,-1.22]
-    ];
-    stealAreas.forEach(([label,x,y]) =&gt; {
-      mapSvg.appendChild(make(&#x27;circle&#x27;, {
-        cx: sx(x), cy: sy(y), r: 15, fill: &#x27;var(--red)&#x27;, opacity: .1,
-        stroke: &#x27;var(--red)&#x27;, &#x27;stroke-width&#x27;: 1.5
-      }));
-      addText(mapSvg, label, sx(x), sy(y) + 4, &#x27;wide-map-label&#x27;, &#x27;middle&#x27;);
-    });
-    addText(mapSvg, &#x27;NOTICE&#x27;, sx(1.5), sy(-.5) - 10, &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
-    addText(mapSvg, &#x27;DANCE&#x27;, sx(-.53), sy(-.5) - 10, &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
-    addText(mapSvg, &#x27;HAPPY END&#x27;, sx(-2.33), sy(-.5) + 18, &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
-
-    items.forEach(item =&gt; {
-      const group = make(&#x27;g&#x27;, { &#x27;data-route&#x27;: item.id });
-      group.appendChild(make(&#x27;polyline&#x27;, {
-        points: routePoints(item.values), fill: &#x27;none&#x27;, stroke: colors[item.tone],
-        &#x27;stroke-width&#x27;: 3, &#x27;stroke-linejoin&#x27;: &#x27;round&#x27;, &#x27;stroke-linecap&#x27;: &#x27;round&#x27;,
-        &#x27;stroke-dasharray&#x27;: item.dash || &#x27;&#x27;
-      }));
-      item.values.forEach(([x,y], index) =&gt; {
-        group.appendChild(make(&#x27;circle&#x27;, {
-          cx: sx(x), cy: sy(y), r: index === 0 ? 4.5 : 2.7,
-          fill: index === 0 ? colors[item.tone] : &#x27;var(--background)&#x27;,
-          stroke: colors[item.tone], &#x27;stroke-width&#x27;: 1.5
-        }));
-      });
-      const first = item.values[0];
-      const beginsAtRight = first[0] &gt; 8;
-      addText(
-        group,
-        item.id,
-        sx(first[0]) + (beginsAtRight ? -6 : 6),
-        sy(first[1]) - 6,
-        &#x27;route-id-label&#x27;,
-        beginsAtRight ? &#x27;end&#x27; : &#x27;start&#x27;);
-      mapSvg.appendChild(group);
-      mapRouteElements.set(item.id, group);
-    });
-    if (width &gt;= 520) {
-      addText(mapSvg, &#x27;左側入口&#x27;, sx(-10.55), sy(.05) - 7, &#x27;map-label&#x27;);
-      addText(mapSvg, &#x27;右側入口&#x27;, sx(8.55), sy(.05) - 7, &#x27;map-label&#x27;);
-      addText(mapSvg, &#x27;南側中央入口&#x27;, sx(.2), sy(-5.3), &#x27;map-label&#x27;, &#x27;middle&#x27;);
-    }
-    applySelection();
-  };
-
-  const drawTimeline = () =&gt; {
-    clear(timelineSvg);
-    timelineElements = new Map();
-    const width = Math.max(320, Math.round(timelineWrap.clientWidth || 736));
-    const rowHeight = 20;
-    const top = 25;
-    const left = width &lt; 520 ? 42 : 54;
-    const right = 12;
-    const plotWidth = width - left - right;
-    const height = top + timeline.length * rowHeight + 32;
-    const tx = seconds =&gt; left + seconds / 120 * plotWidth;
-    timelineSvg.setAttribute(&#x27;viewBox&#x27;, `0 0 ${width} ${height}`);
-    timelineSvg.style.height = `${height}px`;
-    const ticks = width &lt; 520 ? [0,40,80,120] : [0,20,40,60,80,100,120];
-    ticks.forEach(tick =&gt; {
-      timelineSvg.appendChild(make(&#x27;line&#x27;, {
-        x1: tx(tick), y1: top - 8, x2: tx(tick), y2: height - 26,
-        stroke: &#x27;var(--border)&#x27;, &#x27;stroke-width&#x27;: 1
-      }));
-      addText(timelineSvg, String(tick), tx(tick), 13, &#x27;axis-label&#x27;, &#x27;middle&#x27;);
-    });
-    timeline.forEach((lane, index) =&gt; {
-      const y = top + index * rowHeight;
-      const group = make(&#x27;g&#x27;, { &#x27;data-timeline-route&#x27;: lane.id });
-      addText(group, lane.label, left - 7, y + 11, &#x27;&#x27;, &#x27;end&#x27;);
-      lane.bars.forEach(([start,end]) =&gt; {
-        group.appendChild(make(&#x27;rect&#x27;, {
-          x: tx(start), y: y + 2, width: Math.max(2, tx(end) - tx(start)), height: 12,
-          fill: colors[lane.tone], opacity: lane.tone === &#x27;target&#x27; ? .9 : .68
-        }));
-      });
-      timelineSvg.appendChild(group);
-      timelineElements.set(lane.id, group);
-    });
-    addText(timelineSvg, &#x27;Scene time（秒）&#x27;, left + plotWidth / 2, height - 5, &#x27;axis-label&#x27;, &#x27;middle&#x27;);
-    applySelection();
-  };
-
-  const applySelection = () =&gt; {
-    items.forEach(item =&gt; {
-      const selected = item.id === selectedId;
-      const route = mapRouteElements.get(item.id);
-      if (route) {
-        route.style.opacity = selected ? &#x27;1&#x27; : &#x27;.24&#x27;;
-        const line = route.querySelector(&#x27;polyline&#x27;);
-        if (line) line.setAttribute(&#x27;stroke-width&#x27;, selected ? &#x27;5&#x27; : &#x27;3&#x27;);
-        const label = route.querySelector(&#x27;.route-id-label&#x27;);
-        if (label) {
-          label.style.display = mapWrap.clientWidth &lt; 520 &amp;&amp; !selected
-            ? &#x27;none&#x27;
-            : &#x27;&#x27;;
-        }
+  function routeFrames(spawn, speed, route, pauseIndex = -1, pauseDuration = 0) {
+    const frames = [{ t: spawn, p: route[0] }];
+    let t = spawn;
+    for (let i = 1; i &lt; route.length; i += 1) {
+      const dx = Math.abs(route[i][0] - route[i - 1][0]);
+      const dy = Math.abs(route[i][1] - route[i - 1][1]);
+      t += (dx + dy) / speed;
+      frames.push({ t, p: route[i] });
+      if (i === pauseIndex &amp;&amp; pauseDuration &gt; 0) {
+        t += pauseDuration;
+        frames.push({ t, p: route[i] });
       }
-      const lane = timelineElements.get(item.id);
-      if (lane) lane.style.opacity = selected ? &#x27;1&#x27; : &#x27;.3&#x27;;
-      const button = picker.querySelector(`[data-select-route=&quot;${item.id}&quot;]`);
-      if (button) button.setAttribute(&#x27;aria-pressed&#x27;, selected ? &#x27;true&#x27; : &#x27;false&#x27;);
-    });
-  };
+    }
+    return frames;
+  }
 
-  const selectRoute = id =&gt; {
-    selectedId = id;
-    const item = items.find(candidate =&gt; candidate.id === id);
-    detail.textContent = `${item.id} · ${item.actor} · ${item.title}｜${item.spawn}｜${item.timing}｜${item.state}。${item.note}`;
-    applySelection();
-  };
+  const actors = [
+    {
+      id: &#x27;T1&#x27;, sprite: &#x27;target-backpack-04&#x27;, label: &#x27;T1&#x27;, tone: &#x27;target&#x27;,
+      phone: &#x27;Target&#x27;, cue: &#x27;櫥窗分心窗口保留&#x27;, spawnText: &#x27;0:00 已在場&#x27;,
+      route: [[-8.8,.05],[-7,.05],[-7,1.35],[-3.8,1.35],[-.8,1.35],[8.8,1.35],[10.6,1.35]],
+      frames: [
+        {t:0,p:[-8.8,.05]},{t:4.29,p:[-7,.05]},{t:7.38,p:[-7,1.35]},
+        {t:20.71,p:[-3.8,1.35]},{t:27.86,p:[-.8,1.35]},
+        {t:67.86,p:[8.8,1.35]},{t:72.14,p:[10.6,1.35]}
+      ],
+      windows: [[9.5,20.7],[30,67.9]],
+      note: &#x27;Target 1 不調整。&#x27;
+    },
+    {
+      id: &#x27;T2&#x27;, sprite: &#x27;target-totebag-08&#x27;, label: &#x27;T2&#x27;, tone: &#x27;target&#x27;,
+      phone: &#x27;Target&#x27;, cue: &#x27;表演分心窗口保留&#x27;, spawnText: &#x27;0:30 右側外圍&#x27;,
+      route: [[10.6,-.5],[1.5,-.5],[1.27,-.5],[-.53,-.5],[-2.33,-.5],[-10.6,-.5]],
+      frames: [
+        {t:30,p:[10.6,-.5]},{t:52,p:[1.5,-.5]},{t:53.3,p:[1.27,-.5]},
+        {t:60.8,p:[-.53,-.5]},{t:66.8,p:[-.53,-.5]},
+        {t:74.3,p:[-2.33,-.5]},{t:94.2,p:[-10.6,-.5]}
+      ],
+      windows: [[53.3,74.3]],
+      note: &#x27;全程只由右往左，Y 固定為 -0.50。&#x27;
+    },
+    {
+      id: &#x27;T3&#x27;, sprite: &#x27;npc-24&#x27;, label: &#x27;T3&#x27;, tone: &#x27;target&#x27;,
+      phone: &#x27;Target&#x27;, cue: &#x27;咖啡桌分心窗口保留&#x27;, spawnText: &#x27;1:04 南側外圍&#x27;,
+      route: [[1.2,-5.5],[1.2,-1.22],[2.67,-1.22],[1.9,-1.22],[1.9,-5.5]],
+      frames: [
+        {t:64,p:[1.2,-5.5]},{t:79,p:[1.2,-1.22]},{t:82,p:[2.67,-1.22]},
+        {t:111,p:[2.67,-1.22]},{t:113,p:[1.9,-1.22]},{t:119.7,p:[1.9,-5.5]}
+      ],
+      windows: [[86,106]],
+      note: &#x27;進場、座位與南側離場路線不調整。&#x27;
+    },
+    {
+      id: &#x27;FR&#x27;, sprite: &#x27;npc-27&#x27;, label: &#x27;朋友&#x27;, tone: &#x27;support&#x27;,
+      phone: &#x27;無手機&#x27;, cue: &#x27;T3 咖啡朋友&#x27;, spawnText: &#x27;0:25 右側外圍&#x27;,
+      route: [[10.6,-.65],[3.83,-.65],[3.83,-1.22],[3.83,-.65],[10.6,-.65]],
+      frames: [
+        {t:25,p:[10.6,-.65]},{t:39,p:[3.83,-.65]},{t:40,p:[3.83,-1.22]},
+        {t:108,p:[3.83,-1.22]},{t:111,p:[3.83,-.65]},{t:128.5,p:[10.6,-.65]}
+      ],
+      note: &#x27;提早到場等 T3；不是可偷 Target。&#x27;
+    },
+    {
+      id: &#x27;P&#x27;, sprite: &#x27;street-performer-01&#x27;, label: &#x27;表演者&#x27;, tone: &#x27;support&#x27;,
+      phone: &#x27;無手機&#x27;, cue: &#x27;固定情境角色&#x27;, spawnText: &#x27;0:14 南側外圍&#x27;,
+      route: [[-1.5,-5.5],[-1.5,-1.45]],
+      frames: [{t:14.1,p:[-1.5,-5.5]},{t:25.4,p:[-1.5,-1.45]},{t:120,p:[-1.5,-1.45]}],
+      note: &#x27;保持 T2 動畫與分心節奏的參照位置。&#x27;
+    },
+    {
+      id: &#x27;A&#x27;, sprite: &#x27;npc-25-jacket&#x27;, label: &#x27;A&#x27;, tone: &#x27;alert&#x27;,
+      phone: &#x27;有手機／警覺&#x27;, cue: &#x27;開場干擾&#x27;, spawnText: &#x27;0:00 已在場&#x27;,
+      route: [[1.9,-2.05],[1.55,-2.05],[1.55,-5.5]], speed: .48,
+      note: &#x27;開場即移動，從桌椅左側通道走入南巷。&#x27;
+    },
+    {
+      id: &#x27;B&#x27;, sprite: &#x27;npc-11&#x27;, label: &#x27;B&#x27;, tone: &#x27;distracted&#x27;,
+      phone: &#x27;無手機／分心&#x27;, cue: &#x27;臨時觀眾&#x27;, spawnText: &#x27;0:00 已在場&#x27;,
+      route: [[-8,-.2],[-8,-1.85],[-3.55,-1.85],[-3.55,-.9],[-10.6,-.9]], speed: .25,
+      pauseIndex: 2, pauseDuration: 8,
+      note: &#x27;到表演者左下方觀看一次，再轉向離場。&#x27;
+    },
+    {
+      id: &#x27;C&#x27;, sprite: &#x27;npc-23-jacket&#x27;, label: &#x27;C&#x27;, tone: &#x27;brief&#x27;,
+      phone: &#x27;手機只出現 2 秒&#x27;, cue: &#x27;極短分心&#x27;, spawnText: &#x27;0:18 右側外圍&#x27;,
+      route: [[10.6,.05],[7.1,.05],[7.1,.35],[7.1,.05],[10.6,.05]], speed: .46,
+      pauseIndex: 2, pauseDuration: 5.25,
+      note: &#x27;看一眼通知後收起手機，玩家來不及完成偷竊。&#x27;
+    },
+    {
+      id: &#x27;D&#x27;, sprite: &#x27;npc-14&#x27;, label: &#x27;D&#x27;, tone: &#x27;distracted&#x27;,
+      phone: &#x27;無手機／分心&#x27;, cue: &#x27;中央等候 20 秒&#x27;, spawnText: &#x27;0:34 南側外圍&#x27;,
+      route: [[.75,-5.5],[.75,.75],[10.6,.75]], speed: .48,
+      pauseIndex: 1, pauseDuration: 20,
+      note: &#x27;約 0:47 抵達中央；約 1:07 結束等待並向右，1:10 明確往右走。&#x27;
+    },
+    {
+      id: &#x27;E&#x27;, sprite: &#x27;npc-25-jacket&#x27;, label: &#x27;E&#x27;, tone: &#x27;alert&#x27;,
+      phone: &#x27;有手機／警覺&#x27;, cue: &#x27;T2 後半干擾&#x27;, spawnText: &#x27;0:58 南側外圍&#x27;,
+      route: [[0,-5.5],[0,0],[-10.6,0]], speed: .42,
+      note: &#x27;進場後轉西，不貼近表演者。&#x27;
+    },
+    {
+      id: &#x27;F&#x27;, sprite: &#x27;npc-12&#x27;, label: &#x27;F&#x27;, tone: &#x27;distracted&#x27;,
+      phone: &#x27;無手機&#x27;, cue: &#x27;上方純走路&#x27;, spawnText: &#x27;0:08 左側外圍&#x27;,
+      route: [[-10.6,.25],[10.6,.25]], speed: .45,
+      note: &#x27;一次性由左往右橫越，不巡邏。&#x27;
+    },
+    {
+      id: &#x27;G&#x27;, sprite: &#x27;npc-07&#x27;, label: &#x27;G&#x27;, tone: &#x27;distracted&#x27;,
+      phone: &#x27;無手機／短暫停步&#x27;, cue: &#x27;左下干擾&#x27;, spawnText: &#x27;0:48 左側外圍&#x27;,
+      route: [[-10.6,-2.1],[-5.6,-2.1],[-2.4,-2.1],[-.6,-2.1],[-.6,-5.5]], speed: .4,
+      pauseIndex: 1, pauseDuration: 5,
+      note: &#x27;沿表演者下方通過，再從南側離開。&#x27;
+    },
+    {
+      id: &#x27;I&#x27;, sprite: &#x27;npc-34&#x27;, label: &#x27;I&#x27;, tone: &#x27;distracted&#x27;,
+      phone: &#x27;無手機&#x27;, cue: &#x27;開場右側補人&#x27;, spawnText: &#x27;0:00.05 右側外圍&#x27;,
+      route: [[8.7,.95],[7.1,.95],[7.1,.8],[.3,.8],[.3,-5.5]], speed: .48,
+      note: &#x27;遊戲開始後立刻由右側走入，再從南側離開。&#x27;
+    },
+    {
+      id: &#x27;H&#x27;, sprite: &#x27;npc-23-jacket&#x27;, label: &#x27;H&#x27;, tone: &#x27;alert&#x27;, late: true,
+      phone: &#x27;有手機／警覺&#x27;, cue: &#x27;晚段橫越干擾&#x27;, spawnText: &#x27;1:15 右側外圍&#x27;,
+      route: [[8.7,.1],[-8.7,.1]], speed: .54,
+      note: &#x27;平移到較下方的廣場線，避開往右離場的 NPC14；由右往左橫越。&#x27;
+    },
+    {
+      id: &#x27;J&#x27;, sprite: &#x27;npc-11&#x27;, label: &#x27;J&#x27;, tone: &#x27;distracted&#x27;, late: true,
+      phone: &#x27;無手機／分心&#x27;, cue: &#x27;晚段左側等候&#x27;, spawnText: &#x27;1:25 左側外圍&#x27;,
+      route: [[-8.7,-2.34],[-5.2,-2.34],[-5.2,-2.2],[-8.7,-2.2]], speed: .3,
+      pauseIndex: 1, pauseDuration: 9,
+      note: &#x27;從左側走到較下方的位置等人，之後向北換一條離場線，再由左側離開。&#x27;
+    },
+    {
+      id: &#x27;K&#x27;, sprite: &#x27;npc-34&#x27;, label: &#x27;K&#x27;, tone: &#x27;distracted&#x27;, late: true,
+      phone: &#x27;無手機／分心&#x27;, cue: &#x27;晚段南側等候&#x27;, spawnText: &#x27;1:18 南側外圍&#x27;,
+      route: [[-1.25,-5.5],[-1.25,-2.28],[-1.25,-5.5]], speed: .48,
+      pauseIndex: 1, pauseDuration: 20,
+      note: &#x27;路線稍微左移，避開正在往南離場的 npc-07；完整 Sprite 從南側走入、只折返一次。&#x27;
+    },
+    {
+      id: &#x27;L&#x27;, sprite: &#x27;npc-12&#x27;, label: &#x27;L&#x27;, tone: &#x27;distracted&#x27;, late: true,
+      phone: &#x27;無手機／分心&#x27;, cue: &#x27;晚段右側停留&#x27;, spawnText: &#x27;1:36 右側外圍&#x27;,
+      route: [[8.7,-1.15],[7.2,-1.15],[7.2,-.35],[8.7,-.35]], speed: .4,
+      pauseIndex: 1, pauseDuration: 15,
+      note: &#x27;到右側咖啡區外緣停留，之後向北換線，從右側離開；不是 AB 循環。&#x27;
+    }
+  ];
 
-  items.forEach(item =&gt; {
-    const button = document.createElement(&#x27;button&#x27;);
-    button.type = &#x27;button&#x27;;
-    button.className = &#x27;btn&#x27;;
-    button.dataset.selectRoute = item.id;
-    button.setAttribute(&#x27;aria-pressed&#x27;, &#x27;false&#x27;);
-    button.textContent = `${item.id} ${item.title}`;
-    button.addEventListener(&#x27;click&#x27;, () =&gt; selectRoute(item.id));
-    picker.appendChild(button);
+  const spawnTimes = { A: 0, B: 0, C: 18, D: 34, E: 58, F: 8, G: 48, I: .05, H: 75, J: 85, K: 78, L: 96 };
+  actors.forEach(actor =&gt; {
+    if (!actor.frames) {
+      actor.frames = routeFrames(
+        spawnTimes[actor.id],
+        actor.speed,
+        actor.route,
+        actor.pauseIndex,
+        actor.pauseDuration
+      );
+    }
+    actor.start = actor.frames[0].t;
+    actor.end = actor.frames[actor.frames.length - 1].t;
   });
 
-  const redraw = () =&gt; {
+  const forbiddenAmbientSprites = new Set([&#x27;target-backpack-04&#x27;, &#x27;target-totebag-08&#x27;, &#x27;npc-24&#x27;]);
+  const protectedRoutes = actors.filter(actor =&gt; actor.tone === &#x27;target&#x27;).map(actor =&gt; actor.route);
+
+  function outsideCamera(point) {
+    return point[0] &lt; camera.minX || point[0] &gt; camera.maxX || point[1] &lt; camera.minY || point[1] &gt; camera.maxY;
+  }
+
+  function isCardinal(route) {
+    return route.every((point, index) =&gt; index === 0 ||
+      Math.abs(point[0] - route[index - 1][0]) &lt; .0001 ||
+      Math.abs(point[1] - route[index - 1][1]) &lt; .0001);
+  }
+
+  function collinearOverlap(a1, a2, b1, b2) {
+    const aVertical = Math.abs(a1[0] - a2[0]) &lt; .0001;
+    const bVertical = Math.abs(b1[0] - b2[0]) &lt; .0001;
+    if (aVertical !== bVertical) return false;
+    if (aVertical) {
+      if (Math.abs(a1[0] - b1[0]) &gt; .0001) return false;
+      return Math.max(Math.min(a1[1], a2[1]), Math.min(b1[1], b2[1])) &lt;
+        Math.min(Math.max(a1[1], a2[1]), Math.max(b1[1], b2[1])) - .0001;
+    }
+    if (Math.abs(a1[1] - b1[1]) &gt; .0001) return false;
+    return Math.max(Math.min(a1[0], a2[0]), Math.min(b1[0], b2[0])) &lt;
+      Math.min(Math.max(a1[0], a2[0]), Math.max(b1[0], b2[0])) - .0001;
+  }
+
+  function routesShareSegment(routeA, routeB) {
+    for (let a = 1; a &lt; routeA.length; a += 1) {
+      for (let b = 1; b &lt; routeB.length; b += 1) {
+        if (collinearOverlap(routeA[a - 1], routeA[a], routeB[b - 1], routeB[b])) return true;
+      }
+    }
+    return false;
+  }
+
+  function segmentHitsZone(start, end, zone) {
+    const expanded = {
+      x1: zone.x1 - .27,
+      x2: zone.x2 + .27,
+      y1: zone.y1 - .16,
+      y2: zone.y2 + .16
+    };
+    const vertical = Math.abs(start[0] - end[0]) &lt; .0001;
+    if (vertical) {
+      const minY = Math.min(start[1], end[1]);
+      const maxY = Math.max(start[1], end[1]);
+      return start[0] &gt;= expanded.x1 &amp;&amp; start[0] &lt;= expanded.x2 &amp;&amp;
+        maxY &gt; expanded.y1 &amp;&amp; minY &lt; expanded.y2;
+    }
+    const minX = Math.min(start[0], end[0]);
+    const maxX = Math.max(start[0], end[0]);
+    return start[1] &gt;= expanded.y1 &amp;&amp; start[1] &lt;= expanded.y2 &amp;&amp;
+      maxX &gt; expanded.x1 &amp;&amp; minX &lt; expanded.x2;
+  }
+
+  function validateLatePlan() {
+    const late = actors.filter(actor =&gt; actor.late);
+    if (actors.find(actor =&gt; actor.id === &#x27;D&#x27;).route.at(-1)[0] &lt;= camera.maxX) {
+      throw new Error(&#x27;NPC14 must leave through the right edge.&#x27;);
+    }
+    late.forEach(actor =&gt; {
+      if (!outsideCamera(actor.route[0]) || !outsideCamera(actor.route.at(-1))) {
+        throw new Error(`${actor.id} must start and finish outside the map.`);
+      }
+      if (!isCardinal(actor.route)) throw new Error(`${actor.id} must use a cardinal route.`);
+      if (forbiddenAmbientSprites.has(actor.sprite)) throw new Error(`${actor.id} reuses a forbidden Target sprite.`);
+      for (let pointIndex = 1; pointIndex &lt; actor.route.length; pointIndex += 1) {
+        blockedZones.forEach(zone =&gt; {
+          if (segmentHitsZone(actor.route[pointIndex - 1], actor.route[pointIndex], zone)) {
+            throw new Error(`${actor.id} crosses ${zone.label}.`);
+          }
+        });
+      }
+      protectedRoutes.forEach(route =&gt; {
+        if (routesShareSegment(actor.route, route)) throw new Error(`${actor.id} overlaps a Target route.`);
+      });
+    });
+    for (let i = 0; i &lt; late.length; i += 1) {
+      for (let j = i + 1; j &lt; late.length; j += 1) {
+        if (routesShareSegment(late[i].route, late[j].route)) {
+          throw new Error(`${late[i].id} and ${late[j].id} repeat a route segment.`);
+        }
+      }
+    }
+  }
+  validateLatePlan();
+
+  actors.forEach(actor =&gt; {
+    const option = document.createElement(&#x27;option&#x27;);
+    option.value = actor.id;
+    option.textContent = `${actor.id} · ${actor.sprite}${actor.late ? &#x27;（1:25 後）&#x27; : &#x27;&#x27;}`;
+    routeSelect.appendChild(option);
+  });
+  routeSelect.value = &#x27;D&#x27;;
+
+  function formatTime(seconds) {
+    const whole = Math.round(seconds);
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, &#x27;0&#x27;)}`;
+  }
+
+  function svgEl(name, attrs = {}, parent = mapSvg) {
+    const element = document.createElementNS(ns, name);
+    Object.entries(attrs).forEach(([key, value]) =&gt; element.setAttribute(key, String(value)));
+    parent.appendChild(element);
+    return element;
+  }
+
+  function positionAt(actor, time) {
+    if (time &lt; actor.start || time &gt; actor.end) return null;
+    for (let i = 1; i &lt; actor.frames.length; i += 1) {
+      const before = actor.frames[i - 1];
+      const after = actor.frames[i];
+      if (time &lt;= after.t) {
+        const span = after.t - before.t;
+        const ratio = span &lt;= .0001 ? 1 : (time - before.t) / span;
+        return [
+          before.p[0] + (after.p[0] - before.p[0]) * ratio,
+          before.p[1] + (after.p[1] - before.p[1]) * ratio
+        ];
+      }
+    }
+    return actor.frames.at(-1).p;
+  }
+
+  function drawMap() {
+    const width = Math.max(320, Math.floor(mapWrap.clientWidth));
+    const height = width &lt; 520 ? 430 : 420;
+    mapSvg.setAttribute(&#x27;viewBox&#x27;, `0 0 ${width} ${height}`);
+    mapSvg.setAttribute(&#x27;height&#x27;, height);
+    Array.from(mapSvg.children).forEach(child =&gt; {
+      if (![&#x27;title&#x27;, &#x27;desc&#x27;].includes(child.tagName)) child.remove();
+    });
+    const margin = { left: 38, right: 18, top: 20, bottom: 38 };
+    const sx = x =&gt; margin.left + (x - domain.minX) / (domain.maxX - domain.minX) * (width - margin.left - margin.right);
+    const sy = y =&gt; margin.top + (domain.maxY - y) / (domain.maxY - domain.minY) * (height - margin.top - margin.bottom);
+    const rectAttrs = (x1, y1, x2, y2) =&gt; ({
+      x: sx(x1), y: sy(y2), width: sx(x2) - sx(x1), height: sy(y1) - sy(y2)
+    });
+
+    svgEl(&#x27;rect&#x27;, {
+      ...rectAttrs(camera.minX, camera.minY, camera.maxX, camera.maxY),
+      class: &#x27;route-v9-map-frame&#x27;
+    });
+
+    noGo.forEach(zone =&gt; {
+      svgEl(&#x27;rect&#x27;, { ...rectAttrs(zone.x1, zone.y1, zone.x2, zone.y2), class: &#x27;route-v9-nogo&#x27; });
+      const label = svgEl(&#x27;text&#x27;, {
+        x: (sx(zone.x1) + sx(zone.x2)) / 2,
+        y: (sy(zone.y1) + sy(zone.y2)) / 2,
+        &#x27;text-anchor&#x27;: &#x27;middle&#x27;,
+        class: &#x27;route-v9-muted-label&#x27;
+      });
+      label.textContent = zone.label;
+    });
+
+    tables.forEach(([x, y], index) =&gt; {
+      svgEl(&#x27;rect&#x27;, { ...rectAttrs(x - .58, y - .42, x + .58, y + .18), class: &#x27;route-v9-table&#x27; });
+      const label = svgEl(&#x27;text&#x27;, {
+        x: sx(x), y: sy(y) + 4, &#x27;text-anchor&#x27;: &#x27;middle&#x27;, class: &#x27;route-v9-muted-label&#x27;
+      });
+      label.textContent = `桌 ${index + 1}`;
+    });
+
+    const regionLabels = [
+      [&#x27;左側&#x27;, -7.6, -2.75], [&#x27;中央&#x27;, 0, 1.05], [&#x27;右側&#x27;, 7.5, -1.7], [&#x27;南側入口&#x27;, 0, -4.82]
+    ];
+    regionLabels.forEach(([label, x, y]) =&gt; {
+      const text = svgEl(&#x27;text&#x27;, { x: sx(x), y: sy(y), &#x27;text-anchor&#x27;: &#x27;middle&#x27;, class: &#x27;route-v9-muted-label&#x27; });
+      text.textContent = label;
+    });
+
+    const selectedId = routeSelect.value;
+    actors.forEach(actor =&gt; {
+      const pathData = actor.route.map((point, index) =&gt; `${index === 0 ? &#x27;M&#x27; : &#x27;L&#x27;}${sx(point[0])},${sy(point[1])}`).join(&#x27; &#x27;);
+      const path = svgEl(&#x27;path&#x27;, {
+        d: pathData,
+        class: &#x27;route-v9-route&#x27;,
+        stroke: tones[actor.tone],
+        &#x27;stroke-dasharray&#x27;: actor.tone === &#x27;target&#x27; ? &#x27;7 5&#x27; : actor.late ? &#x27;9 4&#x27; : &#x27;none&#x27;,
+        &#x27;data-selected&#x27;: String(actor.id === selectedId)
+      });
+      const markerId = `scene2-v9-arrow-${actor.id}`;
+      let defs = mapSvg.querySelector(&#x27;defs&#x27;);
+      if (!defs) defs = svgEl(&#x27;defs&#x27;);
+      const marker = svgEl(&#x27;marker&#x27;, {
+        id: markerId, viewBox: &#x27;0 0 10 10&#x27;, refX: 8, refY: 5,
+        markerWidth: 5, markerHeight: 5, orient: &#x27;auto-start-reverse&#x27;
+      }, defs);
+      svgEl(&#x27;path&#x27;, { d: &#x27;M 0 0 L 10 5 L 0 10 z&#x27;, fill: tones[actor.tone] }, marker);
+      path.setAttribute(&#x27;marker-end&#x27;, `url(#${markerId})`);
+    });
+
+    const time = Number(timeInput.value);
+    actors.forEach(actor =&gt; {
+      const point = positionAt(actor, time);
+      if (!point || point[0] &lt; domain.minX || point[0] &gt; domain.maxX || point[1] &lt; domain.minY || point[1] &gt; domain.maxY) return;
+      const group = svgEl(&#x27;g&#x27;, { class: &#x27;route-v9-actor&#x27;, role: &#x27;button&#x27;, &#x27;aria-label&#x27;: `${actor.id} ${actor.sprite}` });
+      group.addEventListener(&#x27;click&#x27;, () =&gt; {
+        routeSelect.value = actor.id;
+        update();
+      });
+      svgEl(&#x27;circle&#x27;, { cx: sx(point[0]), cy: sy(point[1]), r: actor.id === selectedId ? 8 : 6, fill: tones[actor.tone] }, group);
+      const label = svgEl(&#x27;text&#x27;, { x: sx(point[0]), y: sy(point[1]) - 10, &#x27;text-anchor&#x27;: &#x27;middle&#x27; }, group);
+      label.textContent = actor.id;
+    });
+  }
+
+  function drawTimeline() {
+    const width = Math.max(320, Math.floor(timelineWrap.clientWidth));
+    const rowHeight = 23;
+    const margin = { left: width &lt; 520 ? 42 : 76, right: 14, top: 26, bottom: 22 };
+    const height = margin.top + actors.length * rowHeight + margin.bottom;
+    timelineSvg.setAttribute(&#x27;viewBox&#x27;, `0 0 ${width} ${height}`);
+    timelineSvg.setAttribute(&#x27;height&#x27;, height);
+    timelineSvg.replaceChildren();
+    const x = t =&gt; margin.left + t / 120 * (width - margin.left - margin.right);
+
+    [0, 30, 60, 85, 90, 120].forEach(t =&gt; {
+      svgEl(&#x27;line&#x27;, { x1: x(t), y1: margin.top - 10, x2: x(t), y2: height - margin.bottom, class: &#x27;route-v9-tick&#x27; }, timelineSvg);
+      const label = svgEl(&#x27;text&#x27;, { x: x(t), y: 13, &#x27;text-anchor&#x27;: t === 0 ? &#x27;start&#x27; : t === 120 ? &#x27;end&#x27; : &#x27;middle&#x27;, class: &#x27;route-v9-muted-label&#x27; }, timelineSvg);
+      label.textContent = formatTime(t);
+    });
+
+    actors.forEach((actor, index) =&gt; {
+      const y = margin.top + index * rowHeight;
+      const laneLabel = svgEl(&#x27;text&#x27;, { x: margin.left - 7, y: y + 13, &#x27;text-anchor&#x27;: &#x27;end&#x27;, class: &#x27;route-v9-timeline-label&#x27; }, timelineSvg);
+      laneLabel.textContent = actor.id;
+      svgEl(&#x27;rect&#x27;, {
+        x: x(0), y: y + 3, width: x(120) - x(0), height: 12,
+        rx: 3, class: &#x27;route-v9-timeline-bg&#x27;
+      }, timelineSvg);
+      const start = Math.max(0, actor.start);
+      const end = Math.min(120, actor.end);
+      if (end &gt;= 0 &amp;&amp; start &lt;= 120) {
+        svgEl(&#x27;rect&#x27;, {
+          x: x(start), y: y + 3, width: Math.max(2, x(end) - x(start)), height: 12,
+          rx: 3, fill: tones[actor.tone], opacity: actor.late ? 1 : .72
+        }, timelineSvg);
+      }
+      (actor.windows || []).forEach(([windowStart, windowEnd]) =&gt; {
+        svgEl(&#x27;rect&#x27;, {
+          x: x(windowStart), y: y + 6, width: x(windowEnd) - x(windowStart), height: 6,
+          rx: 2, fill: &#x27;var(--yellow)&#x27;
+        }, timelineSvg);
+      });
+    });
+
+    const timeX = x(Number(timeInput.value));
+    svgEl(&#x27;line&#x27;, {
+      x1: timeX, y1: margin.top - 12, x2: timeX, y2: height - margin.bottom,
+      class: &#x27;route-v9-time-guide&#x27;
+    }, timelineSvg);
+  }
+
+  function updateDetail() {
+    const actor = actors.find(item =&gt; item.id === routeSelect.value);
+    detail.innerHTML = &#x27;&#x27;;
+    const title = document.createElement(&#x27;strong&#x27;);
+    title.textContent = `${actor.id} · ${actor.sprite}${actor.late ? &#x27; · 1:25 後補充人流&#x27; : &#x27;&#x27;}`;
+    detail.appendChild(title);
+    const line = document.createElement(&#x27;div&#x27;);
+    line.className = &#x27;route-v9-detail-line text-small&#x27;;
+    [actor.spawnText, actor.phone, actor.cue, `在場至約 ${formatTime(actor.end)}`].forEach(value =&gt; {
+      const span = document.createElement(&#x27;span&#x27;);
+      span.textContent = value;
+      line.appendChild(span);
+    });
+    detail.appendChild(line);
+    const note = document.createElement(&#x27;div&#x27;);
+    note.className = &#x27;text-small&#x27;;
+    note.textContent = actor.note;
+    detail.appendChild(note);
+  }
+
+  function update() {
+    timeLabel.textContent = formatTime(Number(timeInput.value));
     drawMap();
     drawTimeline();
-  };
-  new ResizeObserver(redraw).observe(root);
-  redraw();
-  selectRoute(&#x27;T3&#x27;);
+    updateDetail();
+  }
+
+  timeInput.addEventListener(&#x27;input&#x27;, update);
+  routeSelect.addEventListener(&#x27;change&#x27;, update);
+  const observer = new ResizeObserver(update);
+  observer.observe(mapWrap);
+  observer.observe(timelineWrap);
+  update();
 })();
 &lt;/script&gt;
 

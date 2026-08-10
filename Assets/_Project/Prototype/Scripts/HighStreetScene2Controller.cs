@@ -433,10 +433,10 @@ namespace MineNow.Prototype
                 {
                     new Vector3(0.75f, -5.5f, 0f),
                     new Vector3(0.75f, 0.75f, 0f),
-                    new Vector3(-10.6f, 0.75f, 0f)
+                    new Vector3(10.6f, 0.75f, 0f)
                 },
                 PhoneState = "無手機",
-                SpecialRules = "Enters from the south, waits at map centre on the approved North idle anchor for 20 seconds, then leaves west"
+                SpecialRules = "Enters from the south, waits at map centre on the approved North idle anchor for 20 seconds, then leaves east"
             },
             new()
             {
@@ -524,16 +524,82 @@ namespace MineNow.Prototype
                 DisplayName = "Late Alert Walker — Exposed Phone",
                 SpriteId = "npc-23-jacket",
                 Cue = AmbientNpcCue.AlertPhone,
-                SpawnTime = 80f,
+                SpawnTime = 75f,
                 Speed = 0.54f,
                 UseScene3SpriteActor = true,
                 Route = new[]
                 {
-                    new Vector3(10.6f, 0.65f, 0f),
-                    new Vector3(-10.6f, 0.65f, 0f)
+                    new Vector3(8.7f, 0.1f, 0f),
+                    new Vector3(-8.7f, 0.1f, 0f)
                 },
                 PhoneState = "露出／保持警覺",
-                SpecialRules = "Full westbound crossing overlaps Target 3 and uses no new action"
+                SpecialRules = "Enters from the right at 75 seconds on the lower plaza lane, crosses west without meeting NPC 14, and uses no new action"
+            },
+            new()
+            {
+                RouteName = "ambient.late-left-rendezvous",
+                DisplayName = "Late Left-side Rendezvous — No Phone",
+                SpriteId = "npc-11",
+                Cue = AmbientNpcCue.DistractedNoPhone,
+                SpawnTime = 85f,
+                Speed = 0.3f,
+                PausePointIndex = 1,
+                PauseDuration = 9f,
+                PauseFacing = Vector2.right,
+                UseScene3SpriteActor = true,
+                ReuseScene1Walking = true,
+                Route = new[]
+                {
+                    new Vector3(-8.7f, -2.34f, 0f),
+                    new Vector3(-5.2f, -2.34f, 0f),
+                    new Vector3(-5.2f, -2.2f, 0f),
+                    new Vector3(-8.7f, -2.2f, 0f)
+                },
+                PhoneState = "無手機",
+                SpecialRules = "Returns from the left, waits once as if meeting someone, changes lane north, then exits left without patrolling"
+            },
+            new()
+            {
+                RouteName = "ambient.late-south-rendezvous",
+                DisplayName = "Late South-side Rendezvous — NPC 34",
+                SpriteId = "npc-34",
+                Cue = AmbientNpcCue.DistractedNoPhone,
+                SpawnTime = 78f,
+                Speed = 0.48f,
+                PausePointIndex = 1,
+                PauseDuration = 20f,
+                PauseFacing = Vector2.up,
+                Route = new[]
+                {
+                    new Vector3(-1.25f, -5.5f, 0f),
+                    new Vector3(-1.25f, -2.28f, 0f),
+                    new Vector3(-1.25f, -5.5f, 0f)
+                },
+                PhoneState = "無手機",
+                SpecialRules = "Walks fully on-screen from the south at 78 seconds on the west-shifted centre lane, waits once, then returns south"
+            },
+            new()
+            {
+                RouteName = "ambient.late-right-cafe-check",
+                DisplayName = "Late Right-side Cafe Checker — No Phone",
+                SpriteId = "npc-12",
+                Cue = AmbientNpcCue.DistractedNoPhone,
+                SpawnTime = 96f,
+                Speed = 0.4f,
+                PausePointIndex = 1,
+                PauseDuration = 15f,
+                PauseFacing = Vector2.left,
+                UseScene3SpriteActor = true,
+                ReuseScene1Walking = true,
+                Route = new[]
+                {
+                    new Vector3(8.7f, -1.15f, 0f),
+                    new Vector3(7.2f, -1.15f, 0f),
+                    new Vector3(7.2f, -0.35f, 0f),
+                    new Vector3(8.7f, -0.35f, 0f)
+                },
+                PhoneState = "無手機",
+                SpecialRules = "Checks the right cafe edge, waits once, changes to a north exit lane, then leaves right without repeating an AB patrol"
             }
         };
         private static readonly PrototypeSceneRouteMap SceneRouteMap =
@@ -5284,9 +5350,11 @@ namespace MineNow.Prototype
 
         private static bool ValidateAmbientRoutes(out string failure)
         {
-            if (AmbientNpcDefinitions.Length != 9)
+            if (AmbientNpcDefinitions.Length != 12)
             {
-                failure = "Scene 2 must retain all nine approved ambient decoys.";
+                failure =
+                    "Scene 2 must retain all twelve approved ambient decoys, " +
+                    "including the three late crowd returns.";
                 return false;
             }
 
@@ -5460,12 +5528,90 @@ namespace MineNow.Prototype
                 Mathf.Abs(npc14.PauseDuration - 20f) > 0.001f ||
                 npc14.PauseFacing != Vector2.up ||
                 Mathf.Abs(npc14.Route[npc14.PausePointIndex].x) > 1f ||
-                Mathf.Abs(npc14.Route[npc14.PausePointIndex].y) > 1f)
+                Mathf.Abs(npc14.Route[npc14.PausePointIndex].y) > 1f ||
+                npc14.Route[^1].x <= 8.36f)
             {
                 failure =
                     "NPC 14 must enter from the south, stop near map centre " +
                     "on the Scene 2 North idle anchor for 20 seconds, then " +
-                    "continue along a one-way exit route.";
+                    "continue east along a one-way route and leave right.";
+                return false;
+            }
+
+            var lateAlert = Array.Find(
+                AmbientNpcDefinitions,
+                item => item.RouteName == "ambient.late-alert-crossing");
+            var lateLeft = Array.Find(
+                AmbientNpcDefinitions,
+                item => item.RouteName == "ambient.late-left-rendezvous");
+            var lateSouth = Array.Find(
+                AmbientNpcDefinitions,
+                item => item.RouteName == "ambient.late-south-rendezvous");
+            var lateRight = Array.Find(
+                AmbientNpcDefinitions,
+                item => item.RouteName == "ambient.late-right-cafe-check");
+            if (lateAlert == null ||
+                lateAlert.SpriteId != "npc-23-jacket" ||
+                lateAlert.Cue != AmbientNpcCue.AlertPhone ||
+                !lateAlert.UseScene3SpriteActor ||
+                Mathf.Abs(lateAlert.SpawnTime - 75f) > 0.001f ||
+                lateAlert.Route[0].x <= 8.36f ||
+                lateAlert.Route[^1].x >= -8.36f ||
+                Mathf.Abs(lateAlert.Route[0].y - 0.1f) > 0.001f ||
+                Mathf.Abs(lateAlert.Route[^1].y - 0.1f) > 0.001f)
+            {
+                failure =
+                    "The late alert-phone decoy must enter from the right at " +
+                    "75 seconds on the lower plaza lane and complete one " +
+                    "westbound crossing without meeting NPC 14.";
+                return false;
+            }
+            if (lateLeft == null ||
+                lateLeft.SpriteId != "npc-11" ||
+                !lateLeft.UseScene3SpriteActor ||
+                !lateLeft.ReuseScene1Walking ||
+                Mathf.Abs(lateLeft.SpawnTime - 85f) > 0.001f ||
+                Mathf.Abs(lateLeft.PauseDuration - 9f) > 0.001f ||
+                lateLeft.PauseFacing != Vector2.right ||
+                lateLeft.Route[0].x >= -8.36f ||
+                lateLeft.Route[^1].x >= -8.36f)
+            {
+                failure =
+                    "The late left-side no-phone decoy must reuse NPC 11, " +
+                    "enter and leave through the left edge, and wait once.";
+                return false;
+            }
+            if (lateSouth == null ||
+                lateSouth.SpriteId != "npc-34" ||
+                lateSouth.UseScene3SpriteActor ||
+                !Scene2SpriteActor.UsesAuthoredScene2WalkingRuntime("npc-34") ||
+                Mathf.Abs(lateSouth.SpawnTime - 78f) > 0.001f ||
+                Mathf.Abs(lateSouth.PauseDuration - 20f) > 0.001f ||
+                lateSouth.PauseFacing != Vector2.up ||
+                Mathf.Abs(lateSouth.Route[0].x + 1.25f) > 0.001f ||
+                Mathf.Abs(lateSouth.Route[^1].x + 1.25f) > 0.001f ||
+                lateSouth.Route[0].y > -5.4f ||
+                lateSouth.Route[^1].y > -5.4f)
+            {
+                failure =
+                    "The late south-side decoy must reuse NPC 34, begin fully " +
+                    "below the map at 78 seconds on the west-shifted centre " +
+                    "lane, wait once, and return through the south edge.";
+                return false;
+            }
+            if (lateRight == null ||
+                lateRight.SpriteId != "npc-12" ||
+                !lateRight.UseScene3SpriteActor ||
+                !lateRight.ReuseScene1Walking ||
+                Mathf.Abs(lateRight.SpawnTime - 96f) > 0.001f ||
+                Mathf.Abs(lateRight.PauseDuration - 15f) > 0.001f ||
+                lateRight.PauseFacing != Vector2.left ||
+                lateRight.Route[0].x <= 8.36f ||
+                lateRight.Route[^1].x <= 8.36f)
+            {
+                failure =
+                    "The late right-side no-phone decoy must reuse NPC 12, " +
+                    "enter and leave through the right edge, and change lanes.";
                 return false;
             }
 
@@ -6003,7 +6149,7 @@ namespace MineNow.Prototype
             GUILayout.Label(
                 "Ambient decoys: npc-25-jacket, npc-11, npc-23-jacket, " +
                 "npc-14, npc-25-jacket, npc-12, npc-34, npc-07, " +
-                "npc-23-jacket (late reuse)");
+                "npc-23-jacket, npc-11, npc-34, npc-12 (late reuses)");
             GUILayout.Label($"Clock: {_sceneElapsed:0.00} / {SceneDuration:0}s");
             GUILayout.Label($"Flow: {_flow}   Stars: {_stars}");
             GUILayout.Label(

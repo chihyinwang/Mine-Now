@@ -28,7 +28,7 @@ namespace MineNow.Prototype.Editor
                 "[HighStreetScene2] Shared theft matrix, attention phases, " +
                 "orientation policy, opportunity mapping, retry isolation, " +
                 "neutral selection, early completion, phone assets, target " +
-                "animation clips, and three authored snapshots passed.");
+                "and late-crowd animation clips, and three authored snapshots passed.");
         }
 
         private static bool ValidatePhoneAssets(out string failure)
@@ -149,6 +149,48 @@ namespace MineNow.Prototype.Editor
                         failure =
                             $"{assetPath} must preserve input alpha and use " +
                             "Point filtering, no mipmaps, and no compression.";
+                        return false;
+                    }
+                }
+            }
+
+            var lateAmbientClips = new[]
+            {
+                ("Prototype/Art/Scene1Ambient/npc-11/east/Loop", 10),
+                ("Prototype/Art/Scene1Ambient/npc-11/north/Loop", 10),
+                ("Prototype/Art/Scene1Ambient/npc-11/west/Loop", 10),
+                ("Prototype/Art/Scene1Ambient/npc-11/east/Idle", 1),
+                ("Prototype/Art/Scene2Cast/npc-34/north/Idle", 1),
+                ("Prototype/Art/Scene3Cast/npc-23-jacket/west/Loop", 10),
+                ("Prototype/Art/Scene1Ambient/npc-12/west/Loop", 10),
+                ("Prototype/Art/Scene1Ambient/npc-12/north/Loop", 10),
+                ("Prototype/Art/Scene1Ambient/npc-12/east/Loop", 10),
+                ("Prototype/Art/Scene1Ambient/npc-12/west/Idle", 1)
+            };
+            foreach (var (path, expectedCount) in lateAmbientClips)
+            {
+                var textures = Resources.LoadAll<Texture2D>(path);
+                if (textures.Length != expectedCount)
+                {
+                    failure =
+                        $"Resources/{path} requires {expectedCount} late-crowd " +
+                        $"animation frames; found {textures.Length}.";
+                    return false;
+                }
+
+                foreach (var texture in textures)
+                {
+                    var assetPath = AssetDatabase.GetAssetPath(texture);
+                    if (AssetImporter.GetAtPath(assetPath) is not
+                        TextureImporter importer ||
+                        importer.filterMode != FilterMode.Point ||
+                        importer.mipmapEnabled ||
+                        importer.textureCompression !=
+                        TextureImporterCompression.Uncompressed)
+                    {
+                        failure =
+                            $"{assetPath} must use Point filtering, no mipmaps, " +
+                            "and no compression.";
                         return false;
                     }
                 }
