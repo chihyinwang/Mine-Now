@@ -52,7 +52,7 @@ namespace MineNow.Prototype
 
         private PrototypeGameplayHUDDefinition _definition;
         private Text _timer;
-        private Text _stars;
+        private PrototypeStarRow _stars;
         private Text _instruction;
         private Text _feedback;
         private PrototypeFocusActionCard _focusActionCard;
@@ -105,14 +105,7 @@ namespace MineNow.Prototype
 
         public void SetStars(int count)
         {
-            count = Mathf.Clamp(count, 0, 3);
-            var glyphs = new string[3];
-            for (var index = 0; index < glyphs.Length; index++)
-            {
-                glyphs[index] = index < count ? "★" : "☆";
-            }
-
-            _stars.text = string.Join("  ", glyphs);
+            _stars?.SetFilledCount(Mathf.Clamp(count, 0, 3));
         }
 
         public void SetPhase(AttemptPhase phase)
@@ -306,18 +299,18 @@ namespace MineNow.Prototype
                 new Vector2(340f, 72f),
                 TextColor);
 
-            _stars = PrototypeUIFactory.CreateText(
+            _stars = PrototypeUIFactory.CreateStarRow(
                 topBar.transform,
                 $"{_definition.ObjectPrefix} Stars",
-                "☆  ☆  ☆",
-                31,
-                TextAnchor.MiddleRight,
                 Vector2.right,
                 Vector2.one,
                 new Vector2(1f, 0.5f),
                 new Vector2(-28f, 0f),
-                new Vector2(520f, 72f),
-                StarColor);
+                new Vector2(168f, 72f),
+                StarColor,
+                filledCount: 0,
+                starSize: 31f,
+                spacing: 16f);
         }
 
         private void CreateActionBar(
