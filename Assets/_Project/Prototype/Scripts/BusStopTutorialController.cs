@@ -604,7 +604,9 @@ namespace MineNow.Prototype
             _thief.SetRoleLabelVisible(true);
             _thief.SetRoleLabelLocalHeight(TutorialThiefRoleLabelHeight);
             _thief.SetCrewRoleAboveVisibleSprite(
-                PrototypeCrewRole.Operative);
+                PrototypeCrewRole.Operative,
+                TutorialCharacterVisibleHeight,
+                0.62f);
             _chatFriend.EnsureClickCollider();
             _thief.EnsureClickCollider();
             SetThiefMotion(Vector2.right, false, true);
