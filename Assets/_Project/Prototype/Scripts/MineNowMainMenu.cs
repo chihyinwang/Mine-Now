@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -80,7 +81,7 @@ namespace MineNow.Prototype
         private GameObject _mainMenu;
         private GameObject _settingsPanel;
         private CanvasGroup _settingsGroup;
-        private Text _loadingText;
+        private TextMeshProUGUI _loadingText;
         private Button _startButton;
         private Button _settingsButton;
         private Button _quitButton;
@@ -221,8 +222,10 @@ namespace MineNow.Prototype
                 TextAnchor.UpperLeft,
                 new Vector2(0f, 0f),
                 new Vector2(570f, 164f),
-                Ink);
-            mine.fontStyle = FontStyle.Bold;
+                Ink,
+                true);
+            mine.fontStyle = FontStyles.Bold;
+            mine.fontWeight = FontWeight.Bold;
 
             var now = CreateText(
                 brand.transform,
@@ -232,8 +235,10 @@ namespace MineNow.Prototype
                 TextAnchor.UpperLeft,
                 new Vector2(0f, -106f),
                 new Vector2(570f, 164f),
-                Cyan);
-            now.fontStyle = FontStyle.Bold;
+                Cyan,
+                true);
+            now.fontStyle = FontStyles.Bold;
+            now.fontWeight = FontWeight.Bold;
 
             var taglineRule = CreateRect(
                 brand.transform,
@@ -254,7 +259,8 @@ namespace MineNow.Prototype
                 new Vector2(13f, -271f),
                 new Vector2(420f, 36f),
                 Ink);
-            tagline.fontStyle = FontStyle.Bold;
+            tagline.fontStyle = FontStyles.Bold;
+            tagline.fontWeight = FontWeight.Bold;
         }
 
         private void CreateMainMenu(Transform parent)
@@ -364,7 +370,8 @@ namespace MineNow.Prototype
                 new Vector2(34f, 0f),
                 new Vector2(310f, 46f),
                 Muted);
-            labelText.fontStyle = FontStyle.Bold;
+            labelText.fontStyle = FontStyles.Bold;
+            labelText.fontWeight = FontWeight.Bold;
 
             var button = buttonObject.AddComponent<Button>();
             button.targetGraphic = background;
@@ -406,7 +413,8 @@ namespace MineNow.Prototype
                 new Vector2(22f, 0f),
                 new Vector2(300f, 32f),
                 Cyan);
-            heading.fontStyle = FontStyle.Bold;
+            heading.fontStyle = FontStyles.Bold;
+            heading.fontWeight = FontWeight.Bold;
 
             _masterSlider = CreateSliderRow(
                 _settingsPanel.transform,
@@ -600,7 +608,8 @@ namespace MineNow.Prototype
                 new Vector2(34f, 0f),
                 new Vector2(310f, 46f),
                 Muted);
-            label.fontStyle = FontStyle.Bold;
+            label.fontStyle = FontStyles.Bold;
+            label.fontWeight = FontWeight.Bold;
             var button = buttonObject.AddComponent<Button>();
             button.targetGraphic = background;
             button.transition = Selectable.Transition.None;
@@ -646,7 +655,7 @@ namespace MineNow.Prototype
 
         private void CreateLoadingLabel()
         {
-            _loadingText = PrototypeUIFactory.CreateText(
+            _loadingText = PrototypeUIFactory.CreateTextMeshPro(
                 _canvas.transform,
                 "Loading",
                 "LOADING...",
@@ -657,7 +666,11 @@ namespace MineNow.Prototype
                 new Vector2(0f, 0f),
                 new Vector2(138f, 36f),
                 new Vector2(260f, 36f),
-                Cyan);
+                Cyan,
+                false);
+            _loadingText.textWrappingMode = TextWrappingModes.NoWrap;
+            _loadingText.overflowMode = TextOverflowModes.Overflow;
+            _loadingText.extraPadding = true;
             _loadingText.gameObject.SetActive(false);
         }
 
@@ -672,10 +685,11 @@ namespace MineNow.Prototype
                 var progress = Mathf.Clamp01(elapsed / duration);
                 var eased = 1f - Mathf.Pow(1f - progress, 3f);
                 _interfaceGroup.alpha = eased;
-                _interfaceRect.anchoredPosition = Vector2.LerpUnclamped(
-                    new Vector2(-24f, 0f),
-                    Vector2.zero,
-                    eased);
+                var snappedX = Mathf.Round(Mathf.LerpUnclamped(
+                    -24f,
+                    0f,
+                    eased));
+                _interfaceRect.anchoredPosition = new Vector2(snappedX, 0f);
                 yield return null;
             }
 
@@ -715,10 +729,8 @@ namespace MineNow.Prototype
                 elapsed += Time.unscaledDeltaTime;
                 var progress = Mathf.Clamp01(elapsed / duration);
                 _settingsGroup.alpha = progress;
-                settingsRect.anchoredPosition = Vector2.Lerp(
-                    new Vector2(122f, -515f),
-                    new Vector2(138f, -515f),
-                    progress);
+                var snappedX = Mathf.Round(Mathf.Lerp(122f, 138f, progress));
+                settingsRect.anchoredPosition = new Vector2(snappedX, -515f);
                 yield return null;
             }
 
@@ -780,7 +792,6 @@ namespace MineNow.Prototype
             }
 
             operation.allowSceneActivation = false;
-            _audio?.FadeMusicAcrossSceneTransition(1.15f);
             var startAlpha = _interfaceGroup.alpha;
             var elapsed = 0f;
             const float fadeDuration = 0.34f;
@@ -805,6 +816,7 @@ namespace MineNow.Prototype
                 yield return null;
             }
 
+            _audio?.FadeMusicAcrossSceneTransition(1.15f);
             operation.allowSceneActivation = true;
         }
 
@@ -836,7 +848,7 @@ namespace MineNow.Prototype
             return Mathf.RoundToInt(Mathf.Clamp01(value) * 100f) + "%";
         }
 
-        private static Text CreateText(
+        private static TextMeshProUGUI CreateText(
             Transform parent,
             string name,
             string value,
@@ -844,9 +856,10 @@ namespace MineNow.Prototype
             TextAnchor alignment,
             Vector2 anchoredPosition,
             Vector2 size,
-            Color color)
+            Color color,
+            bool displayFont = false)
         {
-            var text = PrototypeUIFactory.CreateText(
+            var text = PrototypeUIFactory.CreateTextMeshPro(
                 parent,
                 name,
                 value,
@@ -857,9 +870,11 @@ namespace MineNow.Prototype
                 new Vector2(0f, 1f),
                 anchoredPosition,
                 size,
-                color);
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
+                color,
+                displayFont);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.extraPadding = true;
             return text;
         }
 
@@ -892,8 +907,8 @@ namespace MineNow.Prototype
     {
         private Image _background;
         private Image _accent;
-        private Text _caret;
-        private Text _label;
+        private TextMeshProUGUI _caret;
+        private TextMeshProUGUI _label;
         private Color _cyan;
         private Color _ink;
         private Color _muted;
@@ -903,8 +918,8 @@ namespace MineNow.Prototype
         public void Initialize(
             Image background,
             Image accent,
-            Text caret,
-            Text label,
+            TextMeshProUGUI caret,
+            TextMeshProUGUI label,
             Color cyan,
             Color ink,
             Color muted)

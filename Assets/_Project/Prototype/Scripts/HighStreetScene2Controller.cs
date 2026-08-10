@@ -378,26 +378,24 @@ namespace MineNow.Prototype
             },
             new()
             {
-                RouteName = "ambient.cafe-seat-check",
-                DisplayName = "Cafe Seat Checker — No Phone",
+                RouteName = "ambient.central-north-wait",
+                DisplayName = "Central Plaza Waiter — No Phone",
                 SpriteId = "npc-14",
                 Cue = AmbientNpcCue.DistractedNoPhone,
                 SpawnTime = 34f,
-                Speed = 0.3f,
+                Speed = 0.48f,
                 PausePointIndex = 1,
-                PauseDuration = 6f,
+                PauseDuration = 20f,
                 PauseFacing = Vector2.up,
-                UseScene3SpriteActor = true,
                 ReuseScene1Walking = true,
                 Route = new[]
                 {
-                    new Vector3(10.6f, -1.92f, 0f),
-                    new Vector3(7.75f, -1.92f, 0f),
-                    new Vector3(7.75f, -2.12f, 0f),
-                    new Vector3(10.6f, -2.12f, 0f)
+                    new Vector3(0.75f, -5.5f, 0f),
+                    new Vector3(0.75f, 0.75f, 0f),
+                    new Vector3(-10.6f, 0.75f, 0f)
                 },
                 PhoneState = "無手機",
-                SpecialRules = "Checks the empty cafe table from outside its no-go clearance, then changes lane to leave"
+                SpecialRules = "Enters from the south, waits at map centre on the approved North idle anchor for 20 seconds, then leaves west"
             },
             new()
             {
@@ -443,19 +441,17 @@ namespace MineNow.Prototype
                 SpriteId = "npc-34",
                 Cue = AmbientNpcCue.DistractedNoPhone,
                 SpawnTime = 0.05f,
-                Speed = 0.36f,
-                PausePointIndex = 1,
-                PauseDuration = 4f,
-                PauseFacing = Vector2.left,
+                Speed = 0.48f,
                 Route = new[]
                 {
                     new Vector3(8.7f, 0.95f, 0f),
                     new Vector3(7.1f, 0.95f, 0f),
                     new Vector3(7.1f, 0.8f, 0f),
-                    new Vector3(10.6f, 0.8f, 0f)
+                    new Vector3(0.3f, 0.8f, 0f),
+                    new Vector3(0.3f, -5.5f, 0f)
                 },
                 PhoneState = "無手機",
-                SpecialRules = "Begins just outside the right edge as gameplay starts, walks visibly into the plaza, pauses once, changes lane, and exits right using directional idle art until a walk cycle exists"
+                SpecialRules = "Begins just outside the right edge as gameplay starts, crosses the upper plaza on its approved walk cycle, then exits through the south alley"
             },
             new()
             {
@@ -2269,9 +2265,9 @@ namespace MineNow.Prototype
                         actionLabel = "WATCHING STREET PERFORMER / NO PHONE";
                     }
                     else if (slot.Definition.RouteName ==
-                             "ambient.cafe-seat-check")
+                             "ambient.central-north-wait")
                     {
-                        actionLabel = "CHECKING CAFE TABLE / NO PHONE";
+                        actionLabel = "WAITING / FACING NORTH / NO PHONE";
                     }
                     else
                     {
@@ -4149,6 +4145,11 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            if (!Scene2SpriteActor.ValidateVisualScalePolicy(out failure))
+            {
+                return false;
+            }
+
             failure = string.Empty;
             return true;
         }
@@ -4909,11 +4910,38 @@ namespace MineNow.Prototype
                 npc34.SpawnTime > 0.1f ||
                 npc34.Route.Length < 2 ||
                 npc34.Route[0].x <= 8.36f ||
-                IsOutsideSceneCamera(npc34.Route[1]))
+                IsOutsideSceneCamera(npc34.Route[1]) ||
+                npc34.Route[^1].y >= -4.705f ||
+                !Scene2SpriteActor.UsesAuthoredScene2WalkingRuntime("npc-34"))
             {
                 failure =
                     "NPC 34 must spawn as gameplay begins just outside the " +
-                    "right edge, then immediately walk into the visible map.";
+                    "right edge, immediately walk into the visible map, and " +
+                    "finish below the south edge.";
+                return false;
+            }
+
+            var npc14 = Array.Find(
+                AmbientNpcDefinitions,
+                item => string.Equals(
+                    item.SpriteId,
+                    "npc-14",
+                    StringComparison.OrdinalIgnoreCase));
+            if (npc14 == null ||
+                npc14.UseScene3SpriteActor ||
+                npc14.Route.Length < 3 ||
+                npc14.Route[0].y >= -4.705f ||
+                npc14.PausePointIndex <= 0 ||
+                npc14.PausePointIndex >= npc14.Route.Length ||
+                Mathf.Abs(npc14.PauseDuration - 20f) > 0.001f ||
+                npc14.PauseFacing != Vector2.up ||
+                Mathf.Abs(npc14.Route[npc14.PausePointIndex].x) > 1f ||
+                Mathf.Abs(npc14.Route[npc14.PausePointIndex].y) > 1f)
+            {
+                failure =
+                    "NPC 14 must enter from the south, stop near map centre " +
+                    "on the Scene 2 North idle anchor for 20 seconds, then " +
+                    "continue along a one-way exit route.";
                 return false;
             }
 

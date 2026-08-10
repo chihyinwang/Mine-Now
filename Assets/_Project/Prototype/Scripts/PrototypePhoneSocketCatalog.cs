@@ -251,6 +251,10 @@ namespace MineNow.Prototype
             "Prototype/Art/Phone/phone-handheld-back-case-v2";
         public const string WhiteBorderTabletopHighlightResource =
             "Prototype/Art/Phone/phone-handheld-back-case-v2-highlight";
+        public const string WhiteBorderHandheldSidePhoneResource =
+            "Prototype/Art/Phone/phone-handheld-side-case-v2";
+        public const string WhiteBorderHandheldSideHighlightResource =
+            "Prototype/Art/Phone/phone-handheld-side-case-v2-highlight";
 
         private readonly struct ResourcePair
         {
@@ -354,8 +358,8 @@ namespace MineNow.Prototype
                     "Prototype/Art/Phone/phone-handheld-back-case-v2",
                     "Prototype/Art/Phone/phone-handheld-back-case-v2-highlight"),
                 PrototypePhoneContext.HandheldSideHighContrastV2 => new ResourcePair(
-                    "Prototype/Art/Phone/phone-handheld-side-case-v2",
-                    "Prototype/Art/Phone/phone-handheld-side-case-v2-highlight"),
+                    WhiteBorderHandheldSidePhoneResource,
+                    WhiteBorderHandheldSideHighlightResource),
                 PrototypePhoneContext.Tabletop => new ResourcePair(
                     WhiteBorderTabletopPhoneResource,
                     WhiteBorderTabletopHighlightResource),

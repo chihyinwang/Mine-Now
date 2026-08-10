@@ -16,6 +16,12 @@ namespace MineNow.Prototype
             "Prototype/Art/Scene1Ambient";
         private const float VisibleHeight = 1.67f;
         private const float RuntimeCanvasHeight = 2.05f;
+        private const float RuntimeFrameSize = 160f;
+        private const float Npc14NorthWalkingVisiblePixels = 111f;
+        private const float Npc14SouthWalkingVisiblePixels = 131f;
+        private const float Npc14HorizontalWalkingVisiblePixels = 107f;
+        private const float Target2NormalWestVisiblePixels = 124f;
+        private const float Target2HappyWestVisiblePixels = 131f;
         internal const float PerformerScaleMultiplier = 1.4f * 0.85f * 0.9f;
         public const PrototypePhoneContext Npc24TablePhoneContext =
             PrototypePhoneContext.TabletopWhiteBorderV2;
@@ -44,10 +50,89 @@ namespace MineNow.Prototype
         private bool _mirrorEastFromWest;
         private bool _performer;
         private bool _motionWalking;
-        private bool _usesScene1Runtime;
         private float _lastWalkingSignalTime = float.NegativeInfinity;
 
         public string SpriteId => _spriteId;
+
+        public static bool UsesAuthoredScene2WalkingRuntime(string spriteId) =>
+            spriteId == "target-backpack-04" ||
+            spriteId == "target-totebag-08" ||
+            spriteId == "npc-24" ||
+            spriteId == "npc-27" ||
+            spriteId == "npc-34";
+
+        public static bool ValidateVisualScalePolicy(out string failure)
+        {
+            foreach (var sample in new[]
+                     {
+                         (Vector2.up, Npc14NorthWalkingVisiblePixels),
+                         (Vector2.down, Npc14SouthWalkingVisiblePixels),
+                         (Vector2.left, Npc14HorizontalWalkingVisiblePixels),
+                         (Vector2.right, Npc14HorizontalWalkingVisiblePixels)
+                     })
+            {
+                var canvasHeight = ResolveMotionCanvasHeight(
+                    "npc-14",
+                    ResolveCardinal(sample.Item1));
+                var projectedVisibleHeight =
+                    canvasHeight * sample.Item2 / RuntimeFrameSize;
+                if (Mathf.Abs(projectedVisibleHeight - VisibleHeight) > 0.01f)
+                {
+                    failure =
+                        "NPC 14 walking clips must preserve the same visible " +
+                        "character height in every direction.";
+                    return false;
+                }
+            }
+
+            var target2NormalHeight = ResolveMotionCanvasHeight(
+                    "target-totebag-08",
+                    CardinalDirection.West) *
+                Target2NormalWestVisiblePixels / RuntimeFrameSize;
+            var target2HappyHeight = RuntimeCanvasHeight *
+                Target2HappyWestVisiblePixels / RuntimeFrameSize;
+            if (Mathf.Abs(target2NormalHeight - target2HappyHeight) > 0.01f)
+            {
+                failure =
+                    "Target 2 happy and normal west walking clips must keep " +
+                    "the same visible character height at their transition.";
+                return false;
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+
+        private static float ResolveMotionCanvasHeight(
+            string spriteId,
+            CardinalDirection direction)
+        {
+            // The clips all use a 160 px transparent canvas, but their opaque
+            // head-to-foot heights are not normalized. Scale the canvas by the
+            // measured median instead of resizing or filtering the pixel art.
+            if (spriteId == "npc-14")
+            {
+                var visiblePixels = direction switch
+                {
+                    CardinalDirection.North =>
+                        Npc14NorthWalkingVisiblePixels,
+                    CardinalDirection.South =>
+                        Npc14SouthWalkingVisiblePixels,
+                    _ => Npc14HorizontalWalkingVisiblePixels
+                };
+                return VisibleHeight * RuntimeFrameSize / visiblePixels;
+            }
+
+            if (spriteId == "target-totebag-08" &&
+                direction == CardinalDirection.West)
+            {
+                return RuntimeCanvasHeight *
+                    Target2HappyWestVisiblePixels /
+                    Target2NormalWestVisiblePixels;
+            }
+
+            return RuntimeCanvasHeight;
+        }
 
         public void Initialize(
             TutorialGeometryPerson person,
@@ -60,10 +145,16 @@ namespace MineNow.Prototype
             _mirrorEastFromWest = mirrorEastFromWest;
             _person.SetWorldLabelsVisible(showWorldLabels);
 
-            var initial = LoadCastSprite(CardinalDirection.South, out _);
+            var initial = LoadCastSprite(
+                CardinalDirection.South,
+                out _,
+                out _);
             if (initial == null)
             {
-                initial = LoadCastSprite(CardinalDirection.West, out _);
+                initial = LoadCastSprite(
+                    CardinalDirection.West,
+                    out _,
+                    out _);
             }
             if (initial == null)
             {
@@ -142,6 +233,7 @@ namespace MineNow.Prototype
             }
 
             var flipX = false;
+            var usesRuntimeCanvas = walking;
             Sprite[] frames;
             if (walking)
             {
@@ -159,7 +251,10 @@ namespace MineNow.Prototype
 
             if (!walking)
             {
-                var sprite = LoadCastSprite(resolved, out flipX);
+                var sprite = LoadCastSprite(
+                    resolved,
+                    out flipX,
+                    out usesRuntimeCanvas);
                 if (sprite == null)
                 {
                     return;
@@ -173,12 +268,15 @@ namespace MineNow.Prototype
             _person.SetFacing(CardinalVector(resolved), true);
             _person.SetSpriteFlipX(flipX);
             _person.SetSpriteVisualLocalPosition(Vector3.zero);
+            var targetCanvasHeight = usesRuntimeCanvas
+                ? walking
+                    ? ResolveMotionCanvasHeight(_spriteId, resolved)
+                    : RuntimeCanvasHeight
+                : VisibleHeight;
             _person.SetSpriteClipAtHeight(
                 frames,
                 walking ? FramesPerSecond : 1f,
-                walking || _usesScene1Runtime
-                    ? RuntimeCanvasHeight
-                    : VisibleHeight,
+                targetCanvasHeight,
                 walking,
                 0,
                 true);
@@ -187,9 +285,7 @@ namespace MineNow.Prototype
                 frames.Length,
                 walking,
                 walking ? "walking" : "idle",
-                walking || _usesScene1Runtime
-                    ? RuntimeCanvasHeight
-                    : VisibleHeight);
+                targetCanvasHeight);
         }
 
         public bool PlayRuntimeAction(
@@ -385,18 +481,15 @@ namespace MineNow.Prototype
                         return Array.Empty<Sprite>();
                     }
                     break;
-                case "npc-24":
-                case "npc-27":
-                    break;
                 default:
+                    if (UsesAuthoredScene2WalkingRuntime(_spriteId))
+                    {
+                        break;
+                    }
                     var fallbackDirection = requested.ToString().ToLowerInvariant();
                     var fallback = LoadRuntimeFrames(
                         $"{Scene1WalkingRoot}/{_spriteId}/" +
                         $"{fallbackDirection}/Loop");
-                    if (fallback.Length > 0)
-                    {
-                        _usesScene1Runtime = true;
-                    }
                     return fallback;
             }
 
@@ -408,9 +501,11 @@ namespace MineNow.Prototype
 
         private Sprite LoadCastSprite(
             CardinalDirection requested,
-            out bool flipX)
+            out bool flipX,
+            out bool usesRuntimeCanvas)
         {
             flipX = false;
+            usesRuntimeCanvas = false;
             var authored = requested;
             if (requested == CardinalDirection.East && _mirrorEastFromWest)
             {
@@ -460,7 +555,7 @@ namespace MineNow.Prototype
                     continue;
                 }
 
-                _usesScene1Runtime = true;
+                usesRuntimeCanvas = true;
                 flipX = requested == CardinalDirection.East &&
                         fallback == CardinalDirection.West;
                 return frames[0];

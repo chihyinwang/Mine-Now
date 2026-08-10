@@ -350,10 +350,13 @@ namespace MineNow.Prototype
             Segment3TargetShockFramesPerSecond;
         public const float Segment3TargetPhoneRaiseStart =
             Segment3IncidentWitnessStopTime + Segment3TargetShockDuration;
+        public const float Segment3TargetPhoneFramesPerSecond = 10f;
+        public const int Segment3TargetPhoneActionLastFrame = 23;
         public const int Segment3TargetPhoneRevealFrame = 5;
         public const float Segment3TargetPhoneRevealTime =
             Segment3TargetPhoneRaiseStart +
-            Segment3TargetPhoneRevealFrame / 10f;
+            Segment3TargetPhoneRevealFrame /
+            Segment3TargetPhoneFramesPerSecond;
         public const float Segment3IncidentCrowdEnd = 24.8f;
         public const float Segment3CombinedWindowEnd = 20.2f;
         public const float Segment3RecoveryEnd =
@@ -1161,6 +1164,50 @@ namespace MineNow.Prototype
                    0.001f;
         }
 
+        internal static bool Target3PhoneStowIsActive(float localTime) =>
+            localTime >= Segment3CombinedWindowEnd &&
+            localTime < Segment3RecoveryEnd;
+
+        internal static int Target3PhonePresentationFrame(float localTime)
+        {
+            if (Target3PhoneStowIsActive(localTime))
+            {
+                var progress = Mathf.InverseLerp(
+                    Segment3CombinedWindowEnd,
+                    Segment3RecoveryEnd,
+                    localTime);
+                return Mathf.Clamp(
+                    Segment3TargetPhoneActionLastFrame -
+                        Mathf.FloorToInt(progress *
+                            (Segment3TargetPhoneActionLastFrame + 1)),
+                    0,
+                    Segment3TargetPhoneActionLastFrame);
+            }
+
+            var elapsed = Mathf.Max(
+                0f,
+                localTime - Segment3TargetPhoneRaiseStart);
+            return Mathf.Clamp(
+                Mathf.FloorToInt(
+                    elapsed * Segment3TargetPhoneFramesPerSecond +
+                    0.0001f),
+                0,
+                Segment3TargetPhoneActionLastFrame);
+        }
+
+        internal static bool Target3PhoneIsVisible(float localTime)
+        {
+            if (localTime < Segment3TargetPhoneRevealTime ||
+                localTime >= Segment3RecoveryEnd)
+            {
+                return false;
+            }
+
+            return !Target3PhoneStowIsActive(localTime) ||
+                   Target3PhonePresentationFrame(localTime) >=
+                       Segment3TargetPhoneRevealFrame;
+        }
+
         private static Vector3 Target2RoutePosition(float time)
         {
             var y = -1.94f;
@@ -1222,7 +1269,7 @@ namespace MineNow.Prototype
                 stage = PhoneSnatchScene4CandidateStage.Narrowing;
                 // After exactly two shock loops, use-phone starts at t=7.8.
                 // Its separate phone prop appears with authored frame 5.
-                phoneInHand = time >= Segment3TargetPhoneRevealTime;
+                phoneInHand = Target3PhoneIsVisible(time);
             }
             else if (time < Segment(2).FirstWindowEnd)
             {
@@ -1232,12 +1279,12 @@ namespace MineNow.Prototype
             else if (time < Segment(2).RecoveryEnd)
             {
                 stage = PhoneSnatchScene4CandidateStage.Recovering;
-                phoneInHand = true;
+                phoneInHand = Target3PhoneIsVisible(time);
             }
             else if (time < Segment(2).FinalWindowEnd)
             {
                 stage = PhoneSnatchScene4CandidateStage.Alert;
-                phoneInHand = true;
+                phoneInHand = false;
             }
             else
             {

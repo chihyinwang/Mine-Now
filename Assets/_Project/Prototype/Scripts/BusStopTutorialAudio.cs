@@ -11,8 +11,9 @@ namespace MineNow.Prototype
     {
         private const string CommonAudioRoot = "Prototype/Audio/Common/";
         private const string StreetAudioRoot = "Prototype/Audio/Scene3/";
-        private const float AmbienceVolume = 0.78f;
-        private const float FinalTestMusicVolume = 0.08f;
+        private const float AmbienceVolume = 0.34f;
+        private const float TutorialMusicVolume = 0.06f;
+        private const float FinalTestMusicVolume = 0.09f;
         private const float MusicFadeDuration = 1.2f;
 
         private AudioSource _ambienceSource;
@@ -50,7 +51,7 @@ namespace MineNow.Prototype
                 "Tutorial Bus Stop Ambience",
                 true,
                 AmbienceVolume);
-            _musicSource = CreateSource("Tutorial Final Test Music", true, 0f);
+            _musicSource = CreateSource("Tutorial Music", true, 0f);
             _movementSource = CreateSource("Tutorial Movement", true, 0.16f);
             _interactionSource = CreateSource(
                 "Tutorial Theft Interaction",
@@ -59,8 +60,8 @@ namespace MineNow.Prototype
             _gameplaySource = CreateSource("Tutorial Gameplay SFX", false, 0.34f);
             _uiSource = CreateSource("Tutorial UI SFX", false, 0.46f);
 
-            // The tutorial and Scene 3 share the same quiet bus-stop location.
-            _ambience = LoadClip(StreetAudioRoot, "london_quiet_road_CC0");
+            // The tutorial and Scene 3 are the same bus-stop soundscape.
+            _ambience = LoadClip(StreetAudioRoot, "urban_traffic_loop_CC0");
             _music = LoadClip(CommonAudioRoot, "intervention_no_melody_CC_BY_4_0");
             _footsteps = LoadClip(CommonAudioRoot, "footsteps_concrete_CC0");
             _fabricRustle = LoadClip(CommonAudioRoot, "fabric_rustle_CC0");
@@ -90,10 +91,11 @@ namespace MineNow.Prototype
             StopMovement();
             StopInteraction();
             _gameplaySource.Stop();
-            _musicSource.Stop();
             _musicSource.volume = 0f;
             _ambienceSource.volume = AmbienceVolume;
             EnsureLoopPlaying(_ambienceSource);
+            EnsureLoopPlaying(_musicSource);
+            StartMusicFade(TutorialMusicVolume);
         }
 
         public void PlayContinue() =>
@@ -175,14 +177,13 @@ namespace MineNow.Prototype
 
         public void EnterFinalTest()
         {
-            if (_musicSource.clip == null || _musicSource.isPlaying)
+            if (_musicSource.clip == null)
             {
                 return;
             }
 
-            _musicSource.volume = 0f;
-            _musicSource.Play();
-            _musicFadeRoutine = StartCoroutine(FadeMusicIn());
+            EnsureLoopPlaying(_musicSource);
+            StartMusicFade(FinalTestMusicVolume);
         }
 
         public void PlayFinalSuccess()
@@ -280,20 +281,31 @@ namespace MineNow.Prototype
             _interactionStopRoutine = null;
         }
 
-        private IEnumerator FadeMusicIn()
+        private void StartMusicFade(float targetVolume)
         {
+            if (_musicFadeRoutine != null)
+            {
+                StopCoroutine(_musicFadeRoutine);
+            }
+
+            _musicFadeRoutine = StartCoroutine(FadeMusicTo(targetVolume));
+        }
+
+        private IEnumerator FadeMusicTo(float targetVolume)
+        {
+            var startVolume = _musicSource.volume;
             var elapsed = 0f;
             while (elapsed < MusicFadeDuration)
             {
                 elapsed += Time.unscaledDeltaTime;
                 _musicSource.volume = Mathf.Lerp(
-                    0f,
-                    FinalTestMusicVolume,
+                    startVolume,
+                    targetVolume,
                     Mathf.Clamp01(elapsed / MusicFadeDuration));
                 yield return null;
             }
 
-            _musicSource.volume = FinalTestMusicVolume;
+            _musicSource.volume = targetVolume;
             _musicFadeRoutine = null;
         }
     }

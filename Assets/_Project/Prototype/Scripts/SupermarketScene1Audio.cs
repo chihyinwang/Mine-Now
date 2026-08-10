@@ -12,11 +12,11 @@ namespace MineNow.Prototype
     {
         private const string AudioRoot = "Prototype/Audio/Scene1/";
         private const float MusicVolume = 0.09f;
-        private const float AmbienceVolume = 0.36f;
+        private const float AmbienceVolume = 0.47f;
         private const float CheckoutVolume = 0.12f;
         private const float SummaryMusicVolume = 0.045f;
-        private const float SummaryAmbienceVolume = 0.18f;
-        private const float SummaryCheckoutVolume = 0.05f;
+        private const float SummaryAmbienceVolume = 0.235f;
+        private const float SummaryCheckoutVolume = 0.06f;
 
         private static readonly float[] CartIntervals = { 19f, 27f, 23f, 31f };
 

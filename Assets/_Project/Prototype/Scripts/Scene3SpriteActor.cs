@@ -13,7 +13,7 @@ namespace MineNow.Prototype
     {
         private const float CanvasHeight = 2.05f;
         private const float DefaultWalkFramesPerSecond = 10f;
-        private const float AccompliceVerticalWalkFramesPerSecond = 12f;
+        private const float AccompliceWalkFramesPerSecond = 12f;
         private const float MotionStopGraceDuration = 0.12f;
         private const float DirectionSqrEpsilon = 0.0000000001f;
         private const float ActionFramesPerSecond = 10f;
@@ -97,6 +97,7 @@ namespace MineNow.Prototype
         private CardinalDirection _currentDirection = CardinalDirection.South;
         private bool _totePhone;
         private bool _supportsPhone;
+        private bool _useWhiteBorderHandset;
         private bool _phoneUsesHandheldPresentation;
         private bool _phoneUsesSidePresentation;
         private bool _usesThief03;
@@ -129,6 +130,8 @@ namespace MineNow.Prototype
             _totePhone = totePhone;
             _supportsPhone = !disablePhoneSupport &&
                 (CanCarryPhone(spriteId) || forcePhoneSupport);
+            _useWhiteBorderHandset =
+                UsesScene3QueueWhiteBorderHandset(spriteId);
             _phoneSocketPreviewPixelOffset =
                 phoneSocketPreviewPixelOffset;
 
@@ -943,6 +946,7 @@ namespace MineNow.Prototype
             }
 
             _phoneUsesHandheldPresentation =
+                _useWhiteBorderHandset ||
                 UsesHandheldPhonePresentation(_spriteId);
             _phoneUsesSidePresentation =
                 !_totePhone && IsSideFacing(_currentDirection);
@@ -1102,6 +1106,7 @@ namespace MineNow.Prototype
         private void UpdatePhonePresentation(string animationName)
         {
             var usesHandheldPhone =
+                _useWhiteBorderHandset ||
                 UsesHandheldPhonePresentation(_spriteId) ||
                 (_spriteId == "npc-26-jacket" &&
                  animationName.StartsWith(
@@ -1133,8 +1138,33 @@ namespace MineNow.Prototype
 
         private PrototypePhoneContext PhoneContextFor(
             bool usesHandheldPhone,
+            bool usesSidePresentation) =>
+            ResolvePhoneContext(
+                _useWhiteBorderHandset,
+                usesHandheldPhone,
+                usesSidePresentation);
+
+        internal static bool UsesScene3QueueWhiteBorderHandset(
+            string spriteId) =>
+            string.Equals(
+                spriteId,
+                "npc-25-jacket",
+                StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(
+                spriteId,
+                "npc-28-coat",
+                StringComparison.OrdinalIgnoreCase);
+
+        internal static PrototypePhoneContext ResolvePhoneContext(
+            bool useWhiteBorderHandset,
+            bool usesHandheldPhone,
             bool usesSidePresentation)
         {
+            if (useWhiteBorderHandset)
+            {
+                usesHandheldPhone = true;
+            }
+
             if (usesHandheldPhone)
             {
                 return usesSidePresentation
@@ -1273,15 +1303,18 @@ namespace MineNow.Prototype
 
         private float WalkFramesPerSecond(CardinalDirection direction)
         {
-            if (_spriteId == "npc-32")
+            return WalkFramesPerSecondFor(_spriteId);
+        }
+
+        internal static float WalkFramesPerSecondFor(string spriteId)
+        {
+            if (spriteId == "npc-32")
             {
                 return 12f;
             }
 
-            return _spriteId == "npc-15" &&
-                   (direction == CardinalDirection.North ||
-                    direction == CardinalDirection.South)
-                ? AccompliceVerticalWalkFramesPerSecond
+            return spriteId == "npc-15"
+                ? AccompliceWalkFramesPerSecond
                 : DefaultWalkFramesPerSecond;
         }
 
@@ -1376,16 +1409,16 @@ namespace MineNow.Prototype
                 "npc-14" => direction switch
                 {
                     CardinalDirection.South => 131f,
-                    CardinalDirection.North => 111f,
+                    CardinalDirection.North => walking ? 111f : 110f,
                     CardinalDirection.West => walking ? 107f : 109f,
                     _ => walking ? 107f : 109f
                 },
                 "npc-15" => direction switch
                 {
-                    CardinalDirection.South => 123.5f,
-                    CardinalDirection.North => 127f,
-                    CardinalDirection.West => walking ? 121f : 122f,
-                    _ => walking ? 121f : 122f
+                    CardinalDirection.South => walking ? 123.5f : 125f,
+                    CardinalDirection.North => walking ? 127f : 136f,
+                    CardinalDirection.West => walking ? 128.5f : 132f,
+                    _ => walking ? 128.5f : 132f
                 },
                 "npc-22" => direction switch
                 {

@@ -73,7 +73,6 @@ namespace MineNow.Prototype
         private const string Target3ShockAction = "ShockFaceSouth";
         private const string Target3CryAction = "CryingSouth";
         private const string Target3DepartureAction = "RunningCryingWest";
-        private const int Target3PhoneActionLastFrame = 23;
         private const float Target3ShockDuration = 1.9f;
         private const float Target3CryDuration = 2.5f;
         private const float RoadBlockerPatrolPauseDuration = 0.75f;
@@ -1041,9 +1040,10 @@ namespace MineNow.Prototype
 
         private void HandlePassiveMiss()
         {
-            // Closing the theft window disables Send through CanAcceptAction,
-            // but inspection stays attached while the phone is stowed and the
-            // awareness area recovers. Segment setup clears it later.
+            // Passive Missed is recorded only after the target's authored
+            // presence is over. While the target is active, the shared focus
+            // action stays available and the live phone/attention cues decide
+            // Success, No Phone, or Caught at contact.
         }
 
         private void PrepareSegmentWorld()
@@ -1275,9 +1275,6 @@ namespace MineNow.Prototype
                 CancelSelection();
             }
 
-            _hud.SetSendInteractable(
-                _selectedCandidate != null &&
-                _sceneFlow.CanAcceptAction);
         }
 
         private void UpdateTrafficIncident()
@@ -1596,7 +1593,7 @@ namespace MineNow.Prototype
             _sceneFlow.SegmentElapsed >=
                 PhoneSnatchScene4Scenario.Segment3TargetPhoneRaiseStart &&
             _sceneFlow.SegmentElapsed <
-                PhoneSnatchScene4Scenario.Segment(2).FinalWindowEnd;
+                PhoneSnatchScene4Scenario.Segment(2).RecoveryEnd;
 
         private bool IsTarget3CrashShockActive() =>
             _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Segment &&
@@ -1608,14 +1605,8 @@ namespace MineNow.Prototype
 
         private int Target3PhonePresentationFrame()
         {
-            var elapsed = Mathf.Max(
-                0f,
-                _sceneFlow.SegmentElapsed -
-                PhoneSnatchScene4Scenario.Segment3TargetPhoneRaiseStart);
-            return Mathf.Clamp(
-                Mathf.FloorToInt(elapsed * 10f + 0.0001f),
-                0,
-                Target3PhoneActionLastFrame);
+            return PhoneSnatchScene4Scenario.Target3PhonePresentationFrame(
+                _sceneFlow.SegmentElapsed);
         }
 
         private bool IsTarget2PhoneTransitionPresentationActive()
@@ -2390,10 +2381,9 @@ namespace MineNow.Prototype
                     interceptProgress);
             }
             var atContact = remaining <= ContactResolutionDistance;
-            switch (TheftWindowEvaluator.Evaluate(
+            switch (EvaluateInterceptOutcome(
                         _activeTarget.PhoneInHand,
                         _activeTarget.Person.CurrentAttentionPhase,
-                        true,
                         atContact))
             {
                 case TheftWindowResult.Success:
@@ -2485,10 +2475,18 @@ namespace MineNow.Prototype
             return AttentionTransitionPolicy.IsTheftPermissive(phase);
         }
 
-        internal static bool CanBeginTheft(
-            bool hasSelectedCandidate,
-            bool canAcceptAction) =>
-            hasSelectedCandidate && canAcceptAction;
+        internal static TheftWindowResult EvaluateInterceptOutcome(
+            bool phoneInHand,
+            AttentionPhase attentionPhase,
+            bool atContact) =>
+            TheftWindowEvaluator.Evaluate(
+                phoneInHand,
+                attentionPhase,
+                atContact,
+                atContact);
+
+        internal static bool CanBeginTheft(bool hasSelectedCandidate) =>
+            hasSelectedCandidate;
 
         internal static bool Target2TripContactReady(
             float reactionElapsed,
@@ -3236,8 +3234,7 @@ namespace MineNow.Prototype
         private void Send()
         {
             if (_flow != FlowState.Focus ||
-                _selectedCandidate == null ||
-                !_sceneFlow.CanAcceptAction)
+                _selectedCandidate == null)
             {
                 return;
             }

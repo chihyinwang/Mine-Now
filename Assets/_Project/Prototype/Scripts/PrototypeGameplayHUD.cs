@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -45,8 +46,6 @@ namespace MineNow.Prototype
             new(0.64f, 0.72f, 0.72f, 1f);
         private static readonly Color CyanColor =
             new(0.45f, 0.94f, 1f, 1f);
-        private static readonly Color CyanShadowColor =
-            new(0.07f, 0.22f, 0.25f, 1f);
         private static readonly Color StarColor =
             new(1f, 0.84f, 0.22f, 1f);
         private const float IntroDismissDuration = 0.34f;
@@ -517,7 +516,7 @@ namespace MineNow.Prototype
                 new Vector2(350f, 4f),
                 CyanColor);
 
-            PrototypeUIFactory.CreateText(
+            PrototypeUIFactory.CreateTextMeshPro(
                 card.transform,
                 $"{_definition.ObjectPrefix} Intro Kicker",
                 intro.Kicker,
@@ -530,7 +529,7 @@ namespace MineNow.Prototype
                 new Vector2(1140f, 34f),
                 CyanColor);
 
-            PrototypeUIFactory.CreateText(
+            PrototypeUIFactory.CreateTextMeshPro(
                 card.transform,
                 $"{_definition.ObjectPrefix} Intro Title",
                 intro.Title,
@@ -541,7 +540,8 @@ namespace MineNow.Prototype
                 Vector2.up,
                 new Vector2(54f, -78f),
                 new Vector2(1140f, 72f),
-                TextColor);
+                TextColor,
+                true);
 
             PrototypeUIFactory.CreatePanel(
                 card.transform,
@@ -552,7 +552,7 @@ namespace MineNow.Prototype
                 new Vector2(72f, 3f),
                 CyanColor);
 
-            PrototypeUIFactory.CreateText(
+            PrototypeUIFactory.CreateTextMeshPro(
                 card.transform,
                 $"{_definition.ObjectPrefix} Intro Body",
                 intro.Body,
@@ -574,7 +574,7 @@ namespace MineNow.Prototype
                 new Vector2(1172f, 1f),
                 new Color(CyanColor.r, CyanColor.g, CyanColor.b, 0.28f));
 
-            PrototypeUIFactory.CreateText(
+            PrototypeUIFactory.CreateTextMeshPro(
                 card.transform,
                 $"{_definition.ObjectPrefix} Intro Objective Label",
                 "OBJECTIVE",
@@ -587,7 +587,7 @@ namespace MineNow.Prototype
                 new Vector2(360f, 30f),
                 MutedColor);
 
-            PrototypeUIFactory.CreateText(
+            PrototypeUIFactory.CreateTextMeshPro(
                 card.transform,
                 $"{_definition.ObjectPrefix} Intro Objective",
                 intro.Objective,
@@ -600,20 +600,20 @@ namespace MineNow.Prototype
                 new Vector2(560f, 42f),
                 TextColor);
 
-            PrototypeUIFactory.CreateText(
+            PrototypeUIFactory.CreateStarRow(
                 card.transform,
                 $"{_definition.ObjectPrefix} Intro Stars",
-                "☆  ☆  ☆",
-                30,
-                TextAnchor.MiddleCenter,
                 new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0.5f),
                 new Vector2(100f, 48f),
                 new Vector2(280f, 54f),
-                StarColor);
+                StarColor,
+                filledCount: 0,
+                starSize: 28f,
+                spacing: 17f);
 
-            _introStartButton = PrototypeUIFactory.CreateButton(
+            _introStartButton = PrototypeUIFactory.CreateTextMeshProButton(
                 card.transform,
                 $"{_definition.ObjectPrefix} Start Button",
                 intro.StartLabel,
@@ -621,18 +621,8 @@ namespace MineNow.Prototype
                 new Vector2(250f, 72f),
                 CyanColor,
                 () => BeginIntroDismissal(startScene),
-                new Color(0.025f, 0.08f, 0.1f, 1f));
-
-            var startShadow = PrototypeUIFactory.CreatePanel(
-                card.transform,
-                $"{_definition.ObjectPrefix} Start Button Shadow",
-                new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0.5f),
-                new Vector2(476f, 42f),
-                new Vector2(250f, 72f),
-                CyanShadowColor);
-            startShadow.transform.SetSiblingIndex(
-                _introStartButton.transform.GetSiblingIndex());
+                new Color(0.025f, 0.08f, 0.1f, 1f),
+                out TextMeshProUGUI _);
         }
 
         private void BeginIntroDismissal(Action startScene)

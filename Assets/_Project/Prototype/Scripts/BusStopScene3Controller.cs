@@ -71,6 +71,12 @@ namespace MineNow.Prototype
         private static readonly float AccompliceClearsQueueTime = 102.3f;
         private static readonly float FirstQueueMoveTime =
             AccompliceClearsQueueTime + 2f;
+        private const float Event3TargetDistractionStartTime = 81.5f;
+        private const float Event3TargetOpenStartTime = 84f;
+        private static readonly float Event3TargetBoardStartTime =
+            FirstQueueMoveTime + 3.6f;
+        private const float AccompliceSearchStartTime = 73.4f;
+        private const float AccompliceSearchEndTime = 101.4f;
 
         private static readonly Vector3 ThiefStart = new(2.5f, -3.35f, 0f);
         private static readonly Vector3 AccompliceStandby = new(4.3f, -2.15f, 0f);
@@ -1298,7 +1304,7 @@ namespace MineNow.Prototype
                     _event1Target.Secured
                         ? PhoneStage.Stolen
                         : PhoneStage.Exposed,
-                    DirectionTo(targetPosition, Event1Partner),
+                    Event1TargetFacingFor(targetStage),
                     EventAction(targetStage));
             }
 
@@ -1528,7 +1534,12 @@ namespace MineNow.Prototype
 
         private void UpdateEvent3()
         {
-            var queueStage = StageFor(_sceneElapsed, 81.5f, 84f, 98f, 101f);
+            var queueDecoyStage = StageFor(
+                _sceneElapsed,
+                Event3TargetDistractionStartTime,
+                Event3TargetOpenStartTime,
+                98f,
+                101f);
             UpdateQueueCandidate(
                 _queueFrontDecoy,
                 new Vector3(-7.5f, QueueFrontAnchor.y, 0f),
@@ -1547,7 +1558,7 @@ namespace MineNow.Prototype
                 76f,
                 FirstQueueMoveTime + 1.2f,
                 116f,
-                queueStage,
+                queueDecoyStage,
                 PhoneStage.Hidden);
             UpdateQueueCandidate(
                 _queueRearDecoy,
@@ -1565,9 +1576,9 @@ namespace MineNow.Prototype
                 QueueTargetAnchor,
                 73f,
                 78f,
-                FirstQueueMoveTime + 3.6f,
+                Event3TargetBoardStartTime,
                 120f,
-                queueStage,
+                Event3TargetStageAt(_sceneElapsed),
                 _event3Target.Secured ? PhoneStage.Stolen : PhoneStage.Exposed);
         }
 
@@ -1948,7 +1959,7 @@ namespace MineNow.Prototype
                     if (candidate.SpriteActor.PlayAction(
                             "GreetingEast",
                             "Loop",
-                            Vector2.left,
+                            Event1TargetFacingFor(candidate.Stage),
                             true))
                     {
                         return;
@@ -1959,7 +1970,7 @@ namespace MineNow.Prototype
                     if (candidate.SpriteActor.PlayAction(
                             "TalkingEast",
                             "Loop",
-                            Vector2.left,
+                            Event1TargetFacingFor(candidate.Stage),
                             true))
                     {
                         return;
@@ -2102,7 +2113,7 @@ namespace MineNow.Prototype
                 action = "ASKING DIRECTIONS";
                 talking = true;
             }
-            else if (_sceneElapsed < 73.4f)
+            else if (_sceneElapsed < AccompliceSearchStartTime)
             {
                 position = WalkPath(
                     _sceneElapsed,
@@ -2116,7 +2127,7 @@ namespace MineNow.Prototype
                 focus = BoardingPartner + Vector3.up;
                 action = "MOVING TO FRONT DOOR";
             }
-            else if (_sceneElapsed < 101.4f)
+            else if (_sceneElapsed < AccompliceSearchEndTime)
             {
                 position = BoardingPartner;
                 focus = BoardingPartner + Vector3.up;
@@ -2127,7 +2138,7 @@ namespace MineNow.Prototype
             {
                 position = WalkPath(
                     _sceneElapsed,
-                    101.4f,
+                    AccompliceSearchEndTime,
                     BoardingPartner,
                     AccompliceExitCorner,
                     AccompliceExitLane,
@@ -2194,9 +2205,9 @@ namespace MineNow.Prototype
                         "FindThingsInPocketNorth",
                         "Action",
                         Vector2.up,
+                        ShouldLoopAccompliceSearch(reaching),
                         false,
-                        false,
-                        3))
+                        1))
                 {
                     return;
                 }
@@ -2215,6 +2226,15 @@ namespace MineNow.Prototype
                 : Vector2.left;
             _accompliceSpriteActor.SetMotion(idleFacing, false);
         }
+
+        internal static bool ShouldLoopAccompliceSearch(bool reaching) =>
+            reaching;
+
+        private static Vector2 Event1TargetFacingFor(CandidateStage stage) =>
+            stage == CandidateStage.Narrowing ||
+            stage == CandidateStage.Open
+                ? Vector2.left
+                : Vector2.right;
 
         private void UpdateBackgroundLife()
         {
@@ -2398,7 +2418,14 @@ namespace MineNow.Prototype
         {
             UpdateEventRow(0, _event1Target, "DIRECTIONS", 24.5f, 27f, 41f, 50f);
             UpdateEventRow(1, _event2Target, "STREET DISTRACTION", 57.5f, 60f, 88f, 94f);
-            UpdateEventRow(2, _event3Target, "BOARDING", 81.5f, 84f, 98f, 102f);
+            UpdateEventRow(
+                2,
+                _event3Target,
+                "BOARDING",
+                Event3TargetDistractionStartTime,
+                Event3TargetOpenStartTime,
+                Event3TargetBoardStartTime,
+                SceneDuration);
         }
 
         private void UpdateEventRow(
@@ -3188,6 +3215,14 @@ namespace MineNow.Prototype
             return CandidateStage.Departing;
         }
 
+        private static CandidateStage Event3TargetStageAt(float time) =>
+            StageFor(
+                time,
+                Event3TargetDistractionStartTime,
+                Event3TargetOpenStartTime,
+                Event3TargetBoardStartTime,
+                SceneDuration);
+
         private static bool IsEvent2LookingForBusTime(float time) =>
             time >= Event2LookingForBusStartTime &&
             time < Event2TargetDepartureTime;
@@ -3615,6 +3650,87 @@ namespace MineNow.Prototype
                     "Scene 3 target 2 must wait at the authored anchor for " +
                     "five seconds, then start its looking-for-bus animation " +
                     "and narrowing attention on the same frame.";
+                return false;
+            }
+
+            if (Event3TargetStageAt(
+                    Event3TargetOpenStartTime - 0.01f) !=
+                    CandidateStage.Narrowing ||
+                Event3TargetStageAt(Event3TargetOpenStartTime) !=
+                    CandidateStage.Open ||
+                Event3TargetStageAt(
+                    Event3TargetBoardStartTime - 0.01f) !=
+                    CandidateStage.Open ||
+                Event3TargetStageAt(Event3TargetBoardStartTime) !=
+                    CandidateStage.Recovering ||
+                StageFor(
+                    99f,
+                    Event3TargetDistractionStartTime,
+                    Event3TargetOpenStartTime,
+                    98f,
+                    101f) != CandidateStage.Recovering)
+            {
+                failure =
+                    "Scene 3 target 3 must remain fully distracted until " +
+                    "boarding movement starts, without extending the queue " +
+                    "decoy's authored distraction window.";
+                return false;
+            }
+
+            if (!Scene3SpriteActor.UsesScene3QueueWhiteBorderHandset(
+                    "npc-25-jacket") ||
+                !Scene3SpriteActor.UsesScene3QueueWhiteBorderHandset(
+                    "npc-28-coat") ||
+                Scene3SpriteActor.UsesScene3QueueWhiteBorderHandset(
+                    "npc-13") ||
+                Scene3SpriteActor.ResolvePhoneContext(
+                    true,
+                    false,
+                    false) !=
+                    PrototypePhoneContext.HandheldBackHighContrastV2 ||
+                Scene3SpriteActor.ResolvePhoneContext(
+                    true,
+                    false,
+                    true) !=
+                    PrototypePhoneContext.HandheldSideHighContrastV2 ||
+                !PrototypePhoneAssetCatalog.UsesResourcePaths(
+                    PrototypePhoneContext.HandheldBackHighContrastV2,
+                    PrototypePhoneAssetCatalog.
+                        WhiteBorderTabletopPhoneResource,
+                    PrototypePhoneAssetCatalog.
+                        WhiteBorderTabletopHighlightResource) ||
+                !PrototypePhoneAssetCatalog.UsesResourcePaths(
+                    PrototypePhoneContext.HandheldSideHighContrastV2,
+                    PrototypePhoneAssetCatalog.
+                        WhiteBorderHandheldSidePhoneResource,
+                    PrototypePhoneAssetCatalog.
+                        WhiteBorderHandheldSideHighlightResource))
+            {
+                failure =
+                    "Scene 3's two exposed-phone queue decoys must use the " +
+                    "new white-border case-v2 handset in back and side " +
+                    "presentations.";
+                return false;
+            }
+
+            if (!ShouldLoopAccompliceSearch(true) ||
+                ShouldLoopAccompliceSearch(false) ||
+                AccompliceSearchEndTime <= AccompliceSearchStartTime)
+            {
+                failure =
+                    "Scene 3 npc-15 must keep the pocket-search action " +
+                    "animating until departure begins.";
+                return false;
+            }
+
+            if (Event1TargetFacingFor(CandidateStage.Alert) != Vector2.right ||
+                Event1TargetFacingFor(CandidateStage.Narrowing) != Vector2.left ||
+                Event1TargetFacingFor(CandidateStage.Open) != Vector2.left)
+            {
+                failure =
+                    "Scene 3 target 1 npc-22 must face East while waiting, " +
+                    "then turn West when the accomplice arrives so greeting " +
+                    "and talking face the accomplice.";
                 return false;
             }
 

@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -9,6 +10,8 @@ namespace MineNow.Prototype
     internal static class PrototypeUIFactory
     {
         private static Font _font;
+        private static TMP_FontAsset _bodyTmpFont;
+        private static TMP_FontAsset _displayTmpFont;
 
         public static Canvas CreateCanvas()
         {
@@ -76,6 +79,42 @@ namespace MineNow.Prototype
             var shadow = textObject.AddComponent<Shadow>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
             shadow.effectDistance = new Vector2(2f, -2f);
+            return text;
+        }
+
+        public static TextMeshProUGUI CreateTextMeshPro(
+            Transform parent,
+            string name,
+            string value,
+            float fontSize,
+            TextAnchor alignment,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 pivot,
+            Vector2 anchoredPosition,
+            Vector2 size,
+            Color color,
+            bool displayFont = false)
+        {
+            var textObject = CreateRectObject(
+                parent,
+                name,
+                anchorMin,
+                anchorMax,
+                pivot,
+                anchoredPosition,
+                size);
+            var text = textObject.AddComponent<TextMeshProUGUI>();
+            text.font = GetTmpFont(displayFont);
+            text.text = value;
+            text.fontSize = fontSize;
+            text.alignment = ToTmpAlignment(alignment);
+            text.color = color;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.overflowMode = TextOverflowModes.Truncate;
+            text.raycastTarget = false;
+            text.richText = true;
+            text.extraPadding = false;
             return text;
         }
 
@@ -153,6 +192,88 @@ namespace MineNow.Prototype
             return button;
         }
 
+        public static Button CreateTextMeshProButton(
+            Transform parent,
+            string name,
+            string label,
+            Vector2 anchoredPosition,
+            Vector2 size,
+            Color background,
+            Action callback,
+            Color labelColor,
+            out TextMeshProUGUI labelText,
+            float fontSize = 22f)
+        {
+            var buttonObject = CreateRectObject(
+                parent,
+                name,
+                new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0.5f),
+                anchoredPosition,
+                size);
+            var image = buttonObject.AddComponent<Image>();
+            image.color = background;
+
+            var button = buttonObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.08f, 1.08f, 1.08f, 1f);
+            colors.pressedColor = new Color(0.82f, 0.82f, 0.82f, 1f);
+            colors.selectedColor = Color.white;
+            button.colors = colors;
+            button.onClick.AddListener(() => callback?.Invoke());
+
+            labelText = CreateTextMeshPro(
+                buttonObject.transform,
+                "Label",
+                label,
+                fontSize,
+                TextAnchor.MiddleCenter,
+                Vector2.zero,
+                Vector2.one,
+                new Vector2(0.5f, 0.5f),
+                Vector2.zero,
+                Vector2.zero,
+                labelColor);
+            labelText.textWrappingMode = TextWrappingModes.NoWrap;
+            labelText.overflowMode = TextOverflowModes.Truncate;
+            labelText.fontStyle = FontStyles.Normal;
+            labelText.fontWeight = FontWeight.Regular;
+            labelText.characterSpacing = 1.2f;
+            var labelRect = labelText.rectTransform;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+            return button;
+        }
+
+        public static PrototypeStarRow CreateStarRow(
+            Transform parent,
+            string name,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 pivot,
+            Vector2 anchoredPosition,
+            Vector2 size,
+            Color color,
+            int filledCount = 0,
+            float starSize = 28f,
+            float spacing = 16f)
+        {
+            var rowObject = CreateRectObject(
+                parent,
+                name,
+                anchorMin,
+                anchorMax,
+                pivot,
+                anchoredPosition,
+                size);
+            var row = rowObject.AddComponent<PrototypeStarRow>();
+            row.Initialize(3, starSize, spacing, color, filledCount);
+            return row;
+        }
+
         private static GameObject CreateRectObject(
             Transform parent,
             string name,
@@ -184,6 +305,42 @@ namespace MineNow.Prototype
             return _font;
         }
 
+        private static TMP_FontAsset GetTmpFont(bool displayFont)
+        {
+            if (displayFont)
+            {
+                _displayTmpFont ??=
+                    TMP_FontAsset.CreateFontAsset("Impact", "Regular", 96) ??
+                    TMP_FontAsset.CreateFontAsset("Arial Narrow", "Bold", 96) ??
+                    TMP_FontAsset.CreateFontAsset("Arial", "Bold", 96);
+                return _displayTmpFont;
+            }
+
+            _bodyTmpFont ??=
+                TMP_FontAsset.CreateFontAsset("Courier New", "Regular", 96) ??
+                TMP_FontAsset.CreateFontAsset("Courier", "Regular", 96) ??
+                TMP_FontAsset.CreateFontAsset("Arial", "Regular", 96);
+            return _bodyTmpFont;
+        }
+
+        private static TextAlignmentOptions ToTmpAlignment(
+            TextAnchor alignment)
+        {
+            return alignment switch
+            {
+                TextAnchor.UpperLeft => TextAlignmentOptions.TopLeft,
+                TextAnchor.UpperCenter => TextAlignmentOptions.Top,
+                TextAnchor.UpperRight => TextAlignmentOptions.TopRight,
+                TextAnchor.MiddleLeft => TextAlignmentOptions.Left,
+                TextAnchor.MiddleCenter => TextAlignmentOptions.Center,
+                TextAnchor.MiddleRight => TextAlignmentOptions.Right,
+                TextAnchor.LowerLeft => TextAlignmentOptions.BottomLeft,
+                TextAnchor.LowerCenter => TextAlignmentOptions.Bottom,
+                TextAnchor.LowerRight => TextAlignmentOptions.BottomRight,
+                _ => TextAlignmentOptions.Center
+            };
+        }
+
         private static void EnsureEventSystem()
         {
             if (UnityEngine.Object.FindFirstObjectByType<EventSystem>() != null)
@@ -194,6 +351,159 @@ namespace MineNow.Prototype
             var eventSystem = new GameObject("EventSystem");
             eventSystem.AddComponent<EventSystem>();
             eventSystem.AddComponent<InputSystemUIInputModule>();
+        }
+    }
+
+    internal sealed class PrototypeStarRow : MonoBehaviour
+    {
+        private PrototypeStarGraphic[] _stars;
+
+        public void Initialize(
+            int starCount,
+            float starSize,
+            float spacing,
+            Color color,
+            int filledCount)
+        {
+            starCount = Mathf.Max(1, starCount);
+            starSize = Mathf.Max(8f, starSize);
+            var totalWidth = starSize * starCount +
+                             spacing * (starCount - 1);
+            _stars = new PrototypeStarGraphic[starCount];
+
+            for (var index = 0; index < starCount; index++)
+            {
+                var starObject = new GameObject(
+                    $"Star {index + 1}",
+                    typeof(RectTransform),
+                    typeof(CanvasRenderer),
+                    typeof(PrototypeStarGraphic));
+                var rect = starObject.GetComponent<RectTransform>();
+                rect.SetParent(transform, false);
+                rect.anchorMin = new Vector2(0.5f, 0.5f);
+                rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.sizeDelta = new Vector2(starSize, starSize);
+                rect.anchoredPosition = new Vector2(
+                    -totalWidth * 0.5f + starSize * 0.5f +
+                    index * (starSize + spacing),
+                    0f);
+
+                var star = starObject.GetComponent<PrototypeStarGraphic>();
+                star.color = color;
+                star.raycastTarget = false;
+                star.OutlineThickness = Mathf.Max(1.6f, starSize * 0.085f);
+                _stars[index] = star;
+            }
+
+            SetFilledCount(filledCount);
+        }
+
+        public void SetFilledCount(int count)
+        {
+            if (_stars == null)
+            {
+                return;
+            }
+
+            count = Mathf.Clamp(count, 0, _stars.Length);
+            for (var index = 0; index < _stars.Length; index++)
+            {
+                _stars[index].SetFilled(index < count);
+            }
+        }
+    }
+
+    internal sealed class PrototypeStarGraphic : MaskableGraphic
+    {
+        public float OutlineThickness = 2.2f;
+
+        private bool _filled;
+
+        public void SetFilled(bool filled)
+        {
+            if (_filled == filled)
+            {
+                SetVerticesDirty();
+                return;
+            }
+
+            _filled = filled;
+            SetVerticesDirty();
+        }
+
+        protected override void OnPopulateMesh(VertexHelper vertexHelper)
+        {
+            vertexHelper.Clear();
+            var bounds = rectTransform.rect;
+            var center = bounds.center;
+            var outerRadius = Mathf.Min(bounds.width, bounds.height) * 0.46f;
+            var innerRadius = outerRadius * 0.43f;
+            var points = new Vector2[10];
+
+            for (var index = 0; index < points.Length; index++)
+            {
+                var radius = index % 2 == 0 ? outerRadius : innerRadius;
+                var angle = Mathf.PI * 0.5f - index * Mathf.PI * 0.2f;
+                points[index] = center + new Vector2(
+                    Mathf.Cos(angle) * radius,
+                    Mathf.Sin(angle) * radius);
+            }
+
+            if (_filled)
+            {
+                AddVertex(vertexHelper, center);
+                for (var index = 0; index < points.Length; index++)
+                {
+                    AddVertex(vertexHelper, points[index]);
+                }
+
+                for (var index = 0; index < points.Length; index++)
+                {
+                    var next = (index + 1) % points.Length;
+                    vertexHelper.AddTriangle(0, index + 1, next + 1);
+                }
+
+                return;
+            }
+
+            var halfThickness = Mathf.Max(0.5f, OutlineThickness * 0.5f);
+            for (var index = 0; index < points.Length; index++)
+            {
+                var next = (index + 1) % points.Length;
+                AddLine(
+                    vertexHelper,
+                    points[index],
+                    points[next],
+                    halfThickness);
+            }
+        }
+
+        private void AddLine(
+            VertexHelper vertexHelper,
+            Vector2 start,
+            Vector2 end,
+            float halfThickness)
+        {
+            var direction = (end - start).normalized;
+            var normal = new Vector2(-direction.y, direction.x) *
+                         halfThickness;
+            var first = vertexHelper.currentVertCount;
+            AddVertex(vertexHelper, start + normal);
+            AddVertex(vertexHelper, end + normal);
+            AddVertex(vertexHelper, end - normal);
+            AddVertex(vertexHelper, start - normal);
+            vertexHelper.AddTriangle(first, first + 1, first + 2);
+            vertexHelper.AddTriangle(first, first + 2, first + 3);
+        }
+
+        private void AddVertex(VertexHelper vertexHelper, Vector2 position)
+        {
+            var vertex = UIVertex.simpleVert;
+            vertex.position = position;
+            vertex.color = color;
+            vertex.uv0 = Vector2.zero;
+            vertexHelper.AddVert(vertex);
         }
     }
 

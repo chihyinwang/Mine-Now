@@ -86,9 +86,8 @@ namespace MineNow.Prototype
                         true,
                         false,
                         false) ||
-                !PhoneSnatchScene4Controller.CanBeginTheft(true, true) ||
-                PhoneSnatchScene4Controller.CanBeginTheft(false, true) ||
-                PhoneSnatchScene4Controller.CanBeginTheft(true, false) ||
+                !PhoneSnatchScene4Controller.CanBeginTheft(true) ||
+                PhoneSnatchScene4Controller.CanBeginTheft(false) ||
                 !PhoneSnatchScene4Controller.Target2TripContactReady(
                     PhoneSnatchScene4Controller.
                         Target2SurpriseLeadInDuration + 0.1f,
@@ -98,6 +97,38 @@ namespace MineNow.Prototype
                 failure =
                     "Scene 4 selection continuity, directional attention, " +
                     "or touch-driven NPC06 trip contract failed.";
+                return false;
+            }
+
+            if (PhoneSnatchScene4Controller.EvaluateInterceptOutcome(
+                    true,
+                    AttentionPhase.Alert,
+                    false) != TheftWindowResult.Safe ||
+                PhoneSnatchScene4Controller.EvaluateInterceptOutcome(
+                    true,
+                    AttentionPhase.Alert,
+                    true) != TheftWindowResult.Caught ||
+                PhoneSnatchScene4Controller.EvaluateInterceptOutcome(
+                    true,
+                    AttentionPhase.Distracted,
+                    false) != TheftWindowResult.Safe ||
+                PhoneSnatchScene4Controller.EvaluateInterceptOutcome(
+                    true,
+                    AttentionPhase.Distracted,
+                    true) != TheftWindowResult.Success ||
+                PhoneSnatchScene4Controller.EvaluateInterceptOutcome(
+                    false,
+                    AttentionPhase.Distracted,
+                    false) != TheftWindowResult.Safe ||
+                PhoneSnatchScene4Controller.EvaluateInterceptOutcome(
+                    false,
+                    AttentionPhase.Distracted,
+                    true) != TheftWindowResult.NoPhone)
+            {
+                failure =
+                    "Scene 4 runner/rider outcomes must remain unresolved " +
+                    "during approach and resolve from live cues only at " +
+                    "physical contact.";
                 return false;
             }
 
@@ -136,6 +167,27 @@ namespace MineNow.Prototype
             {
                 failure =
                     "Scene 4 sprite scale, debounce, or rider contact-frame mapping failed.";
+                return false;
+            }
+
+            var accompliceWestWalk =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene1Ambient/npc-15/west/Loop");
+            var accompliceEastWalk =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene1Ambient/npc-15/east/Loop");
+            var npc14NorthIdle =
+                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
+                    "Prototype/Art/Scene1Ambient/npc-14/north/Idle");
+            if (accompliceWestWalk.Length != 13 ||
+                accompliceEastWalk.Length != 13 ||
+                npc14NorthIdle.Length != 1 ||
+                Scene3SpriteActor.WalkFramesPerSecondFor("npc-15") != 12f)
+            {
+                failure =
+                    "Scene 4 npc-15 requires the approved 13-frame " +
+                    "West/East loops at 12 FPS, and npc-14 requires one " +
+                    "canonical North idle anchor.";
                 return false;
             }
 
@@ -811,7 +863,6 @@ namespace MineNow.Prototype
                     "Scene 4 target 2 must walk continuously through two phone cycles, stop only after each phone is fully stowed at 360 degrees, and reveal the phone exactly at 45 degrees.";
                 return false;
             }
-
             var targetTwoStopRuns = 0;
             var targetTwoWasStopped = false;
             for (var time = 0.1f;
@@ -904,14 +955,31 @@ namespace MineNow.Prototype
 
             var flow = new PhoneSnatchScene4FlowOrchestrator();
             flow.Reset();
+            var authoredWindowClose = flow.Tick(
+                PhoneSnatchScene4Scenario.Segment(0).FinalWindowEnd,
+                true,
+                false);
+            if (authoredWindowClose.PassiveMissed ||
+                !flow.CanAcceptAction ||
+                flow.FinalResolution != PhoneSnatchScene4FinalResolution.None)
+            {
+                failure =
+                    "Scene 4 must keep the shared theft action available " +
+                    "after a safe window closes; the live phone and yellow " +
+                    "area decide Caught or No Phone at contact.";
+                return false;
+            }
             var expiry = flow.Tick(
+                PhoneSnatchScene4Scenario.Segment(0).TotalDuration -
                 PhoneSnatchScene4Scenario.Segment(0).FinalWindowEnd,
                 true,
                 false);
             if (!expiry.PassiveMissed ||
                 flow.FinalResolution != PhoneSnatchScene4FinalResolution.Missed)
             {
-                failure = "Scene 4 passive expiry did not record one final Missed.";
+                failure =
+                    "Scene 4 passive expiry must wait until the target's " +
+                    "authored presence has completely ended.";
                 return false;
             }
             if (flow.TryRecordResolution(PhoneSnatchScene4FinalResolution.Success))
@@ -923,6 +991,41 @@ namespace MineNow.Prototype
             if (!ValidateNaturalAbortBranch(1, out failure))
             {
                 return false;
+            }
+
+            var actionAvailabilitySceneStart = 0f;
+            for (var segmentIndex = 0;
+                 segmentIndex < PhoneSnatchScene4Scenario.SegmentCount;
+                 segmentIndex++)
+            {
+                var segment =
+                    PhoneSnatchScene4Scenario.Segment(segmentIndex);
+                var lateLocalTime = UnityEngine.Mathf.Min(
+                    segment.FinalWindowEnd + 0.1f,
+                    segment.TotalDuration - 0.1f);
+                var lateFrame = PhoneSnatchScene4Scenario.Evaluate(
+                    segment.Target,
+                    segmentIndex,
+                    lateLocalTime,
+                    PhoneSnatchScene4FlowPhase.Segment,
+                    0f);
+                flow = new PhoneSnatchScene4FlowOrchestrator();
+                flow.SeekAuthoredTime(
+                    actionAvailabilitySceneStart + lateLocalTime);
+                if (!lateFrame.Active ||
+                    flow.SegmentIndex != segmentIndex ||
+                    !flow.CanAcceptAction)
+                {
+                    failure =
+                        $"Scene 4 target {segmentIndex + 1} became " +
+                        "unclickable while still active after the safe cue " +
+                        "window.";
+                    return false;
+                }
+
+                actionAvailabilitySceneStart +=
+                    segment.TotalDuration +
+                    PhoneSnatchScene4FlowOrchestrator.TransitionDuration;
             }
 
             var target3Segment = PhoneSnatchScene4Scenario.Segment(2);
@@ -938,14 +1041,33 @@ namespace MineNow.Prototype
                 target3Segment.RecoveryEnd + 0.01f,
                 PhoneSnatchScene4FlowPhase.Segment,
                 0f);
+            var target3StowStartFrame =
+                PhoneSnatchScene4Scenario.Target3PhonePresentationFrame(
+                    target3Segment.FirstWindowEnd);
+            var target3StowMidFrame =
+                PhoneSnatchScene4Scenario.Target3PhonePresentationFrame(
+                    (target3Segment.FirstWindowEnd +
+                     target3Segment.RecoveryEnd) * 0.5f);
+            var target3StowEndFrame =
+                PhoneSnatchScene4Scenario.Target3PhonePresentationFrame(
+                    target3Segment.RecoveryEnd - 0.01f);
             if (target3Segment.HasSecondWindow ||
                 target3OpenLate.Stage !=
                     PhoneSnatchScene4CandidateStage.Open ||
                 target3Recovered.Stage !=
-                    PhoneSnatchScene4CandidateStage.Alert)
+                    PhoneSnatchScene4CandidateStage.Alert ||
+                target3Recovered.PhoneInHand ||
+                target3StowStartFrame !=
+                    PhoneSnatchScene4Scenario.
+                        Segment3TargetPhoneActionLastFrame ||
+                target3StowMidFrame >= target3StowStartFrame ||
+                target3StowMidFrame <= target3StowEndFrame ||
+                target3StowEndFrame != 0)
             {
                 failure =
-                    "Scene 4 target 3 must present exactly one 360-to-45-to-360 attention cycle.";
+                    "Scene 4 target 3 must present exactly one " +
+                    "360-to-45-to-360 attention cycle and finish stowing " +
+                    "the phone when the yellow area finishes reopening.";
                 return false;
             }
 

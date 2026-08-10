@@ -13,7 +13,7 @@ namespace MineNow.Prototype
         private const string CommonAudioPath = "Prototype/Audio/Common/";
         private const string MenuMusicPath =
             "Prototype/Audio/MainMenu/nighttime_solitude_CC0";
-        private const float MusicVolume = 0.14f;
+        private const float MusicVolume = 0.11f;
         private const float MusicFadeInDuration = 1.25f;
         private const float AdjustStepSize = 0.05f;
         private const float MinimumAdjustInterval = 0.055f;

@@ -889,7 +889,7 @@ html&gt;body{padding:0}&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
 &lt;div id=&quot;scene2-npc-route-plan-v2&quot;&gt;
-  &lt;h2&gt;Scene 2 NPC 路線規劃圖 · Unity V7&lt;/h2&gt;
+  &lt;h2&gt;Scene 2 NPC 路線規劃圖 · Unity V8&lt;/h2&gt;
   &lt;div class=&quot;route-legend&quot; aria-label=&quot;路線圖例&quot;&gt;
     &lt;span&gt;&lt;i class=&quot;legend-target-old&quot;&gt;&lt;/i&gt;T1 保留&lt;/span&gt;
     &lt;span&gt;&lt;i class=&quot;legend-target-new&quot;&gt;&lt;/i&gt;T2／T3 新配置&lt;/span&gt;
@@ -901,8 +901,8 @@ html&gt;body{padding:0}&lt;/style&gt;
   &lt;/div&gt;
   &lt;div class=&quot;route-map-wrap&quot;&gt;
     &lt;svg role=&quot;img&quot; aria-labelledby=&quot;scene2-map-title-v2 scene2-map-desc-v2&quot;&gt;
-      &lt;title id=&quot;scene2-map-title-v2&quot;&gt;Scene 2 第七版目標、家具與路人路線規劃&lt;/title&gt;
-      &lt;desc id=&quot;scene2-map-desc-v2&quot;&gt;T3 的正式與舊版 fallback context 都鎖定白框 case-v2 手機。npc-34 在遊戲開始後零點零五秒從右邊界外出生，第一段路線直接走入畫面，填補開場右側空間。桌椅與 T3 下方出口沿用第六版。&lt;/desc&gt;
+      &lt;title id=&quot;scene2-map-title-v2&quot;&gt;Scene 2 第八版目標、家具與路人路線規劃&lt;/title&gt;
+      &lt;desc id=&quot;scene2-map-desc-v2&quot;&gt;npc-34 使用已核准的四方向走路動畫，遊戲開始後從右邊界外進場並由南側離開。npc-14 從南側進場，在地圖中央面向北方使用 canonical idle anchor 停留二十秒，再向西離場。其餘 Target、家具與路人配置沿用第七版。&lt;/desc&gt;
     &lt;/svg&gt;
   &lt;/div&gt;
   &lt;h3&gt;時間重疊（秒）&lt;/h3&gt;
@@ -984,6 +984,9 @@ html&gt;body{padding:0}&lt;/style&gt;
     #scene2-npc-route-plan-v2 .route-legend {
       gap: 5px 10px;
     }
+    #scene2-npc-route-plan-v2 .wide-map-label {
+      display: none;
+    }
   }
 &lt;/style&gt;
 
@@ -1055,10 +1058,10 @@ html&gt;body{padding:0}&lt;/style&gt;
       values: [[10.6,.05],[7.1,.05],[7.1,.35],[7.1,.05],[10.6,.05]]
     },
     {
-      id: &#x27;D&#x27;, actor: &#x27;npc-14&#x27;, title: &#x27;找座位的人&#x27;, tone: &#x27;distracted&#x27;,
-      spawn: &#x27;34 秒，由右側外圍進場&#x27;, timing: &#x27;約 34–60 秒；停留 6 秒&#x27;, state: &#x27;無手機；從下方查看最右桌組&#x27;,
-      note: &#x27;只使用走路與既有 Idle；停在桌列右下方，不進入桌椅 no-go zone。&#x27;,
-      values: [[10.6,-1.92],[7.75,-1.92],[7.75,-2.12],[10.6,-2.12]]
+      id: &#x27;D&#x27;, actor: &#x27;npc-14&#x27;, title: &#x27;中央等候的路人&#x27;, tone: &#x27;distracted&#x27;,
+      spawn: &#x27;34 秒，由南側外圍進場&#x27;, timing: &#x27;約 34–90.7 秒；中央停留 20 秒&#x27;, state: &#x27;無手機；停下時鎖定 North canonical Idle&#x27;,
+      note: &#x27;沿 x=0.75 從南側走到地圖中央 (0.75, 0.75)，約 47 秒抵達後面向 North 等候 20 秒；約 67 秒轉向西側一次性離場。走路沿用既有 walk cycle，停下不再卡抬腳 frame。&#x27;,
+      values: [[.75,-5.5],[.75,.75],[-10.6,.75]]
     },
     {
       id: &#x27;E&#x27;, actor: &#x27;npc-25-jacket（延後重複）&#x27;, title: &#x27;警覺趕路者&#x27;, tone: &#x27;alert&#x27;,
@@ -1085,10 +1088,10 @@ html&gt;body{padding:0}&lt;/style&gt;
       values: [[10.6,.65],[-10.6,.65]]
     },
     {
-      id: &#x27;I&#x27;, actor: &#x27;npc-34&#x27;, title: &#x27;右側短停路人（新增）&#x27;, tone: &#x27;distracted&#x27;,
-      spawn: &#x27;0.05 秒，由右側邊界外立即進場&#x27;, timing: &#x27;約 0–18.5 秒；停留 4 秒&#x27;, state: &#x27;無手機；開場直接填入右側可見區&#x27;,
-      note: &#x27;出生點 (8.70, 0.95) 在右邊界外，下一點 (7.10, 0.95) 已在畫面內；短停後向下換道，再由右側離場。暫時使用方向 Idle，不新增走路動畫。&#x27;,
-      values: [[8.7,.95],[7.1,.95],[7.1,.8],[10.6,.8]]
+      id: &#x27;I&#x27;, actor: &#x27;npc-34&#x27;, title: &#x27;右側進場、南側離場路人&#x27;, tone: &#x27;distracted&#x27;,
+      spawn: &#x27;0.05 秒，由右側邊界外立即進場&#x27;, timing: &#x27;約 0–31 秒；不中途停留&#x27;, state: &#x27;無手機；使用已核准四方向 walk cycle&#x27;,
+      note: &#x27;出生點 (8.70, 0.95) 在右邊界外，下一點 (7.10, 0.95) 已在畫面內；穿過上方廣場後在 (0.30, 0.80) 轉向南側，由中央南巷離開。&#x27;,
+      values: [[8.7,.95],[7.1,.95],[7.1,.8],[.3,.8],[.3,-5.5]]
     }
   ];
   const timeline = [
@@ -1100,12 +1103,12 @@ html&gt;body{padding:0}&lt;/style&gt;
     { id: &#x27;A&#x27;, label: &#x27;A&#x27;, tone: &#x27;alert&#x27;, bars: [[0,8]] },
     { id: &#x27;B&#x27;, label: &#x27;B&#x27;, tone: &#x27;distracted&#x27;, bars: [[0,64]] },
     { id: &#x27;C&#x27;, label: &#x27;C&#x27;, tone: &#x27;short&#x27;, bars: [[18,40]] },
-    { id: &#x27;D&#x27;, label: &#x27;D&#x27;, tone: &#x27;distracted&#x27;, bars: [[34,60]] },
+    { id: &#x27;D&#x27;, label: &#x27;D&#x27;, tone: &#x27;distracted&#x27;, bars: [[34,90.7]] },
     { id: &#x27;E&#x27;, label: &#x27;E&#x27;, tone: &#x27;alert&#x27;, bars: [[58,96]] },
     { id: &#x27;F&#x27;, label: &#x27;F&#x27;, tone: &#x27;distracted&#x27;, bars: [[8,55]] },
     { id: &#x27;G&#x27;, label: &#x27;G&#x27;, tone: &#x27;distracted&#x27;, bars: [[48,87]] },
     { id: &#x27;H&#x27;, label: &#x27;H&#x27;, tone: &#x27;alert&#x27;, bars: [[80,119]] },
-    { id: &#x27;I&#x27;, label: &#x27;I&#x27;, tone: &#x27;distracted&#x27;, bars: [[.05,18.5]] }
+    { id: &#x27;I&#x27;, label: &#x27;I&#x27;, tone: &#x27;distracted&#x27;, bars: [[.05,31]] }
   ];
   const cafeTableCenters = [[3.25,-.95],[6.1,-.95],[3.25,-1.85],[6.1,-1.85]];
   const t2Route = items.find(item =&gt; item.id === &#x27;T2&#x27;).values;
@@ -1121,8 +1124,12 @@ html&gt;body{padding:0}&lt;/style&gt;
   if (Math.abs(t3Seat[1] - friendSeat[1]) &gt; .0001) {
     throw new Error(&#x27;T3 and friend seats must remain horizontally aligned.&#x27;);
   }
-  if (npc34Route[0][0] &lt;= 8.36 || npc34Route[1][0] &gt; 8.36) {
-    throw new Error(&#x27;NPC 34 must begin outside the right edge and immediately enter the visible map.&#x27;);
+  const npc14Route = items.find(item =&gt; item.id === &#x27;D&#x27;).values;
+  if (npc34Route[0][0] &lt;= 8.36 || npc34Route[1][0] &gt; 8.36 || npc34Route.at(-1)[1] &gt;= -4.705) {
+    throw new Error(&#x27;NPC 34 must enter immediately from the right and finish below the south edge.&#x27;);
+  }
+  if (npc14Route[0][1] &gt;= -4.705 || Math.abs(npc14Route[1][0]) &gt; 1 || Math.abs(npc14Route[1][1]) &gt; 1) {
+    throw new Error(&#x27;NPC 14 must enter from the south and wait near map centre.&#x27;);
   }
   const tablesFormDiceFour =
     Math.abs(cafeTableCenters[0][1] - cafeTableCenters[1][1]) &lt; .0001 &amp;&amp;
@@ -1210,7 +1217,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         &#x27;stroke-dasharray&#x27;: &#x27;4 4&#x27;
       }));
     });
-    addText(mapSvg, &#x27;左欄 −120 px&#x27;, sx(3.85), sy(-2.38), &#x27;map-label&#x27;, &#x27;middle&#x27;);
+    addText(mapSvg, &#x27;左欄 −120 px&#x27;, sx(3.85), sy(-2.38), &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
     cafeTableCenters.forEach(([x,y], index) =&gt; {
       const isTargetSet = index === 0;
       const stroke = isTargetSet ? &#x27;var(--destructive)&#x27; : &#x27;var(--purple)&#x27;;
@@ -1225,17 +1232,17 @@ html&gt;body{padding:0}&lt;/style&gt;
       })));
       addText(mapSvg, String(index + 1), sx(x), sy(y+.38), &#x27;map-label&#x27;, &#x27;middle&#x27;);
     });
-    addText(mapSvg, &#x27;T3 使用左上組 · 右欄不動&#x27;, sx(4.675), sy(-2.48), &#x27;map-label&#x27;, &#x27;middle&#x27;);
+    addText(mapSvg, &#x27;T3 使用左上組 · 右欄不動&#x27;, sx(4.675), sy(-2.48), &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
     mapSvg.appendChild(make(&#x27;circle&#x27;, {
       cx: sx(-.35), cy: sy(.05), r: 6, fill: &#x27;none&#x27;,
       stroke: &#x27;var(--muted-foreground)&#x27;, &#x27;stroke-dasharray&#x27;: &#x27;3 3&#x27;
     }));
-    addText(mapSvg, &#x27;原表演點&#x27;, sx(-.35), sy(.05) - 10, &#x27;map-label&#x27;, &#x27;middle&#x27;);
+    addText(mapSvg, &#x27;原表演點&#x27;, sx(-.35), sy(.05) - 10, &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
     mapSvg.appendChild(make(&#x27;circle&#x27;, {
       cx: sx(-1.5), cy: sy(-1.45), r: 7, fill: &#x27;var(--purple)&#x27;, opacity: .3,
       stroke: &#x27;var(--purple)&#x27;, &#x27;stroke-width&#x27;: 2
     }));
-    addText(mapSvg, &#x27;新表演點 Δ(-1.15, -1.50)&#x27;, sx(-1.5), sy(-1.45) - 10, &#x27;&#x27;, &#x27;middle&#x27;);
+    addText(mapSvg, &#x27;新表演點 Δ(-1.15, -1.50)&#x27;, sx(-1.5), sy(-1.45) - 10, &#x27;wide-map-label&#x27;, &#x27;middle&#x27;);
 
     const stealAreas = [
       [&#x27;T1&#x27;,-5.8,1.35],[&#x27;T2&#x27;,-.53,-.5],[&#x27;T3&#x27;,2.67,-1.22]
@@ -1245,11 +1252,11 @@ html&gt;body{padding:0}&lt;/style&gt;
         cx: sx(x), cy: sy(y), r: 15, fill: &#x27;var(--red)&#x27;, opacity: .1,
         stroke: &#x27;var(--red)&#x27;, &#x27;stroke-width&#x27;: 1.5
       }));
-      addText(mapSvg, label, sx(x), sy(y) + 4, &#x27;&#x27;, &#x27;middle&#x27;);
+      addText(mapSvg, label, sx(x), sy(y) + 4, &#x27;wide-map-label&#x27;, &#x27;middle&#x27;);
     });
-    addText(mapSvg, &#x27;NOTICE&#x27;, sx(1.5), sy(-.5) - 10, &#x27;map-label&#x27;, &#x27;middle&#x27;);
-    addText(mapSvg, &#x27;DANCE&#x27;, sx(-.53), sy(-.5) - 10, &#x27;map-label&#x27;, &#x27;middle&#x27;);
-    addText(mapSvg, &#x27;HAPPY END&#x27;, sx(-2.33), sy(-.5) + 18, &#x27;map-label&#x27;, &#x27;middle&#x27;);
+    addText(mapSvg, &#x27;NOTICE&#x27;, sx(1.5), sy(-.5) - 10, &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
+    addText(mapSvg, &#x27;DANCE&#x27;, sx(-.53), sy(-.5) - 10, &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
+    addText(mapSvg, &#x27;HAPPY END&#x27;, sx(-2.33), sy(-.5) + 18, &#x27;map-label wide-map-label&#x27;, &#x27;middle&#x27;);
 
     items.forEach(item =&gt; {
       const group = make(&#x27;g&#x27;, { &#x27;data-route&#x27;: item.id });
@@ -1272,7 +1279,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         item.id,
         sx(first[0]) + (beginsAtRight ? -6 : 6),
         sy(first[1]) - 6,
-        &#x27;&#x27;,
+        &#x27;route-id-label&#x27;,
         beginsAtRight ? &#x27;end&#x27; : &#x27;start&#x27;);
       mapSvg.appendChild(group);
       mapRouteElements.set(item.id, group);
@@ -1331,6 +1338,12 @@ html&gt;body{padding:0}&lt;/style&gt;
         route.style.opacity = selected ? &#x27;1&#x27; : &#x27;.24&#x27;;
         const line = route.querySelector(&#x27;polyline&#x27;);
         if (line) line.setAttribute(&#x27;stroke-width&#x27;, selected ? &#x27;5&#x27; : &#x27;3&#x27;);
+        const label = route.querySelector(&#x27;.route-id-label&#x27;);
+        if (label) {
+          label.style.display = mapWrap.clientWidth &lt; 520 &amp;&amp; !selected
+            ? &#x27;none&#x27;
+            : &#x27;&#x27;;
+        }
       }
       const lane = timelineElements.get(item.id);
       if (lane) lane.style.opacity = selected ? &#x27;1&#x27; : &#x27;.3&#x27;;

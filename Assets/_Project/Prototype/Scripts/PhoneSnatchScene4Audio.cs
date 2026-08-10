@@ -11,9 +11,9 @@ namespace MineNow.Prototype
         private const string CommonAudioRoot = "Prototype/Audio/Common/";
         private const string SceneAudioRoot = "Prototype/Audio/Scene4/";
         private const float MusicVolume = 0.09f;
-        private const float AmbienceVolume = 0.36f;
+        private const float AmbienceVolume = 0.79f;
         private const float SummaryMusicVolume = 0.045f;
-        private const float SummaryAmbienceVolume = 0.18f;
+        private const float SummaryAmbienceVolume = 0.395f;
 
         private AudioSource _musicSource;
         private AudioSource _ambienceSource;

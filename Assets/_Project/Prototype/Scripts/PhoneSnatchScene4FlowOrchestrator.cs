@@ -112,7 +112,7 @@ namespace MineNow.Prototype
             var passiveMissed = false;
             if (FinalResolution == PhoneSnatchScene4FinalResolution.None &&
                 !attemptInFlight &&
-                SegmentElapsed >= CurrentSegment.FinalWindowEnd)
+                SegmentElapsed >= CurrentSegment.TotalDuration)
             {
                 FinalResolution = PhoneSnatchScene4FinalResolution.Missed;
                 passiveMissed = true;
@@ -188,9 +188,8 @@ namespace MineNow.Prototype
                     SegmentIndex = index;
                     SegmentElapsed = cursor;
                     Phase = PhoneSnatchScene4FlowPhase.Segment;
-                    FinalResolution = SegmentElapsed >= segment.FinalWindowEnd
-                        ? PhoneSnatchScene4FinalResolution.Missed
-                        : PhoneSnatchScene4FinalResolution.None;
+                    FinalResolution =
+                        PhoneSnatchScene4FinalResolution.None;
                     return;
                 }
 

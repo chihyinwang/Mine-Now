@@ -13,11 +13,11 @@ namespace MineNow.Prototype
         private const string SceneAudioRoot = "Prototype/Audio/Scene2/";
         private const float MusicVolume = 0.09f;
         private const float MusicDuringBuskerVolume = 0.06f;
-        private const float AmbienceVolume = 0.36f;
-        private const float BuskerVolume = 0.18f;
+        private const float AmbienceVolume = 0.61f;
+        private const float BuskerVolume = 0.11f;
         private const float SummaryMusicVolume = 0.045f;
-        private const float SummaryAmbienceVolume = 0.18f;
-        private const float SummaryBuskerVolume = 0.065f;
+        private const float SummaryAmbienceVolume = 0.305f;
+        private const float SummaryBuskerVolume = 0.055f;
         private const float BuskerFadeDuration = 0.65f;
 
         private AudioSource _musicSource;

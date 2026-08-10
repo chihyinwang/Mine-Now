@@ -108,6 +108,10 @@ namespace MineNow.Prototype.Editor
                 ("npc-27/runtime/walking/east/frames/Loop", 10),
                 ("npc-27/runtime/walking/north/frames/Loop", 10),
                 ("npc-27/runtime/walking/south/frames/Loop", 10),
+                ("npc-34/runtime/walking/west/frames/Loop", 12),
+                ("npc-34/runtime/walking/east/frames/Loop", 12),
+                ("npc-34/runtime/walking/north/frames/Loop", 12),
+                ("npc-34/runtime/walking/south/frames/Loop", 12),
                 ("npc-27/runtime/take-a-seat/west/frames/Action", 31),
                 ("npc-27/runtime/seated-wait/west/frames/Loop", 10),
                 ("npc-27/runtime/seated-talk/west/frames/Loop", 30),
@@ -145,6 +149,35 @@ namespace MineNow.Prototype.Editor
                             "Point filtering, no mipmaps, and no compression.";
                         return false;
                     }
+                }
+            }
+
+            foreach (var direction in new[] { "south", "north", "west", "east" })
+            {
+                var path =
+                    $"Prototype/Art/Scene2Cast/npc-14/{direction}/Idle";
+                var textures = Resources.LoadAll<Texture2D>(path);
+                if (textures.Length != 1)
+                {
+                    failure =
+                        $"Resources/{path} requires the approved canonical " +
+                        $"idle anchor; found {textures.Length}.";
+                    return false;
+                }
+
+                var assetPath = AssetDatabase.GetAssetPath(textures[0]);
+                if (AssetImporter.GetAtPath(assetPath) is not
+                    TextureImporter importer ||
+                    !importer.isReadable ||
+                    importer.filterMode != FilterMode.Point ||
+                    importer.mipmapEnabled ||
+                    importer.textureCompression !=
+                        TextureImporterCompression.Uncompressed)
+                {
+                    failure =
+                        $"{assetPath} must remain readable with Point filtering, " +
+                        "no mipmaps, and no compression for runtime chroma cleanup.";
+                    return false;
                 }
             }
 
