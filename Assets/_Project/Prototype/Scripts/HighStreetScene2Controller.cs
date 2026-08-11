@@ -63,6 +63,8 @@ namespace MineNow.Prototype
         private const float TabletopPhoneSourceHeight = 0.31f;
         private const float TabletopPhoneTextureWidth = 34f;
         private const float TabletopPhoneTextureHeight = 64f;
+        private static readonly Vector2 CafePhoneFocusWorldSize =
+            new(0.56f, 0.42f);
         private const float Npc24SeatedCanvasHeight = 1.8f;
         private const float Npc27SeatedCanvasHeight = 1.78f;
         private const float Target1AppearTime = 0f;
@@ -810,6 +812,7 @@ namespace MineNow.Prototype
                 CafeTablePhoneLocal,
                 CafePhoneSortingOrder);
             target3.SetPhoneSpriteLocalRotation(-90f);
+            ConfigureCafeTablePhoneFocusProxy(target3, 2);
             target1.SetFocusCardSide(PrototypeFocusCardSide.North);
             target3.SetFocusCardSide(PrototypeFocusCardSide.West);
 
@@ -1134,6 +1137,43 @@ namespace MineNow.Prototype
                 height,
                 localPosition,
                 sortingOrder);
+        }
+
+        internal static bool ShouldInstallCafePhoneFocusProxy(int targetIndex) =>
+            targetIndex == 2;
+
+        private static void ConfigureCafeTablePhoneFocusProxy(
+            TutorialGeometryPerson person,
+            int targetIndex)
+        {
+            if (!ShouldInstallCafePhoneFocusProxy(targetIndex))
+            {
+                return;
+            }
+
+            var phone = FindDescendant(
+                person.transform,
+                "Accessible Phone Sprite");
+            if (phone == null)
+            {
+                return;
+            }
+
+            var collider = phone.GetComponent<BoxCollider2D>();
+            if (collider == null)
+            {
+                collider = phone.gameObject.AddComponent<BoxCollider2D>();
+            }
+            collider.isTrigger = true;
+
+            // The handset is rotated flat by 90 degrees, so its local axes
+            // are swapped relative to the desired screen-aligned hit area.
+            var scale = phone.lossyScale;
+            collider.size = new Vector2(
+                CafePhoneFocusWorldSize.y /
+                Mathf.Max(0.001f, Mathf.Abs(scale.x)),
+                CafePhoneFocusWorldSize.x /
+                Mathf.Max(0.001f, Mathf.Abs(scale.y)));
         }
 
         private void Restart()
@@ -4590,6 +4630,16 @@ namespace MineNow.Prototype
                 failure =
                     "Every active civilian must offer the same theft action " +
                     "during selection; cue correctness cannot change the button.";
+                return false;
+            }
+
+            if (!ShouldInstallCafePhoneFocusProxy(2) ||
+                ShouldInstallCafePhoneFocusProxy(0) ||
+                ShouldInstallCafePhoneFocusProxy(1))
+            {
+                failure =
+                    "Only Scene 2 Target 3's tabletop phone may act as a " +
+                    "focus-card target proxy.";
                 return false;
             }
 
