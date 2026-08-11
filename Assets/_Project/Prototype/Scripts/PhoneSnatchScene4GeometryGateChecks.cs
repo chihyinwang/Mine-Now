@@ -179,15 +179,129 @@ namespace MineNow.Prototype
             var npc14NorthIdle =
                 UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
                     "Prototype/Art/Scene1Ambient/npc-14/north/Idle");
-            if (accompliceWestWalk.Length != 13 ||
-                accompliceEastWalk.Length != 13 ||
+            if (accompliceWestWalk.Length != 11 ||
+                accompliceEastWalk.Length != 11 ||
                 npc14NorthIdle.Length != 1 ||
                 Scene3SpriteActor.WalkFramesPerSecondFor("npc-15") != 12f)
             {
                 failure =
-                    "Scene 4 npc-15 requires the approved 13-frame " +
+                    "Scene 4 npc-15 requires the approved 11-frame " +
                     "West/East loops at 12 FPS, and npc-14 requires one " +
                     "canonical North idle anchor.";
+                return false;
+            }
+
+            var ambientSpriteIds = new[]
+            {
+                "npc-25-jacket",
+                "npc-10",
+                "npc-13",
+                "npc-14",
+                "npc-12",
+                "npc-23-jacket"
+            };
+            foreach (var spriteId in ambientSpriteIds)
+            {
+                var castRoot = spriteId == "npc-23-jacket"
+                    ? "Prototype/Art/Scene3Cast/"
+                    : "Prototype/Art/Scene1Ambient/";
+                foreach (var direction in new[] { "west", "east" })
+                {
+                    var loop = UnityEngine.Resources.LoadAll<
+                        UnityEngine.Texture2D>(
+                        $"{castRoot}{spriteId}/{direction}/Loop");
+                    var idle = UnityEngine.Resources.LoadAll<
+                        UnityEngine.Texture2D>(
+                        $"{castRoot}{spriteId}/{direction}/Idle");
+                    if (loop.Length != 10 || idle.Length != 1)
+                    {
+                        failure =
+                            $"Scene 4 {spriteId} requires one {direction} " +
+                            "idle and the approved ten-frame walk loop.";
+                        return false;
+                    }
+                    foreach (var texture in loop)
+                    {
+                        if (texture.width == 160 && texture.height == 160)
+                        {
+                            continue;
+                        }
+
+                        failure =
+                            $"Scene 4 {spriteId} {direction} runtime " +
+                            "frames must remain 160 x 160 pixels.";
+                        return false;
+                    }
+                }
+                if (Scene3SpriteActor.WalkFramesPerSecondFor(spriteId) != 10f)
+                {
+                    failure =
+                        $"Scene 4 {spriteId} must play its approved walk " +
+                        "cycle at 10 FPS.";
+                    return false;
+                }
+            }
+
+            if (!PrototypePhoneSocketCatalog.TryGetPositions(
+                    "npc-10",
+                    "idle/south/Idle",
+                    out var npc10Pocket) ||
+                npc10Pocket.Length != 1 ||
+                npc10Pocket[0].X < 94f || npc10Pocket[0].X > 96f ||
+                npc10Pocket[0].Y < 78f || npc10Pocket[0].Y > 82f ||
+                !npc10Pocket[0].Visible)
+            {
+                failure =
+                    "Scene 4 npc-10 phone must stay at the lower jacket " +
+                    "pocket instead of the character origin.";
+                return false;
+            }
+
+            if (!PrototypePhoneSocketCatalog.TryGetPositions(
+                    "npc-12",
+                    "walking/east/Loop",
+                    out var npc12Pocket) ||
+                npc12Pocket.Length != 10)
+            {
+                failure =
+                    "Scene 4 npc-12 requires ten East jacket-pocket sockets.";
+                return false;
+            }
+            foreach (var socket in npc12Pocket)
+            {
+                if (socket.X >= 74f && socket.X <= 75f &&
+                    socket.Y == 78f && socket.Visible)
+                {
+                    continue;
+                }
+
+                failure =
+                    "Scene 4 npc-12 phone left the approved jacket pocket.";
+                return false;
+            }
+
+            if (!PrototypePhoneSocketCatalog.TryGetPositions(
+                    "npc-23-jacket",
+                    "walking/east/Loop",
+                    out var npc23Pocket) ||
+                npc23Pocket.Length != 10)
+            {
+                failure =
+                    "Scene 4 npc-23-jacket requires ten East pocket sockets.";
+                return false;
+            }
+            foreach (var socket in npc23Pocket)
+            {
+                if (socket.X >= 74f && socket.X <= 75f &&
+                    socket.Y >= 79f && socket.Y <= 81f &&
+                    socket.Visible)
+                {
+                    continue;
+                }
+
+                failure =
+                    "Scene 4 npc-23-jacket phone left the approved lower " +
+                    "jacket pocket.";
                 return false;
             }
 
@@ -702,10 +816,6 @@ namespace MineNow.Prototype
                 !TransitionRemainsContinuous(
                     PhoneSnatchScene4CandidateId.RecurringPhoneAlert,
                     1,
-                    2) ||
-                !TransitionRemainsContinuous(
-                    PhoneSnatchScene4CandidateId.RecurringDistractedNoPhone,
-                    1,
                     2))
             {
                 failure =
@@ -723,6 +833,21 @@ namespace MineNow.Prototype
             {
                 failure =
                     "Scene 4 npc-26-jacket must enter naturally from the right edge instead of appearing in the middle of the pavement.";
+                return false;
+            }
+
+            var npc11IncidentEntry = PhoneSnatchScene4Scenario.Evaluate(
+                PhoneSnatchScene4CandidateId.RecurringDistractedNoPhone,
+                1,
+                PhoneSnatchScene4Scenario.Segment(1).TotalDuration,
+                PhoneSnatchScene4FlowPhase.Transition,
+                0f);
+            if (!npc11IncidentEntry.Active ||
+                npc11IncidentEntry.Position.x < 10.5f)
+            {
+                failure =
+                    "Scene 4 npc-11 must re-enter naturally from the right " +
+                    "edge for the crash instead of appearing mid-pavement.";
                 return false;
             }
 
@@ -1085,16 +1210,15 @@ namespace MineNow.Prototype
             }
 
             if (PhoneSnatchScene4Scenario.AmbientIdentityCount != 6 ||
-                PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount != 2 ||
-                PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount + 1 >
-                    PhoneSnatchScene4Scenario.Segment(0).PopulationCap ||
-                PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount + 3 >
-                    PhoneSnatchScene4Scenario.Segment(1).PopulationCap ||
-                PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount + 3 >
-                    PhoneSnatchScene4Scenario.Segment(2).PopulationCap)
+                PhoneSnatchScene4Scenario.AmbientDefinitionCount != 21 ||
+                PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount != 6 ||
+                PhoneSnatchScene4Scenario.AmbientLateUpperWalkwayCap != 2 ||
+                PhoneSnatchScene4Scenario.Segment(0).PopulationCap != 7 ||
+                PhoneSnatchScene4Scenario.Segment(1).PopulationCap != 8 ||
+                PhoneSnatchScene4Scenario.Segment(2).PopulationCap != 7)
             {
                 failure =
-                    "Scene 4 fixed recurring ambient cast exceeds a segment crowd cap.";
+                    "Scene 4 ambient route-event or identity contract changed.";
                 return false;
             }
 
@@ -1341,6 +1465,32 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            var subEpsilonDestination =
+                UnityEngine.Vector3.right * 0.0005f;
+            var subEpsilonStep =
+                PrototypeMovementModule.StepHorizontalFirst(
+                    UnityEngine.Vector3.zero,
+                    subEpsilonDestination,
+                    0.0005f);
+            if (subEpsilonStep != UnityEngine.Vector3.zero ||
+                PhoneSnatchScene4Controller.ResolveNpcMotionSignal(false) !=
+                    PhoneSnatchScene4NpcMotionSignal.SoftStop ||
+                PhoneSnatchScene4Controller.ResolveNpcMotionFacing(
+                    UnityEngine.Vector3.zero,
+                    UnityEngine.Vector3.zero,
+                    UnityEngine.Vector2.right) != UnityEngine.Vector2.right ||
+                !Scene3SpriteActor.ShouldIgnoreTransientStop(
+                    true,
+                    0.0005f,
+                    false))
+            {
+                failure =
+                    "Scene 4 sub-epsilon movement samples must soft-stop " +
+                    "without forcing an idle-anchor restart or changing the " +
+                    "actor's last valid facing.";
+                return false;
+            }
+
             var blockerLookoutStart =
                 PhoneSnatchScene4Controller.RoadBlockerLookoutPosition(0f);
             var blockerLookoutMoving =
@@ -1368,31 +1518,33 @@ namespace MineNow.Prototype
 
             var blockerTripPosition =
                 new UnityEngine.Vector3(1.4f, -2.32f, 0f);
-            var blockerLaneWaypoint =
+            var blockerWestExit =
                 PhoneSnatchScene4Controller.RoadBlockerDepartureWaypoint(
                     blockerTripPosition,
                     false);
-            var blockerWestExit =
-                PhoneSnatchScene4Controller.RoadBlockerDepartureWaypoint(
-                    blockerLaneWaypoint,
-                    false);
             var blockerEastExit =
                 PhoneSnatchScene4Controller.RoadBlockerDepartureWaypoint(
-                    blockerLaneWaypoint,
+                    blockerTripPosition,
                     true);
-            if (UnityEngine.Mathf.Abs(
-                    blockerLaneWaypoint.x - blockerTripPosition.x) > 0.001f ||
-                blockerLaneWaypoint.y >= blockerTripPosition.y ||
-                blockerWestExit.x >= -10.6f ||
+            var blockerFirstWestStep =
+                PrototypeMovementModule.StepHorizontalFirst(
+                    blockerTripPosition,
+                    blockerWestExit,
+                    0.02f);
+            if (blockerWestExit.x >= -10.6f ||
                 blockerEastExit.x <= 10.6f ||
                 UnityEngine.Mathf.Abs(
-                    blockerWestExit.y - blockerLaneWaypoint.y) > 0.001f ||
+                    blockerWestExit.y - blockerTripPosition.y) > 0.001f ||
                 UnityEngine.Mathf.Abs(
-                    blockerEastExit.y - blockerLaneWaypoint.y) > 0.001f)
+                    blockerEastExit.y - blockerTripPosition.y) > 0.001f ||
+                blockerFirstWestStep.x >= blockerTripPosition.x ||
+                UnityEngine.Mathf.Abs(
+                    blockerFirstWestStep.y - blockerTripPosition.y) > 0.001f)
             {
                 failure =
-                    "Scene 4 accomplice must clear target 2's walking lane " +
-                    "before a continuous east/west departure.";
+                    "Scene 4 accomplice must leave target 2 contact with one " +
+                    "continuous horizontal walk clip; a tiny vertical leg " +
+                    "restarts the animation and reads as intermittent stutter.";
                 return false;
             }
 
@@ -1428,6 +1580,45 @@ namespace MineNow.Prototype
                 PhoneSnatchScene4FlowOrchestrator.TransitionDuration +
                 PhoneSnatchScene4Scenario.Segment(1).TotalDuration +
                 PhoneSnatchScene4FlowOrchestrator.TransitionDuration;
+            var riderBeforeLaneChange =
+                PhoneSnatchScene4Controller.RiderPatrolPositionForPlayback(
+                    incidentSceneStart - 1.05f,
+                    out _);
+            var riderAtLaneChange =
+                PhoneSnatchScene4Controller.RiderPatrolPositionForPlayback(
+                    incidentSceneStart - 1f,
+                    out _);
+            var authoredRiderAtLaneChange =
+                PhoneSnatchScene4Controller.RiderPatrolPosition(
+                    PhoneSnatchScene4Controller.RiderInitialX,
+                    incidentSceneStart - 1f,
+                    out _);
+            var postAttemptAnchor =
+                new UnityEngine.Vector3(3.35f, -1.35f, 0f);
+            var postAttemptAtLaneChange =
+                PhoneSnatchScene4Controller.RebasedRiderPatrolPosition(
+                    postAttemptAnchor,
+                    true,
+                    false,
+                    0.05f,
+                    incidentSceneStart - 1f,
+                    out _);
+            if (UnityEngine.Vector3.Distance(
+                    riderBeforeLaneChange,
+                    riderAtLaneChange) > 0.15f ||
+                UnityEngine.Vector3.Distance(
+                    riderAtLaneChange,
+                    authoredRiderAtLaneChange) > 0.0001f ||
+                UnityEngine.Vector3.Distance(
+                    postAttemptAnchor,
+                    postAttemptAtLaneChange) > 0.15f)
+            {
+                failure =
+                    "Scene 4 normal playback and debug seek must share one " +
+                    "continuous rider route at the pre-crash lane change, " +
+                    "including a patrol rebased after a player attempt.";
+                return false;
+            }
             for (var time = incidentStart; time <= incidentImpact; time += 0.05f)
             {
                 var carA = PhoneSnatchScene4TrafficGeometry.CarAPosition(time);
@@ -1813,7 +2004,7 @@ namespace MineNow.Prototype
             }
 
             for (var ambientIndex = 0;
-                 ambientIndex < PhoneSnatchScene4Scenario.AmbientIdentityCount;
+                 ambientIndex < PhoneSnatchScene4Scenario.AmbientDefinitionCount;
                  ambientIndex++)
             {
                 var definition =
@@ -2079,12 +2270,12 @@ namespace MineNow.Prototype
             var flow = new PhoneSnatchScene4FlowOrchestrator();
             for (var sceneTime = 0f;
                  sceneTime <= PhoneSnatchScene4Scenario.AuthoredDuration;
-                 sceneTime += 0.1f)
+                 sceneTime += 0.05f)
             {
                 flow.SeekAuthoredTime(sceneTime);
                 var ambientFrames =
                     new PhoneSnatchScene4CandidateFrame[
-                        PhoneSnatchScene4Scenario.AmbientIdentityCount];
+                        PhoneSnatchScene4Scenario.AmbientDefinitionCount];
                 var activeCount = 0;
                 for (var ambientIndex = 0;
                      ambientIndex < ambientFrames.Length;

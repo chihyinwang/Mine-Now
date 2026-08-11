@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using AgentKind = MineNow.Prototype.PhoneSnatchScene4OperativeKind;
 using CandidateStage = MineNow.Prototype.PhoneSnatchScene4CandidateStage;
 using FinalResolution = MineNow.Prototype.PhoneSnatchScene4FinalResolution;
@@ -11,6 +12,12 @@ using ScenarioCandidateId = MineNow.Prototype.PhoneSnatchScene4CandidateId;
 
 namespace MineNow.Prototype
 {
+    internal enum PhoneSnatchScene4NpcMotionSignal
+    {
+        Walking,
+        SoftStop
+    }
+
     /// <summary>
     /// THROWAWAY PROTOTYPE QUESTION:
     /// Can one two-cue rule (phone in hand + 45-degree distraction) stay readable
@@ -232,6 +239,11 @@ namespace MineNow.Prototype
         private bool _riderMovingRight = true;
         private bool _riderPatrolUpper = true;
         private bool _riderCompletedOutwardLeg;
+        private bool _riderPatrolRebased;
+        private float _riderPatrolRebasedAt;
+        private Vector3 _riderPatrolRebasePosition;
+        private bool _riderPatrolRebaseMovingRight;
+        private bool _riderPatrolRebaseUpper;
         private bool _runnerMovingRight = true;
         private bool _runnerEntering = true;
         private float _runnerPauseUntil;
@@ -822,7 +834,7 @@ namespace MineNow.Prototype
         private void BuildAmbientWalkers(Transform root)
         {
             for (var index = 0;
-                 index < PhoneSnatchScene4Scenario.AmbientIdentityCount;
+                 index < PhoneSnatchScene4Scenario.AmbientDefinitionCount;
                  index++)
             {
                 AddAmbientWalker(root, index);
@@ -830,8 +842,8 @@ namespace MineNow.Prototype
 
             Debug.Assert(
                 _ambientWalkers.Count ==
-                PhoneSnatchScene4Scenario.AmbientIdentityCount,
-                "Scene 4 must create all six authored ambient civilians.");
+                PhoneSnatchScene4Scenario.AmbientDefinitionCount,
+                "Scene 4 must create every authored ambient route event.");
         }
 
         private static TutorialGeometryPerson CreateAgentPerson(
@@ -907,10 +919,9 @@ namespace MineNow.Prototype
 
         private void Finish()
         {
-            // The research flow continues outside Unity. FINISH deliberately
-            // holds this completion page; R remains the prototype debug restart.
             _audio?.PlayConfirm();
-            Debug.Log("[PhoneSnatchScene4] FINISH held for researcher handoff.");
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(MineNowEndingBootstrap.SceneName);
         }
 
         private void ResetState(bool showIntro)
@@ -960,6 +971,11 @@ namespace MineNow.Prototype
             _riderMovingRight = true;
             _riderPatrolUpper = true;
             _riderCompletedOutwardLeg = false;
+            _riderPatrolRebased = false;
+            _riderPatrolRebasedAt = 0f;
+            _riderPatrolRebasePosition = Vector3.zero;
+            _riderPatrolRebaseMovingRight = true;
+            _riderPatrolRebaseUpper = true;
             _riderOperative.SetCarryingPhone(false);
             _riderOperative.SetAction("PATROLLING ROAD");
             _riderOperative.Face(Vector2.right, true);
@@ -1216,7 +1232,11 @@ namespace MineNow.Prototype
                 _timelineDebug.Toggle();
             }
 
-            if (Keyboard.current.f5Key.wasPressedThisFrame)
+            if (Keyboard.current.f8Key.wasPressedThisFrame)
+            {
+                PreviewEnding();
+            }
+            else if (Keyboard.current.f5Key.wasPressedThisFrame)
             {
                 SeekToTime(PhoneSnatchScene4Scenario.DebugSeekTime(0));
             }
@@ -1851,11 +1871,10 @@ namespace MineNow.Prototype
                 departureWaypoint,
                 BlockerSpeed * Time.deltaTime,
                 _roadBlockerSpriteActor,
-                _target2 != null &&
-                (_target2.Reaction == ReactionState.Falling ||
-                 _target2.Reaction == ReactionState.Tripped)
-                    ? _target2
-                    : null);
+                // Once the accomplice has caused the fall it is already
+                // moving away from target 2. Let that separating movement
+                // resolve the contact instead of repeatedly blocking it.
+                _target2);
             _roadBlocker.SetActionLabel("LEAVING AFTER BLOCK");
             if (_roadBlockerLeavingRight
                     ? _roadBlocker.transform.position.x < 10.6f
@@ -1878,17 +1897,14 @@ namespace MineNow.Prototype
             Vector3 current,
             bool leaveRight)
         {
-            var laneY = RoadBlockerStaging.y;
-            if (Mathf.Abs(current.y - laneY) > 0.02f)
-            {
-                // Clear the victim's walking lane before beginning the long
-                // east/west exit. Otherwise target 2 can stand up into the
-                // same footprint and make the accomplice repeatedly stop and
-                // resume, which reads as a stuttering walk animation.
-                return new Vector3(current.x, laneY, 0f);
-            }
-
-            return new Vector3(leaveRight ? 11.2f : -11.2f, laneY, 0f);
+            // Leave horizontally from the actual trip-contact lane. The old
+            // 0.12-unit South clearance leg lasted only one or two animation
+            // frames, then immediately switched to West/East and reset the
+            // walk clip. Depending on contact timing that looked intermittent.
+            return new Vector3(
+                leaveRight ? 11.2f : -11.2f,
+                current.y,
+                0f);
         }
 
         internal static Vector3 RoadBlockerLookoutPosition(
@@ -1988,91 +2004,47 @@ namespace MineNow.Prototype
                 return;
             }
 
+            var previous = _riderOperative.Position;
+            var previousMovingRight = _riderMovingRight;
+            var position = CurrentRiderPatrolPosition(out var movingRight);
+            _riderOperative.Position = position;
+            _riderMovingRight = movingRight;
+            _riderPatrolUpper = position.y > 0f;
+            _riderCompletedOutwardLeg = !movingRight;
+
+            var facing = movingRight ? Vector2.right : Vector2.left;
+            if (previousMovingRight != movingRight)
+            {
+                // Face only at a real horizontal turn. Calling Face every
+                // frame stops the rider clip before SetMotion starts it again.
+                _riderOperative.Face(facing, true);
+            }
+            _riderSpriteActor.SetMotion(
+                facing,
+                (position - previous).sqrMagnitude > 0.000001f);
+
             if (TryTarget2SecondWindowRiderGuard(
                     _sceneElapsed,
-                    out var guardPosition,
-                    out var guardMovingRight))
+                    out _,
+                    out _))
             {
-                _riderOperative.Position = guardPosition;
-                _riderMovingRight = guardMovingRight;
-                _riderPatrolUpper = guardPosition.y > 0f;
-                _riderCompletedOutwardLeg = !guardMovingRight;
-                _riderOperative.Face(
-                    guardMovingRight ? Vector2.right : Vector2.left,
-                    true);
                 _riderOperative.SetAction(
                     "PATROLLING NEAR TARGET 2 WINDOW");
-                return;
             }
-
-            if (IsTrafficAvoidanceRiderPatrolTime(_sceneElapsed))
+            else if (IsTrafficAvoidanceRiderPatrolTime(_sceneElapsed))
             {
-                var previous = _riderOperative.Position;
-                var position = RiderPatrolPosition(
-                    RiderInitialX,
-                    _sceneElapsed,
-                    out var movingRight);
-                _riderOperative.Position = position;
-                _riderMovingRight = movingRight;
-                _riderPatrolUpper = position.y > 0f;
-                _riderOperative.Face(
-                    movingRight ? Vector2.right : Vector2.left,
-                    true);
                 _riderOperative.SetAction(
                     position.y < 0f
                         ? "PATROLLING CLEAR OF INCIDENT"
                         : "CHANGING TO CLEAR LANE");
-                _riderSpriteActor.SetMotion(
-                    movingRight ? Vector2.right : Vector2.left,
-                    (position - previous).sqrMagnitude > 0.000001f,
-                    false);
-                return;
             }
-
-            var laneY = _riderPatrolUpper
-                ? RiderRoadY
-                : RiderLowerRoadY;
-            var destination = _riderMovingRight
-                ? new Vector3(
-                    PhoneSnatchScene4RiderGeometry.ExitX,
-                    laneY,
-                    0f)
-                : new Vector3(
-                    -PhoneSnatchScene4RiderGeometry.ExitX,
-                    laneY,
-                    0f);
-            _riderOperative.MoveTowards(
-                destination,
-                RiderPatrolSpeed * Time.deltaTime);
-            _riderOperative.SetAction(
-                _riderPatrolUpper
-                    ? "PATROLLING UPPER ROAD"
-                    : "PATROLLING LOWER ROAD");
-            if (Vector3.Distance(_riderOperative.Position, destination) > 0.02f)
+            else
             {
-                return;
+                _riderOperative.SetAction(
+                    _riderPatrolUpper
+                        ? "PATROLLING UPPER ROAD"
+                        : "PATROLLING LOWER ROAD");
             }
-
-            if (_riderMovingRight)
-            {
-                _riderMovingRight = false;
-                _riderCompletedOutwardLeg = true;
-                return;
-            }
-
-            if (_riderCompletedOutwardLeg)
-            {
-                _riderPatrolUpper = !_riderPatrolUpper;
-                var nextLaneY = _riderPatrolUpper
-                    ? RiderRoadY
-                    : RiderLowerRoadY;
-                _riderOperative.Position = new Vector3(
-                    -PhoneSnatchScene4RiderGeometry.ExitX,
-                    nextLaneY,
-                    0f);
-                _riderCompletedOutwardLeg = false;
-            }
-            _riderMovingRight = true;
         }
 
         private void UpdateRunnerPatrol()
@@ -2522,6 +2494,12 @@ namespace MineNow.Prototype
                 _activeAgent == AgentKind.Rider
                     ? "PATROLLING ROAD"
                     : "PACING PAVEMENT");
+            if (_activeAgent == AgentKind.Rider)
+            {
+                RebaseRiderPatrol(
+                    _riderOperative.Position,
+                    _riderMovingRight);
+            }
             _activeTarget = null;
             SetFlow(FlowState.Observe);
             ShowFeedback("RETURNING TO ROUTE", WaitingColor, 1.5f);
@@ -2597,8 +2575,15 @@ namespace MineNow.Prototype
                         : -PhoneSnatchScene4RiderGeometry.ExitX,
                     laneY,
                     0f);
+                RebaseRiderPatrol(
+                    _riderOperative.Position,
+                    _riderMovingRight);
                 _riderOperative.Face(
                     _riderMovingRight ? Vector2.right : Vector2.left,
+                    true);
+                _riderSpriteActor.SetMotion(
+                    _riderMovingRight ? Vector2.right : Vector2.left,
+                    true,
                     true);
                 _riderOperative.SetAction("PATROLLING ROAD");
             }
@@ -3507,6 +3492,7 @@ namespace MineNow.Prototype
 
         private void PlaceAgentsForTime(float time)
         {
+            _riderPatrolRebased = false;
             foreach (var walker in _ambientWalkers)
             {
                 walker.YieldDelay = 0f;
@@ -3514,8 +3500,7 @@ namespace MineNow.Prototype
                 walker.LastSceneElapsed = time;
             }
 
-            var riderPosition = RiderPatrolPosition(
-                RiderInitialX,
+            var riderPosition = RiderPatrolPositionForPlayback(
                 time,
                 out _riderMovingRight);
             _riderPatrolUpper = riderPosition.y > 0f;
@@ -3528,6 +3513,7 @@ namespace MineNow.Prototype
             _riderOperative.Visible = true;
             _riderOperative.SetCarryingPhone(false);
             _riderOperative.Face(riderFacing, true);
+            _riderSpriteActor.SetMotion(riderFacing, true, true);
 
             _runnerOperative.Position = RunnerPatrolPositionForScenario(
                 time,
@@ -3635,6 +3621,89 @@ namespace MineNow.Prototype
                 RoadBlockerEntry,
                 RoadBlockerStandby,
                 Mathf.Max(0f, elapsed) * BlockerSpeed);
+
+        internal static Vector3 RiderPatrolPositionForPlayback(
+            float sceneElapsed,
+            out bool movingRight) =>
+            RiderPatrolPosition(
+                RiderInitialX,
+                sceneElapsed,
+                out movingRight);
+
+        private Vector3 CurrentRiderPatrolPosition(out bool movingRight)
+        {
+            if (!_riderPatrolRebased)
+            {
+                return RiderPatrolPositionForPlayback(
+                    _sceneElapsed,
+                    out movingRight);
+            }
+
+            return RebasedRiderPatrolPosition(
+                _riderPatrolRebasePosition,
+                _riderPatrolRebaseMovingRight,
+                _riderPatrolRebaseUpper,
+                Mathf.Max(0f, _sceneElapsed - _riderPatrolRebasedAt),
+                _sceneElapsed,
+                out movingRight);
+        }
+
+        private void RebaseRiderPatrol(
+            Vector3 position,
+            bool movingRight)
+        {
+            _riderPatrolRebased = true;
+            _riderPatrolRebasedAt = _sceneElapsed;
+            _riderPatrolRebasePosition = position;
+            _riderPatrolRebaseMovingRight = movingRight;
+            _riderPatrolRebaseUpper = position.y > 0f;
+        }
+
+        internal static Vector3 RebasedRiderPatrolPosition(
+            Vector3 start,
+            bool startMovingRight,
+            bool startUpper,
+            float routeElapsed,
+            float sceneElapsed,
+            out bool movingRight)
+        {
+            var edge = PhoneSnatchScene4RiderGeometry.ExitX;
+            var distance = Mathf.Max(0f, routeElapsed) * RiderPatrolSpeed;
+            var x = Mathf.Clamp(start.x, -edge, edge);
+            var upper = startUpper;
+            movingRight = startMovingRight;
+
+            // At most thirteen road legs fit in Scene 4's full duration. A
+            // bounded loop keeps the arbitrary post-attempt anchor exact and
+            // much easier to audit than phase arithmetic with four cases.
+            for (var leg = 0; leg < 16 && distance > 0f; leg++)
+            {
+                var destinationX = movingRight ? edge : -edge;
+                var legDistance = Mathf.Abs(destinationX - x);
+                if (distance < legDistance)
+                {
+                    x = Mathf.MoveTowards(x, destinationX, distance);
+                    distance = 0f;
+                    break;
+                }
+
+                x = destinationX;
+                distance -= legDistance;
+                if (!movingRight)
+                {
+                    // The authored route changes road lane offscreen at the
+                    // left edge, exactly like the uninterrupted patrol.
+                    upper = !upper;
+                }
+                movingRight = !movingRight;
+            }
+
+            var position = new Vector3(
+                x,
+                upper ? RiderRoadY : RiderLowerRoadY,
+                0f);
+            return ApplyTrafficAvoidanceLane(position, sceneElapsed);
+        }
 
         internal static Vector3 RiderPatrolPosition(
             float startX,
@@ -4033,16 +4102,16 @@ namespace MineNow.Prototype
                 maxDistance);
             person.transform.position = next;
             var movement = next - previous;
-            var facing = CardinalDirection(movement, Vector2.left);
+            var hasWalkingIntent = HasNpcWalkingIntent(previous, next);
+            var facing = ResolveNpcMotionFacing(
+                movement,
+                movement,
+                person.Facing);
             person.SetFacing(facing);
-            if (movement.sqrMagnitude > 0.000001f)
-            {
-                spriteActor?.SetMotion(facing, true);
-            }
-            else
-            {
-                spriteActor?.SetIdleAnchor(facing);
-            }
+            ApplyNpcMotionSignal(
+                spriteActor,
+                facing,
+                ResolveNpcMotionSignal(hasWalkingIntent));
         }
 
         private void MovePersonCardinalAvoidingNpc(
@@ -4066,26 +4135,63 @@ namespace MineNow.Prototype
             var hasWalkingIntent = HasNpcWalkingIntent(
                 previous,
                 proposed);
-            var facing = CardinalDirection(
-                movement.sqrMagnitude > 0.000001f
-                    ? movement
-                    : intendedMovement,
-                Vector2.left);
+            var facing = ResolveNpcMotionFacing(
+                movement,
+                intendedMovement,
+                person.Facing);
             person.SetFacing(facing);
-            if (hasWalkingIntent)
-            {
-                spriteActor?.SetMotion(facing, true);
-            }
-            else
-            {
-                spriteActor?.SetIdleAnchor(facing);
-            }
+            ApplyNpcMotionSignal(
+                spriteActor,
+                facing,
+                ResolveNpcMotionSignal(hasWalkingIntent));
         }
 
         internal static bool HasNpcWalkingIntent(
             Vector3 previous,
             Vector3 proposed) =>
             (proposed - previous).sqrMagnitude > 0.000001f;
+
+        internal static PhoneSnatchScene4NpcMotionSignal
+            ResolveNpcMotionSignal(bool hasWalkingIntent) =>
+            hasWalkingIntent
+                ? PhoneSnatchScene4NpcMotionSignal.Walking
+                : PhoneSnatchScene4NpcMotionSignal.SoftStop;
+
+        internal static Vector2 ResolveNpcMotionFacing(
+            Vector3 movement,
+            Vector3 intendedMovement,
+            Vector2 currentFacing)
+        {
+            var fallback = currentFacing.sqrMagnitude > 0.001f
+                ? currentFacing
+                : Vector2.left;
+            return CardinalDirection(
+                movement.sqrMagnitude > 0.000001f
+                    ? movement
+                    : intendedMovement,
+                fallback);
+        }
+
+        private static void ApplyNpcMotionSignal(
+            Scene3SpriteActor spriteActor,
+            Vector2 facing,
+            PhoneSnatchScene4NpcMotionSignal signal)
+        {
+            if (spriteActor == null)
+            {
+                return;
+            }
+
+            // Per-frame movement samples may be zero because the authored
+            // destination advanced by less than the movement epsilon. A soft
+            // stop lets Scene3SpriteActor's transient-stop grace preserve the
+            // active walk clip. SetIdleAnchor(force: true) remains reserved
+            // for explicit semantic endpoints such as ResetBlocker and
+            // HoldRoadBlockerLookoutSouthAnchor.
+            spriteActor.SetMotion(
+                facing,
+                signal == PhoneSnatchScene4NpcMotionSignal.Walking);
+        }
 
         private static Vector2 CardinalDirection(
             Vector3 delta,
@@ -4289,6 +4395,13 @@ namespace MineNow.Prototype
             _sceneElapsed = DisplayDuration;
             _flow = FlowState.Observe;
             EndScene();
+        }
+
+        public void PreviewEnding()
+        {
+            _introActive = false;
+            _hud.SetIntroVisible(false);
+            Finish();
         }
 
         public void PreviewTarget3MissedDeparture()

@@ -1460,6 +1460,12 @@ namespace MineNow.Prototype
                     CardinalDirection.West => walking ? 131f : 130f,
                     _ => walking ? 131f : 130f
                 },
+                "npc-23-jacket" => direction switch
+                {
+                    CardinalDirection.West => walking ? 129f : 132f,
+                    CardinalDirection.East => walking ? 129f : 132f,
+                    _ => walking ? 129f : 132f
+                },
                 "npc-25-jacket" => direction switch
                 {
                     CardinalDirection.South => walking ? 130.5f : 132f,

@@ -334,7 +334,9 @@ namespace MineNow.Prototype
         public const int SegmentCount = 3;
         public const int CandidateCount = 5;
         public const int AmbientIdentityCount = 6;
-        public const int AmbientPeakConcurrentCount = 2;
+        public const int AmbientDefinitionCount = 21;
+        public const int AmbientPeakConcurrentCount = 6;
+        public const int AmbientLateUpperWalkwayCap = 2;
         public const float AttentionTransitionDuration = 2.4f;
         internal const float Target1ArrivalTime = 4.8f;
         internal const float Target1PhoneRaiseStart = 5f;
@@ -396,8 +398,8 @@ namespace MineNow.Prototype
             AmbientDefinitions =
         {
             new(
-                "A",
-                "Ambient A — Alert Commuter",
+                "U1",
+                "Upper U1 — Alert Commuter",
                 "npc-25-jacket",
                 new Color(0.3f, 0.64f, 0.88f, 1f),
                 true,
@@ -411,8 +413,155 @@ namespace MineNow.Prototype
                 new(16.4f, new Vector3(10.6f, 3.33f, 0f)),
                 new(17f, new Vector3(10.6f, 3.33f, 0f))),
             new(
-                "B",
-                "Ambient B — Ride-hail Watcher",
+                "U2",
+                "Upper U2 — Window Watcher",
+                "npc-13",
+                new Color(0.66f, 0.42f, 0.74f, 1f),
+                true,
+                false,
+                Vector2.down,
+                -1f,
+                -1f,
+                2f,
+                6f,
+                new(0f, new Vector3(4.8f, 3.33f, 0f)),
+                new(2f, new Vector3(2.8f, 3.33f, 0f)),
+                new(6f, new Vector3(2.8f, 3.33f, 0f)),
+                new(13.8f, new Vector3(10.6f, 3.33f, 0f)),
+                new(14.5f, new Vector3(10.6f, 3.33f, 0f))),
+            new(
+                "U3",
+                "Upper U3 — Address Checker",
+                "npc-14",
+                new Color(0.32f, 0.74f, 0.54f, 1f),
+                true,
+                false,
+                Vector2.down,
+                -1f,
+                -1f,
+                19f,
+                22.5f,
+                new(12f, new Vector3(-10.6f, 3.33f, 0f)),
+                new(19f, new Vector3(-3.6f, 3.33f, 0f)),
+                new(22.5f, new Vector3(-3.6f, 3.33f, 0f)),
+                new(36.7f, new Vector3(10.6f, 3.33f, 0f)),
+                new(37.2f, new Vector3(10.6f, 3.33f, 0f))),
+            new(
+                "U4",
+                "Upper U4 — Two-second Message",
+                "npc-10",
+                new Color(0.38f, 0.72f, 0.52f, 1f),
+                true,
+                true,
+                Vector2.down,
+                31f,
+                33f,
+                31f,
+                33f,
+                new(25f, new Vector3(-10.6f, 3.33f, 0f)),
+                new(31f, new Vector3(-4.6f, 3.33f, 0f)),
+                new(33f, new Vector3(-4.6f, 3.33f, 0f)),
+                new(48.2f, new Vector3(10.6f, 3.33f, 0f)),
+                new(48.8f, new Vector3(10.6f, 3.33f, 0f))),
+            new(
+                "U5",
+                "Upper U5 — Missed-turn Pedestrian",
+                "npc-13",
+                new Color(0.66f, 0.42f, 0.74f, 1f),
+                true,
+                false,
+                Vector2.down,
+                -1f,
+                -1f,
+                43.6f,
+                48.6f,
+                new(38f, new Vector3(-10.6f, 3.33f, 0f)),
+                new(43.6f, new Vector3(-5f, 3.33f, 0f)),
+                new(48.6f, new Vector3(-5f, 3.33f, 0f)),
+                new(54.2f, new Vector3(-10.6f, 3.33f, 0f))),
+            new(
+                "U6",
+                "Upper U6 — Alert Westbound Commuter",
+                "npc-25-jacket",
+                new Color(0.3f, 0.64f, 0.88f, 1f),
+                true,
+                true,
+                Vector2.down,
+                49f,
+                70.3f,
+                -1f,
+                -1f,
+                new(49f, new Vector3(10.6f, 3.33f, 0f)),
+                new(70.2f, new Vector3(-10.6f, 3.33f, 0f)),
+                new(70.3f, new Vector3(-10.6f, 3.33f, 0f))),
+            new(
+                "U7",
+                "Upper U7 — Brief Landmark Check",
+                "npc-10",
+                new Color(0.38f, 0.72f, 0.52f, 1f),
+                true,
+                false,
+                Vector2.down,
+                -1f,
+                -1f,
+                61.3f,
+                63.5f,
+                new(58.5f, new Vector3(-10.6f, 3.33f, 0f)),
+                new(61.3f, new Vector3(-7.8f, 3.33f, 0f)),
+                new(63.5f, new Vector3(-7.8f, 3.33f, 0f)),
+                new(66.3f, new Vector3(-10.6f, 3.33f, 0f))),
+            new(
+                "U8",
+                "Upper U8 — Incident-blocked Turnaround",
+                "npc-13",
+                new Color(0.66f, 0.42f, 0.74f, 1f),
+                true,
+                false,
+                Vector2.down,
+                -1f,
+                -1f,
+                82.7f,
+                87.2f,
+                new(70.3f, new Vector3(-10.6f, 3.33f, 0f)),
+                new(82.7f, new Vector3(1.8f, 3.33f, 0f)),
+                new(87.2f, new Vector3(1.8f, 3.33f, 0f)),
+                new(99.6f, new Vector3(-10.6f, 3.33f, 0f)),
+                new(99.7f, new Vector3(-10.6f, 3.33f, 0f))),
+            new(
+                "U9",
+                "Upper U9 — Late Alert Commuter",
+                "npc-25-jacket",
+                new Color(0.3f, 0.64f, 0.88f, 1f),
+                true,
+                true,
+                Vector2.down,
+                95.5f,
+                117f,
+                -1f,
+                -1f,
+                new(95.5f, new Vector3(10.6f, 3.33f, 0f)),
+                new(116.7f, new Vector3(-10.6f, 3.33f, 0f)),
+                new(117f, new Vector3(-10.6f, 3.33f, 0f))),
+            new(
+                "U10",
+                "Upper U10 — Late Two-second Message",
+                "npc-10",
+                new Color(0.38f, 0.72f, 0.52f, 1f),
+                true,
+                true,
+                Vector2.down,
+                103f,
+                105f,
+                103f,
+                105f,
+                new(101f, new Vector3(-10.6f, 3.33f, 0f)),
+                new(103f, new Vector3(-8.6f, 3.33f, 0f)),
+                new(105f, new Vector3(-8.6f, 3.33f, 0f)),
+                new(124.2f, new Vector3(10.6f, 3.33f, 0f)),
+                new(124.3f, new Vector3(10.6f, 3.33f, 0f))),
+            new(
+                "L1",
+                "Lower L1 — Ride-hail Watcher",
                 "npc-10",
                 new Color(0.38f, 0.72f, 0.52f, 1f),
                 true,
@@ -422,34 +571,80 @@ namespace MineNow.Prototype
                 -1f,
                 3.2f,
                 10.2f,
-                new(0f, new Vector3(6.4f, -3.15f, 0f)),
-                new(3.2f, new Vector3(3.2f, -3.15f, 0f)),
-                new(10.2f, new Vector3(3.2f, -3.15f, 0f)),
-                new(11.4f, new Vector3(4.4f, -3.15f, 0f)),
-                new(17.6f, new Vector3(10.6f, -3.15f, 0f)),
-                new(19f, new Vector3(10.6f, -3.15f, 0f))),
+                new(0f, new Vector3(6.4f, -3.05f, 0f)),
+                new(3.2f, new Vector3(3.2f, -3.05f, 0f)),
+                new(10.2f, new Vector3(3.2f, -3.05f, 0f)),
+                new(11.4f, new Vector3(4.4f, -3.05f, 0f)),
+                new(17.6f, new Vector3(10.6f, -3.05f, 0f)),
+                new(17.7f, new Vector3(10.6f, -3.05f, 0f))),
             new(
-                "C",
-                "Ambient C — Two-second Message",
+                "L2",
+                "Lower L2 — Alert Eastbound Commuter",
+                "npc-12",
+                new Color(0.34f, 0.76f, 0.54f, 1f),
+                true,
+                true,
+                Vector2.up,
+                0f,
+                20f,
+                -1f,
+                -1f,
+                new(0f, new Vector3(-6.5f, -3.05f, 0f)),
+                new(4f, new Vector3(-2.5f, -3.05f, 0f)),
+                new(6f, new Vector3(-2.5f, -3.05f, 0f)),
+                new(19.1f, new Vector3(10.6f, -3.05f, 0f)),
+                new(20f, new Vector3(10.6f, -3.05f, 0f))),
+            new(
+                "L3",
+                "Lower L3 — Alert Jacket Commuter",
                 "npc-23-jacket",
                 new Color(0.92f, 0.58f, 0.2f, 1f),
                 false,
                 true,
-                Vector2.down,
-                23f,
-                25f,
-                23f,
-                25f,
-                new(19f, new Vector3(10.6f, -3f, 0f)),
-                new(22.8f, new Vector3(6.8f, -3f, 0f)),
-                new(25f, new Vector3(6.8f, -3f, 0f)),
-                new(27f, new Vector3(4.8f, -3f, 0f)),
-                new(27.4f, new Vector3(4.8f, -3f, 0f)),
-                new(42.8f, new Vector3(-10.6f, -3f, 0f)),
-                new(43f, new Vector3(-10.6f, -3f, 0f))),
+                Vector2.up,
+                11f,
+                33f,
+                -1f,
+                -1f,
+                new(11f, new Vector3(-10.6f, -3.05f, 0f)),
+                new(32.2f, new Vector3(10.6f, -3.05f, 0f)),
+                new(33f, new Vector3(10.6f, -3.05f, 0f))),
             new(
-                "D",
-                "Ambient D — Door-number Visitor",
+                "L4",
+                "Lower L4 — Two-second Message",
+                "npc-25-jacket",
+                new Color(0.3f, 0.64f, 0.88f, 1f),
+                true,
+                true,
+                Vector2.up,
+                26f,
+                28f,
+                26f,
+                28f,
+                new(20f, new Vector3(-10.6f, -3.05f, 0f)),
+                new(26f, new Vector3(-4.6f, -3.05f, 0f)),
+                new(28f, new Vector3(-4.6f, -3.05f, 0f)),
+                new(43.2f, new Vector3(10.6f, -3.05f, 0f)),
+                new(44f, new Vector3(10.6f, -3.05f, 0f))),
+            new(
+                "L5",
+                "Lower L5 — Missed-turn Pedestrian",
+                "npc-12",
+                new Color(0.34f, 0.76f, 0.54f, 1f),
+                true,
+                false,
+                Vector2.up,
+                -1f,
+                -1f,
+                37.6f,
+                42.6f,
+                new(32f, new Vector3(-10.6f, -3.05f, 0f)),
+                new(37.6f, new Vector3(-5f, -3.05f, 0f)),
+                new(42.6f, new Vector3(-5f, -3.05f, 0f)),
+                new(48.2f, new Vector3(-10.6f, -3.05f, 0f))),
+            new(
+                "L6",
+                "Lower L6 — Brief Kerb Check",
                 "npc-14",
                 new Color(0.32f, 0.74f, 0.54f, 1f),
                 true,
@@ -457,49 +652,95 @@ namespace MineNow.Prototype
                 Vector2.up,
                 -1f,
                 -1f,
-                48.6f,
-                54f,
-                new(43f, new Vector3(-10.6f, -3f, 0f)),
-                new(48.6f, new Vector3(-5f, -3f, 0f)),
-                new(54f, new Vector3(-5f, -3f, 0f)),
-                new(59.6f, new Vector3(-10.6f, -3f, 0f)),
-                new(61f, new Vector3(-10.6f, -3f, 0f))),
+                50f,
+                52f,
+                new(44.5f, new Vector3(10.6f, -3.05f, 0f)),
+                new(48f, new Vector3(7.1f, -3.05f, 0f)),
+                new(52f, new Vector3(7.1f, -3.05f, 0f)),
+                new(55.5f, new Vector3(10.6f, -3.05f, 0f)),
+                new(56.5f, new Vector3(10.6f, -3.05f, 0f))),
             new(
-                "E",
-                "Ambient E — Returning Alert Commuter",
-                "npc-25-jacket",
-                new Color(0.3f, 0.64f, 0.88f, 1f),
-                true,
+                "L7",
+                "Lower L7 — Alert Westbound Commuter",
+                "npc-23-jacket",
+                new Color(0.92f, 0.58f, 0.2f, 1f),
+                false,
                 true,
                 Vector2.up,
-                66f,
-                96f,
+                56.5f,
+                78.3f,
                 -1f,
                 -1f,
-                new(66f, new Vector3(10.6f, -3f, 0f)),
-                new(72f, new Vector3(4.6f, -3f, 0f)),
-                new(80f, new Vector3(4.6f, -3f, 0f)),
-                new(95.2f, new Vector3(-10.6f, -3f, 0f)),
-                new(96f, new Vector3(-10.6f, -3f, 0f))),
+                new(56.5f, new Vector3(10.6f, -3.05f, 0f)),
+                new(77.7f, new Vector3(-10.6f, -3.05f, 0f)),
+                new(78.3f, new Vector3(-10.6f, -3.05f, 0f))),
             new(
-                "F",
-                "Ambient F — Incident Onlooker",
+                "L8",
+                "Lower L8 — Brief Return",
                 "npc-12",
                 new Color(0.34f, 0.76f, 0.54f, 1f),
                 true,
                 false,
-                Vector2.down,
+                Vector2.up,
                 -1f,
                 -1f,
-                80f,
-                91f,
-                new(74f, new Vector3(-10.6f, 3.2f, 0f)),
-                new(80f, new Vector3(-4.6f, 3.2f, 0f)),
-                new(80.25f, new Vector3(-4.6f, 3.45f, 0f)),
-                new(91f, new Vector3(-4.6f, 3.45f, 0f)),
-                new(91.25f, new Vector3(-4.6f, 3.2f, 0f)),
-                new(97.25f, new Vector3(-10.6f, 3.2f, 0f)),
-                new(98f, new Vector3(-10.6f, 3.2f, 0f)))
+                68.9f,
+                71.2f,
+                new(66.3f, new Vector3(-10.6f, -3.05f, 0f)),
+                new(68.9f, new Vector3(-8f, -3.05f, 0f)),
+                new(71.2f, new Vector3(-8f, -3.05f, 0f)),
+                new(73.8f, new Vector3(-10.6f, -3.05f, 0f))),
+            new(
+                "L9",
+                "Lower L9 — Address Checker",
+                "npc-14",
+                new Color(0.32f, 0.74f, 0.54f, 1f),
+                true,
+                false,
+                Vector2.up,
+                -1f,
+                -1f,
+                85.3f,
+                88.3f,
+                new(78.3f, new Vector3(-10.6f, -3.05f, 0f)),
+                new(85.3f, new Vector3(-3.6f, -3.05f, 0f)),
+                new(88.3f, new Vector3(-3.6f, -3.05f, 0f)),
+                new(102.5f, new Vector3(10.6f, -3.05f, 0f)),
+                new(103.2f, new Vector3(10.6f, -3.05f, 0f))),
+            new(
+                "L10",
+                "Lower L10 — Short Alert Return",
+                "npc-23-jacket",
+                new Color(0.92f, 0.58f, 0.2f, 1f),
+                false,
+                true,
+                Vector2.up,
+                94f,
+                101.1f,
+                -1f,
+                -1f,
+                new(94f, new Vector3(10.6f, -3.05f, 0f)),
+                new(96.2f, new Vector3(8.4f, -3.05f, 0f)),
+                new(98.8f, new Vector3(8.4f, -3.05f, 0f)),
+                new(101f, new Vector3(10.6f, -3.05f, 0f)),
+                new(101.1f, new Vector3(10.6f, -3.05f, 0f))),
+            new(
+                "L11",
+                "Lower L11 — Late Two-second Message",
+                "npc-12",
+                new Color(0.34f, 0.76f, 0.54f, 1f),
+                true,
+                true,
+                Vector2.up,
+                103f,
+                105f,
+                103f,
+                105f,
+                new(100.5f, new Vector3(-10.6f, -3.05f, 0f)),
+                new(103f, new Vector3(-8.1f, -3.05f, 0f)),
+                new(105f, new Vector3(-8.1f, -3.05f, 0f)),
+                new(123.7f, new Vector3(10.6f, -3.05f, 0f)),
+                new(123.8f, new Vector3(10.6f, -3.05f, 0f)))
         };
 
         private static readonly PhoneSnatchScene4SegmentDefinition[] Segments =
@@ -511,7 +752,7 @@ namespace MineNow.Prototype
                 Array.Empty<PhoneSnatchScene4CandidateId>(),
                 PhoneSnatchScene4OperativeKind.Rider,
                 PhoneSnatchScene4ReactionKind.Cry,
-                4,
+                7,
                 Target1ArrivalTime,
                 7.4f,
                 14f,
@@ -530,7 +771,7 @@ namespace MineNow.Prototype
                 },
                 PhoneSnatchScene4OperativeKind.Rider,
                 PhoneSnatchScene4ReactionKind.ChaseTripped,
-                6,
+                8,
                 0f,
                 0f,
                 Target2FirstRecoveryStart,
@@ -608,9 +849,16 @@ namespace MineNow.Prototype
                     ? "CHECKING ONE MESSAGE / TWO SECONDS"
                     : definition.Id switch
                     {
-                        "B" => "LOOKING FOR RIDE / NO PHONE",
-                        "D" => "CHECKING DOOR NUMBER / NO PHONE",
-                        "F" => "WATCHING INCIDENT / NO PHONE",
+                        "U2" => "LOOKING THROUGH WINDOW / NO PHONE",
+                        "U3" => "CHECKING DOOR NUMBER / NO PHONE",
+                        "L9" => "CHECKING DOOR NUMBER / NO PHONE",
+                        "U5" => "REALISING WRONG DIRECTION / NO PHONE",
+                        "L5" => "REALISING WRONG DIRECTION / NO PHONE",
+                        "U7" => "CHECKING LANDMARK / NO PHONE",
+                        "U8" => "BLOCKED BY INCIDENT / NO PHONE",
+                        "L1" => "LOOKING FOR RIDE / NO PHONE",
+                        "L6" => "CHECKING KERB / NO PHONE",
+                        "L8" => "BRIEF SECOND THOUGHT / NO PHONE",
                         _ => "DISTRACTED / NO PHONE"
                     }
                 : phoneInHand
@@ -699,7 +947,7 @@ namespace MineNow.Prototype
                 PhoneSnatchScene4CandidateId.Target2,
                 PhoneSnatchScene4CandidateId.Target3
             };
-            var expectedCaps = new[] { 4, 6, 7 };
+            var expectedCaps = new[] { 7, 8, 7 };
             for (var index = 0; index < Segments.Length; index++)
             {
                 var segment = Segments[index];
@@ -1329,31 +1577,51 @@ namespace MineNow.Prototype
                 return PhoneSnatchScene4CandidateFrame.Hidden();
             }
 
-            const float handoffStart = 30f;
-            var handoffPosition = HorizontalPatrolPosition(
-                6.8f,
-                1.82f,
-                false,
-                handoffStart,
-                -7.2f,
-                7.2f);
-            var position = time < handoffStart
-                ? HorizontalPatrolPosition(
-                    6.8f,
-                    1.82f,
-                    false,
-                    time,
-                    -7.2f,
-                    7.2f)
-                : WalkAtPedestrianSpeed(
-                    handoffPosition,
-                    new Vector3(-6.2f, 1.82f, 0f),
-                    time - handoffStart);
+            const float firstPauseStart = 6f;
+            const float firstPauseEnd = 8f;
+            const float firstExitTime = 19.4f;
+            const float reentryTime = 39.4f;
+            var laneY = Segment3PhoneAlertStop.y;
+            Vector3 position;
+            string action;
+            if (time < firstPauseStart)
+            {
+                position = WalkAtPedestrianSpeed(
+                    new Vector3(6.8f, laneY, 0f),
+                    new Vector3(0.8f, laneY, 0f),
+                    time);
+                action = "STROLLING WEST / NO PHONE VISIBLE";
+            }
+            else if (time < firstPauseEnd)
+            {
+                position = new Vector3(0.8f, laneY, 0f);
+                action = "CHECKING TRAFFIC / NO PHONE VISIBLE";
+            }
+            else if (time < firstExitTime)
+            {
+                position = WalkAtPedestrianSpeed(
+                    new Vector3(0.8f, laneY, 0f),
+                    new Vector3(-10.6f, laneY, 0f),
+                    time - firstPauseEnd);
+                action = "CONTINUING WEST / NO PHONE VISIBLE";
+            }
+            else if (time < reentryTime)
+            {
+                return PhoneSnatchScene4CandidateFrame.Hidden();
+            }
+            else
+            {
+                position = WalkAtPedestrianSpeed(
+                    new Vector3(-10.6f, laneY, 0f),
+                    new Vector3(20f, laneY, 0f),
+                    time - reentryTime);
+                action = "RE-ENTERING TOWARD INCIDENT";
+            }
             return PhoneSnatchScene4CandidateFrame.Visible(
                 position,
                 PhoneSnatchScene4CandidateStage.Alert,
                 false,
-                "STROLLING / NO PHONE VISIBLE");
+                action);
         }
 
         private static PhoneSnatchScene4CandidateFrame EvaluateSegment3PhoneAlert(
@@ -1431,31 +1699,44 @@ namespace MineNow.Prototype
                 return PhoneSnatchScene4CandidateFrame.Hidden();
             }
 
-            const float handoffStart = 40f;
-            var handoffPosition = HorizontalPatrolPosition(
-                11.05f,
-                3.14f,
-                false,
-                handoffStart,
-                -7.2f,
-                7.2f);
-            var position = time < handoffStart
-                ? HorizontalPatrolPosition(
-                    11.05f,
-                    3.14f,
-                    false,
-                    time,
-                    -7.2f,
-                    7.2f)
-                : WalkAtPedestrianSpeed(
-                    handoffPosition,
-                    new Vector3(1.85f, 3.14f, 0f),
-                    time - handoffStart);
+            const float entryTime = 6.5f;
+            const float pauseStart = 18.95f;
+            const float pauseEnd = 22.95f;
+            const float exitTime = 35.4f;
+            const float laneY = 3.14f;
+            if (time < entryTime || time >= exitTime)
+            {
+                return PhoneSnatchScene4CandidateFrame.Hidden();
+            }
+
+            Vector3 position;
+            string action;
+            if (time < pauseStart)
+            {
+                position = WalkAtPedestrianSpeed(
+                    new Vector3(-10.6f, laneY, 0f),
+                    new Vector3(1.85f, laneY, 0f),
+                    time - entryTime);
+                action = "DISTRACTED WALK EAST / NO PHONE";
+            }
+            else if (time < pauseEnd)
+            {
+                position = new Vector3(1.85f, laneY, 0f);
+                action = "DISTRACTED PAUSE / NO PHONE";
+            }
+            else
+            {
+                position = WalkAtPedestrianSpeed(
+                    new Vector3(1.85f, laneY, 0f),
+                    new Vector3(-10.6f, laneY, 0f),
+                    time - pauseEnd);
+                action = "TURNING BACK WEST / NO PHONE";
+            }
             return PhoneSnatchScene4CandidateFrame.Visible(
                 position,
                 PhoneSnatchScene4CandidateStage.Open,
                 false,
-                "DISTRACTED / NO PHONE");
+                action);
         }
 
         private static PhoneSnatchScene4CandidateFrame EvaluateSegment3DistractedNoPhone(
@@ -1473,7 +1754,7 @@ namespace MineNow.Prototype
                 // Keep npc-11 on the inland pavement lane while Target 3
                 // crosses below. At impact, npc-11 is already horizontally
                 // aligned and takes one full South step toward the crash.
-                var pavementApproachStart = new Vector3(0.55f, 3.14f, 0f);
+                var pavementApproachStart = new Vector3(6.55f, 3.14f, 0f);
                 var impactPosition = new Vector3(3.55f, 3.14f, 0f);
                 var kerbStepPosition = new Vector3(3.55f, 2.94f, 0f);
                 if (time < Segment3IncidentImpactTime)
@@ -1600,40 +1881,27 @@ namespace MineNow.Prototype
                 }
                 if (id == PhoneSnatchScene4CandidateId.RecurringPhoneAlert)
                 {
-                    const float lookBeforeCrossingDuration = 0.8f;
-                    var transitionPosition = time < lookBeforeCrossingDuration
-                        ? new Vector3(-6.2f, 1.82f, 0f)
-                        : WalkAtPedestrianSpeed(
-                            new Vector3(-6.2f, 1.82f, 0f),
-                            new Vector3(20f, 1.82f, 0f),
-                            time - lookBeforeCrossingDuration);
+                    var transitionPosition = WalkAtPedestrianSpeed(
+                        new Vector3(-7f, 1.82f, 0f),
+                        new Vector3(20f, 1.82f, 0f),
+                        time);
                     return PhoneSnatchScene4CandidateFrame.Visible(
                         transitionPosition,
                         PhoneSnatchScene4CandidateStage.Alert,
                         false,
-                        "STROLLING TOWARD INCIDENT");
+                        "RE-ENTERING TOWARD INCIDENT");
                 }
                 if (id == PhoneSnatchScene4CandidateId.RecurringDistractedNoPhone)
                 {
-                    const float horizontalApproachDuration = 1.3f;
-                    Vector3 transitionPosition;
-                    if (time < horizontalApproachDuration)
-                    {
-                        transitionPosition = WalkAtPedestrianSpeed(
-                            new Vector3(1.85f, 3.14f, 0f),
-                            new Vector3(-20f, 3.14f, 0f),
-                            time);
-                    }
-                    else
-                    {
-                        transitionPosition =
-                            new Vector3(0.55f, 3.14f, 0f);
-                    }
+                    var transitionPosition = WalkAtPedestrianSpeed(
+                        new Vector3(10.55f, 3.14f, 0f),
+                        new Vector3(-20f, 3.14f, 0f),
+                        time);
                     return PhoneSnatchScene4CandidateFrame.Visible(
                         transitionPosition,
                         PhoneSnatchScene4CandidateStage.Open,
                         false,
-                        "STROLLING TOWARD INCIDENT");
+                        "ENTERING DISTRACTED / NO PHONE");
                 }
             }
 
@@ -1642,10 +1910,10 @@ namespace MineNow.Prototype
 
         private static bool ValidateAmbientDefinitions(out string failure)
         {
-            if (AmbientDefinitions.Length != AmbientIdentityCount)
+            if (AmbientDefinitions.Length != AmbientDefinitionCount)
             {
                 failure =
-                    "Scene 4 must retain the six approved ambient civilians.";
+                    "Scene 4 must retain all 21 approved ambient route events.";
                 return false;
             }
 
@@ -1742,16 +2010,63 @@ namespace MineNow.Prototype
                  sceneTime <= AuthoredDuration;
                  sceneTime += 0.05f)
             {
-                if (AmbientActiveCount(sceneTime) <=
-                    AmbientPeakConcurrentCount)
+                var activeCount = 0;
+                var upperCount = 0;
+                var lowerCount = 0;
+                var activeSpriteIds = new HashSet<string>(
+                    StringComparer.OrdinalIgnoreCase);
+                for (var definitionIndex = 0;
+                     definitionIndex < AmbientDefinitions.Length;
+                     definitionIndex++)
                 {
-                    continue;
+                    var frame = EvaluateAmbient(definitionIndex, sceneTime);
+                    if (!frame.Active)
+                    {
+                        continue;
+                    }
+
+                    activeCount++;
+                    if (frame.Position.y > 0f)
+                    {
+                        upperCount++;
+                    }
+                    else
+                    {
+                        lowerCount++;
+                    }
+                    if (!activeSpriteIds.Add(
+                            AmbientDefinitions[definitionIndex].SpriteId))
+                    {
+                        failure =
+                            "Scene 4 repeats one ambient identity on screen " +
+                            $"at {sceneTime:0.00}s.";
+                        return false;
+                    }
                 }
 
-                failure =
-                    $"Scene 4 ambient population exceeds " +
-                    $"{AmbientPeakConcurrentCount} at {sceneTime:0.00}s.";
-                return false;
+                if (activeCount > AmbientPeakConcurrentCount)
+                {
+                    failure =
+                        $"Scene 4 ambient population exceeds " +
+                        $"{AmbientPeakConcurrentCount} at " +
+                        $"{sceneTime:0.00}s.";
+                    return false;
+                }
+                if (upperCount == 0 || lowerCount == 0)
+                {
+                    failure =
+                        "Scene 4 must keep both pavements populated at " +
+                        $"{sceneTime:0.00}s.";
+                    return false;
+                }
+                if (sceneTime >= 49f &&
+                    upperCount > AmbientLateUpperWalkwayCap)
+                {
+                    failure =
+                        "Scene 4 narrow upper pavement exceeds its late " +
+                        $"capacity at {sceneTime:0.00}s.";
+                    return false;
+                }
             }
 
             failure = string.Empty;
