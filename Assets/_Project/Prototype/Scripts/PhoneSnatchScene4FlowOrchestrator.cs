@@ -54,6 +54,7 @@ namespace MineNow.Prototype
         public float SceneElapsed { get; private set; }
         public float TransitionElapsed { get; private set; }
         public bool CorrectAbortRecorded { get; private set; }
+        private bool _transitionWorldWasReady;
 
         public PhoneSnatchScene4SegmentDefinition CurrentSegment =>
             PhoneSnatchScene4Scenario.Segment(SegmentIndex);
@@ -61,6 +62,10 @@ namespace MineNow.Prototype
         public bool CanAcceptAction =>
             Phase == PhoneSnatchScene4FlowPhase.Segment &&
             FinalResolution == PhoneSnatchScene4FinalResolution.None;
+
+        public bool CanBeginAction =>
+            Phase == PhoneSnatchScene4FlowPhase.Segment ||
+            Phase == PhoneSnatchScene4FlowPhase.Transition;
 
         public void Reset()
         {
@@ -71,6 +76,7 @@ namespace MineNow.Prototype
             SceneElapsed = 0f;
             TransitionElapsed = 0f;
             CorrectAbortRecorded = false;
+            _transitionWorldWasReady = false;
         }
 
         public PhoneSnatchScene4FlowUpdate Tick(
@@ -93,8 +99,12 @@ namespace MineNow.Prototype
 
             if (Phase == PhoneSnatchScene4FlowPhase.Transition)
             {
-                TransitionElapsed += delta;
-                if (TransitionElapsed < TransitionDuration)
+                _transitionWorldWasReady |= worldReady;
+                TransitionElapsed = Mathf.Min(
+                    TransitionDuration,
+                    TransitionElapsed + delta);
+                if (TransitionElapsed < TransitionDuration ||
+                    !_transitionWorldWasReady)
                 {
                     return default;
                 }
@@ -104,6 +114,7 @@ namespace MineNow.Prototype
                 TransitionElapsed = 0f;
                 FinalResolution = PhoneSnatchScene4FinalResolution.None;
                 CorrectAbortRecorded = false;
+                _transitionWorldWasReady = false;
                 Phase = PhoneSnatchScene4FlowPhase.Segment;
                 return new PhoneSnatchScene4FlowUpdate(false, true, false);
             }
@@ -119,8 +130,7 @@ namespace MineNow.Prototype
             }
 
             if (FinalResolution == PhoneSnatchScene4FinalResolution.None ||
-                SegmentElapsed < CurrentSegment.TotalDuration ||
-                !worldReady)
+                SegmentElapsed < CurrentSegment.TotalDuration)
             {
                 return new PhoneSnatchScene4FlowUpdate(
                     passiveMissed,
@@ -130,6 +140,14 @@ namespace MineNow.Prototype
 
             if (SegmentIndex >= PhoneSnatchScene4Scenario.SegmentCount - 1)
             {
+                if (!worldReady)
+                {
+                    return new PhoneSnatchScene4FlowUpdate(
+                        passiveMissed,
+                        false,
+                        false);
+                }
+
                 Phase = PhoneSnatchScene4FlowPhase.Complete;
                 return new PhoneSnatchScene4FlowUpdate(
                     passiveMissed,
@@ -139,6 +157,7 @@ namespace MineNow.Prototype
 
             Phase = PhoneSnatchScene4FlowPhase.Transition;
             TransitionElapsed = 0f;
+            _transitionWorldWasReady = worldReady;
             return new PhoneSnatchScene4FlowUpdate(
                 passiveMissed,
                 false,
@@ -147,13 +166,36 @@ namespace MineNow.Prototype
 
         public bool TryRecordResolution(PhoneSnatchScene4FinalResolution resolution)
         {
-            if (!CanAcceptAction ||
+            if (!TryCompleteActionResolution(
+                    resolution,
+                    out var recordedFinalResolution))
+            {
+                return false;
+            }
+
+            return recordedFinalResolution;
+        }
+
+        public bool TryCompleteActionResolution(
+            PhoneSnatchScene4FinalResolution resolution,
+            out bool recordedFinalResolution)
+        {
+            recordedFinalResolution = false;
+            if (Phase != PhoneSnatchScene4FlowPhase.Segment ||
                 resolution == PhoneSnatchScene4FinalResolution.None)
             {
                 return false;
             }
 
+            if (FinalResolution != PhoneSnatchScene4FinalResolution.None)
+            {
+                // A returned operative may complete another theft without
+                // overwriting this authored segment's one final result.
+                return true;
+            }
+
             FinalResolution = resolution;
+            recordedFinalResolution = true;
             return true;
         }
 

@@ -86,8 +86,50 @@ namespace MineNow.Prototype
                         true,
                         false,
                         false) ||
+                !PhoneSnatchScene4Controller.
+                    ShouldPreserveSelectionAtSegmentStart(
+                        true,
+                        -1,
+                        1,
+                        true,
+                        false,
+                        false) ||
                 !PhoneSnatchScene4Controller.CanBeginTheft(true) ||
                 PhoneSnatchScene4Controller.CanBeginTheft(false) ||
+                !PhoneSnatchScene4Controller.CanSelectNextCandidate(
+                    true,
+                    true) ||
+                PhoneSnatchScene4Controller.CanSelectNextCandidate(
+                    true,
+                    false) ||
+                PhoneSnatchScene4Controller.CanBeginTheft(true, true) ||
+                !PhoneSnatchScene4Controller.CanBeginTheft(true, false) ||
+                PhoneSnatchScene4Controller.CanBeginTheft(
+                    true,
+                    false,
+                    false) ||
+                !PhoneSnatchScene4Controller.CanBeginTheft(
+                    true,
+                    false,
+                    true) ||
+                PhoneSnatchScene4Controller.OperativeForAction(
+                    PhoneSnatchScene4FlowPhase.Transition,
+                    0) != PhoneSnatchScene4OperativeKind.Rider ||
+                PhoneSnatchScene4Controller.OperativeForAction(
+                    PhoneSnatchScene4FlowPhase.Transition,
+                    1) != PhoneSnatchScene4OperativeKind.Runner ||
+                PhoneSnatchScene4Controller.SnatchButtonLabel(
+                    true,
+                    PhoneSnatchScene4OperativeKind.Rider) !=
+                    "RIDER RETURNING…" ||
+                PhoneSnatchScene4Controller.SnatchButtonLabel(
+                    true,
+                    PhoneSnatchScene4OperativeKind.Runner) !=
+                    "RUNNER RETURNING…" ||
+                PhoneSnatchScene4Controller.SnatchButtonLabel(
+                    false,
+                    PhoneSnatchScene4OperativeKind.Runner) !=
+                    "SNATCH PHONE" ||
                 !PhoneSnatchScene4Controller.Target2TripContactReady(
                     PhoneSnatchScene4Controller.
                         Target2SurpriseLeadInDuration + 0.1f,
@@ -95,8 +137,9 @@ namespace MineNow.Prototype
                     new UnityEngine.Vector3(1f, 0.38f, 0f)))
             {
                 failure =
-                    "Scene 4 selection continuity, directional attention, " +
-                    "or touch-driven NPC06 trip contract failed.";
+                    "Scene 4 selection continuity, return-time queued " +
+                    "selection, directional attention, or touch-driven " +
+                    "NPC06 trip contract failed.";
                 return false;
             }
 
@@ -170,24 +213,79 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            if (!PhoneSnatchScene4Scenario.TryAmbientTravelDirection(
+                    6,
+                    0f,
+                    out var npc10EntryFacing) ||
+                npc10EntryFacing != UnityEngine.Vector2.left ||
+                !PhoneSnatchScene4Scenario.TryAmbientTravelDirection(
+                    7,
+                    0f,
+                    out var npc12EntryFacing) ||
+                npc12EntryFacing != UnityEngine.Vector2.right ||
+                !PhoneSnatchScene4Scenario.TryAmbientTravelDirection(
+                    8,
+                    11f,
+                    out var npc23EntryFacing) ||
+                npc23EntryFacing != UnityEngine.Vector2.right ||
+                !PhoneSnatchScene4Scenario.TryAmbientTravelDirection(
+                    2,
+                    60f,
+                    out var npc25MidRouteFacing) ||
+                npc25MidRouteFacing != UnityEngine.Vector2.left)
+            {
+                failure =
+                    "Scene 4 ambient placement and debug seek must derive " +
+                    "NPC 10/12/23/25 facing from authored travel rather " +
+                    "than a North/South focus anchor.";
+                return false;
+            }
+
+            if (PhoneSnatchScene4Controller.ResolveAmbientMotionSignal(
+                    "npc-10",
+                    false,
+                    true) != PhoneSnatchScene4NpcMotionSignal.Walking ||
+                PhoneSnatchScene4Controller.ResolveAmbientMotionSignal(
+                    "npc-12",
+                    false,
+                    true) != PhoneSnatchScene4NpcMotionSignal.Walking ||
+                PhoneSnatchScene4Controller.ResolveAmbientMotionSignal(
+                    "npc-23-jacket",
+                    false,
+                    true) != PhoneSnatchScene4NpcMotionSignal.Walking ||
+                PhoneSnatchScene4Controller.ResolveAmbientMotionSignal(
+                    "npc-25-jacket",
+                    false,
+                    true) != PhoneSnatchScene4NpcMotionSignal.Walking)
+            {
+                failure =
+                    "Scene 4 NPC 10/12/23/25 must keep their authored " +
+                    "side-facing walk presentation through a transient " +
+                    "movement hold, without changing other ambient NPCs.";
+                return false;
+            }
+
+            if (PhoneSnatchScene4Controller.ShouldAmbientYieldToCandidate(true))
+            {
+                failure =
+                    "Scene 4 authored ambient routes must not mutually delay " +
+                    "and deadlock after their checked spacing diverges.";
+                return false;
+            }
+
             var accompliceWestWalk =
                 UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
                     "Prototype/Art/Scene1Ambient/npc-15/west/Loop");
             var accompliceEastWalk =
                 UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
                     "Prototype/Art/Scene1Ambient/npc-15/east/Loop");
-            var npc14NorthIdle =
-                UnityEngine.Resources.LoadAll<UnityEngine.Texture2D>(
-                    "Prototype/Art/Scene1Ambient/npc-14/north/Idle");
             if (accompliceWestWalk.Length != 11 ||
                 accompliceEastWalk.Length != 11 ||
-                npc14NorthIdle.Length != 1 ||
                 Scene3SpriteActor.WalkFramesPerSecondFor("npc-15") != 12f)
             {
                 failure =
                     "Scene 4 npc-15 requires the approved 11-frame " +
-                    "West/East loops at 12 FPS, and npc-14 requires one " +
-                    "canonical North idle anchor.";
+                    "West/East loops at 12 FPS.";
                 return false;
             }
 
@@ -195,8 +293,6 @@ namespace MineNow.Prototype
             {
                 "npc-25-jacket",
                 "npc-10",
-                "npc-13",
-                "npc-14",
                 "npc-12",
                 "npc-23-jacket"
             };
@@ -1113,6 +1209,104 @@ namespace MineNow.Prototype
                 return false;
             }
 
+            var authoredTimingFlow = new PhoneSnatchScene4FlowOrchestrator();
+            authoredTimingFlow.Reset();
+            authoredTimingFlow.Tick(8f, true, false);
+            authoredTimingFlow.TryRecordResolution(
+                PhoneSnatchScene4FinalResolution.Success);
+            authoredTimingFlow.Tick(0.1f, false, false);
+            if (authoredTimingFlow.Phase !=
+                    PhoneSnatchScene4FlowPhase.Segment ||
+                authoredTimingFlow.SegmentIndex != 0)
+            {
+                failure =
+                    "Scene 4 action resolution must not bring target 2 out " +
+                    "before target 1's authored segment has ended.";
+                return false;
+            }
+            if (!authoredTimingFlow.CanBeginAction ||
+                !authoredTimingFlow.TryCompleteActionResolution(
+                    PhoneSnatchScene4FinalResolution.NoPhone,
+                    out var overwroteAuthoredResult) ||
+                overwroteAuthoredResult ||
+                authoredTimingFlow.FinalResolution !=
+                    PhoneSnatchScene4FinalResolution.Success)
+            {
+                failure =
+                    "Scene 4 must allow another snatch after the operative " +
+                    "returns without overwriting the segment's final result.";
+                return false;
+            }
+
+            var parallelReturnFlow = new PhoneSnatchScene4FlowOrchestrator();
+            parallelReturnFlow.Reset();
+            parallelReturnFlow.TryRecordResolution(
+                PhoneSnatchScene4FinalResolution.Success);
+            parallelReturnFlow.Tick(
+                PhoneSnatchScene4Scenario.Segment(0).TotalDuration,
+                false,
+                false);
+            if (parallelReturnFlow.Phase !=
+                PhoneSnatchScene4FlowPhase.Transition)
+            {
+                failure =
+                    "Scene 4 transition must run while the operative is " +
+                    "returning, instead of starting only after the return.";
+                return false;
+            }
+            parallelReturnFlow.Tick(
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration,
+                false,
+                false);
+            if (parallelReturnFlow.Phase !=
+                    PhoneSnatchScene4FlowPhase.Transition ||
+                parallelReturnFlow.TransitionElapsed <
+                    PhoneSnatchScene4FlowOrchestrator.TransitionDuration)
+            {
+                failure =
+                    "Scene 4 must finish the transition clock during the " +
+                    "operative return, then wait only for the operative.";
+                return false;
+            }
+            var returnFinished = parallelReturnFlow.Tick(0f, true, false);
+            if (!returnFinished.SegmentStarted ||
+                !parallelReturnFlow.CanAcceptAction)
+            {
+                failure =
+                    "Scene 4 must enable SNATCH PHONE immediately when the " +
+                    "operative has returned.";
+                return false;
+            }
+
+            var queuedActionFlow = new PhoneSnatchScene4FlowOrchestrator();
+            queuedActionFlow.Reset();
+            queuedActionFlow.TryRecordResolution(
+                PhoneSnatchScene4FinalResolution.Success);
+            queuedActionFlow.Tick(
+                PhoneSnatchScene4Scenario.Segment(0).TotalDuration,
+                true,
+                false);
+            if (!queuedActionFlow.CanBeginAction ||
+                queuedActionFlow.CanAcceptAction)
+            {
+                failure =
+                    "Scene 4 must allow the returned operative to begin the " +
+                    "next action without resolving it against the old segment.";
+                return false;
+            }
+            var queuedActionFinished = queuedActionFlow.Tick(
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration,
+                false,
+                true);
+            if (!queuedActionFinished.SegmentStarted ||
+                !queuedActionFlow.CanAcceptAction)
+            {
+                failure =
+                    "Scene 4 transition must finish on authored time even " +
+                    "when the returned operative has begun the next action.";
+                return false;
+            }
+
             if (!ValidateNaturalAbortBranch(1, out failure))
             {
                 return false;
@@ -1201,20 +1395,21 @@ namespace MineNow.Prototype
                     PhoneSnatchScene4ReactionKind.ChaseTripped ||
                 PhoneSnatchScene4Scenario.Segment(2).Reaction !=
                     PhoneSnatchScene4ReactionKind.ShockCryRun ||
-                PhoneSnatchScene4AftermathTiming.CanRiderReturn(true, false) ||
-                !PhoneSnatchScene4AftermathTiming.CanRiderReturn(true, true))
+                PhoneSnatchScene4Controller.CanOperativeRespawn(12.19f, 12.2f) ||
+                !PhoneSnatchScene4Controller.CanOperativeRespawn(12.2f, 12.2f))
             {
                 failure =
-                    "Scene 4 target 2 must remain down for five seconds and leave before the rider returns.";
+                    "Scene 4 target 2 aftermath must continue independently " +
+                    "while the rider returns after its short respawn delay.";
                 return false;
             }
 
-            if (PhoneSnatchScene4Scenario.AmbientIdentityCount != 6 ||
-                PhoneSnatchScene4Scenario.AmbientDefinitionCount != 21 ||
-                PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount != 6 ||
+            if (PhoneSnatchScene4Scenario.AmbientIdentityCount != 4 ||
+                PhoneSnatchScene4Scenario.AmbientDefinitionCount != 15 ||
+                PhoneSnatchScene4Scenario.AmbientPeakConcurrentCount != 4 ||
                 PhoneSnatchScene4Scenario.AmbientLateUpperWalkwayCap != 2 ||
-                PhoneSnatchScene4Scenario.Segment(0).PopulationCap != 7 ||
-                PhoneSnatchScene4Scenario.Segment(1).PopulationCap != 8 ||
+                PhoneSnatchScene4Scenario.Segment(0).PopulationCap != 5 ||
+                PhoneSnatchScene4Scenario.Segment(1).PopulationCap != 7 ||
                 PhoneSnatchScene4Scenario.Segment(2).PopulationCap != 7)
             {
                 failure =
@@ -1580,6 +1775,30 @@ namespace MineNow.Prototype
                 PhoneSnatchScene4FlowOrchestrator.TransitionDuration +
                 PhoneSnatchScene4Scenario.Segment(1).TotalDuration +
                 PhoneSnatchScene4FlowOrchestrator.TransitionDuration;
+            var delayedIncidentTrafficTime = PhoneSnatchScene4Controller.
+                TrafficAvoidanceTimelineTime(
+                    PhoneSnatchScene4FlowPhase.Segment,
+                    2,
+                    0f,
+                    0f);
+            var delayedIncidentRider = PhoneSnatchScene4Controller.
+                RiderPatrolPositionAtTrafficTime(
+                    PhoneSnatchScene4Controller.RiderInitialX,
+                    incidentSceneStart + 5f,
+                    delayedIncidentTrafficTime,
+                    out _);
+            if (UnityEngine.Mathf.Abs(
+                    delayedIncidentTrafficTime - incidentSceneStart) >
+                    0.001f ||
+                delayedIncidentRider.y !=
+                    PhoneSnatchScene4Controller.RiderLowerRoadY)
+            {
+                failure =
+                    "Scene 4 traffic avoidance must follow segment-local " +
+                    "incident time even when aftermath delays the global " +
+                    "clock before the blue car enters.";
+                return false;
+            }
             var riderBeforeLaneChange =
                 PhoneSnatchScene4Controller.RiderPatrolPositionForPlayback(
                     incidentSceneStart - 1.05f,

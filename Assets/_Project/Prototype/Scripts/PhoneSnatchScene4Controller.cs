@@ -1063,10 +1063,14 @@ namespace MineNow.Prototype
 
         private void PrepareSegmentWorld()
         {
-            var preserveSelection =
-                _selectedCandidate?.ScenarioId is ScenarioCandidateId id &&
+            var selectedSegmentIndex =
+                _selectedCandidate?.ScenarioId is ScenarioCandidateId id
+                    ? PhoneSnatchScene4Scenario.Definition(id).SegmentIndex
+                    : -1;
+            var preserveSelection = _selectedCandidate != null &&
                 ShouldPreserveSelectionAtSegmentStart(
-                    PhoneSnatchScene4Scenario.Definition(id).SegmentIndex,
+                    _selectedCandidate.IsAmbient,
+                    selectedSegmentIndex,
                     _sceneFlow.SegmentIndex,
                     _selectedCandidate.Active,
                     _selectedCandidate.Secured,
@@ -1149,6 +1153,7 @@ namespace MineNow.Prototype
             if (flowUpdate.PassiveMissed)
             {
                 HandlePassiveMiss();
+                RefreshActionHud();
             }
             if (flowUpdate.SegmentStarted)
             {
@@ -1180,7 +1185,9 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if ((_flow == FlowState.Observe || _flow == FlowState.Focus) &&
+            if (CanSelectNextCandidate(
+                    IsAgentBusy(),
+                    _activeTarget?.Secured == true) &&
                 Mouse.current != null)
             {
                 UpdateSelectionInput();
@@ -1285,10 +1292,18 @@ namespace MineNow.Prototype
             if (_selectedCandidate != null &&
                 (!_selectedCandidate.Active ||
                  _selectedCandidate.Secured ||
-                 _selectedCandidate.Missed) &&
-                !IsAgentBusy())
+                 _selectedCandidate.Missed))
             {
-                CancelSelection();
+                var agentBusy = IsAgentBusy();
+                ClearSelection();
+                if (agentBusy)
+                {
+                    RefreshActionHud();
+                }
+                else
+                {
+                    SetFlow(FlowState.Observe);
+                }
             }
 
         }
@@ -1331,9 +1346,7 @@ namespace MineNow.Prototype
         {
             var definition = PhoneSnatchScene4Scenario.Definition(
                 candidate.ScenarioId.Value);
-            if (candidate.Secured &&
-                definition.SegmentIndex == _sceneFlow.SegmentIndex &&
-                _sceneFlow.Phase == PhoneSnatchScene4FlowPhase.Segment)
+            if (candidate.IsTrueTarget && candidate.Secured)
             {
                 KeepReactionVisible(candidate);
                 return;
@@ -1364,7 +1377,8 @@ namespace MineNow.Prototype
             Vector3 position,
             CandidateStage stage,
             bool phoneInHand,
-            string defaultAction)
+            string defaultAction,
+            Vector2? authoredTravelDirection = null)
         {
             var wasActive = candidate.Active &&
                 candidate.Person.gameObject.activeSelf;
@@ -1394,9 +1408,13 @@ namespace MineNow.Prototype
                 : ScenarioDefaultFacing(
                     candidate.ScenarioId,
                     defaultAction);
-            var walking = wasActive &&
-                Vector3.Distance(position, previousPosition) > 0.001f;
-            var travelDirection = CardinalDirection(
+            var motionSignal = ResolveAmbientMotionSignal(
+                candidate.SpriteActor?.SpriteId,
+                Vector3.Distance(position, previousPosition) > 0.001f,
+                authoredTravelDirection.HasValue);
+            var walking = motionSignal ==
+                PhoneSnatchScene4NpcMotionSignal.Walking;
+            var travelDirection = authoredTravelDirection ?? CardinalDirection(
                 position - previousPosition,
                 focusDirection);
             var facing = NpcOrientationPolicy.ResolveFacing(
@@ -2031,7 +2049,8 @@ namespace MineNow.Prototype
                 _riderOperative.SetAction(
                     "PATROLLING NEAR TARGET 2 WINDOW");
             }
-            else if (IsTrafficAvoidanceRiderPatrolTime(_sceneElapsed))
+            else if (IsTrafficAvoidanceRiderPatrolTime(
+                         CurrentTrafficAvoidanceTimelineTime()))
             {
                 _riderOperative.SetAction(
                     position.y < 0f
@@ -2148,6 +2167,17 @@ namespace MineNow.Prototype
                     continue;
                 }
 
+                var definition = PhoneSnatchScene4Scenario.Ambient(
+                    walker.DefinitionIndex);
+                var authoredTravelDirection =
+                    UsesStableAmbientTravelPresentation(definition.SpriteId) &&
+                    PhoneSnatchScene4Scenario.TryAmbientTravelDirection(
+                        walker.DefinitionIndex,
+                        authoredTime,
+                        out var authoredDirection)
+                        ? authoredDirection
+                        : (Vector2?)null;
+
                 if (walker.Candidate.Active &&
                     ShouldAmbientWalkerYield(
                         walker.Candidate,
@@ -2168,7 +2198,8 @@ namespace MineNow.Prototype
                         frame.PhoneInHand,
                         walker.BlockedDuration >= 1.5f
                             ? "GIVING WAY ON NARROW PAVEMENT"
-                            : "WAITING FOR CLEAR FOOTPATH");
+                            : "WAITING FOR CLEAR FOOTPATH",
+                        authoredTravelDirection);
                     ApplyCandidateVisuals(walker.Candidate);
                     continue;
                 }
@@ -2179,7 +2210,8 @@ namespace MineNow.Prototype
                     frame.Position,
                     frame.Stage,
                     frame.PhoneInHand,
-                    frame.DefaultAction);
+                    frame.DefaultAction,
+                    authoredTravelDirection);
                 ApplyCandidateVisuals(walker.Candidate);
             }
         }
@@ -2187,6 +2219,27 @@ namespace MineNow.Prototype
         internal static bool ShouldUseSouthAnchorForAmbientPlacement(
             bool wasActive) =>
             !wasActive;
+
+        internal static PhoneSnatchScene4NpcMotionSignal
+            ResolveAmbientMotionSignal(
+                string spriteId,
+                bool movedThisFrame,
+                bool authoredRouteMoving) =>
+            // Reported Scene 4 identities keep their authored
+            // side-facing walk through zero-delta rebuild/yield frames. Other
+            // ambient identities retain the existing stop-and-focus policy.
+            movedThisFrame ||
+            authoredRouteMoving &&
+            UsesStableAmbientTravelPresentation(spriteId)
+                ? PhoneSnatchScene4NpcMotionSignal.Walking
+                : PhoneSnatchScene4NpcMotionSignal.SoftStop;
+
+        internal static bool UsesStableAmbientTravelPresentation(
+            string spriteId) =>
+            spriteId == "npc-10" ||
+            spriteId == "npc-12" ||
+            spriteId == "npc-23-jacket" ||
+            spriteId == "npc-25-jacket";
 
         internal static float AmbientRouteTime(
             float sceneElapsed,
@@ -2210,6 +2263,11 @@ namespace MineNow.Prototype
                     continue;
                 }
 
+                if (!ShouldAmbientYieldToCandidate(candidate.IsAmbient))
+                {
+                    continue;
+                }
+
                 if (NpcFootAreasOverlap(
                         proposedPosition,
                         candidate.Person.transform.position))
@@ -2222,6 +2280,10 @@ namespace MineNow.Prototype
                    FootAreaOverlapsActiveAgent(proposedPosition, _roadBlocker) ||
                    FootAreaOverlapsActiveAgent(proposedPosition, _tripBlocker);
         }
+
+        internal static bool ShouldAmbientYieldToCandidate(
+            bool candidateIsAmbient) =>
+            !candidateIsAmbient;
 
         private bool CanNpcOccupy(
             TutorialGeometryPerson mover,
@@ -2427,7 +2489,22 @@ namespace MineNow.Prototype
             bool active,
             bool secured,
             bool missed) =>
-            candidateSegmentIndex == startingSegmentIndex &&
+            ShouldPreserveSelectionAtSegmentStart(
+                false,
+                candidateSegmentIndex,
+                startingSegmentIndex,
+                active,
+                secured,
+                missed);
+
+        internal static bool ShouldPreserveSelectionAtSegmentStart(
+            bool isAmbient,
+            int candidateSegmentIndex,
+            int startingSegmentIndex,
+            bool active,
+            bool secured,
+            bool missed) =>
+            (isAmbient || candidateSegmentIndex == startingSegmentIndex) &&
             active &&
             !secured &&
             !missed;
@@ -2464,8 +2541,51 @@ namespace MineNow.Prototype
                 atContact,
                 atContact);
 
+        internal static bool CanSelectNextCandidate(
+            bool agentBusy,
+            bool previousAttemptSecured) =>
+            !agentBusy || previousAttemptSecured;
+
+        internal static bool CanOperativeRespawn(
+            float sceneElapsed,
+            float respawnAt) =>
+            sceneElapsed >= respawnAt;
+
         internal static bool CanBeginTheft(bool hasSelectedCandidate) =>
-            hasSelectedCandidate;
+            CanBeginTheft(hasSelectedCandidate, false);
+
+        internal static bool CanBeginTheft(
+            bool hasSelectedCandidate,
+            bool agentBusy) =>
+            CanBeginTheft(hasSelectedCandidate, agentBusy, true);
+
+        internal static bool CanBeginTheft(
+            bool hasSelectedCandidate,
+            bool agentBusy,
+            bool scenarioAcceptsAction) =>
+            hasSelectedCandidate && !agentBusy && scenarioAcceptsAction;
+
+        internal static AgentKind OperativeForAction(
+            PhoneSnatchScene4FlowPhase phase,
+            int segmentIndex)
+        {
+            var actionSegment = phase ==
+                    PhoneSnatchScene4FlowPhase.Transition
+                ? Mathf.Min(
+                    segmentIndex + 1,
+                    PhoneSnatchScene4Scenario.SegmentCount - 1)
+                : segmentIndex;
+            return PhoneSnatchScene4Scenario.Segment(actionSegment).Operative;
+        }
+
+        internal static string SnatchButtonLabel(
+            bool operativeReturning,
+            AgentKind operative) =>
+            operativeReturning
+                ? operative == AgentKind.Rider
+                    ? "RIDER RETURNING…"
+                    : "RUNNER RETURNING…"
+                : "SNATCH PHONE";
 
         internal static bool Target2TripContactReady(
             float reactionElapsed,
@@ -2501,7 +2621,9 @@ namespace MineNow.Prototype
                     _riderMovingRight);
             }
             _activeTarget = null;
-            SetFlow(FlowState.Observe);
+            SetFlow(_selectedCandidate != null
+                ? FlowState.Focus
+                : FlowState.Observe);
             ShowFeedback("RETURNING TO ROUTE", WaitingColor, 1.5f);
         }
 
@@ -2529,7 +2651,10 @@ namespace MineNow.Prototype
                 PhoneSnatchScene4Scenario.SegmentCount - 1)
             {
                 _activeOperative.Visible = false;
-                SetFlow(FlowState.Observe);
+                _activeTarget = null;
+                SetFlow(_selectedCandidate != null
+                    ? FlowState.Focus
+                    : FlowState.Observe);
                 return;
             }
             _respawnAt = _sceneElapsed + RespawnDelay;
@@ -2538,15 +2663,7 @@ namespace MineNow.Prototype
 
         private void UpdateRespawning()
         {
-            if (_sceneElapsed < _respawnAt)
-            {
-                return;
-            }
-            if (_activeAgent == AgentKind.Rider &&
-                !PhoneSnatchScene4AftermathTiming.CanRiderReturn(
-                    _activeTarget?.Secured == true,
-                    _activeTarget == null ||
-                    _activeTarget.Reaction == ReactionState.Complete))
+            if (!CanOperativeRespawn(_sceneElapsed, _respawnAt))
             {
                 return;
             }
@@ -2600,7 +2717,9 @@ namespace MineNow.Prototype
             }
 
             _activeTarget = null;
-            SetFlow(FlowState.Observe);
+            SetFlow(_selectedCandidate != null
+                ? FlowState.Focus
+                : FlowState.Observe);
             ShowFeedback("RETURNING TO ROUTE", WaitingColor, 1.5f);
         }
 
@@ -3193,7 +3312,10 @@ namespace MineNow.Prototype
 
         private void SelectCandidate(CandidateSlot candidate)
         {
-            if (_flow != FlowState.Observe && _flow != FlowState.Focus)
+            var agentBusy = IsAgentBusy();
+            if (!CanSelectNextCandidate(
+                    agentBusy,
+                    _activeTarget?.Secured == true))
             {
                 return;
             }
@@ -3204,12 +3326,22 @@ namespace MineNow.Prototype
             candidate.Person.SetAwarenessVisible(true);
             _hud.SetActionTarget(candidate.Person);
             _audio?.PlaySelection();
-            SetFlow(FlowState.Focus);
+            if (agentBusy)
+            {
+                RefreshActionHud();
+            }
+            else
+            {
+                SetFlow(FlowState.Focus);
+            }
         }
 
         private void CancelSelection()
         {
-            if (_flow != FlowState.Focus && _flow != FlowState.Observe)
+            var agentBusy = IsAgentBusy();
+            if (!CanSelectNextCandidate(
+                    agentBusy,
+                    _activeTarget?.Secured == true))
             {
                 return;
             }
@@ -3220,19 +3352,31 @@ namespace MineNow.Prototype
             {
                 _audio?.PlayCancel();
             }
-            SetFlow(FlowState.Observe);
+            if (agentBusy)
+            {
+                RefreshActionHud();
+            }
+            else
+            {
+                SetFlow(FlowState.Observe);
+            }
         }
 
         private void Send()
         {
             if (_flow != FlowState.Focus ||
-                _selectedCandidate == null)
+                !CanBeginTheft(
+                    _selectedCandidate != null,
+                    IsAgentBusy(),
+                    _sceneFlow.CanBeginAction))
             {
                 return;
             }
 
             _activeTarget = _selectedCandidate;
-            _activeAgent = _sceneFlow.CurrentSegment.Operative;
+            _activeAgent = OperativeForAction(
+                _sceneFlow.Phase,
+                _sceneFlow.SegmentIndex);
             _activeOperative = _activeAgent == AgentKind.Rider
                 ? _riderOperative
                 : _runnerOperative;
@@ -3327,14 +3471,17 @@ namespace MineNow.Prototype
         {
             if (_activeTarget == null ||
                 _activeTarget.Secured ||
-                !_sceneFlow.TryRecordResolution(FinalResolution.Success))
+                !_sceneFlow.TryCompleteActionResolution(
+                    FinalResolution.Success,
+                    out var recordedFinalResolution))
             {
                 return false;
             }
 
             _activeTarget.Secured = true;
             SuppressCandidatePhone(_activeTarget);
-            if (_activeTarget == _targets[_sceneFlow.SegmentIndex])
+            if (recordedFinalResolution &&
+                _activeTarget == _targets[_sceneFlow.SegmentIndex])
             {
                 InterventionSession.Current.RecordSecured(
                     Scene4Opportunities[_sceneFlow.SegmentIndex]);
@@ -3365,13 +3512,18 @@ namespace MineNow.Prototype
                 return;
             }
 
-            if (!_sceneFlow.TryRecordResolution(resolution))
+            if (!_sceneFlow.TryCompleteActionResolution(
+                    resolution,
+                    out var recordedFinalResolution))
             {
                 return;
             }
 
             var mainTarget = _targets[_sceneFlow.SegmentIndex];
-            mainTarget.Missed = true;
+            if (recordedFinalResolution)
+            {
+                mainTarget.Missed = true;
+            }
             if (_activeTarget != null)
             {
                 _activeTarget.Person.SetAngry(true);
@@ -3421,12 +3573,17 @@ namespace MineNow.Prototype
 
         private void ResolveEmptyHanded()
         {
-            if (!_sceneFlow.TryRecordResolution(FinalResolution.NoPhone))
+            if (!_sceneFlow.TryCompleteActionResolution(
+                    FinalResolution.NoPhone,
+                    out var recordedFinalResolution))
             {
                 return;
             }
 
-            _targets[_sceneFlow.SegmentIndex].Missed = true;
+            if (recordedFinalResolution)
+            {
+                _targets[_sceneFlow.SegmentIndex].Missed = true;
+            }
             ClearSelection();
             _returnDestination = _activeAgent == AgentKind.Rider
                 ? new Vector3(
@@ -3632,10 +3789,14 @@ namespace MineNow.Prototype
 
         private Vector3 CurrentRiderPatrolPosition(out bool movingRight)
         {
+            var trafficTimelineTime =
+                CurrentTrafficAvoidanceTimelineTime();
             if (!_riderPatrolRebased)
             {
-                return RiderPatrolPositionForPlayback(
+                return RiderPatrolPositionAtTrafficTime(
+                    RiderInitialX,
                     _sceneElapsed,
+                    trafficTimelineTime,
                     out movingRight);
             }
 
@@ -3644,9 +3805,16 @@ namespace MineNow.Prototype
                 _riderPatrolRebaseMovingRight,
                 _riderPatrolRebaseUpper,
                 Mathf.Max(0f, _sceneElapsed - _riderPatrolRebasedAt),
-                _sceneElapsed,
+                trafficTimelineTime,
                 out movingRight);
         }
+
+        private float CurrentTrafficAvoidanceTimelineTime() =>
+            TrafficAvoidanceTimelineTime(
+                _sceneFlow.Phase,
+                _sceneFlow.SegmentIndex,
+                _sceneFlow.SegmentElapsed,
+                _sceneFlow.TransitionElapsed);
 
         private void RebaseRiderPatrol(
             Vector3 position,
@@ -3708,6 +3876,17 @@ namespace MineNow.Prototype
         internal static Vector3 RiderPatrolPosition(
             float startX,
             float elapsed,
+            out bool movingRight) =>
+            RiderPatrolPositionAtTrafficTime(
+                startX,
+                elapsed,
+                elapsed,
+                out movingRight);
+
+        internal static Vector3 RiderPatrolPositionAtTrafficTime(
+            float startX,
+            float elapsed,
+            float trafficTimelineTime,
             out bool movingRight)
         {
             var guardRelease = Target2RiderGuardReleaseSceneTime();
@@ -3716,7 +3895,9 @@ namespace MineNow.Prototype
                 var position = RiderPatrolAfterTarget2Guard(
                     elapsed - guardRelease,
                     out movingRight);
-                return ApplyTrafficAvoidanceLane(position, elapsed);
+                return ApplyTrafficAvoidanceLane(
+                    position,
+                    trafficTimelineTime);
             }
 
             if (TryTarget2SecondWindowRiderGuard(
@@ -3724,13 +3905,51 @@ namespace MineNow.Prototype
                     out var guardPosition,
                     out movingRight))
             {
-                return guardPosition;
+                return ApplyTrafficAvoidanceLane(
+                    guardPosition,
+                    trafficTimelineTime);
             }
 
-            return AlternatingRiderPatrolPosition(
-                startX,
-                elapsed,
-                out movingRight);
+            return ApplyTrafficAvoidanceLane(
+                AlternatingRiderPatrolPosition(
+                    startX,
+                    elapsed,
+                    out movingRight),
+                trafficTimelineTime);
+        }
+
+        internal static float TrafficAvoidanceTimelineTime(
+            PhoneSnatchScene4FlowPhase phase,
+            int segmentIndex,
+            float segmentElapsed,
+            float transitionElapsed)
+        {
+            var incidentSceneStart =
+                PhoneSnatchScene4Scenario.Segment(0).TotalDuration +
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration +
+                PhoneSnatchScene4Scenario.Segment(1).TotalDuration +
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration;
+            if (phase == PhoneSnatchScene4FlowPhase.Transition &&
+                segmentIndex == 1)
+            {
+                return incidentSceneStart -
+                    PhoneSnatchScene4FlowOrchestrator.TransitionDuration +
+                    Mathf.Clamp(
+                        transitionElapsed,
+                        0f,
+                        PhoneSnatchScene4FlowOrchestrator.TransitionDuration);
+            }
+            if (phase == PhoneSnatchScene4FlowPhase.Segment &&
+                segmentIndex == 2)
+            {
+                return incidentSceneStart + Mathf.Max(0f, segmentElapsed);
+            }
+
+            // Gameplay aftermath can push the global clock past the authored
+            // incident time while the previous segment is still active. Keep
+            // traffic avoidance dormant until the actual transition begins.
+            return incidentSceneStart -
+                PhoneSnatchScene4FlowOrchestrator.TransitionDuration;
         }
 
         private static bool IsTrafficAvoidanceRiderPatrolTime(
@@ -4254,7 +4473,24 @@ namespace MineNow.Prototype
         private void SetFlow(FlowState flow)
         {
             _flow = flow;
-            var phase = flow switch
+            RefreshActionHud();
+        }
+
+        private void RefreshActionHud()
+        {
+            if (_hud == null)
+            {
+                return;
+            }
+
+            var agentBusy = IsAgentBusy();
+            var operativeReturning = agentBusy &&
+                _activeTarget?.Secured == true;
+            var showQueuedSelection = _selectedCandidate != null &&
+                CanSelectNextCandidate(agentBusy, operativeReturning);
+            var phase = showQueuedSelection
+                ? AttemptPhase.Focus
+                : _flow switch
             {
                 FlowState.Focus => AttemptPhase.Focus,
                 FlowState.Intercepting => AttemptPhase.Approaching,
@@ -4264,7 +4500,15 @@ namespace MineNow.Prototype
                 FlowState.Respawning => AttemptPhase.Resolved,
                 _ => AttemptPhase.Observe
             };
-            _hud?.SetPhase(phase);
+            _hud.SetSnatchAction(
+                SnatchButtonLabel(
+                    operativeReturning,
+                    _activeAgent),
+                CanBeginTheft(
+                    _selectedCandidate != null,
+                    agentBusy,
+                    _sceneFlow.CanBeginAction));
+            _hud.SetPhase(phase);
         }
 
         private void EndScene()

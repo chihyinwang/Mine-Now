@@ -80,6 +80,12 @@ namespace MineNow.Prototype
         public void SetActionTarget(IPrototypeFocusCardTarget target) =>
             _shared.SetActionTarget(target);
 
+        public void SetSnatchAction(string label, bool interactable)
+        {
+            _shared.SetSendLabel(label);
+            _shared.SetSendInteractable(interactable);
+        }
+
         public void SetFeedback(string value, Color color) =>
             _shared.SetFeedback(value, color);
 

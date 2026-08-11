@@ -127,6 +127,9 @@ namespace MineNow.Prototype
         public void SetSendInteractable(bool interactable) =>
             _focusActionCard?.SetSendInteractable(interactable);
 
+        public void SetSendLabel(string label) =>
+            _focusActionCard?.SetSendLabel(label);
+
         public void SetActionOperative(string operative)
         {
             _focusActionCard?.SetOperativeLabel(operative);

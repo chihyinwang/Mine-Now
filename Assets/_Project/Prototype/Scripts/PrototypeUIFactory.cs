@@ -28,6 +28,7 @@ namespace MineNow.Prototype
 
         private RectTransform _rect;
         private Image _background;
+        private Selectable _selectable;
         private Color _baseColor;
         private bool _pointerInside;
         private bool _selected;
@@ -37,6 +38,13 @@ namespace MineNow.Prototype
         {
             _rect = transform as RectTransform;
             _background = background;
+            _selectable = GetComponent<Selectable>();
+            _baseColor = baseColor;
+            ApplyImmediate();
+        }
+
+        public void SetBaseColor(Color baseColor)
+        {
             _baseColor = baseColor;
             ApplyImmediate();
         }
@@ -48,13 +56,15 @@ namespace MineNow.Prototype
                 return;
             }
 
-            var engaged = _pointerInside || _selected;
+            var interactable = _selectable == null ||
+                               _selectable.IsInteractable();
+            var engaged = interactable && (_pointerInside || _selected);
             var targetScale = _pressed
-                ? PressedScale
+                ? (interactable ? PressedScale : 1f)
                 : engaged
                     ? HoverScale
                     : 1f;
-            var targetColor = _pressed
+            var targetColor = _pressed && interactable
                 ? Color.Lerp(_baseColor, Color.black, PressDarken)
                 : engaged
                     ? Color.Lerp(_baseColor, Color.white, HoverLighten)
@@ -703,6 +713,13 @@ namespace MineNow.Prototype
         private const float TopInset = 128f;
         private const float BottomInset = 224f;
         private const float FollowSmoothTime = 0.075f;
+        private static readonly Color SendEnabledColor =
+            new(0.12f, 0.48f, 0.58f, 1f);
+        private static readonly Color SendDisabledColor =
+            new(0.16f, 0.2f, 0.21f, 1f);
+        private static readonly Color SendEnabledTextColor = Color.white;
+        private static readonly Color SendDisabledTextColor =
+            new(0.54f, 0.6f, 0.6f, 1f);
 
         private RectTransform _canvasRect;
         private RectTransform _cardRect;
@@ -711,6 +728,8 @@ namespace MineNow.Prototype
         private Button _sendButton;
         private Button _cancelButton;
         private Button _abortButton;
+        private Text _sendLabel;
+        private string _defaultSendLabel;
         private Text _operativeLabel;
         private Button _highlightedButton;
         private Color _highlightBaseColor;
@@ -750,8 +769,13 @@ namespace MineNow.Prototype
                 sendLabel,
                 new Vector2(-61f, 35f),
                 new Vector2(196f, 48f),
-                new Color(0.12f, 0.48f, 0.58f, 1f),
+                SendEnabledColor,
                 send);
+            _sendLabel = _sendButton.transform.Find("Label")?.
+                GetComponent<Text>();
+            _defaultSendLabel = string.IsNullOrWhiteSpace(sendLabel)
+                ? "STEAL PHONE"
+                : sendLabel.Trim().ToUpperInvariant();
             _cancelButton = PrototypeUIFactory.CreateButton(
                 card.transform,
                 "Focus Cancel Button",
@@ -841,6 +865,30 @@ namespace MineNow.Prototype
             if (_sendButton != null)
             {
                 _sendButton.interactable = interactable;
+                var color = interactable
+                    ? SendEnabledColor
+                    : SendDisabledColor;
+                _sendButton.image.color = color;
+                _sendButton.GetComponent<PrototypeButtonHoverFeedback>()?.
+                    SetBaseColor(color);
+            }
+            if (_sendLabel != null)
+            {
+                _sendLabel.color = interactable
+                    ? SendEnabledTextColor
+                    : SendDisabledTextColor;
+            }
+        }
+
+        public void SetSendLabel(string label)
+        {
+            if (_sendLabel != null)
+            {
+                var normalized = string.IsNullOrWhiteSpace(label)
+                    ? _defaultSendLabel
+                    : label.Trim().ToUpperInvariant();
+                _sendLabel.text = normalized;
+                _sendLabel.fontSize = normalized.Length > 14 ? 20 : 24;
             }
         }
 
