@@ -10,8 +10,8 @@ namespace MineNow.Prototype
 {
     /// <summary>
     /// Full-screen narrative ending shown after Scene 4's final Job Report.
-    /// It deliberately carries no score: the reports own performance feedback,
-    /// while this screen closes the story and returns to the title language.
+    /// Street foley owns the short aftermath beat; the ending theme enters only
+    /// when the title treatment appears.
     /// </summary>
     internal sealed class MineNowCinematicEnding : MonoBehaviour
     {
@@ -20,6 +20,7 @@ namespace MineNow.Prototype
         private const float ThiefExitDuration = 5.1f;
         private const float VictimStartTime = 2.25f;
         private const float VictimFramesPerSecond = 12f;
+        private const float PocketFoleyTime = 2.83f;
         private const float RealisationTime = 4.55f;
         private const float InterfaceStartTime = 5.6f;
         private const float InterfaceRevealDuration = 0.72f;
@@ -71,7 +72,10 @@ namespace MineNow.Prototype
         private bool _showing;
         private bool _buttonsRevealed;
         private bool _skipRequested;
+        private bool _thiefRunPlayed;
+        private bool _pocketFoleyPlayed;
         private bool _realisationPlayed;
+        private bool _titleMusicPlayed;
 
         public void Initialize(
             Canvas canvas,
@@ -117,6 +121,7 @@ namespace MineNow.Prototype
                 StopCoroutine(_sequence);
                 _sequence = null;
             }
+            _audio?.StopSequenceCues();
             MineNowClickableCursor.SetClickable(false);
             EventSystem.current?.SetSelectedGameObject(null);
             if (_root != null)
@@ -458,6 +463,11 @@ namespace MineNow.Prototype
 
         private void ResetPresentation()
         {
+            _audio?.StopSequenceCues();
+            _thiefRunPlayed = false;
+            _pocketFoleyPlayed = false;
+            _realisationPlayed = false;
+            _titleMusicPlayed = false;
             _rootGroup.alpha = 0f;
             _world.localScale = Vector3.one * 1.02f;
             _world.anchoredPosition = Vector2.zero;
@@ -495,6 +505,11 @@ namespace MineNow.Prototype
 
             var thiefProgress = Mathf.Clamp01(
                 (elapsed - ThiefStartTime) / ThiefExitDuration);
+            if (!_thiefRunPlayed && elapsed >= ThiefStartTime)
+            {
+                _thiefRunPlayed = true;
+                _audio?.PlayThiefRun();
+            }
             _thiefRect.anchoredPosition = PixelLerp(
                 ThiefStart,
                 ThiefExit,
@@ -503,6 +518,7 @@ namespace MineNow.Prototype
             if (thiefProgress >= 1f)
             {
                 _thief.gameObject.SetActive(false);
+                _audio?.StopThiefRun();
             }
 
             var victimFrame = Mathf.Clamp(
@@ -513,6 +529,12 @@ namespace MineNow.Prototype
             if (_victimFrames.Length > 0)
             {
                 _victim.texture = _victimFrames[victimFrame];
+            }
+
+            if (!_pocketFoleyPlayed && elapsed >= PocketFoleyTime)
+            {
+                _pocketFoleyPlayed = true;
+                _audio?.PlayPocketSearch();
             }
 
             var glowPulse = 0.18f + 0.42f *
@@ -538,6 +560,11 @@ namespace MineNow.Prototype
                 NowTightPosition,
                 NowOverlapPosition,
                 interfaceProgress);
+            if (!_titleMusicPlayed && elapsed >= InterfaceStartTime)
+            {
+                _titleMusicPlayed = true;
+                _audio?.PlayEndingTitleMusic();
+            }
 
             var buttonProgress = EaseOutCubic(Mathf.Clamp01(
                 (elapsed - ButtonsStartTime) / ButtonsRevealDuration));
@@ -546,6 +573,13 @@ namespace MineNow.Prototype
 
         private void ApplyFinalPresentation()
         {
+            _audio?.StopThiefRun();
+            _audio?.StopPocketSearch();
+            if (!_titleMusicPlayed)
+            {
+                _titleMusicPlayed = true;
+                _audio?.PlayEndingTitleMusic();
+            }
             _rootGroup.alpha = 1f;
             _world.localScale = Vector3.one * 1.2f;
             _world.anchoredPosition = new Vector2(-78f, 26f);

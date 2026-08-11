@@ -115,14 +115,23 @@ namespace MineNow.Prototype
     internal sealed class MineNowEndingAudio : MonoBehaviour
     {
         private const string CommonAudioRoot = "Prototype/Audio/Common/";
+        private const string EndingAudioRoot = "Prototype/Audio/Ending/";
         private const string StreetAmbiencePath =
             "Prototype/Audio/Scene4/london_busy_street_CC0";
+        private const float PocketFoleyDuration = 0.62f;
 
         private AudioSource _ambienceSource;
+        private AudioSource _titleMusicSource;
+        private AudioSource _movementSource;
+        private AudioSource _foleySource;
         private AudioSource _reactionSource;
         private AudioSource _uiSource;
+        private AudioClip _titleMusic;
+        private AudioClip _runningFootsteps;
+        private AudioClip _fabricRustle;
         private AudioClip _gasp;
         private AudioClip _confirm;
+        private Coroutine _foleyStopRoutine;
 
         public void Initialize()
         {
@@ -130,6 +139,18 @@ namespace MineNow.Prototype
                 "Ending Street Ambience",
                 true,
                 0.34f);
+            _titleMusicSource = CreateSource(
+                "Ending Title Music",
+                false,
+                0.11f);
+            _movementSource = CreateSource(
+                "Ending Thief Running",
+                false,
+                0.18f);
+            _foleySource = CreateSource(
+                "Ending Victim Pocket Foley",
+                false,
+                0.12f);
             _reactionSource = CreateSource(
                 "Ending Reaction SFX",
                 false,
@@ -138,6 +159,10 @@ namespace MineNow.Prototype
 
             _ambienceSource.clip = Resources.Load<AudioClip>(
                 StreetAmbiencePath);
+            _titleMusic = LoadEndingClip("spy_loop_CC0");
+            _runningFootsteps = LoadEndingClip(
+                "thief_running_pavement_CC0");
+            _fabricRustle = LoadCommonClip("fabric_rustle_CC0");
             _gasp = LoadCommonClip("gasp_CC0");
             _confirm = LoadCommonClip("ui_confirm_CC0");
 
@@ -156,6 +181,56 @@ namespace MineNow.Prototype
         public void PlayEndingRealisation()
         {
             PlayOneShot(_reactionSource, _gasp, 0.3f);
+        }
+
+        public void PlayThiefRun()
+        {
+            PlayFromStart(_movementSource, _runningFootsteps, 0.18f);
+        }
+
+        public void StopThiefRun()
+        {
+            _movementSource?.Stop();
+        }
+
+        public void PlayPocketSearch()
+        {
+            StopPocketSearch();
+            PlayFromStart(_foleySource, _fabricRustle, 0.12f);
+            if (_foleySource != null && _foleySource.isPlaying)
+            {
+                _foleyStopRoutine = StartCoroutine(
+                    StopPocketFoleyAfterDelay());
+            }
+        }
+
+        public void StopPocketSearch()
+        {
+            if (_foleyStopRoutine != null)
+            {
+                StopCoroutine(_foleyStopRoutine);
+                _foleyStopRoutine = null;
+            }
+            _foleySource?.Stop();
+        }
+
+        public void PlayEndingTitleMusic()
+        {
+            if (_titleMusicSource == null ||
+                _titleMusic == null ||
+                _titleMusicSource.isPlaying)
+            {
+                return;
+            }
+
+            PlayFromStart(_titleMusicSource, _titleMusic, 0.11f);
+        }
+
+        public void StopSequenceCues()
+        {
+            _titleMusicSource?.Stop();
+            StopThiefRun();
+            StopPocketSearch();
         }
 
         public void PlayConfirm()
@@ -190,6 +265,43 @@ namespace MineNow.Prototype
             }
 
             return clip;
+        }
+
+        private static AudioClip LoadEndingClip(string clipName)
+        {
+            var path = EndingAudioRoot + clipName;
+            var clip = Resources.Load<AudioClip>(path);
+            if (clip == null)
+            {
+                Debug.LogWarning(
+                    "[MINE NOW Ending] Missing ending audio clip: " + path);
+            }
+
+            return clip;
+        }
+
+        private IEnumerator StopPocketFoleyAfterDelay()
+        {
+            yield return new WaitForSecondsRealtime(PocketFoleyDuration);
+            _foleySource?.Stop();
+            _foleyStopRoutine = null;
+        }
+
+        private static void PlayFromStart(
+            AudioSource source,
+            AudioClip clip,
+            float volume)
+        {
+            if (source == null || clip == null)
+            {
+                return;
+            }
+
+            source.Stop();
+            source.clip = clip;
+            source.volume = volume;
+            source.time = 0f;
+            source.Play();
         }
 
         private static void PlayOneShot(
