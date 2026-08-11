@@ -1239,11 +1239,15 @@ namespace MineNow.Prototype
                 _timelineDebug.Toggle();
             }
 
+#if UNITY_EDITOR
             if (Keyboard.current.f8Key.wasPressedThisFrame)
             {
                 PreviewEnding();
+                return;
             }
-            else if (Keyboard.current.f5Key.wasPressedThisFrame)
+#endif
+
+            if (Keyboard.current.f5Key.wasPressedThisFrame)
             {
                 SeekToTime(PhoneSnatchScene4Scenario.DebugSeekTime(0));
             }
