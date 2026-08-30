@@ -14,6 +14,7 @@ namespace MineNow.Prototype
         private const float StealDuration = ThiefController.StealDurationSeconds;
         private const float ChatAttentionReturnTime = 1.65f;
         private const float ChatGreetingDuration = 2.25f;
+        private const float ReplacementApproachLaneY = -0.85f;
         private const string TutorialTargetReadingResourceRoot =
             "Prototype/Art/TargetTotebag01/ReadingBusInfoWest";
         private const string TutorialTargetBackResourceRoot =
@@ -279,7 +280,7 @@ namespace MineNow.Prototype
         public void Initialize(Transform root, BusStopTutorialAudio audio)
         {
             _audio = audio;
-            if (!ValidateFinalTestRules(out var ruleFailure))
+            if (!ValidateTutorialRules(out var ruleFailure))
             {
                 Debug.LogError($"[BusStopTutorial] {ruleFailure}");
             }
@@ -788,7 +789,10 @@ namespace MineNow.Prototype
                     break;
 
                 case TutorialBeat.ReplacementApproach:
-                    UpdateApproach(_replacement, ReplacementContactPoint());
+                    UpdateApproach(
+                        _replacement,
+                        ReplacementContactPoint(),
+                        true);
                     break;
 
                 case TutorialBeat.ReplacementSteal:
@@ -1066,10 +1070,17 @@ namespace MineNow.Prototype
 
         private void UpdateApproach(
             TutorialGeometryPerson target,
-            Vector3 contactPoint)
+            Vector3 contactPoint,
+            bool useReplacementRoute = false)
         {
-            MovePerson(_thief, contactPoint, ApproachSpeed);
-            if (Vector3.Distance(_thief.transform.position, contactPoint) > 0.035f)
+            var routeDestination = useReplacementRoute
+                ? ReplacementApproachDestination(
+                    _thief.transform.position,
+                    contactPoint)
+                : contactPoint;
+            MovePerson(_thief, routeDestination, ApproachSpeed);
+            if (Vector3.Distance(_thief.transform.position, routeDestination) > 0.035f ||
+                Vector3.Distance(_thief.transform.position, contactPoint) > 0.035f)
             {
                 return;
             }
@@ -1809,8 +1820,39 @@ namespace MineNow.Prototype
             return new[] { _signTarget, _replacement, _chatTarget };
         }
 
-        private static bool ValidateFinalTestRules(out string failure)
+        public static bool ValidateTutorialRules(out string failure)
         {
+            var replacementContactPoint =
+                SignTargetPosition + Vector3.right * 0.62f;
+            var firstPoint = ReplacementApproachDestination(
+                ThiefStartPosition,
+                replacementContactPoint);
+            var secondPoint = ReplacementApproachDestination(
+                firstPoint,
+                replacementContactPoint);
+            var thirdPoint = ReplacementApproachDestination(
+                secondPoint,
+                replacementContactPoint);
+            if (Vector3.Distance(
+                    firstPoint,
+                    new Vector3(
+                        ThiefStartPosition.x,
+                        ReplacementApproachLaneY,
+                        0f)) > 0.001f ||
+                Vector3.Distance(
+                    secondPoint,
+                    new Vector3(
+                        replacementContactPoint.x,
+                        ReplacementApproachLaneY,
+                        0f)) > 0.001f ||
+                Vector3.Distance(thirdPoint, replacementContactPoint) > 0.001f)
+            {
+                failure =
+                    "Replacement approach must move north, then east, then " +
+                    "north to contact.";
+                return false;
+            }
+
             if (TheftWindowEvaluator.EvaluateAtTheft(true, false) !=
                     TheftWindowResult.Caught ||
                 TheftWindowEvaluator.EvaluateAtTheft(false, true) !=
@@ -2544,6 +2586,26 @@ namespace MineNow.Prototype
         private Vector3 ReplacementContactPoint()
         {
             return _replacement.transform.position + Vector3.right * 0.62f;
+        }
+
+        private static Vector3 ReplacementApproachDestination(
+            Vector3 current,
+            Vector3 contactPoint)
+        {
+            if (current.y < ReplacementApproachLaneY - 0.001f)
+            {
+                return new Vector3(current.x, ReplacementApproachLaneY, contactPoint.z);
+            }
+
+            if (Mathf.Abs(current.x - contactPoint.x) > 0.001f)
+            {
+                return new Vector3(
+                    contactPoint.x,
+                    ReplacementApproachLaneY,
+                    contactPoint.z);
+            }
+
+            return contactPoint;
         }
 
         private Vector3 ChatContactPoint()
