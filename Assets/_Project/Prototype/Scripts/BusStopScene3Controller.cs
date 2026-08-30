@@ -32,6 +32,10 @@ namespace MineNow.Prototype
         private const float ThiefSafeLaneY = -2.45f;
         private const float RetreatStallReleaseDuration = 0.35f;
         private const float Event2PocketContactDistance = 0.32f;
+        private const float Npc23ApproachStagingY = -0.42f;
+        private const float BusStopShelterBottomY = 0.14f;
+        private static readonly Vector3 Npc23AttemptContactOffset =
+            new(-0.55f, -0.12f, 0f);
         private const float Event2TargetAppearTime = 44f;
         private const float Event2TargetArrivalTime = 51f;
         private const float Event2LookingForBusStartTime =
@@ -284,6 +288,8 @@ namespace MineNow.Prototype
         private int _stars;
         private bool _introActive;
         private bool _endAfterRetreat;
+        private bool _npc23FinalApproachStarted;
+        private bool _preserveNpc23AttemptWindow;
         private bool _npcNamesVisible;
         private Vector3 _accompliceMotionDirection;
         private Vector3 _returnAnchor = ThiefStart;
@@ -1041,6 +1047,8 @@ namespace MineNow.Prototype
             _feedbackUntil = 0f;
             _stars = 0;
             _endAfterRetreat = false;
+            _npc23FinalApproachStarted = false;
+            _preserveNpc23AttemptWindow = false;
             _accompliceMotionDirection = Vector3.zero;
             _reportedOverlapPairs.Clear();
             _reportedNoGoActors.Clear();
@@ -2842,6 +2850,11 @@ namespace MineNow.Prototype
             }
 
             _activeTarget = _selectedCandidate;
+            _npc23FinalApproachStarted = false;
+            _preserveNpc23AttemptWindow =
+                ShouldPreserveNpc23AttemptWindow(
+                    _activeTarget == _event2SecuredPhoneDecoy,
+                    _activeTarget.Stage);
             _returnAnchor = _activeTarget.SafeAnchor;
             _arrivalElapsed = 0f;
             _stealElapsed = 0f;
@@ -2906,7 +2919,7 @@ namespace MineNow.Prototype
             switch (_flow)
             {
                 case FlowState.Approaching:
-                    MoveThiefToward(contact, ApproachSpeed);
+                    MoveThiefTowardAttemptContact(contact, ApproachSpeed);
                     if (Vector3.Distance(_thief.transform.position, contact) <= 0.08f)
                     {
                         _arrivalElapsed = 0f;
@@ -2918,7 +2931,7 @@ namespace MineNow.Prototype
                     break;
 
                 case FlowState.ArrivalPause:
-                    MoveThiefToward(contact, ApproachSpeed);
+                    MoveThiefTowardAttemptContact(contact, ApproachSpeed);
                     _arrivalElapsed += Time.deltaTime;
                     if (_arrivalElapsed >= ArrivalPause)
                     {
@@ -2937,7 +2950,7 @@ namespace MineNow.Prototype
                         break;
                     }
 
-                    MoveThiefToward(contact, ApproachSpeed);
+                    MoveThiefTowardAttemptContact(contact, ApproachSpeed);
                     _stealElapsed = Mathf.Min(StealDuration, _stealElapsed + Time.deltaTime);
                     _hud.SetStealProgress(_stealElapsed / StealDuration);
                     _thiefSpriteActor?.SetThiefStealProgress(
@@ -2961,7 +2974,9 @@ namespace MineNow.Prototype
 
             switch (TheftWindowEvaluator.Evaluate(
                         _activeTarget.Phone == PhoneStage.Exposed,
-                        _activeTarget.Person.CurrentAttentionPhase,
+                        AttemptAttentionForResolution(
+                            _preserveNpc23AttemptWindow,
+                            _activeTarget.Person.CurrentAttentionPhase),
                         true,
                         progressComplete))
             {
@@ -3099,6 +3114,8 @@ namespace MineNow.Prototype
                 _activeTarget.Person.SetAwarenessVisible(false);
             }
             _activeTarget = null;
+            _npc23FinalApproachStarted = false;
+            _preserveNpc23AttemptWindow = false;
 
             if (_endAfterRetreat || _sceneElapsed >= SceneDuration)
             {
@@ -3212,6 +3229,47 @@ namespace MineNow.Prototype
                 // shelter, planter, or building footprint to reach them.
                 next = current;
             }
+            ApplyThiefStep(current, next);
+        }
+
+        private void MoveThiefTowardAttemptContact(
+            Vector3 destination,
+            float speed)
+        {
+            if (_activeTarget != _event2SecuredPhoneDecoy)
+            {
+                MoveThiefToward(destination, speed);
+                return;
+            }
+
+            var current = _thief.transform.position;
+            if (!_npc23FinalApproachStarted)
+            {
+                var staging = Npc23ApproachStagingPoint(destination);
+                var waypoint = Mathf.Abs(current.x - staging.x) > 0.03f
+                    ? new Vector3(staging.x, current.y, staging.z)
+                    : staging;
+                var next = PrototypeMovementModule.StepShortestAxisFirst(
+                    current,
+                    waypoint,
+                    speed * Time.deltaTime);
+                ApplyThiefStep(current, next);
+                if (Vector3.Distance(next, staging) <= 0.03f)
+                {
+                    _npc23FinalApproachStarted = true;
+                }
+                return;
+            }
+
+            var contactStep = PrototypeMovementModule.StepShortestAxisFirst(
+                current,
+                destination,
+                speed * Time.deltaTime);
+            ApplyThiefStep(current, contactStep);
+        }
+
+        private void ApplyThiefStep(Vector3 current, Vector3 next)
+        {
             var movement = next - current;
             if (movement.sqrMagnitude > 0.000001f)
             {
@@ -3224,6 +3282,12 @@ namespace MineNow.Prototype
             }
             _thief.transform.position = next;
             ApplyWorldDepthSorting(_thief);
+            if (_activeTarget == _event2SecuredPhoneDecoy &&
+                IsAttemptInProgress())
+            {
+                _thief.SetWorldSortingOrder(
+                    Npc23AttemptSortingOrder(next.y));
+            }
         }
 
         private static Vector3 SelectThiefWaypoint(
@@ -3345,6 +3409,12 @@ namespace MineNow.Prototype
                 }
             }
 
+            if (candidate == _event2SecuredPhoneDecoy)
+            {
+                return Npc23AttemptContactPoint(
+                    candidate.Person.transform.position);
+            }
+
             if (candidate == _event3Target)
             {
                 var lowerRightContact =
@@ -3392,7 +3462,29 @@ namespace MineNow.Prototype
         internal static Vector3 Event3ContactPoint(Vector3 targetPosition) =>
             targetPosition + Event3ContactOffset;
 
+        internal static Vector3 Npc23AttemptContactPoint(
+            Vector3 targetPosition) =>
+            targetPosition + Npc23AttemptContactOffset;
+
+        private static int Npc23AttemptSortingOrder(float thiefBottomY) =>
+            Mathf.Max(
+                Scene3DepthSorting.FromBottomY(thiefBottomY),
+                Scene3DepthSorting.FromBottomY(BusStopShelterBottomY) + 1);
+
+        private static Vector3 Npc23ApproachStagingPoint(
+            Vector3 contactPoint) =>
+            new(contactPoint.x, Npc23ApproachStagingY, contactPoint.z);
+
         private bool IsReachableThiefContact(Vector3 contact)
+        {
+            return IsReachableThiefContact(
+                _thief.transform.position,
+                contact);
+        }
+
+        private static bool IsReachableThiefContact(
+            Vector3 current,
+            Vector3 contact)
         {
             if (SceneNoGoMap.TryFindZone(
                     contact,
@@ -3403,7 +3495,6 @@ namespace MineNow.Prototype
                 return false;
             }
 
-            var current = _thief.transform.position;
             return (contact - current).sqrMagnitude <= 0.000001f ||
                    (SelectThiefWaypoint(current, contact) - current)
                    .sqrMagnitude > 0.000001f;
@@ -3831,6 +3922,18 @@ namespace MineNow.Prototype
             bool selectionPhase) =>
             personActive && selectionPhase;
 
+        private static bool ShouldPreserveNpc23AttemptWindow(
+            bool isNpc23,
+            CandidateStage stageAtDispatch) =>
+            isNpc23 && stageAtDispatch == CandidateStage.Open;
+
+        private static AttentionPhase AttemptAttentionForResolution(
+            bool preserveNpc23AttemptWindow,
+            AttentionPhase currentAttention) =>
+            preserveNpc23AttemptWindow
+                ? AttentionPhase.Distracted
+                : currentAttention;
+
         private static bool ShouldCompleteAfterRetreat(int securedCount) =>
             securedCount >= 3;
 
@@ -4195,6 +4298,65 @@ namespace MineNow.Prototype
                 failure =
                     "Scene 3 target 2 pocket contact must remain reachable on " +
                     "the target's left side.";
+                return false;
+            }
+
+            var npc23Contact = Npc23AttemptContactPoint(Event2HandAnchor);
+            var npc23ContactDistance = Vector3.Distance(
+                Event2HandAnchor,
+                npc23Contact);
+            var npc23AttemptSortingOrder =
+                Npc23AttemptSortingOrder(npc23Contact.y);
+            var shelterSortingOrder =
+                Scene3DepthSorting.FromBottomY(BusStopShelterBottomY);
+            var npc23Staging = Npc23ApproachStagingPoint(npc23Contact);
+            var npc23FirstCorner = new Vector3(
+                npc23Staging.x,
+                ThiefStart.y,
+                npc23Staging.z);
+            var npc23AttemptBeforeCompletion = TheftWindowEvaluator.Evaluate(
+                phoneExposed: false,
+                attentionPhase: AttentionPhase.Distracted,
+                contactActive: true,
+                progressComplete: false);
+            var npc23AttemptAtCompletion = TheftWindowEvaluator.Evaluate(
+                phoneExposed: false,
+                attentionPhase: AttemptAttentionForResolution(
+                    preserveNpc23AttemptWindow: true,
+                    currentAttention: AttentionPhase.Alert),
+                contactActive: true,
+                progressComplete: true);
+            if (npc23Contact.x >= Event2HandAnchor.x ||
+                npc23Contact.y > Event2HandAnchor.y - 0.08f ||
+                npc23Contact.y < Event2HandAnchor.y - 0.2f ||
+                npc23ContactDistance < 0.45f ||
+                npc23ContactDistance > 0.62f ||
+                npc23AttemptSortingOrder <= shelterSortingOrder ||
+                SceneNoGoMap.TryFindZone(
+                    npc23Staging,
+                    ThiefFootprint,
+                    ThiefNoGoClearance,
+                    out _) ||
+                !IsThiefSegmentClear(ThiefStart, npc23FirstCorner) ||
+                !IsThiefSegmentClear(npc23FirstCorner, npc23Staging) ||
+                Vector3.Distance(npc23Staging, npc23Contact) > 0.62f ||
+                !ShouldPreserveNpc23AttemptWindow(
+                    isNpc23: true,
+                    stageAtDispatch: CandidateStage.Open) ||
+                ShouldPreserveNpc23AttemptWindow(
+                    isNpc23: true,
+                    stageAtDispatch: CandidateStage.Alert) ||
+                ShouldPreserveNpc23AttemptWindow(
+                    isNpc23: false,
+                    stageAtDispatch: CandidateStage.Open) ||
+                npc23AttemptBeforeCompletion != TheftWindowResult.Stealing ||
+                npc23AttemptAtCompletion != TheftWindowResult.NoPhone)
+            {
+                failure =
+                    "Scene 3 npc-23-jacket must remain selectable after " +
+                    "stowing the phone, receive thief-03 at the authored " +
+                    "close left/lower contact above the bus shelter, complete " +
+                    "the attempt, then resolve NoPhone.";
                 return false;
             }
 
