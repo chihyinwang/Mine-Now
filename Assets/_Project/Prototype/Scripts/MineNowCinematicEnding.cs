@@ -38,15 +38,14 @@ namespace MineNow.Prototype
             "FindingPhone/Action";
         private static readonly Color Cyan =
             new Color32(114, 239, 255, 255);
-        private static readonly Color Ink =
-            new Color32(238, 248, 245, 255);
-        private static readonly Color Muted =
-            new Color32(159, 180, 179, 255);
+        private static readonly Color Orange = MineNowUITheme.Orange;
+        private static readonly Color Ink = MineNowUITheme.Ink;
+        private static readonly Color Paper = MineNowUITheme.Paper;
         private static readonly Vector2 ThiefStart = new(305f, -135f);
         private static readonly Vector2 ThiefExit = new(-1220f, -205f);
         private static readonly Vector2 VictimPosition = new(425f, -95f);
-        private static readonly Vector2 NowTightPosition = new(0f, -190f);
-        private static readonly Vector2 NowOverlapPosition = new(0f, -146f);
+        private static readonly Vector2 NowTightPosition = new(0f, -192.4f);
+        private static readonly Vector2 NowOverlapPosition = new(0f, -148.4f);
 
         private Action _playAgain;
         private Action _mainMenu;
@@ -331,101 +330,55 @@ namespace MineNow.Prototype
         private void BuildEndingCopy(Transform parent)
         {
             var interfaceObject = CreateRect(
-                parent,
-                "Ending Interface",
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(138f, -168f),
-                new Vector2(620f, 720f));
+                parent, "Ending Interface",
+                new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(128f, -128f),
+                new Vector2(660f, 760f));
             _interfaceRect = interfaceObject.GetComponent<RectTransform>();
             _interfaceGroup = interfaceObject.AddComponent<CanvasGroup>();
             _interfaceGroup.alpha = 0f;
             _interfaceGroup.interactable = false;
             _interfaceGroup.blocksRaycasts = false;
 
-            var eyebrow = CreateText(
-                interfaceObject.transform,
-                "Ending Tagline",
-                "’CAUSE YOU LOOKED AWAY.",
-                19f,
-                TextAnchor.UpperLeft,
-                new Vector2(0f, 0f),
-                new Vector2(530f, 40f),
-                Cyan);
-            eyebrow.fontStyle = FontStyles.Bold;
-            eyebrow.fontWeight = FontWeight.Bold;
-
             var mine = CreateText(
-                interfaceObject.transform,
-                "MINE",
-                "MINE",
-                148f,
-                TextAnchor.UpperLeft,
-                new Vector2(0f, -36f),
-                new Vector2(570f, 164f),
-                Ink,
-                true);
-            mine.fontStyle = FontStyles.Bold;
-            mine.fontWeight = FontWeight.Bold;
-
+                interfaceObject.transform, "MINE", "MINE", 220f,
+                TextAnchor.UpperLeft, new Vector2(0f, 62f),
+                new Vector2(660f, 214f), Orange, true);
+            mine.characterSpacing = -1.8f;
+            FitDisplayHeight(mine);
             var now = CreateText(
-                interfaceObject.transform,
-                "NOW",
-                "NOW",
-                148f,
-                TextAnchor.UpperLeft,
-                NowTightPosition,
-                new Vector2(570f, 164f),
-                Cyan,
-                true);
-            now.fontStyle = FontStyles.Bold;
-            now.fontWeight = FontWeight.Bold;
+                interfaceObject.transform, "NOW", "NOW", 220f,
+                TextAnchor.UpperLeft, NowTightPosition,
+                new Vector2(660f, 214f), Orange, true);
+            now.characterSpacing = -1.8f;
+            FitDisplayHeight(now);
             _nowRect = now.rectTransform;
 
             var subline = CreateText(
-                interfaceObject.transform,
-                "Ending Subline",
-                "ONE GLANCE WAS ALL IT TOOK.",
-                19f,
-                TextAnchor.MiddleLeft,
-                new Vector2(0f, -337f),
-                new Vector2(480f, 36f),
-                Ink);
-            subline.fontStyle = FontStyles.Bold;
-            subline.fontWeight = FontWeight.Bold;
+                interfaceObject.transform, "Ending Subline",
+                "ONE GLANCE WAS ALL IT TOOK.", 34f,
+                TextAnchor.UpperLeft, new Vector2(0f, -455.8f),
+                new Vector2(660f, 41f), Paper);
+            MineNowUITheme.ApplyFont(subline, false, 700);
 
             var actionsObject = CreateRect(
-                interfaceObject.transform,
-                "Ending Actions",
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, -416f),
-                new Vector2(360f, 116f));
+                interfaceObject.transform, "Ending Actions",
+                new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(0f, -560.6f),
+                new Vector2(526f, 184f));
             _actionsGroup = actionsObject.AddComponent<CanvasGroup>();
             _actionsGroup.alpha = 0f;
             _actionsGroup.interactable = false;
             _actionsGroup.blocksRaycasts = false;
 
             _playAgainButton = BuildMenuButton(
-                actionsObject.transform,
-                "Play Again",
-                "PLAY AGAIN",
-                360f,
-                () => _playAgain?.Invoke());
-            var playRect = _playAgainButton.GetComponent<RectTransform>();
-            playRect.anchoredPosition = Vector2.zero;
-
+                actionsObject.transform, "Play Again", "PLAY AGAIN", 526f,
+                () => _playAgain?.Invoke(), true);
             _mainMenuButton = BuildMenuButton(
-                actionsObject.transform,
-                "Main Menu",
-                "MAIN MENU",
-                360f,
+                actionsObject.transform, "Main Menu", "MAIN MENU", 526f,
                 () => _mainMenu?.Invoke());
-            var menuRect = _mainMenuButton.GetComponent<RectTransform>();
-            menuRect.anchoredPosition = new Vector2(0f, -54f);
-
+            _mainMenuButton.GetComponent<RectTransform>().anchoredPosition =
+                new Vector2(0f, -120f);
             _playAgainButton.navigation = new UnityEngine.UI.Navigation
             {
                 mode = UnityEngine.UI.Navigation.Mode.Explicit,
@@ -474,7 +427,7 @@ namespace MineNow.Prototype
             _thiefRect.anchoredPosition = ThiefStart;
             _thief.gameObject.SetActive(true);
             _victim.texture = First(_victimFrames);
-            _interfaceRect.anchoredPosition = new Vector2(120f, -168f);
+            _interfaceRect.anchoredPosition = new Vector2(110f, -128f);
             _interfaceGroup.alpha = 0f;
             _interfaceGroup.interactable = false;
             _interfaceGroup.blocksRaycasts = false;
@@ -553,8 +506,8 @@ namespace MineNow.Prototype
                 (elapsed - InterfaceStartTime) / InterfaceRevealDuration));
             _interfaceGroup.alpha = interfaceProgress;
             _interfaceRect.anchoredPosition = PixelLerp(
-                new Vector2(120f, -168f),
-                new Vector2(138f, -168f),
+                new Vector2(110f, -128f),
+                new Vector2(128f, -128f),
                 interfaceProgress);
             _nowRect.anchoredPosition = PixelLerp(
                 NowTightPosition,
@@ -590,7 +543,7 @@ namespace MineNow.Prototype
             }
             _phoneGlow.alpha = 0f;
             _interfaceGroup.alpha = 1f;
-            _interfaceRect.anchoredPosition = new Vector2(138f, -168f);
+            _interfaceRect.anchoredPosition = new Vector2(128f, -128f);
             _nowRect.anchoredPosition = NowOverlapPosition;
             _interfaceGroup.interactable = true;
             _interfaceGroup.blocksRaycasts = true;
@@ -619,67 +572,43 @@ namespace MineNow.Prototype
             string name,
             string label,
             float width,
-            Action callback)
+            Action callback,
+            bool primary = false)
         {
+            var height = primary ? 96f : 64f;
             var buttonObject = CreateRect(
-                parent,
-                name,
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                Vector2.zero,
-                new Vector2(width, 46f));
+                parent, name,
+                new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), Vector2.zero,
+                new Vector2(width, height));
             var background = buttonObject.AddComponent<Image>();
-            background.color = Color.clear;
-
-            var accentObject = CreateRect(
-                buttonObject.transform,
-                "Accent",
-                new Vector2(0f, 0f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 0.5f),
-                Vector2.zero,
-                new Vector2(2f, 0f));
-            var accentRect = accentObject.GetComponent<RectTransform>();
-            accentRect.offsetMin = Vector2.zero;
-            accentRect.offsetMax = new Vector2(2f, 0f);
-            var accent = accentObject.AddComponent<Image>();
-            accent.color = Color.clear;
-            accent.raycastTarget = false;
-
-            var caret = CreateText(
-                buttonObject.transform,
-                "Caret",
-                "▶",
-                17f,
-                TextAnchor.MiddleCenter,
-                new Vector2(5f, 0f),
-                new Vector2(24f, 46f),
-                Color.clear);
+            background.color = primary ? Orange : Color.clear;
             var labelText = CreateText(
-                buttonObject.transform,
-                "Label",
-                label,
-                24f,
+                buttonObject.transform, "Label", label, primary ? 35f : 34f,
                 TextAnchor.MiddleLeft,
-                new Vector2(34f, 0f),
-                new Vector2(width - 50f, 46f),
-                Muted);
-            labelText.fontStyle = FontStyles.Bold;
-            labelText.fontWeight = FontWeight.Bold;
-
+                new Vector2(primary ? 28f : 0f, 0f),
+                new Vector2(primary ? width - 110f : width, height),
+                primary ? Ink : Paper);
+            MineNowUITheme.ApplyFont(labelText, false, primary ? 700 : 600);
+            if (primary)
+            {
+                MineNowUITheme.CreateArrow(
+                    buttonObject.transform, "Action Arrow",
+                    new Vector2(1f, 0.5f), new Vector2(-49f, 0f),
+                    42f, Ink);
+            }
             var button = buttonObject.AddComponent<Button>();
             button.targetGraphic = background;
-            button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => callback?.Invoke());
-            buttonObject.AddComponent<MineNowMenuButtonView>().Initialize(
-                background,
-                accent,
-                caret,
-                labelText,
-                Cyan,
-                Ink,
-                Muted);
+            if (primary)
+            {
+                MineNowUITheme.ConfigurePrimaryButton(button, MineNowUITheme.Surface.Dark);
+            }
+            else
+            {
+                MineNowUITheme.ConfigureSecondaryButton(button, MineNowUITheme.Surface.Dark);
+            }
+            buttonObject.AddComponent<MineNowMenuPointerFeedback>();
             return button;
         }
 
@@ -798,6 +727,15 @@ namespace MineNow.Prototype
             gradient.texture = _leftShadeTexture;
             gradient.color = Color.white;
             gradient.raycastTarget = false;
+        }
+
+        private static void FitDisplayHeight(TextMeshProUGUI text)
+        {
+            var height = Mathf.Ceil(text.GetPreferredValues(
+                text.text, text.rectTransform.rect.width, 1000f).y) + 8f;
+            text.rectTransform.SetSizeWithCurrentAnchors(
+                RectTransform.Axis.Vertical,
+                Mathf.Max(text.rectTransform.rect.height, height));
         }
 
         private static TextMeshProUGUI CreateText(

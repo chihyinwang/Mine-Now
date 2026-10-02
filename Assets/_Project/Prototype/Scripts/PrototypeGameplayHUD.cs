@@ -15,7 +15,7 @@ namespace MineNow.Prototype
         public bool ShowInstructionBar = true;
         public AttemptPhase? ProgressPhase;
         public string ProgressLabel = string.Empty;
-        public Color ProgressColor = new(0.18f, 0.78f, 0.86f, 1f);
+        public Color ProgressColor = MineNowUITheme.Orange;
         public PrototypeGameplayHUDIntroDefinition Intro;
     }
 
@@ -26,7 +26,7 @@ namespace MineNow.Prototype
         public string Body = string.Empty;
         public string Objective = string.Empty;
         public string StartLabel = "START";
-        public Vector2 CardPosition = new(0f, 15f);
+        public Vector2 CardPosition = Vector2.zero;
     }
 
     /// <summary>
@@ -36,25 +36,22 @@ namespace MineNow.Prototype
     /// </summary>
     internal sealed class PrototypeGameplayHUD : MonoBehaviour
     {
-        private static readonly Color PanelColor =
-            new(0.025f, 0.06f, 0.065f, 0.93f);
-        private static readonly Color TitleColor =
-            new(0.64f, 0.74f, 0.73f, 1f);
-        private static readonly Color TextColor =
-            new(0.93f, 0.97f, 0.96f, 1f);
-        private static readonly Color MutedColor =
-            new(0.64f, 0.72f, 0.72f, 1f);
-        private static readonly Color CyanColor =
-            new(0.45f, 0.94f, 1f, 1f);
-        private static readonly Color StarColor =
-            new(1f, 0.84f, 0.22f, 1f);
+        private static readonly Color PanelColor = MineNowUITheme.Ink;
+        private static readonly Color TitleColor = MineNowUITheme.Paper;
+        private static readonly Color TextColor = MineNowUITheme.Paper;
+        private static readonly Color MutedColor = MineNowUITheme.Muted;
+        private static readonly Color CyanColor = MineNowUITheme.Orange;
+        private static readonly Color StarColor = MineNowUITheme.Orange;
         private const float IntroDismissDuration = 0.34f;
 
         private PrototypeGameplayHUDDefinition _definition;
         private Text _timer;
         private PrototypeStarRow _stars;
+        private Text _securedCount;
+        private GameObject _countPanel;
         private Text _instruction;
         private Text _feedback;
+        private GameObject _feedbackPanel;
         private PrototypeFocusActionCard _focusActionCard;
         private PrototypeContextFeedbackBubble _contextFeedback;
         private GameObject _instructionPanel;
@@ -89,9 +86,13 @@ namespace MineNow.Prototype
             CreateSummary(canvas, summaryAction);
             CreateIntro(canvas, startScene);
             CreateFeedback(canvas);
+            _focusActionCard.SetOccludingPanels(_instructionPanel.GetComponent<RectTransform>(),
+                _progressPanel != null ? _progressPanel.GetComponent<RectTransform>() : null,
+                _feedbackPanel.GetComponent<RectTransform>());
 
             SetPhase(AttemptPhase.Observe);
             HideSummary();
+            LayoutBottomPanels();
         }
 
         public void SetClock(float secondsRemaining)
@@ -105,7 +106,9 @@ namespace MineNow.Prototype
 
         public void SetStars(int count)
         {
-            _stars?.SetFilledCount(Mathf.Clamp(count, 0, 3));
+            var secured = Mathf.Clamp(count, 0, 3);
+            _stars?.SetFilledCount(secured);
+            if (_securedCount != null) _securedCount.text = $"{secured} / 3";
         }
 
         public void SetPhase(AttemptPhase phase)
@@ -117,6 +120,7 @@ namespace MineNow.Prototype
             }
 
             SetInstruction(_definition.InstructionForPhase?.Invoke(phase));
+            LayoutBottomPanels();
         }
 
         public void SetActionTarget(IPrototypeFocusCardTarget target)
@@ -140,6 +144,10 @@ namespace MineNow.Prototype
             if (_instruction != null)
             {
                 _instruction.text = value ?? string.Empty;
+                var rect = _instructionPanel.GetComponent<RectTransform>();
+                rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                    Mathf.Max(64f, Mathf.Ceil(_instruction.preferredHeight + 24f)));
+                LayoutBottomPanels();
             }
         }
 
@@ -148,13 +156,26 @@ namespace MineNow.Prototype
             if (_instructionPanel != null)
             {
                 _instructionPanel.SetActive(visible);
+                LayoutBottomPanels();
             }
         }
 
         public void SetFeedback(string value, Color color)
         {
             _feedback.text = value ?? string.Empty;
-            _feedback.color = color;
+            // All four scene controllers use this legacy gold for secured phones.
+            var isSuccess = color == new Color(1f, 0.84f, 0.22f, 1f) ||
+                            color == MineNowUITheme.Orange;
+            _feedback.color = isSuccess ? MineNowUITheme.Orange : MineNowUITheme.Paper;
+            var hasMessage = !string.IsNullOrWhiteSpace(_feedback.text);
+            _feedbackPanel.SetActive(hasMessage);
+            if (!hasMessage) return;
+
+            var rect = _feedbackPanel.GetComponent<RectTransform>();
+            var width = Mathf.Clamp(Mathf.Ceil(_feedback.preferredWidth) + 40f, 160f, 1120f);
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            var height = Mathf.Max(60f, Mathf.Ceil(_feedback.preferredHeight) + 24f);
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
         }
 
         public void SetContextFeedback(string value, Vector2 screenPosition)
@@ -243,6 +264,8 @@ namespace MineNow.Prototype
             }
 
             _introPanel.SetActive(visible);
+            if (_countPanel != null) _countPanel.SetActive(!visible);
+            if (_stars != null) _stars.gameObject.SetActive(visible);
             if (!visible)
             {
                 return;
@@ -258,102 +281,68 @@ namespace MineNow.Prototype
 
         private void CreateTopBar(Canvas canvas)
         {
-            var topBar = PrototypeUIFactory.CreatePanel(
-                canvas.transform,
-                $"{_definition.ObjectPrefix} Top Bar",
-                new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f),
-                new Vector2(0f, -14f),
-                new Vector2(1840f, 76f),
-                new Color(0.025f, 0.06f, 0.08f, 0.92f));
+            var scene = PrototypeUIFactory.CreatePanel(canvas.transform,
+                $"{_definition.ObjectPrefix} Top Bar", Vector2.up, Vector2.up,
+                new Vector2(48f, -48f), new Vector2(520f, 80f), PanelColor);
+            scene.GetComponent<Image>().raycastTarget = false;
+            var name = PrototypeUIFactory.CreateText(scene.transform,
+                $"{_definition.ObjectPrefix} Name", _definition.SceneTitle, 32,
+                TextAnchor.MiddleLeft, Vector2.zero, Vector2.one,
+                new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, TextColor);
+            MineNowUITheme.ApplyFont(name, 600);
+            name.rectTransform.offsetMin = new Vector2(25f, 0f);
+            name.rectTransform.offsetMax = new Vector2(-25f, 0f);
+            scene.GetComponent<RectTransform>().SetSizeWithCurrentAnchors(
+                RectTransform.Axis.Horizontal, Mathf.Ceil(name.preferredWidth + 50f));
 
-            PrototypeUIFactory.CreatePanel(
-                topBar.transform,
-                $"{_definition.ObjectPrefix} Top Bar Accent",
-                new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0f),
-                Vector2.zero,
-                new Vector2(1840f, 2f),
-                new Color(CyanColor.r, CyanColor.g, CyanColor.b, 0.35f));
+            var clock = PrototypeUIFactory.CreatePanel(canvas.transform,
+                $"{_definition.ObjectPrefix} Clock Background", new Vector2(.5f, 1f),
+                new Vector2(.5f, 1f), new Vector2(0f, -48f), new Vector2(154f, 80f), PanelColor);
+            clock.GetComponent<Image>().raycastTarget = false;
+            _timer = PrototypeUIFactory.CreateText(clock.transform,
+                $"{_definition.ObjectPrefix} Timer", "02:00", 42,
+                TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, TextColor);
+            MineNowUITheme.ApplyFont(_timer, 700);
+            _timer.rectTransform.offsetMin = _timer.rectTransform.offsetMax = Vector2.zero;
 
-            PrototypeUIFactory.CreateText(
-                topBar.transform,
-                $"{_definition.ObjectPrefix} Name",
-                _definition.SceneTitle,
-                27,
-                TextAnchor.MiddleLeft,
-                Vector2.zero,
-                Vector2.up,
-                new Vector2(0f, 0.5f),
-                new Vector2(30f, 0f),
-                new Vector2(650f, 72f),
-                TitleColor);
+            _countPanel = PrototypeUIFactory.CreatePanel(canvas.transform,
+                $"{_definition.ObjectPrefix} Secured Count", Vector2.one, Vector2.one,
+                new Vector2(-48f, -48f), new Vector2(182f, 80f), PanelColor);
+            _countPanel.GetComponent<Image>().raycastTarget = false;
+            MineNowUITheme.CreatePhone(_countPanel.transform, "Phone Icon",
+                new Vector2(0f, .5f), new Vector2(32f, 0f), 32f, StarColor);
+            _securedCount = PrototypeUIFactory.CreateText(_countPanel.transform,
+                $"{_definition.ObjectPrefix} Count", "0 / 3", 39,
+                TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, StarColor);
+            MineNowUITheme.ApplyFont(_securedCount, 700);
+            _securedCount.rectTransform.offsetMin = new Vector2(55f, 0f);
+            _securedCount.rectTransform.offsetMax = new Vector2(-18f, 0f);
 
-            _timer = PrototypeUIFactory.CreateText(
-                topBar.transform,
-                $"{_definition.ObjectPrefix} Timer",
-                "02:00",
-                31,
-                TextAnchor.MiddleCenter,
-                new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 0.5f),
-                Vector2.zero,
-                new Vector2(340f, 72f),
-                TextColor);
-
-            _stars = PrototypeUIFactory.CreateStarRow(
-                topBar.transform,
-                $"{_definition.ObjectPrefix} Stars",
-                Vector2.right,
-                Vector2.one,
-                new Vector2(1f, 0.5f),
-                new Vector2(-28f, 0f),
-                new Vector2(168f, 72f),
-                StarColor,
-                filledCount: 0,
-                starSize: 31f,
-                spacing: 16f);
+            _stars = PrototypeUIFactory.CreateStarRow(canvas.transform,
+                $"{_definition.ObjectPrefix} Stars", Vector2.one, Vector2.one,
+                Vector2.one, new Vector2(-72f, -71f), new Vector2(132f, 34f),
+                StarColor, 0, 32f, 16f);
+            _stars.gameObject.SetActive(false);
         }
 
-        private void CreateActionBar(
-            Canvas canvas,
-            Action send,
-            Action cancel,
-            Action abort)
+        private void CreateActionBar(Canvas canvas, Action send, Action cancel, Action abort)
         {
-            _instructionPanel = PrototypeUIFactory.CreatePanel(
-                canvas.transform,
-                $"{_definition.ObjectPrefix} Action Bar",
-                new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0f),
-                new Vector2(0f, 16f),
-                new Vector2(980f, 66f),
-                PanelColor);
-
-            _instruction = PrototypeUIFactory.CreateText(
-                _instructionPanel.transform,
-                $"{_definition.ObjectPrefix} Instruction",
-                string.Empty,
-                22,
-                TextAnchor.MiddleCenter,
-                Vector2.zero,
-                Vector2.one,
-                new Vector2(0.5f, 0.5f),
-                Vector2.zero,
-                new Vector2(-36f, -12f),
-                new Color(0.92f, 0.96f, 0.94f, 1f));
+            _instructionPanel = PrototypeUIFactory.CreatePanel(canvas.transform,
+                $"{_definition.ObjectPrefix} Action Bar", new Vector2(.5f, 0f), new Vector2(.5f, 0f),
+                new Vector2(0f, 48f), new Vector2(960f, 64f), PanelColor);
+            _instructionPanel.GetComponent<Image>().raycastTarget = false;
+            _instruction = PrototypeUIFactory.CreateText(_instructionPanel.transform,
+                $"{_definition.ObjectPrefix} Instruction", string.Empty, 24,
+                TextAnchor.MiddleCenter, Vector2.zero, Vector2.one,
+                new Vector2(.5f, .5f), Vector2.zero, Vector2.zero, TextColor);
+            _instruction.lineSpacing = 1.32f;
+            _instruction.rectTransform.offsetMin = new Vector2(20f, 12f);
+            _instruction.rectTransform.offsetMax = new Vector2(-20f, -12f);
             _instructionPanel.SetActive(_definition.ShowInstructionBar);
-
-            _focusActionCard =
-                canvas.gameObject.AddComponent<PrototypeFocusActionCard>();
-            _focusActionCard.Initialize(
-                canvas,
-                Camera.main,
-                send,
-                cancel,
-                abort,
-                _definition.SendLabel);
+            _focusActionCard = canvas.gameObject.AddComponent<PrototypeFocusActionCard>();
+            _focusActionCard.Initialize(canvas, Camera.main, send, cancel, abort, _definition.SendLabel);
         }
 
         private void CreateProgress(Canvas canvas)
@@ -366,22 +355,22 @@ namespace MineNow.Prototype
             _progressPanel = PrototypeUIFactory.CreatePanel(
                 canvas.transform,
                 $"{_definition.ObjectPrefix} Progress",
-                new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0f),
-                new Vector2(0f, 108f),
-                new Vector2(620f, 70f),
-                new Color(0.025f, 0.06f, 0.065f, 0.94f));
+                new Vector2(.5f, 0f),
+                new Vector2(.5f, 0f),
+                new Vector2(0f, 48f),
+                new Vector2(420f, 64f),
+                PanelColor);
 
             _progressLabel = PrototypeUIFactory.CreateText(
                 _progressPanel.transform,
                 $"{_definition.ObjectPrefix} Progress Label",
                 _definition.ProgressLabel,
-                21,
+                22,
                 TextAnchor.MiddleLeft,
                 new Vector2(0f, 1f),
                 new Vector2(0f, 1f),
                 new Vector2(0f, 1f),
-                new Vector2(22f, -9f),
+                new Vector2(20f, -6f),
                 new Vector2(280f, 28f),
                 Color.white);
 
@@ -391,7 +380,7 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f),
                 new Vector2(0f, 12f),
-                new Vector2(576f, 21f),
+                new Vector2(380f, 12f),
                 new Color(0.02f, 0.025f, 0.03f, 1f));
 
             var fillObject = new GameObject(
@@ -405,23 +394,47 @@ namespace MineNow.Prototype
             _progressFill.pivot = new Vector2(0f, 0.5f);
             _progressFill.offsetMin = Vector2.zero;
             _progressFill.offsetMax = Vector2.zero;
-            fillObject.GetComponent<Image>().color = _definition.ProgressColor;
+            fillObject.GetComponent<Image>().color = MineNowUITheme.Orange;
+        }
+
+        private void LayoutBottomPanels()
+        {
+            if (_instructionPanel == null) return;
+            var instructionRect = _instructionPanel.GetComponent<RectTransform>();
+            instructionRect.anchoredPosition = new Vector2(0f, 48f);
+            if (_progressPanel == null) return;
+            var progressBottom = 48f;
+            if (_instructionPanel.activeSelf)
+                progressBottom += instructionRect.rect.height + 12f;
+            _progressPanel.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, progressBottom);
         }
 
         private void CreateFeedback(Canvas canvas)
         {
-            _feedback = PrototypeUIFactory.CreateText(
+            _feedbackPanel = PrototypeUIFactory.CreatePanel(
                 canvas.transform,
+                $"{_definition.ObjectPrefix} Feedback Backplate",
+                new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f),
+                new Vector2(0f, -152f),
+                new Vector2(1120f, 78f),
+                MineNowUITheme.Ink);
+            _feedbackPanel.GetComponent<Image>().raycastTarget = false;
+            _feedback = PrototypeUIFactory.CreateText(
+                _feedbackPanel.transform,
                 $"{_definition.ObjectPrefix} Feedback",
                 string.Empty,
                 32,
                 TextAnchor.MiddleCenter,
+                Vector2.zero,
+                Vector2.one,
                 new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 250f),
-                new Vector2(1120f, 78f),
-                new Color(1f, 0.95f, 0.68f, 1f));
+                Vector2.zero,
+                Vector2.zero,
+                MineNowUITheme.Paper);
+            _feedback.rectTransform.offsetMin = new Vector2(20f, 12f);
+            _feedback.rectTransform.offsetMax = new Vector2(-20f, -12f);
+            _feedbackPanel.SetActive(false);
             _contextFeedback =
                 canvas.gameObject.AddComponent<PrototypeContextFeedbackBubble>();
             _contextFeedback.Initialize(canvas);
@@ -436,7 +449,7 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 Vector2.zero,
                 new Vector2(1120f, 440f),
-                new Color(0.02f, 0.05f, 0.055f, 0.97f));
+                MineNowUITheme.Paper);
 
             _summaryTitle = PrototypeUIFactory.CreateText(
                 _summaryPanel.transform,
@@ -449,7 +462,8 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 1f),
                 new Vector2(0f, -42f),
                 new Vector2(1040f, 70f),
-                StarColor);
+                MineNowUITheme.Ink);
+            _summaryTitle.font = Resources.Load<Font>("Prototype/UI/Fonts/Anton-Regular");
 
             _summaryBody = PrototypeUIFactory.CreateText(
                 _summaryPanel.transform,
@@ -462,7 +476,8 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -10f),
                 new Vector2(1020f, 210f),
-                Color.white);
+                MineNowUITheme.Ink);
+            _summaryBody.lineSpacing = 1.35f;
 
             _summaryButton = PrototypeUIFactory.CreateButton(
                 _summaryPanel.transform,
@@ -470,155 +485,100 @@ namespace MineNow.Prototype
                 "RESTART",
                 new Vector2(0f, 46f),
                 new Vector2(250f, 64f),
-                new Color(0.18f, 0.48f, 0.3f, 1f),
-                summaryAction);
+                MineNowUITheme.Orange,
+                summaryAction, MineNowUITheme.Ink);
+            MineNowUITheme.ConfigurePrimaryButton(_summaryButton, MineNowUITheme.Surface.Light);
         }
 
         private void CreateIntro(Canvas canvas, Action startScene)
         {
             var intro = _definition.Intro;
-            if (intro == null)
-            {
-                return;
-            }
-
-            _introPanel = PrototypeUIFactory.CreatePanel(
-                canvas.transform,
-                $"{_definition.ObjectPrefix} Intro",
-                new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f),
-                Vector2.zero,
-                new Vector2(1920f, 1080f),
-                new Color(0.005f, 0.02f, 0.027f, 0.52f));
+            if (intro == null) return;
+            _introPanel = PrototypeUIFactory.CreatePanel(canvas.transform,
+                $"{_definition.ObjectPrefix} Intro", new Vector2(.5f, .5f),
+                new Vector2(.5f, .5f), Vector2.zero, new Vector2(1920f, 1080f),
+                new Color(25f / 255f, 26f / 255f, 23f / 255f, .42f));
             _introCanvasGroup = _introPanel.AddComponent<CanvasGroup>();
-
-            var card = PrototypeUIFactory.CreatePanel(
-                _introPanel.transform,
-                $"{_definition.ObjectPrefix} Intro Card",
-                new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f),
-                intro.CardPosition,
-                new Vector2(1280f, 500f),
-                new Color(0.025f, 0.07f, 0.09f, 0.97f));
+            var card = PrototypeUIFactory.CreatePanel(_introPanel.transform,
+                $"{_definition.ObjectPrefix} Intro Card", new Vector2(.5f, .5f),
+                new Vector2(.5f, .5f), intro.CardPosition, new Vector2(1232f, 624f),
+                MineNowUITheme.Paper);
             _introCardRect = card.GetComponent<RectTransform>();
             _introCardRestingPosition = _introCardRect.anchoredPosition;
 
-            PrototypeUIFactory.CreatePanel(
-                card.transform,
-                $"{_definition.ObjectPrefix} Intro Accent",
-                Vector2.up,
-                Vector2.up,
-                new Vector2(0f, -2f),
-                new Vector2(350f, 4f),
-                CyanColor);
+            var title = PrototypeUIFactory.CreateTextMeshPro(card.transform,
+                $"{_definition.ObjectPrefix} Intro Title", intro.Title, 96f,
+                TextAnchor.UpperLeft, Vector2.up, Vector2.up, Vector2.up,
+                new Vector2(64f, -64f), new Vector2(1104f, 116f), MineNowUITheme.Ink, true);
+            title.characterSpacing = -1.5f;
+            title.ForceMeshUpdate();
+            var titleHeight = Mathf.Max(104f, title.GetPreferredValues(intro.Title, 1104f, 1000f).y);
+            title.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, titleHeight);
+            var bodyTop = 64f + titleHeight + 32f;
+            var body = PrototypeUIFactory.CreateTextMeshPro(card.transform,
+                $"{_definition.ObjectPrefix} Intro Body", intro.Body, 38f,
+                TextAnchor.UpperLeft, Vector2.up, Vector2.up, Vector2.up,
+                new Vector2(64f, -bodyTop), new Vector2(1104f, 174f), MineNowUITheme.Ink);
+            body.lineSpacing = 6f;
+            body.ForceMeshUpdate();
+            var bodyHeight = body.GetPreferredValues(intro.Body, 1104f, 1000f).y;
+            body.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, bodyHeight + 8f);
+            var cardHeight = Mathf.Max(624f, Mathf.Ceil((bodyTop + bodyHeight + 48f + 144f + 128f) / 8f) * 8f);
+            _introCardRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, cardHeight);
 
-            PrototypeUIFactory.CreateTextMeshPro(
-                card.transform,
-                $"{_definition.ObjectPrefix} Intro Kicker",
-                intro.Kicker,
-                21,
-                TextAnchor.UpperLeft,
-                Vector2.up,
-                Vector2.up,
-                Vector2.up,
-                new Vector2(54f, -34f),
-                new Vector2(1140f, 34f),
-                CyanColor);
+            const float footerHeight = 96f;
+            const float footerCenterY = 176f;
+            const float objectiveValueCenterY = 24f;
+            var objectiveGroup = new GameObject(
+                $"{_definition.ObjectPrefix} Intro Objective Group", typeof(RectTransform));
+            var objectiveGroupRect = objectiveGroup.GetComponent<RectTransform>();
+            objectiveGroupRect.SetParent(card.transform, false);
+            objectiveGroupRect.anchorMin = objectiveGroupRect.anchorMax = Vector2.zero;
+            objectiveGroupRect.pivot = Vector2.zero;
+            objectiveGroupRect.anchoredPosition = new Vector2(64f, footerCenterY - footerHeight * .5f);
+            objectiveGroupRect.sizeDelta = new Vector2(736f, footerHeight);
 
-            PrototypeUIFactory.CreateTextMeshPro(
-                card.transform,
-                $"{_definition.ObjectPrefix} Intro Title",
-                intro.Title,
-                52,
-                TextAnchor.UpperLeft,
-                Vector2.up,
-                Vector2.up,
-                Vector2.up,
-                new Vector2(54f, -78f),
-                new Vector2(1140f, 72f),
-                TextColor,
-                true);
+            var objectiveLabel = PrototypeUIFactory.CreateTextMeshPro(objectiveGroup.transform,
+                $"{_definition.ObjectPrefix} Intro Objective Label", "OBJECTIVE", 28f,
+                TextAnchor.UpperLeft, Vector2.up, Vector2.up, Vector2.up,
+                Vector2.zero, new Vector2(600f, 36f), MineNowUITheme.Muted);
+            MineNowUITheme.ApplyFont(objectiveLabel, false, 600);
+            var objective = PrototypeUIFactory.CreateTextMeshPro(objectiveGroup.transform,
+                $"{_definition.ObjectPrefix} Intro Objective", intro.Objective, 34f,
+                TextAnchor.MiddleLeft, Vector2.zero, Vector2.zero, new Vector2(0f, .5f),
+                new Vector2(0f, objectiveValueCenterY), new Vector2(590f, 48f), MineNowUITheme.Ink);
+            MineNowUITheme.ApplyFont(objective, false, 700);
+            objective.alignment = TextAlignmentOptions.MidlineLeft;
+            objective.textWrappingMode = TextWrappingModes.NoWrap;
+            objective.ForceMeshUpdate();
+            var targetWidth = objective.GetPreferredValues(intro.Objective).x;
+            PrototypeUIFactory.CreateStarRow(objectiveGroup.transform,
+                $"{_definition.ObjectPrefix} Intro Stars", Vector2.zero, Vector2.zero,
+                new Vector2(0f, .5f), new Vector2(targetWidth + 24f, objectiveValueCenterY),
+                new Vector2(128f, 32f), new Color32(155, 88, 0, 255), 0, 32f, 16f);
 
-            PrototypeUIFactory.CreatePanel(
-                card.transform,
-                $"{_definition.ObjectPrefix} Intro Rule",
-                Vector2.up,
-                Vector2.up,
-                new Vector2(54f, -164f),
-                new Vector2(72f, 3f),
-                CyanColor);
+            _introStartButton = PrototypeUIFactory.CreateTextMeshProButton(card.transform,
+                $"{_definition.ObjectPrefix} Start Button", intro.StartLabel,
+                Vector2.zero, new Vector2(320f, footerHeight), MineNowUITheme.Orange,
+                () => BeginIntroDismissal(startScene), MineNowUITheme.Ink,
+                out var startLabel, 35f);
+            var startRect = _introStartButton.GetComponent<RectTransform>();
+            startRect.anchorMin = startRect.anchorMax = Vector2.right;
+            startRect.pivot = new Vector2(1f, .5f);
+            startRect.anchoredPosition = new Vector2(-64f, footerCenterY);
+            startLabel.alignment = TextAlignmentOptions.MidlineLeft;
+            startLabel.rectTransform.offsetMin = new Vector2(28f, 0f);
+            startLabel.rectTransform.offsetMax = new Vector2(-80f, 0f);
+            MineNowUITheme.ApplyFont(startLabel, false, 700);
+            MineNowUITheme.CreateArrow(_introStartButton.transform, "Start Arrow",
+                new Vector2(1f, .5f), new Vector2(-49f, 0f), 42f, MineNowUITheme.Ink);
+            MineNowUITheme.ConfigurePrimaryButton(_introStartButton, MineNowUITheme.Surface.Light);
 
-            PrototypeUIFactory.CreateTextMeshPro(
-                card.transform,
-                $"{_definition.ObjectPrefix} Intro Body",
-                intro.Body,
-                28,
-                TextAnchor.UpperLeft,
-                Vector2.up,
-                Vector2.up,
-                Vector2.up,
-                new Vector2(54f, -194f),
-                new Vector2(1160f, 145f),
-                TextColor);
-
-            PrototypeUIFactory.CreatePanel(
-                card.transform,
-                $"{_definition.ObjectPrefix} Intro Divider",
-                Vector2.zero,
-                Vector2.zero,
-                new Vector2(54f, 132f),
-                new Vector2(1172f, 1f),
-                new Color(CyanColor.r, CyanColor.g, CyanColor.b, 0.28f));
-
-            PrototypeUIFactory.CreateTextMeshPro(
-                card.transform,
-                $"{_definition.ObjectPrefix} Intro Objective Label",
-                "OBJECTIVE",
-                19,
-                TextAnchor.LowerLeft,
-                Vector2.zero,
-                Vector2.zero,
-                Vector2.zero,
-                new Vector2(54f, 82f),
-                new Vector2(360f, 30f),
-                MutedColor);
-
-            PrototypeUIFactory.CreateTextMeshPro(
-                card.transform,
-                $"{_definition.ObjectPrefix} Intro Objective",
-                intro.Objective,
-                27,
-                TextAnchor.LowerLeft,
-                Vector2.zero,
-                Vector2.zero,
-                Vector2.zero,
-                new Vector2(54f, 42f),
-                new Vector2(560f, 42f),
-                TextColor);
-
-            PrototypeUIFactory.CreateStarRow(
-                card.transform,
-                $"{_definition.ObjectPrefix} Intro Stars",
-                new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0.5f),
-                new Vector2(100f, 48f),
-                new Vector2(280f, 54f),
-                StarColor,
-                filledCount: 0,
-                starSize: 28f,
-                spacing: 17f);
-
-            _introStartButton = PrototypeUIFactory.CreateTextMeshProButton(
-                card.transform,
-                $"{_definition.ObjectPrefix} Start Button",
-                intro.StartLabel,
-                new Vector2(470f, 48f),
-                new Vector2(250f, 72f),
-                CyanColor,
-                () => BeginIntroDismissal(startScene),
-                new Color(0.025f, 0.08f, 0.1f, 1f),
-                out TextMeshProUGUI _);
+            var context = PrototypeUIFactory.CreateTextMeshPro(card.transform,
+                $"{_definition.ObjectPrefix} Intro Kicker", intro.Kicker, 27f,
+                TextAnchor.LowerLeft, Vector2.zero, Vector2.zero, Vector2.zero,
+                new Vector2(64f, 48f), new Vector2(1000f, 36f), MineNowUITheme.Muted);
+            MineNowUITheme.ApplyFont(context, false, 600);
         }
 
         private void BeginIntroDismissal(Action startScene)

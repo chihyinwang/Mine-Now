@@ -4499,12 +4499,12 @@ namespace MineNow.Prototype
         {
             var root = new GameObject("Scene 3 Job Report Snapshot Annotations");
             root.transform.SetParent(transform, false);
-            var yellow = new Color(1f, 0.8f, 0.08f, 1f);
-            var blue = new Color(0.16f, 0.78f, 0.92f, 1f);
+            var phoneColor = MineNowUITheme.Orange;
+            var attentionColor = MineNowUITheme.Orange;
             var focusAnnotationPosition = focusPosition + Vector3.up * 0.56f;
-            CreateAnnotationCircle(root.transform, phonePosition, 0.33f, yellow);
-            CreateAnnotationCircle(root.transform, focusAnnotationPosition, 0.68f, blue);
-            TutorialGeometryFactory.Line(
+            CreateAnnotationCircle(root.transform, phonePosition, 0.33f, phoneColor);
+            CreateAnnotationCircle(root.transform, focusAnnotationPosition, 0.68f, attentionColor);
+            PrototypeJobReportAnnotationStyle.Line(
                 "Attention Sightline",
                 root.transform,
                 new[]
@@ -4512,7 +4512,7 @@ namespace MineNow.Prototype
                     targetPosition + Vector3.up * 0.62f,
                     focusAnnotationPosition
                 },
-                new Color(blue.r, blue.g, blue.b, 0.9f),
+                attentionColor,
                 0.035f,
                 246,
                 false);
@@ -4527,13 +4527,13 @@ namespace MineNow.Prototype
                 root.transform,
                 phonePosition + phoneLabelOffset,
                 "EXPOSED PHONE",
-                yellow,
+                phoneColor,
                 2.55f);
             CreateAnnotationLabel(
                 root.transform,
                 focusAnnotationPosition + focusLabelOffset,
                 focusLabel,
-                blue,
+                attentionColor,
                 opportunityIndex == 1 ? 3.75f : 3.25f);
             return root;
         }
@@ -4555,7 +4555,7 @@ namespace MineNow.Prototype
                     0f);
             }
 
-            TutorialGeometryFactory.Line(
+            PrototypeJobReportAnnotationStyle.Line(
                 "Annotation Circle",
                 parent,
                 points,
@@ -4572,22 +4572,42 @@ namespace MineNow.Prototype
             Color color,
             float width)
         {
+            var isPhoneLabel = value == "EXPOSED PHONE" ||
+                               value == "PHONE UNDER NEWSPAPER";
+            var background = isPhoneLabel ? MineNowUITheme.Orange : MineNowUITheme.Ink;
+            var foreground = isPhoneLabel ? MineNowUITheme.Ink : MineNowUITheme.Paper;
             TutorialGeometryFactory.Quad(
                 $"{value} Background",
                 parent,
                 position,
                 new Vector2(width, 0.48f),
-                new Color(0.025f, 0.06f, 0.07f, 0.96f),
+                background,
                 249);
             var label = TutorialGeometryFactory.Label(
                 value,
                 parent,
                 position,
                 value,
-                color,
+                foreground,
                 0.055f,
                 250);
-            label.fontStyle = FontStyle.Bold;
+            // Snapshot labels are UI: use the same bundled Barlow weight as
+            // the report, while keeping every authored world anchor and crop.
+            var font = MineNowUITheme.GetLegacyBodyFont(700);
+            label.font = font;
+            label.fontStyle = FontStyle.Normal;
+            if (font != null)
+            {
+                font.RequestCharactersInTexture(value, label.fontSize, FontStyle.Normal);
+                label.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            }
+            // TextMesh vertex colour uses the legacy font shader; supply
+            // linear colour in a Linear project so captured text matches the
+            // Canvas palette rather than receiving a second gamma transform.
+            label.color = QualitySettings.activeColorSpace == ColorSpace.Linear
+                ? foreground.linear
+                : foreground;
+            _ = color;
         }
 
         private static Transform FindDescendant(Transform root, string name)

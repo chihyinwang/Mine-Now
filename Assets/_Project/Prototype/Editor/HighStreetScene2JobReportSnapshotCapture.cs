@@ -70,6 +70,7 @@ namespace MineNow.Prototype.Editor
                         controller.PrepareJobReportSnapshot(index);
                     camera.transform.position = CameraPositions[index];
                     camera.orthographicSize = CameraSizes[index];
+                    FitSnapshotAnnotationVerticalBounds(camera, annotations);
                     CaptureCamera(
                         camera,
                         Path.Combine(OutputDirectory, FileNames[index]));
@@ -115,6 +116,37 @@ namespace MineNow.Prototype.Editor
                     "Scene 2 controller must exist before previewing the report.");
             }
             controller.PreviewJobReport();
+        }
+
+        private static void FitSnapshotAnnotationVerticalBounds(
+            Camera camera, GameObject annotations)
+        {
+            if (annotations == null || !camera.orthographic)
+            {
+                return;
+            }
+
+            // Report evidence must include its authored rings and labels.
+            // Expand the snapshot view only when those UI bounds exceed the
+            // original framing; keep X, world poses and annotation anchors.
+            const float annotationMargin = 0.12f;
+            var position = camera.transform.position;
+            var bottom = position.y - camera.orthographicSize;
+            var top = position.y + camera.orthographicSize;
+            foreach (var renderer in annotations.GetComponentsInChildren<Renderer>())
+            {
+                if (!renderer.enabled)
+                {
+                    continue;
+                }
+                var bounds = renderer.bounds;
+                bottom = Mathf.Min(bottom, bounds.min.y - annotationMargin);
+                top = Mathf.Max(top, bounds.max.y + annotationMargin);
+            }
+
+            position.y = (bottom + top) * 0.5f;
+            camera.transform.position = position;
+            camera.orthographicSize = (top - bottom) * 0.5f;
         }
 
         private static void CaptureCamera(Camera camera, string assetPath)

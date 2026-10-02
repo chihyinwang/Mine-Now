@@ -71,9 +71,10 @@ namespace MineNow.Prototype
 
     internal sealed class MineNowMainMenuController : MonoBehaviour
     {
-        private static readonly Color Cyan = new Color32(114, 239, 255, 255);
-        private static readonly Color Ink = new Color32(238, 248, 245, 255);
-        private static readonly Color Muted = new Color32(159, 180, 179, 255);
+        private static readonly Color Orange = MineNowUITheme.Orange;
+        private static readonly Color Ink = MineNowUITheme.Ink;
+        private static readonly Color Paper = MineNowUITheme.Paper;
+        private static readonly Color Muted = MineNowUITheme.Muted;
 
         private Canvas _canvas;
         private CanvasGroup _interfaceGroup;
@@ -81,6 +82,7 @@ namespace MineNow.Prototype
         private GameObject _mainMenu;
         private GameObject _settingsPanel;
         private CanvasGroup _settingsGroup;
+        private RectTransform _settingsCard;
         private TextMeshProUGUI _loadingText;
         private Button _startButton;
         private Button _settingsButton;
@@ -175,6 +177,8 @@ namespace MineNow.Prototype
 
         private void CreateStaticDecoration()
         {
+            // Keep the existing art's readability shade; the UI no longer
+            // adds a decorative rule beside the title.
             var shade = CreateRect(
                 _canvas.transform,
                 "Left Readability Shade",
@@ -189,18 +193,6 @@ namespace MineNow.Prototype
             var shadeImage = shade.AddComponent<Image>();
             shadeImage.color = new Color(0.01f, 0.04f, 0.065f, 0.15f);
             shadeImage.raycastTarget = false;
-
-            var rule = CreateRect(
-                _canvas.transform,
-                "Cyan Pixel Rule",
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(81f, -108f),
-                new Vector2(2f, 864f));
-            var ruleImage = rule.AddComponent<Image>();
-            ruleImage.color = new Color(Cyan.r, Cyan.g, Cyan.b, 0.76f);
-            ruleImage.raycastTarget = false;
         }
 
         private void CreateBrand(Transform parent)
@@ -211,56 +203,28 @@ namespace MineNow.Prototype
                 new Vector2(0f, 1f),
                 new Vector2(0f, 1f),
                 new Vector2(0f, 1f),
-                new Vector2(138f, -142f),
-                new Vector2(600f, 360f));
+                new Vector2(96f, -96f),
+                new Vector2(650f, 600f));
 
             var mine = CreateText(
-                brand.transform,
-                "MINE",
-                "MINE",
-                148,
-                TextAnchor.UpperLeft,
-                new Vector2(0f, 0f),
-                new Vector2(570f, 164f),
-                Ink,
-                true);
-            mine.fontStyle = FontStyles.Bold;
-            mine.fontWeight = FontWeight.Bold;
-
+                brand.transform, "MINE", "MINE", 272,
+                TextAnchor.UpperLeft, new Vector2(0f, 76f),
+                new Vector2(650f, 264f), Orange, true);
+            mine.characterSpacing = -1.8f;
+            FitDisplayHeight(mine);
             var now = CreateText(
-                brand.transform,
-                "NOW",
-                "NOW",
-                148,
-                TextAnchor.UpperLeft,
-                new Vector2(0f, -106f),
-                new Vector2(570f, 164f),
-                Cyan,
-                true);
-            now.fontStyle = FontStyles.Bold;
-            now.fontWeight = FontWeight.Bold;
-
-            var taglineRule = CreateRect(
-                brand.transform,
-                "Tagline Rule",
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(1f, -277f),
-                new Vector2(3f, 29f));
-            taglineRule.AddComponent<Image>().color = Cyan;
+                brand.transform, "NOW", "NOW", 272,
+                TextAnchor.UpperLeft, new Vector2(0f, -184.84f),
+                new Vector2(650f, 264f), Orange, true);
+            now.characterSpacing = -1.8f;
+            FitDisplayHeight(now);
 
             var tagline = CreateText(
-                brand.transform,
-                "Tagline",
-                "’CAUSE YOU LOOKED AWAY.",
-                19,
-                TextAnchor.MiddleLeft,
-                new Vector2(13f, -271f),
-                new Vector2(420f, 36f),
-                Ink);
-            tagline.fontStyle = FontStyles.Bold;
-            tagline.fontWeight = FontWeight.Bold;
+                brand.transform, "Tagline", "’CAUSE YOU LOOKED AWAY.", 34,
+                TextAnchor.UpperLeft, new Vector2(0f, -556.68f),
+                new Vector2(650f, 41f), Paper);
+            MineNowUITheme.ApplyFont(tagline, false, 700);
+            tagline.characterSpacing = 1.5f;
         }
 
         private void CreateMainMenu(Transform parent)
@@ -271,176 +235,125 @@ namespace MineNow.Prototype
                 new Vector2(0f, 1f),
                 new Vector2(0f, 1f),
                 new Vector2(0f, 1f),
-                new Vector2(138f, -594f),
-                new Vector2(360f, 180f));
+                new Vector2(96f, -757.48f),
+                new Vector2(590f, 210f));
 
             _startButton = CreateMenuButton(
-                _mainMenu.transform,
-                "Start Game",
-                "START GAME",
-                0f,
-                BeginGame);
+                _mainMenu.transform, "Start Game", "START GAME",
+                Vector2.zero, new Vector2(590f, 106f), true, 41, BeginGame);
             _settingsButton = CreateMenuButton(
-                _mainMenu.transform,
-                "Settings",
-                "SETTINGS",
-                -54f,
-                OpenSettings);
+                _mainMenu.transform, "Settings", "SETTINGS",
+                new Vector2(0f, -138f), new Vector2(152f, 64f),
+                false, 34, OpenSettings);
             _quitButton = CreateMenuButton(
-                _mainMenu.transform,
-                "Quit",
-                "QUIT",
-                -108f,
-                QuitGame);
+                _mainMenu.transform, "Quit", "QUIT",
+                new Vector2(200f, -138f), new Vector2(90f, 64f),
+                false, 34, QuitGame);
 
-            var startNavigation = new UnityEngine.UI.Navigation
+            _startButton.navigation = new UnityEngine.UI.Navigation
             {
                 mode = UnityEngine.UI.Navigation.Mode.Explicit,
                 selectOnUp = _quitButton,
                 selectOnDown = _settingsButton
             };
-            _startButton.navigation = startNavigation;
-
-            var settingsNavigation = new UnityEngine.UI.Navigation
+            _settingsButton.navigation = new UnityEngine.UI.Navigation
             {
                 mode = UnityEngine.UI.Navigation.Mode.Explicit,
                 selectOnUp = _startButton,
-                selectOnDown = _quitButton
+                selectOnDown = _quitButton,
+                selectOnRight = _quitButton
             };
-            _settingsButton.navigation = settingsNavigation;
-
-            var quitNavigation = new UnityEngine.UI.Navigation
+            _quitButton.navigation = new UnityEngine.UI.Navigation
             {
                 mode = UnityEngine.UI.Navigation.Mode.Explicit,
                 selectOnUp = _settingsButton,
-                selectOnDown = _startButton
+                selectOnDown = _startButton,
+                selectOnLeft = _settingsButton
             };
-            _quitButton.navigation = quitNavigation;
         }
 
         private Button CreateMenuButton(
             Transform parent,
             string name,
             string label,
-            float y,
+            Vector2 position,
+            Vector2 size,
+            bool primary,
+            int fontSize,
             Action callback)
         {
             var buttonObject = CreateRect(
-                parent,
-                name,
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, y),
-                new Vector2(360f, 46f));
+                parent, name,
+                new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), position, size);
             var background = buttonObject.AddComponent<Image>();
-            background.color = Color.clear;
-
-            var accentObject = CreateRect(
-                buttonObject.transform,
-                "Accent",
-                new Vector2(0f, 0f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 0.5f),
-                Vector2.zero,
-                new Vector2(2f, 0f));
-            var accentRect = accentObject.GetComponent<RectTransform>();
-            accentRect.offsetMin = Vector2.zero;
-            accentRect.offsetMax = new Vector2(2f, 0f);
-            var accent = accentObject.AddComponent<Image>();
-            accent.color = Color.clear;
-            accent.raycastTarget = false;
-
-            var caret = CreateText(
-                buttonObject.transform,
-                "Caret",
-                "▶",
-                17,
-                TextAnchor.MiddleCenter,
-                new Vector2(5f, 0f),
-                new Vector2(24f, 46f),
-                Color.clear);
-
+            background.color = primary ? Orange : Color.clear;
             var labelText = CreateText(
-                buttonObject.transform,
-                "Label",
-                label,
-                24,
+                buttonObject.transform, "Label", label, fontSize,
                 TextAnchor.MiddleLeft,
-                new Vector2(34f, 0f),
-                new Vector2(310f, 46f),
-                Muted);
-            labelText.fontStyle = FontStyles.Bold;
-            labelText.fontWeight = FontWeight.Bold;
-
+                new Vector2(primary ? 32f : 0f, 0f),
+                new Vector2(primary ? size.x - 110f : size.x, size.y),
+                primary ? Ink : Paper);
+            MineNowUITheme.ApplyFont(labelText, false, primary ? 700 : 600);
+            if (primary)
+            {
+                MineNowUITheme.CreateArrow(
+                    buttonObject.transform, "Action Arrow",
+                    new Vector2(1f, 0.5f), new Vector2(-58.5f, 0f),
+                    53f, Ink);
+            }
             var button = buttonObject.AddComponent<Button>();
             button.targetGraphic = background;
-            button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => callback?.Invoke());
-
-            var view = buttonObject.AddComponent<MineNowMenuButtonView>();
-            view.Initialize(background, accent, caret, labelText, Cyan, Ink, Muted);
+            if (primary)
+            {
+                MineNowUITheme.ConfigurePrimaryButton(button, MineNowUITheme.Surface.Dark);
+            }
+            else
+            {
+                MineNowUITheme.ConfigureSecondaryButton(button, MineNowUITheme.Surface.Dark);
+            }
+            buttonObject.AddComponent<MineNowMenuPointerFeedback>();
             return button;
         }
 
         private void CreateSettings(Transform parent)
         {
             _settingsPanel = CreateRect(
-                parent,
-                "Settings Panel",
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(138f, -515f),
-                new Vector2(410f, 500f));
+                parent, "Settings Panel", Vector2.zero, Vector2.one,
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var overlayRect = _settingsPanel.GetComponent<RectTransform>();
+            overlayRect.offsetMin = Vector2.zero;
+            overlayRect.offsetMax = Vector2.zero;
+            _settingsPanel.AddComponent<Image>().color =
+                new Color(Ink.r, Ink.g, Ink.b, 0.72f);
             _settingsGroup = _settingsPanel.AddComponent<CanvasGroup>();
 
-            var headingAccent = CreateRect(
-                _settingsPanel.transform,
-                "Heading Accent",
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, -4f),
-                new Vector2(10f, 10f));
-            headingAccent.AddComponent<Image>().color = Cyan;
+            var card = CreateRect(
+                _settingsPanel.transform, "Settings Paper",
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(1120f, 960f));
+            _settingsCard = card.GetComponent<RectTransform>();
+            card.AddComponent<Image>().color = Paper;
             var heading = CreateText(
-                _settingsPanel.transform,
-                "Heading",
-                "SETTINGS",
-                22,
-                TextAnchor.UpperLeft,
-                new Vector2(22f, 0f),
-                new Vector2(300f, 32f),
-                Cyan);
-            heading.fontStyle = FontStyles.Bold;
-            heading.fontWeight = FontWeight.Bold;
+                card.transform, "Heading", "SETTINGS", 96,
+                TextAnchor.UpperLeft, new Vector2(64f, -64f),
+                new Vector2(992f, 110f), Ink, true);
+            heading.characterSpacing = -1.5f;
+            FitDisplayHeight(heading);
 
             _masterSlider = CreateSliderRow(
-                _settingsPanel.transform,
-                "Master Volume",
-                "MASTER VOLUME",
-                -58f,
-                MineNowAudioSettings.Master,
-                MineNowAudioSettings.SetMaster);
+                card.transform, "Master Volume", "MASTER VOLUME", -224f,
+                MineNowAudioSettings.Master, MineNowAudioSettings.SetMaster);
             _musicSlider = CreateSliderRow(
-                _settingsPanel.transform,
-                "Music",
-                "MUSIC",
-                -143f,
-                MineNowAudioSettings.Music,
-                MineNowAudioSettings.SetMusic);
+                card.transform, "Music", "MUSIC", -364f,
+                MineNowAudioSettings.Music, MineNowAudioSettings.SetMusic);
             _soundEffectsSlider = CreateSliderRow(
-                _settingsPanel.transform,
-                "Sound Effects",
-                "SOUND EFFECTS",
-                -228f,
+                card.transform, "Sound Effects", "SOUND EFFECTS", -504f,
                 MineNowAudioSettings.SoundEffects,
                 MineNowAudioSettings.SetSoundEffects);
-            var backButton = CreateSettingsBackButton(
-                _settingsPanel.transform,
-                -315f);
-
+            var backButton = CreateSettingsBackButton(card.transform, -760f);
             LinkSettingsNavigation(backButton);
             _settingsPanel.SetActive(false);
         }
@@ -454,93 +367,61 @@ namespace MineNow.Prototype
             Action<float> onChanged)
         {
             var row = CreateRect(
-                parent,
-                name,
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, y),
-                new Vector2(360f, 72f));
+                parent, name,
+                new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(64f, y),
+                new Vector2(992f, 140f));
             var labelText = CreateText(
-                row.transform,
-                "Label",
-                label,
-                17,
-                TextAnchor.UpperLeft,
-                Vector2.zero,
-                new Vector2(245f, 26f),
-                Ink);
+                row.transform, "Label", label, 44,
+                TextAnchor.UpperLeft, Vector2.zero,
+                new Vector2(752f, 56f), Ink);
+            MineNowUITheme.ApplyFont(labelText, false, 600);
             var valueText = CreateText(
-                row.transform,
-                "Value",
-                FormatPercent(initialValue),
-                17,
-                TextAnchor.UpperRight,
-                new Vector2(260f, 0f),
-                new Vector2(100f, 26f),
-                Cyan);
+                row.transform, "Value", FormatPercent(initialValue), 44,
+                TextAnchor.UpperRight, new Vector2(752f, 0f),
+                new Vector2(240f, 56f), Muted);
+            MineNowUITheme.ApplyFont(valueText, false, 600);
 
             var sliderObject = CreateRect(
-                row.transform,
-                "Slider",
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, -34f),
-                new Vector2(360f, 30f));
-
+                row.transform, "Slider",
+                new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(0f, -72f),
+                new Vector2(992f, 64f));
             var track = CreateRect(
-                sliderObject.transform,
-                "Track",
-                new Vector2(0f, 0.5f),
-                new Vector2(1f, 0.5f),
-                new Vector2(0.5f, 0.5f),
-                Vector2.zero,
-                new Vector2(0f, 5f));
-            track.GetComponent<RectTransform>().offsetMin = new Vector2(0f, -2.5f);
-            track.GetComponent<RectTransform>().offsetMax = new Vector2(0f, 2.5f);
-            track.AddComponent<Image>().color = new Color(0.34f, 0.44f, 0.44f, 0.72f);
-
+                sliderObject.transform, "Track",
+                new Vector2(0f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(0f, 8f));
+            track.GetComponent<RectTransform>().offsetMin = new Vector2(0f, -4f);
+            track.GetComponent<RectTransform>().offsetMax = new Vector2(0f, 4f);
+            track.AddComponent<Image>().color = new Color32(184, 178, 166, 255);
             var fillArea = CreateRect(
-                sliderObject.transform,
-                "Fill Area",
-                new Vector2(0f, 0.5f),
-                new Vector2(1f, 0.5f),
-                new Vector2(0.5f, 0.5f),
-                Vector2.zero,
-                new Vector2(-8f, 5f));
+                sliderObject.transform, "Fill Area",
+                new Vector2(0f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(-32f, 8f));
             var fill = CreateRect(
-                fillArea.transform,
-                "Fill",
-                Vector2.zero,
-                Vector2.one,
-                new Vector2(0.5f, 0.5f),
-                Vector2.zero,
-                Vector2.zero);
+                fillArea.transform, "Fill", Vector2.zero, Vector2.one,
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             var fillRect = fill.GetComponent<RectTransform>();
             fillRect.offsetMin = Vector2.zero;
             fillRect.offsetMax = Vector2.zero;
-            fill.AddComponent<Image>().color = Cyan;
-
+            fill.AddComponent<Image>().color = Ink;
             var handleArea = CreateRect(
-                sliderObject.transform,
-                "Handle Slide Area",
-                Vector2.zero,
-                Vector2.one,
-                new Vector2(0.5f, 0.5f),
-                Vector2.zero,
-                new Vector2(-14f, 0f));
+                sliderObject.transform, "Handle Slide Area",
+                Vector2.zero, Vector2.one,
+                new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(-32f, 0f));
             var handleAreaRect = handleArea.GetComponent<RectTransform>();
-            handleAreaRect.offsetMin = new Vector2(7f, 0f);
-            handleAreaRect.offsetMax = new Vector2(-7f, 0f);
+            handleAreaRect.offsetMin = new Vector2(16f, 0f);
+            handleAreaRect.offsetMax = new Vector2(-16f, 0f);
             var handle = CreateRect(
-                handleArea.transform,
-                "Handle",
-                new Vector2(0f, 0.5f),
-                new Vector2(0f, 0.5f),
-                new Vector2(0.5f, 0.5f),
-                Vector2.zero,
-                new Vector2(12f, 22f));
+                handleArea.transform, "Handle",
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(0.5f, 0.5f), Vector2.zero,
+                // Slider.UpdateVisuals stretches the handle over the 64-unit
+                // slide area, so this delta gives the intended 48-unit thumb.
+                new Vector2(32f, -16f));
             var handleImage = handle.AddComponent<Image>();
             handleImage.color = Ink;
 
@@ -552,7 +433,14 @@ namespace MineNow.Prototype
             slider.handleRect = handle.GetComponent<RectTransform>();
             slider.targetGraphic = handleImage;
             slider.direction = Slider.Direction.LeftToRight;
+            var colors = slider.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = Orange;
+            colors.selectedColor = Orange;
+            colors.pressedColor = Orange;
+            slider.colors = colors;
             slider.SetValueWithoutNotify(initialValue);
+            handleImage.canvasRenderer.SetColor(Color.white);
             slider.onValueChanged.AddListener(value =>
             {
                 valueText.text = FormatPercent(value);
@@ -564,66 +452,10 @@ namespace MineNow.Prototype
 
         private Button CreateSettingsBackButton(Transform parent, float y)
         {
-            var buttonObject = CreateRect(
-                parent,
-                "Back",
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, y),
-                new Vector2(360f, 46f));
-            var background = buttonObject.AddComponent<Image>();
-            background.color = Color.clear;
-
-            var accentObject = CreateRect(
-                buttonObject.transform,
-                "Accent",
-                new Vector2(0f, 0f),
-                new Vector2(0f, 1f),
-                new Vector2(0f, 0.5f),
-                Vector2.zero,
-                new Vector2(2f, 0f));
-            var accentRect = accentObject.GetComponent<RectTransform>();
-            accentRect.offsetMin = Vector2.zero;
-            accentRect.offsetMax = new Vector2(2f, 0f);
-            var accent = accentObject.AddComponent<Image>();
-            accent.color = Color.clear;
-            accent.raycastTarget = false;
-
-            var caret = CreateText(
-                buttonObject.transform,
-                "Caret",
-                "▶",
-                15,
-                TextAnchor.MiddleCenter,
-                new Vector2(5f, 0f),
-                new Vector2(24f, 46f),
-                Color.clear);
-            var label = CreateText(
-                buttonObject.transform,
-                "Label",
-                "←  BACK",
-                17,
-                TextAnchor.MiddleLeft,
-                new Vector2(34f, 0f),
-                new Vector2(310f, 46f),
-                Muted);
-            label.fontStyle = FontStyles.Bold;
-            label.fontWeight = FontWeight.Bold;
-            var button = buttonObject.AddComponent<Button>();
-            button.targetGraphic = background;
-            button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(CloseSettings);
-
-            var view = buttonObject.AddComponent<MineNowMenuButtonView>();
-            view.Initialize(
-                background,
-                accent,
-                caret,
-                label,
-                Cyan,
-                Ink,
-                Muted);
+            var button = CreateMenuButton(
+                parent, "Back", "BACK", new Vector2(64f, y),
+                new Vector2(992f, 96f), true, 46, CloseSettings);
+            MineNowUITheme.ConfigurePrimaryButton(button, MineNowUITheme.Surface.Light);
             return button;
         }
 
@@ -659,14 +491,14 @@ namespace MineNow.Prototype
                 _canvas.transform,
                 "Loading",
                 "LOADING...",
-                18,
+                30,
                 TextAnchor.LowerLeft,
                 new Vector2(0f, 0f),
                 new Vector2(0f, 0f),
                 new Vector2(0f, 0f),
-                new Vector2(138f, 36f),
-                new Vector2(260f, 36f),
-                Cyan,
+                new Vector2(96f, 48f),
+                new Vector2(360f, 48f),
+                Orange,
                 false);
             _loadingText.textWrappingMode = TextWrappingModes.NoWrap;
             _loadingText.overflowMode = TextOverflowModes.Overflow;
@@ -717,8 +549,7 @@ namespace MineNow.Prototype
 
         private IEnumerator AnimateSettingsIn()
         {
-            var settingsRect = _settingsPanel.GetComponent<RectTransform>();
-            settingsRect.anchoredPosition = new Vector2(122f, -515f);
+            _settingsCard.anchoredPosition = new Vector2(-16f, 0f);
             _settingsGroup.alpha = 0f;
             _settingsGroup.interactable = false;
             _settingsGroup.blocksRaycasts = false;
@@ -729,11 +560,11 @@ namespace MineNow.Prototype
                 elapsed += Time.unscaledDeltaTime;
                 var progress = Mathf.Clamp01(elapsed / duration);
                 _settingsGroup.alpha = progress;
-                var snappedX = Mathf.Round(Mathf.Lerp(122f, 138f, progress));
-                settingsRect.anchoredPosition = new Vector2(snappedX, -515f);
+                var snappedX = Mathf.Round(Mathf.Lerp(-16f, 0f, progress));
+                _settingsCard.anchoredPosition = new Vector2(snappedX, 0f);
                 yield return null;
             }
-
+            _settingsCard.anchoredPosition = Vector2.zero;
             _settingsGroup.alpha = 1f;
             _settingsGroup.interactable = true;
             _settingsGroup.blocksRaycasts = true;
@@ -848,6 +679,15 @@ namespace MineNow.Prototype
             return Mathf.RoundToInt(Mathf.Clamp01(value) * 100f) + "%";
         }
 
+        private static void FitDisplayHeight(TextMeshProUGUI text)
+        {
+            var height = Mathf.Ceil(text.GetPreferredValues(
+                text.text, text.rectTransform.rect.width, 1000f).y) + 8f;
+            text.rectTransform.SetSizeWithCurrentAnchors(
+                RectTransform.Axis.Vertical,
+                Mathf.Max(text.rectTransform.rect.height, height));
+        }
+
         private static TextMeshProUGUI CreateText(
             Transform parent,
             string name,
@@ -899,62 +739,15 @@ namespace MineNow.Prototype
         }
     }
 
-    internal sealed class MineNowMenuButtonView : MonoBehaviour,
-        ISelectHandler,
-        IDeselectHandler,
-        IPointerEnterHandler,
-        IPointerExitHandler
+    /// <summary>
+    /// Menu and ending buttons keep the existing pointer selection contract.
+    /// The menu audio observes EventSystem selection changes for its feedback;
+    /// the shared hover component owns only the visual treatment.
+    /// </summary>
+    internal sealed class MineNowMenuPointerFeedback : MonoBehaviour,
+        IPointerEnterHandler, IPointerExitHandler
     {
-        private Image _background;
-        private Image _accent;
-        private TextMeshProUGUI _caret;
-        private TextMeshProUGUI _label;
-        private Color _cyan;
-        private Color _ink;
-        private Color _muted;
-        private bool _selected;
         private bool _pointerInside;
-
-        public void Initialize(
-            Image background,
-            Image accent,
-            TextMeshProUGUI caret,
-            TextMeshProUGUI label,
-            Color cyan,
-            Color ink,
-            Color muted)
-        {
-            _background = background;
-            _accent = accent;
-            _caret = caret;
-            _label = label;
-            _cyan = cyan;
-            _ink = ink;
-            _muted = muted;
-            SetSelected(false);
-        }
-
-        private void Update()
-        {
-            if (!_selected || _caret == null)
-            {
-                return;
-            }
-
-            var alpha = 0.55f + 0.45f *
-                Mathf.PingPong(Time.unscaledTime * 2.2f, 1f);
-            _caret.color = new Color(_cyan.r, _cyan.g, _cyan.b, alpha);
-        }
-
-        public void OnSelect(BaseEventData eventData)
-        {
-            SetSelected(true);
-        }
-
-        public void OnDeselect(BaseEventData eventData)
-        {
-            SetSelected(false);
-        }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
@@ -965,35 +758,21 @@ namespace MineNow.Prototype
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            var eventSystem = EventSystem.current;
+            // Menu navigation resumes from the last hovered choice, as before.
+            // The shared visual feedback preserves EventSystem selection.
+            if (_pointerInside && eventSystem != null &&
+                eventSystem.currentSelectedGameObject == null)
+                eventSystem.SetSelectedGameObject(gameObject);
             _pointerInside = false;
             MineNowClickableCursor.SetClickable(false);
         }
 
         private void OnDisable()
         {
-            if (!_pointerInside)
-            {
-                return;
-            }
-
+            if (!_pointerInside) return;
             _pointerInside = false;
             MineNowClickableCursor.SetClickable(false);
-        }
-
-        private void SetSelected(bool selected)
-        {
-            _selected = selected;
-            if (_background == null)
-            {
-                return;
-            }
-
-            _background.color = selected
-                ? new Color(_cyan.r, _cyan.g, _cyan.b, 0.12f)
-                : Color.clear;
-            _accent.color = selected ? _cyan : Color.clear;
-            _caret.color = selected ? _cyan : Color.clear;
-            _label.color = selected ? _ink : _muted;
         }
     }
 

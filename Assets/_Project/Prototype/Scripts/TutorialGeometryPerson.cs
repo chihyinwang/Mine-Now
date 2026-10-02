@@ -1364,7 +1364,7 @@ namespace MineNow.Prototype
 
         private void CreateFocusBrackets()
         {
-            var cyan = new Color(0.15f, 0.95f, 1f, 1f);
+            var selectionColor = MineNowUITheme.SelectionColor();
             var corners = new[]
             {
                 new[]
@@ -1399,10 +1399,13 @@ namespace MineNow.Prototype
                     $"Focus Corner {index + 1}",
                     transform,
                     corners[index],
-                    cyan,
+                    selectionColor,
                     0.045f,
                     68,
                     false);
+                // Line's material already carries the shared selection colour.
+                // White vertices prevent multiplying the orange tint twice.
+                bracket.startColor = bracket.endColor = Color.white;
                 bracket.enabled = false;
                 _focusBrackets.Add(bracket);
             }
@@ -1420,11 +1423,9 @@ namespace MineNow.Prototype
                 }
 
                 bracket.enabled = visible;
-                bracket.startColor = new Color(
-                    0.15f,
-                    0.95f,
-                    1f,
-                    visible ? 0.45f : 0f);
+                var tint = Color.white;
+                tint.a = visible ? 0.45f : 0f;
+                bracket.startColor = tint;
                 bracket.endColor = bracket.startColor;
             }
         }
@@ -1443,7 +1444,8 @@ namespace MineNow.Prototype
                 var pulse = Mathf.Sin(Mathf.Clamp01(elapsed / 0.55f) * Mathf.PI);
                 alpha = Mathf.Lerp(0.45f, 1f, pulse);
             }
-            var color = new Color(0.15f, 0.95f, 1f, alpha);
+            var color = Color.white;
+            color.a = alpha;
             foreach (var bracket in _focusBrackets)
             {
                 if (bracket == null || !bracket.enabled)

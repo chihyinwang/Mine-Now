@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
@@ -9,38 +11,112 @@ namespace MineNow.Prototype
 {
     /// <summary>
     /// One interaction treatment for runtime-created prototype buttons.
-    /// Button colours can vary by hierarchy (primary/secondary), but hover,
-    /// keyboard focus, and press motion must read the same everywhere.
+    /// Hover, keyboard focus and press are independent of persistent Report selection.
+    /// Visual feedback never changes a button's hit rectangle or invokes its callback.
     /// </summary>
     internal sealed class PrototypeButtonHoverFeedback : MonoBehaviour,
-        IPointerEnterHandler,
-        IPointerExitHandler,
-        IPointerDownHandler,
-        IPointerUpHandler,
-        ISelectHandler,
-        IDeselectHandler
+        IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler,
+        IPointerUpHandler, ISelectHandler, IDeselectHandler, IMoveHandler, ISubmitHandler
     {
-        private const float HoverScale = 1.04f;
-        private const float PressedScale = 0.98f;
         private const float ResponseSpeed = 22f;
-        private const float HoverLighten = 0.26f;
-        private const float PressDarken = 0.18f;
-
+        private const float SubmitFeedbackDuration = .10f;
+        private static readonly Vector2 PressOffset = new Vector2(0f, -2f);
         private RectTransform _rect;
         private Image _background;
         private Selectable _selectable;
         private Color _baseColor;
+        private Color _normalText;
+        private Color _hoverBackground;
+        private Color _hoverText;
+        private bool _themed;
         private bool _pointerInside;
         private bool _selected;
+        private bool _keyboardFocus;
         private bool _pressed;
+        private bool _tutorialEmphasis;
+        private bool _underlineOnHover;
+        private bool _visualsDirty = true;
+        private float _submitPressedUntil;
+        private Color _focusColor;
+        private bool _focusInset;
+        private Graphic[] _foregrounds = Array.Empty<Graphic>();
+        private readonly Dictionary<Graphic, Vector2> _restPositions = new();
+        private readonly Dictionary<TextMeshProUGUI, FontStyles> _textStyles = new();
+        private MineNowButtonFocusGraphic _focusOutline;
 
         public void Initialize(Image background, Color baseColor)
         {
+            if (_background == background && _rect != null && _baseColor == baseColor) return;
             _rect = transform as RectTransform;
             _background = background;
             _selectable = GetComponent<Selectable>();
             _baseColor = baseColor;
             ApplyImmediate();
+        }
+
+        public void Configure(Color normalText, Color hoverBackground, Color hoverText,
+            Color focusColor, bool underlineOnHover, bool focusInset)
+        {
+            if (_themed && _normalText == normalText && _hoverBackground == hoverBackground &&
+                _hoverText == hoverText && _focusColor == focusColor &&
+                _underlineOnHover == underlineOnHover && _focusInset == focusInset)
+            {
+                RefreshVisuals();
+                return;
+            }
+            _normalText = normalText;
+            _hoverBackground = hoverBackground;
+            _hoverText = hoverText;
+            _focusColor = focusColor;
+            _underlineOnHover = underlineOnHover;
+            _focusInset = focusInset;
+            _themed = true;
+            if (_focusOutline == null)
+            {
+                var obj = new GameObject("Keyboard Focus", typeof(RectTransform),
+                    typeof(CanvasRenderer));
+                obj.transform.SetParent(transform, false);
+                _focusOutline = obj.AddComponent<MineNowButtonFocusGraphic>();
+                _focusOutline.raycastTarget = false;
+            }
+            var focusRect = _focusOutline.rectTransform;
+            focusRect.anchorMin = Vector2.zero;
+            focusRect.anchorMax = Vector2.one;
+            focusRect.offsetMin = Vector2.one * (focusInset ? 8f : -8f);
+            focusRect.offsetMax = -focusRect.offsetMin;
+            _focusOutline.color = focusColor;
+            _focusOutline.enabled = false;
+            RefreshVisuals();
+            ApplyImmediate();
+        }
+
+        private void OnTransformChildrenChanged() => _visualsDirty = true;
+
+        private void OnEnable()
+        {
+            // Unity hot reload restores Graphic references but not Dictionaries.
+            // Rebuild the rest-position cache before existing buttons resume.
+            _visualsDirty = true;
+            ApplyImmediate();
+        }
+
+        private void RefreshVisuals()
+        {
+            if (!_visualsDirty) return;
+            _visualsDirty = false;
+            var graphics = new List<Graphic>();
+            foreach (var graphic in GetComponentsInChildren<Graphic>(true))
+            {
+                if (graphic == _background || graphic == _focusOutline ||
+                    graphic is TMP_SubMeshUI) continue;
+                graphics.Add(graphic);
+                // Retain original positions when late-added glyphs refresh the cache.
+                if (!_restPositions.ContainsKey(graphic))
+                    _restPositions[graphic] = graphic.rectTransform.anchoredPosition;
+                if (graphic is TextMeshProUGUI text && !_textStyles.ContainsKey(text))
+                    _textStyles[text] = text.fontStyle;
+            }
+            _foregrounds = graphics.ToArray();
         }
 
         public void SetBaseColor(Color baseColor)
@@ -49,91 +125,183 @@ namespace MineNow.Prototype
             ApplyImmediate();
         }
 
+        public void SetTutorialEmphasis(bool emphasized) => _tutorialEmphasis = emphasized;
+
         private void Update()
         {
-            if (_rect == null || _background == null)
+            if (_rect == null || _background == null) return;
+            RefreshVisuals();
+            var eventSystem = EventSystem.current;
+            // Unity may retain selection while a button is temporarily hidden.
+            _selected = eventSystem != null && eventSystem.currentSelectedGameObject == gameObject;
+            var module = eventSystem == null ? null :
+                eventSystem.currentInputModule as InputSystemUIInputModule;
+            var submit = module?.submit?.action;
+            var move = module?.move?.action;
+            if (_selected && ((submit?.WasPerformedThisFrame() ?? false) ||
+                (move?.WasPerformedThisFrame() ?? false))) _keyboardFocus = true;
+            var interactable = _selectable == null || _selectable.IsInteractable();
+            if (!interactable)
             {
-                return;
+                _pressed = _keyboardFocus = false;
+                _submitPressedUntil = 0f;
             }
-
-            var interactable = _selectable == null ||
-                               _selectable.IsInteractable();
-            var engaged = interactable && (_pointerInside || _selected);
-            var targetScale = _pressed
-                ? (interactable ? PressedScale : 1f)
-                : engaged
-                    ? HoverScale
-                    : 1f;
-            var targetColor = _pressed && interactable
-                ? Color.Lerp(_baseColor, Color.black, PressDarken)
-                : engaged
-                    ? Color.Lerp(_baseColor, Color.white, HoverLighten)
-                    : _baseColor;
+            var hovered = interactable && _pointerInside;
+            var focused = interactable && _selected && _keyboardFocus;
+            var pressed = interactable && (_pressed ||
+                (focused && (submit?.IsPressed() ?? false)) ||
+                Time.unscaledTime < _submitPressedUntil);
+            var disabled = _selectable != null && !_selectable.interactable;
+            var target = disabled && _themed ? MineNowUITheme.ActionDisabledBackground : hovered
+                ? (_themed ? _hoverBackground : Color.Lerp(_baseColor, Color.white, .26f))
+                : _baseColor;
+            // Tutorial emphasis shares the same fill; hover has priority and
+            // never leaves an independently coloured border outside the button.
+            if (_tutorialEmphasis && interactable && !hovered && !focused && _themed)
+            {
+                var pulse = (Mathf.Sin(Time.unscaledTime * 8f) + 1f) * .5f;
+                target = Color.Lerp(target, _hoverBackground, pulse * .18f);
+            }
+            if (pressed && target.a > 0f)
+                target = Color.Lerp(target, new Color(0f, 0f, 0f, target.a), .12f);
             var blend = 1f - Mathf.Exp(-ResponseSpeed * Time.unscaledDeltaTime);
-            _rect.localScale = Vector3.Lerp(
-                _rect.localScale,
-                Vector3.one * targetScale,
-                blend);
-            _background.color = Color.Lerp(
-                _background.color,
-                targetColor,
-                blend);
+            // Hover never changes type size, weight, or the button's hit area.
+            _background.color = Color.Lerp(_background.color, target, blend);
+            if (_themed)
+            {
+                var foreground = disabled ? MineNowUITheme.ActionDisabledText :
+                    hovered ? _hoverText : _normalText;
+                ApplyForeground(foreground, hovered, pressed, blend);
+                _focusOutline.enabled = focused;
+            }
         }
 
-        public void OnPointerEnter(PointerEventData eventData) =>
-            _pointerInside = true;
+        private void ApplyForeground(Color color, bool hovered, bool pressed, float blend)
+        {
+            foreach (var graphic in _foregrounds)
+            {
+                if (graphic == null) continue;
+                graphic.color = Color.Lerp(graphic.color, color, blend);
+                var position = _restPositions[graphic] + (pressed ? PressOffset : Vector2.zero);
+                if (hovered && graphic is MineNowArrowGraphic) position += Vector2.right * 6f;
+                graphic.rectTransform.anchoredPosition = Vector2.Lerp(
+                    graphic.rectTransform.anchoredPosition, position, blend);
+                if (graphic is TextMeshProUGUI text)
+                    text.fontStyle = _textStyles[text] |
+                        (_underlineOnHover && hovered ? FontStyles.Underline : FontStyles.Normal);
+            }
+        }
 
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            _pointerInside = true;
+        }
         public void OnPointerExit(PointerEventData eventData)
         {
             _pointerInside = false;
             _pressed = false;
-            if (EventSystem.current != null &&
-                EventSystem.current.currentSelectedGameObject == gameObject)
-            {
-                EventSystem.current.SetSelectedGameObject(null);
-            }
         }
-
-        public void OnPointerDown(PointerEventData eventData) =>
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (eventData.button != PointerEventData.InputButton.Left) return;
             _pressed = true;
-
-        public void OnPointerUp(PointerEventData eventData) =>
-            _pressed = false;
-
-        public void OnSelect(BaseEventData eventData) => _selected = true;
-
+            _keyboardFocus = false;
+        }
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (eventData.button == PointerEventData.InputButton.Left) _pressed = false;
+        }
+        public void OnSelect(BaseEventData eventData)
+        {
+            _selected = true;
+            _keyboardFocus = eventData is AxisEventData;
+        }
         public void OnDeselect(BaseEventData eventData)
         {
             _selected = false;
+            _keyboardFocus = false;
             _pressed = false;
+            _submitPressedUntil = 0f;
         }
-
+        public void OnMove(AxisEventData eventData)
+        {
+            // A retained selection can receive navigation without another OnSelect.
+            // Selectable continues to own navigation; this only restores its focus cue.
+            if (isActiveAndEnabled && (_selectable == null || _selectable.IsInteractable()))
+                _keyboardFocus = true;
+        }
+        public void OnSubmit(BaseEventData eventData)
+        {
+            // Button owns activation. This handler adds only the visual quick-tap feedback.
+            if (!isActiveAndEnabled || (_selectable != null && !_selectable.IsInteractable())) return;
+            _keyboardFocus = true;
+            _submitPressedUntil = Time.unscaledTime + SubmitFeedbackDuration;
+        }
         private void OnDisable()
         {
-            _pointerInside = false;
-            _selected = false;
-            _pressed = false;
+            _pointerInside = _selected = _keyboardFocus = _pressed = false;
+            _submitPressedUntil = 0f;
             ApplyImmediate();
         }
-
         private void ApplyImmediate()
         {
-            if (_rect != null)
-            {
-                _rect.localScale = Vector3.one;
-            }
-            if (_background != null)
-            {
-                _background.color = _baseColor;
-            }
+            if (_rect != null) _rect.localScale = Vector3.one;
+            var disabled = _themed && _selectable != null && !_selectable.interactable;
+            if (_background != null) _background.color = disabled
+                ? MineNowUITheme.ActionDisabledBackground : _baseColor;
+            if (!_themed) return;
+            RefreshVisuals();
+            ApplyForeground(disabled ? MineNowUITheme.ActionDisabledText : _normalText,
+                false, false, 1f);
+            if (_focusOutline != null) _focusOutline.enabled = false;
+        }
+    }
+
+    /// <summary>A keyboard-only outline; it does not participate in pointer raycasts.</summary>
+    internal sealed class MineNowButtonFocusGraphic : MaskableGraphic
+    {
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            var rect = rectTransform.rect;
+            const float thickness = 4f;
+            AddBar(mesh, new Rect(rect.xMin, rect.yMin, rect.width, thickness));
+            AddBar(mesh, new Rect(rect.xMin, rect.yMax - thickness, rect.width, thickness));
+            AddBar(mesh, new Rect(rect.xMin, rect.yMin + thickness, thickness,
+                Mathf.Max(0f, rect.height - 2f * thickness)));
+            AddBar(mesh, new Rect(rect.xMax - thickness, rect.yMin + thickness, thickness,
+                Mathf.Max(0f, rect.height - 2f * thickness)));
+        }
+
+        private void AddBar(VertexHelper mesh, Rect rect)
+        {
+            var index = mesh.currentVertCount;
+            mesh.AddVert(new Vector2(rect.xMin, rect.yMin), color, Vector2.zero);
+            mesh.AddVert(new Vector2(rect.xMin, rect.yMax), color, Vector2.zero);
+            mesh.AddVert(new Vector2(rect.xMax, rect.yMax), color, Vector2.zero);
+            mesh.AddVert(new Vector2(rect.xMax, rect.yMin), color, Vector2.zero);
+            mesh.AddTriangle(index, index + 1, index + 2);
+            mesh.AddTriangle(index, index + 2, index + 3);
         }
     }
 
     internal static class PrototypeUIFactory
     {
-        private static Font _font;
-        private static TMP_FontAsset _bodyTmpFont;
-        private static TMP_FontAsset _displayTmpFont;
+
+        internal static Rect GetRectInCanvas(RectTransform rect, RectTransform canvas)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            var min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            var max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            foreach (var corner in corners)
+            {
+                var point = (Vector2)canvas.InverseTransformPoint(corner);
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
 
         public static Canvas CreateCanvas()
         {
@@ -147,7 +315,7 @@ namespace MineNow.Prototype
             var scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.matchWidthOrHeight = 0.5f;
             canvasObject.AddComponent<GraphicRaycaster>();
             return canvas;
@@ -198,9 +366,6 @@ namespace MineNow.Prototype
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.raycastTarget = false;
 
-            var shadow = textObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
-            shadow.effectDistance = new Vector2(2f, -2f);
             return text;
         }
 
@@ -359,7 +524,7 @@ namespace MineNow.Prototype
             // action-button treatment instead of drifting per scene.
             labelText.fontStyle = FontStyles.Bold;
             labelText.fontWeight = FontWeight.Bold;
-            labelText.characterSpacing = 0.8f;
+            labelText.characterSpacing = 0f;
             var labelRect = labelText.rectTransform;
             labelRect.offsetMin = Vector2.zero;
             labelRect.offsetMax = Vector2.zero;
@@ -412,34 +577,11 @@ namespace MineNow.Prototype
             return gameObject;
         }
 
-        private static Font GetFont()
-        {
-            if (_font != null)
-            {
-                return _font;
-            }
+        private static Font GetFont() => MineNowUITheme.GetLegacyBodyFont();
 
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return _font;
-        }
-
-        private static TMP_FontAsset GetTmpFont(bool displayFont)
-        {
-            if (displayFont)
-            {
-                _displayTmpFont ??=
-                    TMP_FontAsset.CreateFontAsset("Impact", "Regular", 96) ??
-                    TMP_FontAsset.CreateFontAsset("Arial Narrow", "Bold", 96) ??
-                    TMP_FontAsset.CreateFontAsset("Arial", "Bold", 96);
-                return _displayTmpFont;
-            }
-
-            _bodyTmpFont ??=
-                TMP_FontAsset.CreateFontAsset("Courier New", "Regular", 96) ??
-                TMP_FontAsset.CreateFontAsset("Courier", "Regular", 96) ??
-                TMP_FontAsset.CreateFontAsset("Arial", "Regular", 96);
-            return _bodyTmpFont;
-        }
+        private static TMP_FontAsset GetTmpFont(bool displayFont) => displayFont
+            ? MineNowUITheme.GetDisplayFont()
+            : MineNowUITheme.GetBodyFont();
 
         private static TextAlignmentOptions ToTmpAlignment(
             TextAnchor alignment)
@@ -641,23 +783,23 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f),
                 Vector2.zero,
-                new Vector2(440f, 58f),
-                new Color(0.025f, 0.06f, 0.065f, 0.94f));
+                new Vector2(610f, 82f),
+                MineNowUITheme.Ink);
             _bubbleRect = bubble.GetComponent<RectTransform>();
             _text = PrototypeUIFactory.CreateText(
                 bubble.transform,
                 "Context Feedback Text",
                 string.Empty,
-                22,
+                29,
                 TextAnchor.MiddleCenter,
                 Vector2.zero,
                 Vector2.one,
                 new Vector2(0.5f, 0.5f),
                 Vector2.zero,
                 Vector2.zero,
-                new Color(0.96f, 0.98f, 1f, 1f));
-            _text.rectTransform.offsetMin = new Vector2(12f, 4f);
-            _text.rectTransform.offsetMax = new Vector2(-12f, -4f);
+                MineNowUITheme.Paper);
+            _text.rectTransform.offsetMin = new Vector2(24f, 16f);
+            _text.rectTransform.offsetMax = new Vector2(-24f, -16f);
             bubble.GetComponent<Image>().raycastTarget = false;
             bubble.SetActive(false);
         }
@@ -674,12 +816,15 @@ namespace MineNow.Prototype
                 screenPosition,
                 null,
                 out var localPoint);
+            _text.text = message ?? string.Empty;
+            var height = Mathf.Max(82f, Mathf.Ceil(_text.preferredHeight + 32f));
+            _bubbleRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             var bounds = _canvasRect.rect;
             localPoint += new Vector2(0f, 76f);
-            localPoint.x = Mathf.Clamp(localPoint.x, bounds.xMin + 230f, bounds.xMax - 230f);
-            localPoint.y = Mathf.Clamp(localPoint.y, bounds.yMin + 45f, bounds.yMax - 45f);
+            localPoint.x = Mathf.Clamp(localPoint.x, bounds.xMin + 315f, bounds.xMax - 315f);
+            localPoint.y = Mathf.Clamp(localPoint.y, bounds.yMin + height * .5f + 8f,
+                bounds.yMax - height * .5f - 8f);
             _bubbleRect.anchoredPosition = localPoint;
-            _text.text = message ?? string.Empty;
             _bubbleRect.gameObject.SetActive(!string.IsNullOrWhiteSpace(message));
             _hideAt = Time.unscaledTime + 1.8f;
         }
@@ -705,6 +850,7 @@ namespace MineNow.Prototype
         }
 
         private const float CardWidth = 350f;
+        private const float AbortCardWidth = 274f;
         private const float CardHeight = 70f;
         private const float CardHeightWithOperative = 96f;
         private const float HorizontalTargetGap = 48f;
@@ -713,13 +859,10 @@ namespace MineNow.Prototype
         private const float TopInset = 128f;
         private const float BottomInset = 224f;
         private const float FollowSmoothTime = 0.075f;
-        private static readonly Color SendEnabledColor =
-            new(0.12f, 0.48f, 0.58f, 1f);
-        private static readonly Color SendDisabledColor =
-            new(0.16f, 0.2f, 0.21f, 1f);
-        private static readonly Color SendEnabledTextColor = Color.white;
-        private static readonly Color SendDisabledTextColor =
-            new(0.54f, 0.6f, 0.6f, 1f);
+        private static readonly Color SendEnabledColor = MineNowUITheme.Orange;
+        private static readonly Color SendDisabledColor = MineNowUITheme.ActionDisabledBackground;
+        private static readonly Color SendEnabledTextColor = MineNowUITheme.Ink;
+        private static readonly Color SendDisabledTextColor = MineNowUITheme.ActionDisabledText;
 
         private RectTransform _canvasRect;
         private RectTransform _cardRect;
@@ -732,7 +875,8 @@ namespace MineNow.Prototype
         private string _defaultSendLabel;
         private Text _operativeLabel;
         private Button _highlightedButton;
-        private Color _highlightBaseColor;
+        private PrototypeButtonHoverFeedback _highlightFeedback;
+        private RectTransform[] _occludingPanels = Array.Empty<RectTransform>();
         private AttemptPhase _phase;
         private bool _abortVisible = true;
         private CardPlacement _placement = CardPlacement.Right;
@@ -760,7 +904,7 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 0.5f),
                 Vector2.zero,
                 new Vector2(CardWidth, CardHeight),
-                new Color(0.025f, 0.06f, 0.065f, 0.96f));
+                MineNowUITheme.Ink);
             _cardRect = card.GetComponent<RectTransform>();
 
             _sendButton = PrototypeUIFactory.CreateButton(
@@ -770,7 +914,7 @@ namespace MineNow.Prototype
                 new Vector2(-61f, 35f),
                 new Vector2(196f, 48f),
                 SendEnabledColor,
-                send);
+                send, SendEnabledTextColor);
             _sendLabel = _sendButton.transform.Find("Label")?.
                 GetComponent<Text>();
             _defaultSendLabel = string.IsNullOrWhiteSpace(sendLabel)
@@ -782,19 +926,29 @@ namespace MineNow.Prototype
                 "CANCEL",
                 new Vector2(103f, 35f),
                 new Vector2(112f, 48f),
-                new Color(0.28f, 0.3f, 0.34f, 1f),
-                cancel);
+                MineNowUITheme.Ink,
+                cancel, MineNowUITheme.Paper);
             _abortButton = PrototypeUIFactory.CreateButton(
                 card.transform,
                 "Focus Abort Button",
                 "ABORT",
                 new Vector2(0f, 35f),
-                new Vector2(250f, 52f),
-                new Color(0.52f, 0.18f, 0.18f, 1f),
-                abort);
+                new Vector2(250f, 48f),
+                MineNowUITheme.Orange,
+                abort, MineNowUITheme.Ink);
             SetButtonFontSize(_sendButton, 24);
             SetButtonFontSize(_cancelButton, 23);
             SetButtonFontSize(_abortButton, 24);
+            MineNowUITheme.ApplyFont(_sendLabel, 700);
+            MineNowUITheme.ApplyFont(_cancelButton.GetComponentInChildren<Text>(), 600);
+            MineNowUITheme.ApplyFont(_abortButton.GetComponentInChildren<Text>(), 600);
+            _sendLabel.alignment = TextAnchor.MiddleCenter;
+            _sendLabel.rectTransform.offsetMin = new Vector2(8f, 0f);
+            _sendLabel.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            MineNowUITheme.ConfigureActionButton(_sendButton);
+            MineNowUITheme.ConfigureSecondaryButton(_cancelButton,
+                MineNowUITheme.Surface.Dark, filled: true);
+            MineNowUITheme.ConfigureActionButton(_abortButton);
 
             _operativeLabel = PrototypeUIFactory.CreateText(
                 card.transform,
@@ -806,12 +960,17 @@ namespace MineNow.Prototype
                 new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 1f),
                 new Vector2(0f, -7f),
-                new Vector2(330f, 26f),
-                new Color(1f, 0.74f, 0.28f, 1f));
+                new Vector2(326f, 26f),
+                MineNowUITheme.Orange);
             _operativeLabel.gameObject.SetActive(false);
 
             _phase = AttemptPhase.Observe;
             RefreshVisibility();
+        }
+
+        public void SetOccludingPanels(params RectTransform[] panels)
+        {
+            _occludingPanels = panels ?? Array.Empty<RectTransform>();
         }
 
         public void SetTrackedTarget(IPrototypeFocusCardTarget target)
@@ -863,21 +1022,7 @@ namespace MineNow.Prototype
         public void SetSendInteractable(bool interactable)
         {
             if (_sendButton != null)
-            {
-                _sendButton.interactable = interactable;
-                var color = interactable
-                    ? SendEnabledColor
-                    : SendDisabledColor;
-                _sendButton.image.color = color;
-                _sendButton.GetComponent<PrototypeButtonHoverFeedback>()?.
-                    SetBaseColor(color);
-            }
-            if (_sendLabel != null)
-            {
-                _sendLabel.color = interactable
-                    ? SendEnabledTextColor
-                    : SendDisabledTextColor;
-            }
+                MineNowUITheme.ConfigureActionButton(_sendButton, interactable);
         }
 
         public void SetSendLabel(string label)
@@ -900,29 +1045,22 @@ namespace MineNow.Prototype
 
         public void SetHighlight(TutorialActionHighlight highlight)
         {
-            if (_highlightedButton != null)
-            {
-                _highlightedButton.image.color = _highlightBaseColor;
-            }
-
+            _highlightFeedback?.SetTutorialEmphasis(false);
             _highlightedButton = highlight switch
             {
                 TutorialActionHighlight.Send => _sendButton,
                 TutorialActionHighlight.Abort => _abortButton,
                 _ => null
             };
-
-            if (_highlightedButton != null)
-            {
-                _highlightBaseColor = _highlightedButton.image.color;
-            }
+            _highlightFeedback = _highlightedButton == null ? null :
+                _highlightedButton.GetComponent<PrototypeButtonHoverFeedback>();
+            _highlightFeedback?.SetTutorialEmphasis(true);
         }
 
         private void LateUpdate()
         {
             RefreshVisibility();
             UpdatePosition();
-            UpdateHighlight();
         }
 
         private void RefreshVisibility()
@@ -940,6 +1078,10 @@ namespace MineNow.Prototype
                              _phase == AttemptPhase.Stealing) &&
                             _abortVisible;
 
+            var width = showAbort ? AbortCardWidth : CardWidth;
+            _cardRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            if (_operativeLabel != null)
+                _operativeLabel.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width - 24f);
             _sendButton.gameObject.SetActive(hasTarget && showFocus);
             _cancelButton.gameObject.SetActive(hasTarget && showFocus);
             _abortButton.gameObject.SetActive(hasTarget && showAbort);
@@ -1000,12 +1142,14 @@ namespace MineNow.Prototype
                 currentHeight);
             desired.x = Mathf.Clamp(
                 desired.x,
-                safeLeft + CardWidth * 0.5f,
-                safeRight - CardWidth * 0.5f);
+                safeLeft + _cardRect.rect.width * 0.5f,
+                safeRight - _cardRect.rect.width * 0.5f);
             desired.y = Mathf.Clamp(
                 desired.y,
                 safeBottom + currentHeight * 0.5f,
                 safeTop - currentHeight * 0.5f);
+
+            desired = AvoidPanels(desired, currentHeight, safeBounds, targetBounds);
 
             if (!_positionInitialized)
             {
@@ -1021,6 +1165,14 @@ namespace MineNow.Prototype
                     FollowSmoothTime,
                     Mathf.Infinity,
                     Time.unscaledDeltaTime);
+            }
+            // Smoothing must not pass through an instruction panel after it appears.
+            var clearPosition = AvoidPanels(_cardRect.anchoredPosition,
+                currentHeight, safeBounds, targetBounds);
+            if (clearPosition != _cardRect.anchoredPosition)
+            {
+                _cardRect.anchoredPosition = clearPosition;
+                _positionVelocity = Vector2.zero;
             }
 
         }
@@ -1049,11 +1201,11 @@ namespace MineNow.Prototype
                 var placement = placements[index];
                 var center = PlacementCenter(placement, targetBounds, cardHeight);
                 var cardBounds = Rect.MinMaxRect(
-                    center.x - CardWidth * 0.5f,
+                    center.x - _cardRect.rect.width * 0.5f,
                     center.y - cardHeight * 0.5f,
-                    center.x + CardWidth * 0.5f,
+                    center.x + _cardRect.rect.width * 0.5f,
                     center.y + cardHeight * 0.5f);
-                var score = index * 2f + OverflowPenalty(cardBounds, safeBounds);
+                var score = index * 2f + OverflowPenalty(cardBounds, safeBounds) + PanelOverlapPenalty(cardBounds);
 
                 foreach (var behaviour in focusTargets)
                 {
@@ -1088,7 +1240,7 @@ namespace MineNow.Prototype
             return bestPlacement;
         }
 
-        private static Vector2 PlacementCenter(
+        private Vector2 PlacementCenter(
             CardPlacement placement,
             Rect targetBounds,
             float cardHeight)
@@ -1096,7 +1248,7 @@ namespace MineNow.Prototype
             return placement switch
             {
                 CardPlacement.Left => new Vector2(
-                    targetBounds.xMin - HorizontalTargetGap - CardWidth * 0.5f,
+                    targetBounds.xMin - HorizontalTargetGap - _cardRect.rect.width * 0.5f,
                     targetBounds.center.y),
                 CardPlacement.Above => new Vector2(
                     targetBounds.center.x,
@@ -1105,9 +1257,53 @@ namespace MineNow.Prototype
                     targetBounds.center.x,
                     targetBounds.yMin - VerticalTargetGap - cardHeight * 0.5f),
                 _ => new Vector2(
-                    targetBounds.xMax + HorizontalTargetGap + CardWidth * 0.5f,
+                    targetBounds.xMax + HorizontalTargetGap + _cardRect.rect.width * 0.5f,
                     targetBounds.center.y)
             };
+        }
+
+        private float PanelOverlapPenalty(Rect cardBounds)
+        {
+            var penalty = 0f;
+            foreach (var panel in _occludingPanels)
+            {
+                if (panel == null || !panel.gameObject.activeInHierarchy) continue;
+                var bounds = PrototypeUIFactory.GetRectInCanvas(panel, _canvasRect);
+                bounds.xMin -= 16f; bounds.xMax += 16f;
+                bounds.yMin -= 16f; bounds.yMax += 16f;
+                if (cardBounds.Overlaps(bounds)) penalty += 10000000f;
+            }
+            return penalty;
+        }
+
+        private Vector2 AvoidPanels(Vector2 desired, float height, Rect safe, Rect target)
+        {
+            var half = new Vector2(_cardRect.rect.width * .5f, height * .5f);
+            Rect BoundsAt(Vector2 center) => new Rect(center - half, half * 2f);
+            Vector2 Clamp(Vector2 center) => new Vector2(
+                Mathf.Clamp(center.x, safe.xMin + half.x, safe.xMax - half.x),
+                Mathf.Clamp(center.y, safe.yMin + half.y, safe.yMax - half.y));
+            if (PanelOverlapPenalty(BoundsAt(desired)) == 0f) return desired;
+            var candidates = new System.Collections.Generic.List<Vector2> { desired };
+            foreach (var panel in _occludingPanels)
+            {
+                if (panel == null || !panel.gameObject.activeInHierarchy) continue;
+                var bounds = PrototypeUIFactory.GetRectInCanvas(panel, _canvasRect);
+                candidates.Add(Clamp(new Vector2(desired.x, bounds.yMin - 16f - half.y)));
+                candidates.Add(Clamp(new Vector2(desired.x, bounds.yMax + 16f + half.y)));
+                candidates.Add(Clamp(new Vector2(bounds.xMin - 16f - half.x, desired.y)));
+                candidates.Add(Clamp(new Vector2(bounds.xMax + 16f + half.x, desired.y)));
+            }
+            var best = desired;
+            var bestScore = float.PositiveInfinity;
+            foreach (var candidate in candidates)
+            {
+                var bounds = BoundsAt(candidate);
+                var score = PanelOverlapPenalty(bounds) + (candidate - desired).sqrMagnitude;
+                if (bounds.Overlaps(target)) score += 1000000f;
+                if (score < bestScore) { best = candidate; bestScore = score; }
+            }
+            return best;
         }
 
         private static float OverflowPenalty(Rect cardBounds, Rect safeBounds)
@@ -1226,19 +1422,6 @@ namespace MineNow.Prototype
                 : PrototypeFocusCardSide.Auto;
         }
 
-        private void UpdateHighlight()
-        {
-            if (_highlightedButton == null ||
-                !_highlightedButton.gameObject.activeInHierarchy)
-            {
-                return;
-            }
 
-            var pulse = (Mathf.Sin(Time.unscaledTime * 8f) + 1f) * 0.5f;
-            _highlightedButton.image.color = Color.Lerp(
-                _highlightBaseColor,
-                new Color(1f, 0.82f, 0.12f, 1f),
-                0.4f + pulse * 0.6f);
-        }
     }
 }
