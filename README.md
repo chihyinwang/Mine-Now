@@ -1,30 +1,49 @@
-[![Mine Now — Grab the phone. Before they notice. Watch the trailer.](docs/images/mine-now-banner.jpg)](https://youtu.be/hEQCqffEqfE)
-
-**[Watch the trailer](https://youtu.be/hEQCqffEqfE) · [Play in your browser](https://jinwang.itch.io/mine-now)**
+![Mine Now — ’Cause you looked away.](docs/images/mine-now-banner.jpg)
 
 # Mine Now
 
-Take charge of a crew of pickpockets in **Mine Now**, a pixel art stealth game about finding the right moment to make someone else's phone yours. Work the crowd with a range of theft techniques, from discreet pickpocketing to fast snatches on two wheels. Every opportunity lasts only as long as your target stays distracted, so you'll need to judge when to go for the phone and when to pull your crew out.
+A pixel art stealth game about reading attention and choosing the moment to steal a phone. You choose the target and timing; your crew handles the theft.
 
-## In the game
+**[Play in your browser](https://jinwang.itch.io/mine-now) · [Watch the trailer](#watch-the-trailer) · [Key design decisions](#key-design-decisions)**
 
-- **Four locations inspired by London:** a supermarket, a high street, a bus stop and a city street.
-- **Twelve theft situations** with different targets, crowd movements and opportunities.
-- **A range of techniques:** pocket theft, newspaper cover, accomplice distractions and snatches by riders and runners.
-- **A guided tutorial** introducing phone exposure, distraction and the risk of getting caught.
-- **Job Reports** showing secured phones, missed opportunities and the outcome of your decisions.
+Four London-inspired locations, twelve theft situations and a guided tutorial.
 
-## How to play
+## Watch the trailer
 
-[Launch the browser version on itch.io.](https://jinwang.itch.io/mine-now)
+[![Watch the Mine Now trailer](docs/images/trailer-poster.jpg)](https://youtu.be/hEQCqffEqfE)
 
-Use the mouse to select people and operate the on-screen actions. You choose the target and timing; your crew handles the approach and theft.
+49 seconds · [Watch on YouTube](https://youtu.be/hEQCqffEqfE)
 
-A successful opportunity needs both an **exposed phone** and a **distracted target**. Watch the selected target's yellow awareness indicator: as their attention returns, it opens wider. Commit to the theft when the moment is right, or use **Abort** before the circle opens fully and your thief gets caught.
+## Read the moment
 
-## Run locally in Unity
+Select a person and look for two conditions: an **exposed phone** and a **distracted target**. Watch the yellow attention cue, then commit to the theft or use Abort while your thief approaches.
 
-This branch contains the playable Unity prototype. Use **Unity 6000.3.6f1**, as recorded in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt).
+[![High Street close-up: an orange selection frame and Steal Phone / Cancel card beside a target, with a yellow attention cue pointing toward the performer.](docs/images/interaction-still.png)](docs/images/high-street.jpg)
+
+*A street performer holds the target’s attention. [View the full screenshot](docs/images/high-street.jpg).*
+
+## Key design decisions
+
+### Keeping the tension
+
+[![Separate actual tutorial examples show the yellow attention cue and the option to Abort during an active attempt.](docs/images/keeping-tension.jpg)](docs/images/keeping-tension.jpg)
+
+NPCs can be distracted in different ways, such as scrolling on their phone or talking to someone. I used a shared attention cue so players can read these situations without having to learn every animation.
+
+I wanted to keep the tension going after the player sends the thief. The situation can still change during the attempt, so players need to keep watching and use Abort in time if the opportunity disappears.
+
+### Explaining missed opportunities
+
+[![The Job Report explains a missed supermarket opportunity with phone and attention annotations beside a short causal explanation.](docs/images/job-report.jpg)](docs/images/job-report.jpg)
+
+*An authored scenario snapshot illustrates the opportunity; the report does not replay the player’s attempt.*
+
+Playtest participants wanted to know which opportunities they had missed. I added Job Reports showing both secured and missed opportunities, with annotated scenes and short explanations connecting phone exposure, attention and the theft. Players can review the situations they missed without replaying the scene.
+
+<details>
+<summary>Run locally in Unity</summary>
+
+Use **Unity 6000.3.6f1**, as recorded in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt).
 
 1. Clone the `Prototype` branch:
 
@@ -33,6 +52,8 @@ This branch contains the playable Unity prototype. Use **Unity 6000.3.6f1**, as 
    ```
 
 2. Add the cloned `Mine-Now` folder in Unity Hub and open it with the matching editor version. Allow the project assets and packages to finish importing.
-3. In Unity, choose **Tools → Mine Now → Play Full Game**. Alternatively, open [MainMenu.unity](Assets/_Project/Prototype/Scenes/MainMenu.unity) and enter Play Mode.
+3. Choose **Tools → Mine Now → Play Full Game**, or open [MainMenu.unity](Assets/_Project/Prototype/Scenes/MainMenu.unity) and enter Play Mode.
 
 The main menu starts the guided tutorial, followed by the four gameplay scenes and ending.
+
+</details>
