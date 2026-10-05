@@ -111,7 +111,7 @@
       "qa-phone-socket.png",
       "qa-phone-socket.gif"
     ],
-    "sceneBackground": "/Users/chihyinwang/Desktop/Imperial/Master Project/Maps/london-shopping-map-c-street-corner-plaza-v1.png"
+    "sceneBackground": "external-art-source/Maps/london-shopping-map-c-street-corner-plaza-v1.png"
   },
   "layoutNote": "Project-locked 160px runtime cells override the skill's 256px source-compatible example. Five columns are retained and rows extend to preserve every approved Start, Loop, and Stop frame."
 }

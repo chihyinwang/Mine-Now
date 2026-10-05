@@ -144,7 +144,7 @@
       "loop.gif",
       "loop_repeated_4x.gif"
     ],
-    "sceneBackground": "/Users/chihyinwang/Desktop/Imperial/Master Project/assessment_pilot_html/cue-salience-transfer-pilot/assets/scene-a2-outdoor-cafe.png",
+    "sceneBackground": "external-art-source/assessment_pilot_html/cue-salience-transfer-pilot/assets/scene-a2-outdoor-cafe.png",
     "reviewer": "user",
     "reviewedAt": "2026-08-05T21:27:58.139966+00:00",
     "notes": "Runtime transparent, game-scene, and applicable phone-socket previews approved in Codex task."
@@ -152,151 +152,151 @@
   "layoutNote": "Project runtime standard: 160px cells, five columns, and variable rows that preserve every approved Start, Loop, and Stop frame.",
   "inputs": {
     "selection": {
-      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/selection.json",
+      "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/selection.json",
       "sha256": "883c7c0387bd958cf5c0b28425846ea463e20dafbcbbefe482ded98970dba148"
     },
     "snappedFrames": [
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_00-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_00-chroma.png",
         "sha256": "ab6609d56f1cb404e8a9636e1f2e6bf9ff351272e381946c0dce32a47e81ee22"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_01-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_01-chroma.png",
         "sha256": "1231d93f597aa2367777e2e848a21195b0e5489e37101d5585f6b4c205af8c8e"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_02-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_02-chroma.png",
         "sha256": "160b8735b1dc1b23d595b2a32a048b1b91749fa45232ef4c943d901e50961b6f"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_03-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_03-chroma.png",
         "sha256": "df62e042742ad527fb7e0bc1aed2cd867b2256ca28e1bd3f0e8241955292f689"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_04-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_04-chroma.png",
         "sha256": "1ac24a881bad4eb5958df1bd677ff768a792ec869a06dcc8789bfd8a18094371"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_05-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_05-chroma.png",
         "sha256": "83c2bb420c7421526f01f9d6993963f59564eb11ea677b850b1def1a0e747a76"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_06-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_06-chroma.png",
         "sha256": "fb8b76a6a3729dfd9d178419ff039fd56e0a797dcc5d85f63135e09c0f596e67"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_07-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_07-chroma.png",
         "sha256": "28db179721d7ec483115e32857408e815321441070aed44f6e0a29d428e04db2"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_08-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_08-chroma.png",
         "sha256": "9476723f1691953552c2e5e6d2b950bec210e22b95950ba319f8c41ebae29b24"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_09-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_09-chroma.png",
         "sha256": "3b037fad0f0096b552ebdfdbcfc1cbc7ca79893bdc5ab0edd574c608e1eec920"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_10-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_10-chroma.png",
         "sha256": "f76aa033732ed5bd99d06e36b7337ed16182111969abfd2167d707cafa9f2268"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_11-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_11-chroma.png",
         "sha256": "9cb89e9bd3f897f8360d1123f561495cfc0863149be50ddf92eb544d201fd77d"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_12-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_12-chroma.png",
         "sha256": "17e0c06acc61c06075a2a8096420773a0f79fabf24944f39fdbd4383fe0fd36c"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_13-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_13-chroma.png",
         "sha256": "7517a9ac40371e6aa77dbbceae7dc7184451f93bc3a7c8f0d90530319bce6208"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_14-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_14-chroma.png",
         "sha256": "f0d8582010ec59e41a65198e4d7f61560bf6a828ff3d41346d48cd9ab93ff41e"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_15-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_15-chroma.png",
         "sha256": "1695deeeb7d040efcf3b2a8e94ff26636405c76e36d69f4d2a3f6b8e28dc6433"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_16-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_16-chroma.png",
         "sha256": "f1798f4da833efe133eaa416aef297a5ccdc0f1afecf96f5476f63859d01de5c"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_17-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_17-chroma.png",
         "sha256": "91d62fcbfc0cd073703bbb5a13d8f8282524ded91ba817c0bf7631552c9526cc"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_18-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_18-chroma.png",
         "sha256": "fd9eabdf9a5cc096150115950be9238a198292a86db5b50ab352a46eff65582f"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_19-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_19-chroma.png",
         "sha256": "e2609a136847fe07281e2e45e126b1029a89f49440e5c0f376b0b0726afe2f59"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_20-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_20-chroma.png",
         "sha256": "619c21ad6b9a39d53691020795dcf01c92378af843ded772b9565c27f6f9820e"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_21-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_21-chroma.png",
         "sha256": "547c5f2e95de266407007b197f1a1902638909b622e571aeea68d51510bbd059"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_22-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_22-chroma.png",
         "sha256": "bfad94c4d0ee387b3542eb2106865bc16bab4b12804977e1e87f8ea4c6939a19"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_23-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_23-chroma.png",
         "sha256": "5d6bc7ca3ccb8769de028760865f3df089c5e7de916ffbc09ab82855a2544a0b"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_24-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_24-chroma.png",
         "sha256": "6dfdd565e1fb6cf22c9cf999ceae522f90e05a95a89db8ba7fe2ec58eb602502"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_25-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_25-chroma.png",
         "sha256": "6c983bed41ea24a41a1da874c9bff6905370d63aab8422d1d1e4ac0426c1ac85"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_26-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_26-chroma.png",
         "sha256": "b861ead658ac6f5fc2820a3b9e6a461d41cf5a8e7b6b43fe3a8328f288d20564"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_27-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_27-chroma.png",
         "sha256": "69aed4e9c55dae332a64b78690b71948101e8e4f0487a3cfe3eb49c04d2765ae"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_28-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_28-chroma.png",
         "sha256": "b09b5b023dc96fd099cc29cf384138403999e0503f31a5d02685ef9ca5df5d4d"
       },
       {
-        "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_29-chroma.png",
+        "path": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/pixel-snapped/Loop/npc27_seated_talk_loop_29-chroma.png",
         "sha256": "2344326c6abca35da0627208c9c2b6cbfb8b089139f290300d2c4923ac05d4f4"
       }
     ]
   },
   "artifacts": {
     "spritesheet.png": {
-      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/spritesheet.png",
+      "path": "external-art-source/Sprites/npc/npc-27-coat/runtime/seated-talk/west/spritesheet.png",
       "sha256": "d6714aa74b8011551427e1ef16781252c9c8cc399c8d1bbfbb0da5f15edcc0e1"
     },
     "preview.gif": {
-      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/preview.gif",
+      "path": "external-art-source/Sprites/npc/npc-27-coat/runtime/seated-talk/west/preview.gif",
       "sha256": "e39955b23eed61d6126d1e66279c68dda9c4a33e43689178c91f97bb543973d8"
     },
     "manifest.json": {
-      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/manifest.json",
+      "path": "external-art-source/Sprites/npc/npc-27-coat/runtime/seated-talk/west/manifest.json",
       "sha256": "5dccba8529fc576973129db41558dbc9216db0ff2347e6b75fa57b05c8351008"
     },
     "phone-sockets.json": {
-      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/phone-sockets.json",
+      "path": "external-art-source/Sprites/npc/npc-27-coat/runtime/seated-talk/west/phone-sockets.json",
       "sha256": "541b37fa6185c62795d52a82e115b8ac577cb1294dcc2024274c644cc8243a0a"
     },
     "alignment.json": {
-      "path": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/runtime/seated-talk/west/alignment.json",
+      "path": "external-art-source/Sprites/npc/npc-27-coat/runtime/seated-talk/west/alignment.json",
       "sha256": "830f35d70d911c2fe0b5ce658eff11de082e09deebd6d8cd8df64f204f1788e5"
     }
   }

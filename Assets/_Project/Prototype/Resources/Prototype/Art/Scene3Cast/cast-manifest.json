@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "scene": 3,
-  "source": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites",
+  "source": "external-art-source/Sprites",
   "characters": {
     "npc-22": {
       "north": {

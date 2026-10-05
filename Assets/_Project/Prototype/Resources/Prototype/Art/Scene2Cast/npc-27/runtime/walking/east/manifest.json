@@ -60,7 +60,7 @@
   "frameDirectory": "frames",
   "phoneEmbedded": false,
   "socketFile": "phone-sockets.json",
-  "sourceSelection": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27/key-frames/walking-east/selection.json",
+  "sourceSelection": "external-art-source/Sprites/npc/npc-27/key-frames/walking-east/selection.json",
   "mirroredFrom": "west",
   "mirrorAxisX": 79.5,
   "phoneSocketRemap": "exact-horizontal-reflection"

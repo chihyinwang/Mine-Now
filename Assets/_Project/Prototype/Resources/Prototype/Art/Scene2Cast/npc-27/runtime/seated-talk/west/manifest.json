@@ -44,5 +44,5 @@
   "frameDirectory": "frames",
   "phoneEmbedded": false,
   "socketFile": "phone-sockets.json",
-  "sourceSelection": "/Users/chihyinwang/Desktop/Imperial/Master Project/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/selection.json"
+  "sourceSelection": "external-art-source/Sprites/npc/npc-27-coat/key-frames/seated-talk-west/selection.json"
 }
